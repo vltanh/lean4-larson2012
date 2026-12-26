@@ -1,6 +1,9 @@
 module
 
-public import Larson2012.ChangModel.Defs
+public import Larson2012.ChangModel.ForcedComparison
+public import Larson2012.ChangModel.McAloon
+public import Larson2012.ChangModel.SmallForcing
+public import Larson2012.External.Solovay.Definition
 
 /-!
 # Absoluteness for the Chang model (Section 6)
@@ -17,8 +20,7 @@ universe u
 variable {V : Type u} [L.Structure V] [IsZFC V]
 
 /-- The Chang model (Section 6, first paragraph, `sec6:zf`) is a model of ZF. -/
-instance chang_isZF : IsZF (Chang V) := by
-  sorry
+instance chang_isZF : IsZF (Chang V) := isZF_chang
 
 /-- The Chang model (Section 6, first paragraph, `sec6:closure`) is the constructible closure of the
 class of the countable sequences of ordinals: it is transitive, contains all ordinals and all
@@ -28,12 +30,12 @@ theorem chang_least :
     (∀ x y : V, InChang x → y ∈ x → InChang y) ∧ (∀ β : V, IsOrd β → InChang β) ∧
     (∀ β s : V, IsOrd β → IsFunc s omega β → InChang s) ∧
     ∀ M : V → Prop, (∀ x y, M x → y ∈ x → M y) → (∀ β, IsOrd β → M β) →
-      (∀ β s, IsOrd β → IsFunc s omega β → M s) → IsZF (classSub M) → ∀ x, InChang x → M x := by
-  sorry
+      (∀ β s, IsOrd β → IsFunc s omega β → M s) → IsZF (classSub M) → ∀ x, InChang x → M x :=
+  ⟨fun _ _ hx hy => hx.mem hy, fun _ => .ord, fun _ _ => .seq,
+    fun _ hM hO hs _ _ hx => hx.of_class hM hO hs⟩
 
 /-- The Chang model (Section 6, first paragraph, `sec6:dc`) is a model of DC. -/
-theorem chang_dc : DC (Chang V) := by
-  sorry
+theorem chang_dc : DC (Chang V) := dc_chang
 
 /-- **Theorem 6.1** (`thm:6.1`, Solovay). If `κ` is a strongly inaccessible cardinal, then after
 forcing with `Col(ω, <κ)` every set of reals in the Chang model is Lebesgue measurable and has the
@@ -49,7 +51,12 @@ theorem theorem6_1 {κ : V} (hκ : IsInacc κ) (G : Generic (levyCol κ)) :
 paper attributes the failure of choice to Kunen. -/
 theorem chang_not_choice {κ : V} (hκ : IsInacc κ) (G : Generic (levyCol κ)) :
     ¬ IsZFC (Chang G.Ext) := by
-  sorry
+  intro h
+  obtain ⟨W, _, _, _, κ', hκ', G', a, h1⟩ := exists_countable_ext hκ G
+    (Q := fun M c => relP (InChang (V := M)) (fun M' (_ : Fin 0 → M') => IsZFC M') c) (by prove_up)
+    ![] ((SetModel.relP_iff ![] fun i => i.elim0).2 h)
+  exact (G'.collapseLike hκ').not_isZFC_chang
+    ((SetModel.relP_iff ![] fun i => i.elim0).1 h1)
 
 variable [Countable V]
 
@@ -57,43 +64,135 @@ variable [Countable V]
 def IsWoodinLim (δ : V) : Prop :=
   IsWoodin δ ∧ ∀ α, α ∈ δ → ∃ β, α ∈ β ∧ β ∈ δ ∧ IsWoodin β
 
+omit [Countable V] in
+/-- **Theorem 6.2**, first claim of the proof (`thm:6.2-ult`). Let `δ` be a Woodin cardinal, let
+`G ⊆ ℚ_{<δ}` be a generic filter, and let `M` be the transitive collapse of the generic ultrapower.
+Then `M` and `V[G]` have the same Chang model. -/
+theorem theorem6_2_ult {δ : V} (hδ : IsWoodin δ) {h : Suits (some omega) δ}
+    (G : Generic (towF (some omega) δ h)) : ∃ π, IsCollOf G π ∧
+      ∀ x : G.Ext, InChang x ↔ ∃ u : (uf G).Ult, InChang u ∧ x = π u := by
+  obtain ⟨π, hπ, -, h1⟩ := exists_sameSeq_tower hδ G
+  refine ⟨π, hπ, fun x => ⟨fun hx => ?_, fun ⟨u, hu, hx⟩ => ?_⟩⟩
+  · obtain ⟨u, hu, h2⟩ := h1.symm.exists_inChang hx; exact ⟨u, hu, h2.symm⟩
+  · obtain ⟨y, hy, h2⟩ := h1.exists_inChang hu; exact (h2.trans hx.symm) ▸ hy
+
+/-- **Theorem 6.2**, second claim of the proof (`thm:6.2-ext`). Let `δ` be a Woodin limit of Woodin
+cardinals, and let `G ⊆ ℚ_{<δ}` be a generic filter. Then some forcing notion `ℚ` of `V[G]` adds a
+`V`-generic filter `H ⊆ Col(ω, <δ)` such that `V[G]` and `V[H]` have the same Chang model, as a
+class of the extension of `V[G]`. Every countable sequence of ordinals of `V[G]` belongs to
+`V[G ∩ ℚ_{<β}]` for some `β < δ`, by Lemma 5.1, and `H` is built from its initial segments, which
+absorb these extensions. -/
+theorem theorem6_2_ext {δ : V} (hδ : IsWoodinLim δ) {h : Suits (some omega) δ}
+    (G : Generic (towF (some omega) δ h)) : ∃ ℚ : ForcingNotion G.Ext, ∀ K : Generic ℚ,
+      ∃ (H : Generic (levyCol δ)) (i : EndEmb H.Ext K.Ext),
+        (∀ x, i (H.chkEmb x) = K.chkEmb (G.chkEmb x)) ∧
+        ∀ z : K.Ext, (∃ x : G.Ext, InChang x ∧ z = K.chkEmb x) ↔
+          ∃ y : H.Ext, InChang y ∧ z = i y := by
+  obtain ⟨ℚ, hℚ⟩ := (collapseLike_tower hδ.1 hδ.2 G).exists_forcing
+  refine ⟨ℚ, fun K => ?_⟩
+  obtain ⟨H, i, h1, h2⟩ := hℚ K
+  refine ⟨H, i, h1, fun z => ⟨?_, ?_⟩⟩
+  · rintro ⟨x, hx, rfl⟩
+    obtain ⟨y, hy, h3⟩ := h2.symm.exists_inChang hx; exact ⟨y, hy, h3.symm⟩
+  · rintro ⟨y, hy, rfl⟩
+    obtain ⟨x, hx, h3⟩ := h2.exists_inChang hy; exact ⟨x, hx, h3.symm⟩
+
 /-- **Theorem 6.2** (`thm:6.2`). Suppose that `δ` is a Woodin limit of Woodin cardinals. Then in a
 forcing extension `V[H]` there is an elementary embedding `e` from the Chang model of `V` to the
 Chang model of a forcing extension `V[K]` of `V` by `Col(ω, <δ)`. The extension `V[K]` is a
 submodel of `V[H]` over `V`, given by `i`, and the restriction of `e` to each set of `V` belongs to
-`V[H]`. -/
+`V[H]`. The embedding is the generic embedding `j : V → M` of the tower `ℚ_{<δ}`, restricted to the
+Chang model, where the Chang models of `M`, `V[G]` and `V[K]` are the same by the two claims. -/
 theorem theorem6_2 {δ : V} (hδ : IsWoodinLim δ) :
     ∃ ℙ : ForcingNotion V, ∀ H : Generic ℙ, ∃ (K : Generic (levyCol δ)) (i : EndEmb K.Ext H.Ext)
       (e : Chang V ↪ₑ[L] Chang K.Ext), (∀ x, i (K.chkEmb x) = H.chkEmb x) ∧
       ∀ x : V, ∃ f : H.Ext, ∀ z, z ∈ f ↔
         ∃ y : Chang V, y.val ∈ x ∧ z = opair (H.chkEmb y.val) (i (e y).val) := by
-  sorry
+  have hs : Suits (some omega) δ :=
+    suits_some_of_isInacc hδ.1.1 isCard_omega (Subset.refl _) hδ.1.1.2.1
+  have hO : ∀ {ℙ : ForcingNotion V} (H : Generic ℙ) (a : H.Ext), IsOrd a → ∃ b, a = H.chkEmb b :=
+    fun H a ha => let ⟨b, hb⟩ := H.exists_eq_chk_of_isOrd ha; ⟨b, hb.symm⟩
+  -- a common extension of some `V[G]` and `V[K]` in which they have the same Chang model
+  obtain ⟨G₀⟩ := (towF (some omega) δ hs).nonempty_generic
+  obtain ⟨ℚ, hℚ⟩ := theorem6_2_ext hδ G₀
+  obtain ⟨𝕊, h𝕊⟩ := G₀.exists_iteration ℚ
+  obtain ⟨K₀⟩ := ℚ.nonempty_generic
+  obtain ⟨H₀, i₀, h1, h2⟩ := hℚ K₀
+  obtain ⟨N, E, hE⟩ := h𝕊 K₀
+  have h3 : SameSeq K₀.chkEmb i₀ := .of_inChang (fun a ha => K₀.exists_eq_chk_of_isOrd ha)
+    (fun a ha => by
+      obtain ⟨b, rfl⟩ := K₀.exists_eq_chk_of_isOrd ha
+      obtain ⟨c, rfl⟩ := G₀.exists_eq_chk_of_isOrd (K₀.chkEmb.isOrd_iff.1 ha)
+      exact ⟨_, h1 c⟩) h2
+  -- the forcing notion that adds such filters
+  obtain ⟨ℙ, hℙ⟩ := exists_forcing_sameSeq hδ.1.1
+    (fun G : Generic (towF (some omega) δ hs) => (collapseLike_tower hδ.1 hδ.2 G).caught)
+    (fun K => K.caught_levyCol hδ.1.1) N G₀ H₀ (E.comp K₀.chkEmb) (E.comp i₀) hE
+    (fun x => (congrArg E (h1 x)).trans (hE x)) (h3.map E (fun _ => rfl) (fun _ => rfl)
+      fun a ha => let ⟨b, hb⟩ := hO N a ha; ⟨_, hb.trans (hE b).symm⟩)
+  refine ⟨ℙ, fun H => ?_⟩
+  obtain ⟨G, K, E₁, E₂, h4, h5, h6⟩ := hℙ H
+  obtain ⟨π, hπ, h7⟩ := theorem6_2_ult hδ.1 G
+  have h8 : SameSeq hπ.emb (EndEmb.id G.Ext) := .of_inChang (fun a ha => hπ.exists_ord ha)
+    (fun a _ => ⟨a, rfl⟩) fun z => ⟨fun h => ⟨z, (h7 z).2 h, rfl⟩, fun ⟨y, hy, h⟩ => by
+      rw [show z = y from h]; exact (h7 y).1 hy⟩
+  obtain ⟨f₁, hf₁⟩ := h8.exists_equiv
+  obtain ⟨f₂, hf₂⟩ := h6.exists_equiv
+  refine ⟨K, E₂, f₂.toElementaryEmbedding.comp (f₁.toElementaryEmbedding.comp (changJ G)), h5,
+    fun x => ?_⟩
+  have h9 : ∀ y : Chang V, E₂ (f₂ (f₁ (changJ G y))).val = E₁ (π ((uf G).j y.val)) := fun y =>
+    (hf₂ _).trans (congrArg E₁ (hf₁ (changJ G y)))
+  obtain ⟨f, hf⟩ := hπ.exists_graph (sep x fun y => InChang y)
+  refine ⟨E₁ f, fun z => ?_⟩
+  rw [E₁.mem_map]
+  constructor
+  · rintro ⟨w, hw, rfl⟩
+    obtain ⟨y, hy, rfl⟩ := (hf w).1 hw
+    obtain ⟨hy, hyC⟩ := (mem_sep).1 hy
+    refine ⟨⟨y, hyC⟩, hy, ?_⟩
+    rw [E₁.map_opair, h4]; exact congrArg _ (h9 ⟨y, hyC⟩).symm
+  · rintro ⟨y, hy, rfl⟩
+    refine ⟨_, (hf _).2 ⟨y.1, (mem_sep).2 ⟨hy, y.2⟩, rfl⟩, ?_⟩
+    rw [E₁.map_opair, h4]; exact congrArg _ (h9 y)
 
 /-- **Exercise 6.3** (`ex:6.3`, McAloon). If `ℙ` is an atomless partial order such that forcing with
 `ℙ` makes `ℙ` countable, then `ℙ` is forcing equivalent to `Col(ω, ℙ)`. The paper does not say that
 `ℙ` is atomless, and without this the statement is false (`exercise6_3_false_of_atoms`). -/
 theorem exercise6_3 {ℙ : ForcingNotion V} (ha : Atomless ℙ)
-    (hc : ∀ H : Generic ℙ, H.chkEmb ℙ.P ≼ᶜ omega) : ForcEquiv ℙ (colSeq ℙ.P) := by
-  sorry
+    (hc : ∀ H : Generic ℙ, H.chkEmb ℙ.P ≼ᶜ omega) : ForcEquiv ℙ (colSeq ℙ.P) :=
+  mcAloon ha hc
 
 /-- **Exercise 6.3** (`ex:6.3`) as printed is false: for a partial order `ℙ` that consists of two
 incompatible conditions, `Col(ω, ℙ)` adds a real, and `ℙ` adds nothing. -/
 theorem exercise6_3_false_of_atoms : ∃ ℙ : ForcingNotion V,
-    (∀ H : Generic ℙ, H.chkEmb ℙ.P ≼ᶜ omega) ∧ ¬ ForcEquiv ℙ (colSeq ℙ.P) := by
-  sorry
+    (∀ H : Generic ℙ, H.chkEmb ℙ.P ≼ᶜ omega) ∧ ¬ ForcEquiv ℙ (colSeq ℙ.P) :=
+  mcAloon_false_of_atoms
 
-/-- **Remark 6.4** (`rem:6.4-absorption`). For every infinite cardinal `κ` and every partial order
-`ℙ` of cardinality less than `κ`, the product `ℙ × Col(ω, <κ)` is forcing equivalent to
-`Col(ω, <κ)`. -/
-theorem remark6_4_absorption {κ : V} (hκ : IsCard κ) (hω : omega ≼ᶜ κ) {ℙ : ForcingNotion V}
-    (hP : SizeLt ℙ.P κ) : ForcEquiv (prodF ℙ (levyCol κ)) (levyCol κ) := by
-  sorry
+/-- **Remark 6.4** (`rem:6.4-absorption`). For every cardinal `κ` and every partial order `ℙ` of
+cardinality less than `κ`, the product `ℙ × Col(ω, <κ)` is forcing equivalent to `Col(ω, <κ)`. -/
+theorem remark6_4_absorption {κ : V} (hκ : IsCard κ) {ℙ : ForcingNotion V} (hP : SizeLt ℙ.P κ) :
+    ForcEquiv (prodF ℙ (levyCol κ)) (levyCol κ) :=
+  prod_levyCol_forcEquiv hκ hP
 
 /-- **Remark 6.4** (`rem:6.4`). If `δ` is a Woodin limit of Woodin cardinals, then no forcing of
-cardinality less than `δ` can change the theory of the Chang model. -/
+cardinality less than `δ` can change the theory of the Chang model. By Theorem 6.2, applied in `V`
+and in `V[H]`, the Chang models of `V` and `V[H]` have the theories of those of their extensions by
+`Col(ω, <δ)`, and an extension of `V[H]` by `Col(ω, <δ)` is one of `V` by the absorption of `ℙ`.
+
+Departure from the paper: Theorem 6.2 is applied in the form `relP_chang_iff_levyCol`, for cardinals
+with the strong embeddings of Woodin cardinals. These embeddings lift to `V[H]`. -/
 theorem remark6_4 {δ : V} (hδ : IsWoodinLim δ) {ℙ : ForcingNotion V} (hP : SizeLt ℙ.P δ)
     (H : Generic ℙ) : Chang V ≅[L] Chang H.Ext := by
-  sorry
+  have hl : IsLim δ := hδ.1.1.1.1
+  obtain ⟨ℚ, hPQ, hQ, hR⟩ := exists_small_copy hl hP
+  obtain ⟨H', E, -, hE⟩ := hPQ.exists_ext H
+  refine chang_elementarilyEquivalent fun Φ hΦ => ?_
+  refine (relP_chang_iff_of_mem_Vs hΦ hδ.1.hasStrongEmb (fun ρ hρ => ?_) hQ hR
+    (remark6_4_absorption hδ.1.1.1.isCard ?_) H').trans ?_
+  · obtain ⟨β, h1, h2, h3⟩ := hδ.2 ρ hρ; exact ⟨β, h2, h1, h3.hasStrongEmb⟩
+  · exact hδ.1.1.sizeLt_of_mem hQ
+  · have h1 := relP_chang_iff_of_surjective hΦ E hE ![]
+    rwa [show (fun i => E (![] i)) = ![] from Subsingleton.elim _ _, Iff.comm] at h1
 
 /-- **Exercise 6.5** (`ex:6.5`). Suppose that `⟨δ_α : α ≤ ω⟩` is an increasing sequence of Woodin
 cardinals, and let `λ` be the supremum of the `δ_i`, `i < ω`. Then the `L(ℝ)` of `V` is elementarily

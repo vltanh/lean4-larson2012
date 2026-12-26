@@ -197,8 +197,8 @@ theorem gen_exists_subset (G : Generic (towF o α h)) {S : V} (hS : S ∈ Vs α)
 theorem gen_mem_Vs_of_subset {X a : V} (ha : a ∈ G) (hX : X ⊆ sUnion a) : X ∈ Vs α :=
   isTrans_mem_Vs h.lim hX (gen_sUnion_mem_Vs ha)
 
-/-- The element `im G X` is represented by `Y ↦ X ∩ Y` on every condition `a ∈ G` with
-`X ⊆ ⋃ a`. -/
+/-- Lemma 1.11(1) (`lem:1.11.1`): the element `im G X`, which is `j[X]`, is represented by
+`Y ↦ X ∩ Y` on every condition `a ∈ G` with `X ⊆ ⋃ a`. -/
 theorem im_eq {X a : V} (ha : a ∈ G) (hX : X ⊆ sUnion a) :
     im G X = cl G (lam a fun Y => X ∩ Y) := by
   have h1 : ∃ a, a ∈ (uf G).J ∧ X ⊆ sUnion a := ⟨a, ha, hX⟩

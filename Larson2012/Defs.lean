@@ -194,8 +194,8 @@ def CapturesBy (κ M D X Y : V) : Prop :=
     DP fun c => CapturesBy (f c) (g c) (h c) (k c) (l c) := by unfold CapturesBy; prove_def
 
 /-- **Definition 3.1.** `sp(D)` is the set of the `X ≺ V_{κ+1}` of size less than `κ` with `D ∈ X`
-for which some `Y ≺ V_{κ+1}` contains `X`, end-extends it below `V_κ`, and captures an element of
-`D`. -/
+for which there is `Y ≺ V_{κ+1}` with `X ⊆ Y` that end-extends `X` below `V_κ` and captures an
+element of `D`. -/
 noncomputable def sp (κ D : V) : V :=
   sep (Pk κ (Vs (succ κ))) fun X =>
     IsElemSub X (Vs (succ κ)) ∧ D ∈ X ∧ ∃ Y, CapturesBy κ (Vs (succ κ)) D X Y
@@ -210,8 +210,8 @@ theorem mem_sp {κ D X : V} : X ∈ sp κ D ↔ (X ⊆ Vs (succ κ) ∧ SizeLt X
 /-- **Definition 3.1.** `D` is **semi-proper**: `sp(D)` contains a club of `[V_{κ+1}]^{<κ}`.
 
 The paper prints "`sp(D)` is club in `[V_κ]^{<κ}`". The elements of `sp(D)` are subsets of
-`V_{κ+1}`, and Definition 4.7 of P. B. Larson, *Notes on getting presaturation from collapsing a
-Woodin cardinal*, says "contains a club". -/
+`V_{κ+1}`, and the analogous Definition 4.7 of P. B. Larson, *Notes on getting presaturation from
+collapsing a Woodin cardinal*, for sets of subsets of `ω₁`, says "contains a club". -/
 def IsSemiProper (κ D : V) : Prop :=
   ∃ c, IsClubIn (Pk κ (Vs (succ κ))) (Vs (succ κ)) c ∧ c ⊆ sp κ D
 

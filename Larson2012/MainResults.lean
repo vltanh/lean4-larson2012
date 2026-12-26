@@ -13,6 +13,10 @@ property `IsGenExt G W i`, and an arbitrary collapse `π` of the generic ultrapo
 property `IsUltMap G i π`. The sections of the library prove them for the extension `G.Ext` that is
 built from names and for the ultrapower `(uf G).Ult`.
 
+* `main_exists_gen`, `main_exists_genExt`: the existence of generic filters and generic extensions.
+* `main_sat_code`: satisfaction inside `V` is truth in Mathlib's first-order logic.
+* `main_inL_least`: the class `L(X)` is the least transitive class model of ZF that contains the
+  ordinals and `X`.
 * `main_theorem2_4`, `main_theorem3_10`, `main_corollary3_11`, `main_theorem4_5`, `main_lemma5_1`,
   `main_theorem6_2`, `main_remark6_4`, `main_theorem8_15`: the results with these numbers.
 * `main_sec7_ad`: Woodin's theorem that infinitely many Woodin cardinals below a measurable cardinal
@@ -31,9 +35,9 @@ namespace Larson2012
 
 universe u
 
-/-- The model `V[r]`, for an element `r` of an extension `W` of `V` with the embedding `i : V → W`:
-the union of the classes `L(V_α, r)` for the ordinals `α` of `V`. If `r` is a subset of `V`, then it
-is the least transitive class of `W` that contains `V` and `r` and satisfies ZFC. -/
+/-- The model `V[r]`, for an element `r` of a generic extension `W` of `V` with the embedding
+`i : V → W`: the union of the classes `L(V_α, r)` for the ordinals `α` of `V`. If `r` is a subset of
+`V`, then it is the least transitive class of `W` that contains `V` and `r` and satisfies ZFC. -/
 def adjoin {V : Type u} [L.Structure V] [IsZF V] {W : Type u} [L.Structure W] [IsZF W] (i : V → W)
     (r : W) : L.Substructure W :=
   classSub fun z => ∃ α, IsOrd α ∧ InL (opair (i (Vs α)) r) z
@@ -70,6 +74,51 @@ def changEquiv {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U] 
     Chang W ≃[L] Chang U :=
   classSubEquiv e fun x => up_equiv (P := fun _ c => ∃ β, IsOrd β ∧ InL (funcs omega β) (c 0))
     (by prove_up) e ![x]
+
+/-- Over a countable model every condition `p` of a partial order belongs to a generic filter. -/
+theorem main_exists_gen [Countable V] {P R p : V} (hP : IsPoset P R) (hp : p ∈ P) :
+    ∃ G : Set V, IsGen P R G ∧ p ∈ G :=
+  let ⟨G, hG⟩ := exists_generic ⟨P, R, hP⟩ hp
+  ⟨G.carrier, G.isGen, hG⟩
+
+/-- Every generic filter `G` on a partial order has a generic extension `V[G]`. -/
+theorem main_exists_genExt {P R : V} {G : Set V} (hP : IsPoset P R) (hG : IsGen P R G) :
+    ∃ (W : Type u) (_ : L.Structure W) (_ : IsZFC W) (i : V → W), IsGenExt G W i := by
+  let ℙ : ForcingNotion V := ⟨P, R, hP⟩
+  have hG' : IsGen ℙ.P ℙ.R G := hG
+  exact ⟨hG'.generic.Ext, inferInstance, inferInstance, hG'.generic.chkEmb, hG'.generic.isGenExt⟩
+
+/-- The sequence of the values of `a`, as a set of `V`. -/
+theorem foldl_snoc_eq_sq {U : Type u} [L.Structure U] [IsZF U] {n : ℕ} (a : Fin n → U) :
+    Fin.foldl n (fun s i => snoc s (a i)) ∅ = sq a := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [Fin.foldl_succ_last, ih]; rfl
+
+/-- Satisfaction in a set `M` of `V` is truth in Mathlib's first-order logic. Every formula `φ` with
+`n` free variables has a code `c ∈ V_ω` such that for every `M` and all `a₀, ..., aₙ₋₁ ∈ M` the
+sequence `⟨a₀, ..., aₙ₋₁⟩` belongs to `Sat M c` if and only if `φ(a₀, ..., aₙ₋₁)` is true in the
+structure `(M, ∈)`. For a sentence `φ`, this says that `∅ ∈ Sat M c` if and only if `M ⊨ φ`. -/
+theorem main_sat_code {U : Type u} [L.Structure U] [IsZF U] {n : ℕ}
+    (φ : L.BoundedFormula Empty n) :
+    ∃ c : U, c ∈ Vs (omega : U) ∧ ∀ (M : U) (a : Fin n → classSub fun x => x ∈ M),
+      Fin.foldl n (fun s i => snoc s (a i : U)) ∅ ∈ Sat M c ↔ φ.Realize Empty.elim a := by
+  refine ⟨code φ, code_mem_Vs φ, fun M a => ?_⟩
+  rw [foldl_snoc_eq_sq, sq_mem_Sat φ fun i => (a i).2]
+  exact rIn_iff φ a
+
+/-- The class `L(X)` is the least transitive class that satisfies ZF and contains the ordinals and
+`X`. -/
+theorem main_inL_least {U : Type u} [L.Structure U] [IsZF U] (X : U) :
+    (IsZF (classSub (InL X)) ∧ (∀ x y, InL X x → y ∈ x → InL X y) ∧ (∀ α, IsOrd α → InL X α) ∧
+      InL X X) ∧
+    ∀ N : U → Prop, IsZF (classSub N) → (∀ x y, N x → y ∈ x → N y) → (∀ α, IsOrd α → N α) →
+      N X → ∀ x, InL X x → N x := by
+  refine ⟨⟨inferInstance, fun x y h hy => h.mem hy, fun α hα => InL.ord X hα, inL_self X⟩,
+    fun N _ hN hO hX x hx => ?_⟩
+  obtain ⟨y, rfl⟩ := (classEmb hN).exists_of_inL (X := ⟨X, hX⟩)
+    (fun α hα => ⟨⟨α, hO α hα⟩, rfl⟩) hx
+  exact y.2
 
 /-- **Theorem 2.4.** Measurable cardinals are completely Jónsson, and are limits of completely
 Jónsson cardinals. -/
@@ -149,22 +198,26 @@ theorem main_corollary3_11 {δ : V} {J : Set V} {W : Type u} [L.Structure W] [Is
     (towF none δ (suits_none_of_isLim hδ.1.1.1 hδ.1.2.1)).R J := hJ
   exact corollary3_11_ultM hδ hJ'.generic hW
 
-/-- **Theorem 4.5.** Suppose that `δ` is a Woodin cardinal, `α < δ`, `ℙ = (P, S)` and `ℚ = (Q, R)`
-are partial orders in `V_δ`, and `ℙ` forces that `V_α ⊨ T`, for some theory `T`. Then there is a
-`ℚ`-name `τ` for a partial order such that in the `ℚ ∗ τ`-extension there is an ordinal `β` with
-`V_β ⊨ T`. The name `τ` is given by names `A` and `B` for the set of conditions and for the order,
-and the `ℚ ∗ τ`-extensions are the extensions `V[G][H]`, where `G` is generic for `ℚ` and `H` is
-generic over `V[G]` for the value of `τ`. -/
-theorem main_theorem4_5 [Countable V] {δ α T P S Q R : V} (hδ : IsWoodin δ) (hα : α ∈ δ)
-    (hP : IsPoset P S) (hPδ : P ∈ Vs δ) (hQ : IsPoset Q R) (hQδ : Q ∈ Vs δ) (hT : T ⊆ Vs omega)
+/-- **Theorem 4.5.** Suppose that `δ` is a Woodin cardinal, `0 < α < δ`, `ℙ = (P, S)` and
+`ℚ = (Q, R)` are partial orders in `V_δ`, and `ℙ` forces that `V_α ⊨ T`, for some theory `T`. Then
+there is a `ℚ`-name `τ` for a partial order such that in the `ℚ ∗ τ`-extension there is an ordinal
+`β > 0` with `V_β ⊨ T`. The ordinals `α` and `β` are positive because a structure is nonempty, and
+`V_0 = ∅`.
+
+The name `τ` is given by names `A` and `B` for the set of conditions and for the order, and the
+`ℚ ∗ τ`-extensions are the extensions `V[G][H]`, where `G` is generic for `ℚ` and `H` is generic
+over `V[G]` for the value of `τ`. -/
+theorem main_theorem4_5 [Countable V] {δ α T P S Q R : V} (hδ : IsWoodin δ) (hα₀ : ∅ ∈ α)
+    (hα : α ∈ δ) (hP : IsPoset P S) (hPδ : P ∈ Vs δ) (hQ : IsPoset Q R) (hQδ : Q ∈ Vs δ)
+    (hT : T ⊆ Vs omega)
     (hf : ∀ G, IsGen P S G → ∀ (W : Type u) [L.Structure W] [IsZFC W] (i : V → W),
       IsGenExt G W i → ∀ c, c ∈ i T → ∅ ∈ Sat (Vs (i α)) c) :
     ∃ A B : V, ∀ G, IsGen Q R G → ∀ (W : Type u) [L.Structure W] [IsZFC W] (i : V → W),
       IsGenExt G W i → ∀ g : W, (∀ w, w ∈ g ↔ ∃ p, p ∈ G ∧ w = i p) →
         IsPoset (ev g (i A)) (ev g (i B)) ∧ ∀ H, IsGen (ev g (i A)) (ev g (i B)) H →
           ∀ (U : Type u) [L.Structure U] [IsZFC U] (k : W → U), IsGenExt H U k →
-            ∃ β : U, IsOrd β ∧ ∀ c, c ∈ k (i T) → ∅ ∈ Sat (Vs β) c := by
-  obtain ⟨A, B, h, hK⟩ := theorem4_5 hδ hα (ℙ := ⟨P, S, hP⟩) (ℚ := ⟨Q, R, hQ⟩) hPδ hQδ hT
+            ∃ β : U, IsOrd β ∧ ∅ ∈ β ∧ ∀ c, c ∈ k (i T) → ∅ ∈ Sat (Vs β) c := by
+  obtain ⟨A, B, h, hK⟩ := theorem4_5 hδ hα₀ hα (ℙ := ⟨P, S, hP⟩) (ℚ := ⟨Q, R, hQ⟩) hPδ hQδ hT
     fun H => hf _ H.isGen _ _ H.isGenExt
   refine ⟨A, B, fun G hG W _ _ i hW g hg => ?_⟩
   let ℚ : ForcingNotion V := ⟨Q, R, hQ⟩
@@ -187,7 +240,7 @@ theorem main_theorem4_5 [Countable V] {δ α T P S Q R : V} (hδ : IsWoodin δ) 
   obtain ⟨K, -, E, hE, hE'⟩ := exists_iterF_generic h G₁ hH₁.generic
   have h1 := hK K
   have hU : UP.{u} fun _ (c : Fin 1 → _) =>
-    ∃ β, IsOrd β ∧ ∀ x, x ∈ c 0 → ∅ ∈ Sat (Vs β) x := by prove_up
+    ∃ β, IsOrd β ∧ ∅ ∈ β ∧ ∀ x, x ∈ c 0 → ∅ ∈ Sat (Vs β) x := by prove_up
   rw [← hE] at h1
   have h2 := (up_iff_of_surjective hU E hE' ![_]).1 h1
   have h3 := (up_equiv hU e₁ ![_]).2 h2
@@ -272,7 +325,10 @@ theorem rC_chang_iff {W : Type u} [L.Structure W] [IsZF W] (σ : L.Sentence) :
   exact congrArg₂ _ (funext fun x => x.elim) (Subsingleton.elim _ _)
 
 /-- **Remark 6.4.** If `δ` is a Woodin limit of Woodin cardinals, then no forcing of cardinality
-less than `δ` can change the theory of the Chang model. -/
+less than `δ` can change the theory of the Chang model.
+
+The paper adds, without proof, that a weaker hypothesis suffices: `δ` is a limit of Woodin cardinals
+with a measurable cardinal above it. That claim is not stated here. -/
 theorem main_remark6_4 {δ P R : V} (hδ : IsWoodin δ)
     (hl : ∀ α, α ∈ δ → ∃ β, α ∈ β ∧ β ∈ δ ∧ IsWoodin β) (hP : IsPoset P R) (hPδ : SizeLt P δ)
     {G : Set V} (hG : IsGen P R G) {W : Type u} [L.Structure W] [IsZFC W] {i : V → W}
