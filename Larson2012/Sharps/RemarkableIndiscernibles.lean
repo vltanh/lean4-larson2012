@@ -88,6 +88,33 @@ theorem interp_congr (hN : N ∈ (omega : V)) (hA : ∀ a, a ∈ A → a ∉ (om
 
 /-! ### Remarkable indiscernibles -/
 
+/-- Any two increasing sequences from `I` of the same finite length satisfy the same formulas in
+`L_γ(A)`, with constants for the elements of `A`. -/
+def IsInd (A γ I : V) : Prop := ∀ N e e' c p, N ∈ (omega : V) → IsIncr e N I → IsIncr e' N I →
+  c ∈ Vs (omega : V) → p ∈ FinSeq (A ∪ N) →
+    (interp e p ∈ Sat (Lv A γ) c ↔ interp e' p ∈ Sat (Lv A γ) c)
+
+@[defn] protected theorem DP.isInd {f g h : (Fin n → V) → V} (hf : DT f) (hg : DT g) (hh : DT h) :
+    DP fun c => IsInd (f c) (g c) (h c) := by unfold Larson2012.IsInd; prove_def
+
+/-- An order preserving relation between indiscernibles is elementary. -/
+theorem IsInd.cor {σ : V} (h : IsInd A γ I) (hγ : IsOrd γ) (hI : I ⊆ γ)
+    (hA : ∀ a, a ∈ A → a ∉ (omega : V)) (hσ : σ ⊆ prod I I) (hm : PresMem σ) :
+    Cor (Lv A γ) (Lv A γ) (idR A ∪ σ) := by
+  have hIO : ∀ a, a ∈ I → IsOrd a := fun a ha => hγ.mem (hI a ha)
+  have hAL : A ⊆ Lv A γ := isTrans_Lv A γ _ (self_mem_Lv A γ)
+  have hIL : I ⊆ Lv A γ := fun a ha => ord_subset_Lv A hγ _ (hI _ ha)
+  refine ⟨fun w hw => ?_, fun c hc q hq => ?_⟩
+  · rcases mem_union.1 hw with hw | hw
+    · obtain ⟨a, b, ha, hb, rfl⟩ := mem_prod.1 (idR_subset _ hw)
+      exact opair_mem_prod.2 ⟨hAL _ ha, hAL _ hb⟩
+    · obtain ⟨a, b, ha, hb, rfl⟩ := mem_prod.1 (hσ _ hw)
+      exact opair_mem_prod.2 ⟨hIL _ ha, hIL _ hb⟩
+  · obtain ⟨N, e, e', p, hN, he, he', hp, h1, h2⟩ := exists_interp_pair hA hIO hIO
+      hσ hm hq
+    rw [← h1, ← h2]
+    exact h N e e' c p hN he he' hc hp
+
 /-- The set `I` is an unbounded subset of `γ` that consists of remarkable indiscernibles for
 `L_γ(A)` over the elements of `A`:
 
@@ -99,8 +126,7 @@ theorem interp_congr (hN : N ∈ (omega : V)) (hA : ∀ a, a ∈ A → a ∉ (om
 structure IsRem (A γ I : V) : Prop where
   subset : I ⊆ γ
   unbounded : ∀ ξ, ξ ∈ γ → ∃ ι, ι ∈ I ∧ ξ ∈ ι
-  indisc : ∀ N e e' c p, N ∈ (omega : V) → IsIncr e N I → IsIncr e' N I → c ∈ Vs (omega : V) →
-    p ∈ FinSeq (A ∪ N) → (interp e p ∈ Sat (Lv A γ) c ↔ interp e' p ∈ Sat (Lv A γ) c)
+  indisc : IsInd A γ I
   remarkable : ∀ N m e e' c p x x', N ∈ (omega : V) → m ∈ N → IsIncr e N I → IsIncr e' N I →
     (∀ i, i ∈ m → app e i = app e' i) → c ∈ Vs (omega : V) → p ∈ FinSeq (A ∪ N) →
       DefBy (Lv A γ) c (interp e p) x → DefBy (Lv A γ) c (interp e' p) x' → x ∈ app e m → x = x'
@@ -158,19 +184,7 @@ theorem isOrd_mem : ∀ a, a ∈ I → IsOrd a := fun a ha => hγ.mem (h.subset 
 include h hγ hA in
 /-- An order preserving relation between indiscernibles is elementary. -/
 theorem cor {σ : V} (hσ : σ ⊆ prod I I) (hm : PresMem σ) :
-    Cor (Lv A γ) (Lv A γ) (idR A ∪ σ) := by
-  have hAL : A ⊆ Lv A γ := isTrans_Lv A γ _ (self_mem_Lv A γ)
-  have hIL : I ⊆ Lv A γ := fun a ha => ord_subset_Lv A hγ _ (h.subset _ ha)
-  refine ⟨fun w hw => ?_, fun c hc q hq => ?_⟩
-  · rcases mem_union.1 hw with hw | hw
-    · obtain ⟨a, b, ha, hb, rfl⟩ := mem_prod.1 (idR_subset _ hw)
-      exact opair_mem_prod.2 ⟨hAL _ ha, hAL _ hb⟩
-    · obtain ⟨a, b, ha, hb, rfl⟩ := mem_prod.1 (hσ _ hw)
-      exact opair_mem_prod.2 ⟨hIL _ ha, hIL _ hb⟩
-  · obtain ⟨N, e, e', p, hN, he, he', hp, h1, h2⟩ := exists_interp_pair hA (h.isOrd_mem hγ)
-      (h.isOrd_mem hγ) hσ hm hq
-    rw [← h1, ← h2]
-    exact h.indisc N e e' c p hN he he' hc hp
+    Cor (Lv A γ) (Lv A γ) (idR A ∪ σ) := IsInd.cor h.indisc hγ h.subset hA hσ hm
 
 include h hγ hA in
 /-- An element that is definable from indiscernibles below `ι'` is an element of `ι` if and only if
