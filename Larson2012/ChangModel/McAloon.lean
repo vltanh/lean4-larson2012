@@ -10,8 +10,19 @@ public import SetModel.Forcing.Prikry
 # McAloon's theorem (Section 6, 6.3 and 6.4)
 
 Let `ℙ` be an atomless partial order that makes itself countable. The proof follows the hint of
-Exercise 6.3: a tree of maximal antichains of `ℙ`, each of size `|ℙ|`, decides the values of a name
-for an enumeration of the generic filter. The tree is a dense copy of `Col(ω, ℙ)`.
+Exercise 6.3: a tree of maximal antichains, each of size `|ℙ|`, decides the values of a name for an
+enumeration of the generic filter. The tree is a dense copy of `Col(ω, ℙ)` in the regular open
+algebra of `ℙ`.
+
+Departure from the paper: the tree consists of regular open sets, not of conditions, because the
+last step of the hint, `π(a) ≤ p`, needs a separative partial order. For example, let `ℙ` be the set
+of the pairs `(s, i)` of a finite sequence `s` of zeros and ones and `i < 2`, with `(s, i) ≤ (t, j)`
+if `t ⊆ s` and `j ≤ i`. The conditions `(s, 0)` and `(s, 1)` belong to the same generic filters, so
+that all antichains of the hint can consist of conditions `(s, 0)`, and none of these is below
+`(∅, 1)`. The hint also does not say why there are antichains of size `|ℙ|` below each condition:
+for an uncountable regular size they exist because `ℙ` makes it countable (`exists_incFam_reg`), and
+for a singular size they are unions of antichains of smaller sizes along the cofinality
+(`exists_incFam_card`).
 
 * `mcAloon`: Exercise 6.3. `mcAloon_false_of_atoms`: it fails for a partial order with atoms.
 * `forcEquiv_of_countable`: two countable atomless partial orders are forcing equivalent.
@@ -552,7 +563,11 @@ theorem exists_isDenseEmb_colSeq [Countable V] (ha : Atomless ℙ)
   exact ⟨t', h9⟩
 
 /-- **Exercise 6.3** (`ex:6.3`, McAloon). If `ℙ` is an atomless partial order such that forcing with
-`ℙ` makes `ℙ` countable, then `ℙ` is forcing equivalent to `Col(ω, ℙ)`. -/
+`ℙ` makes `ℙ` countable, then `ℙ` is forcing equivalent to `Col(ω, ℙ)`.
+
+Departure from the paper: the tree consists of regular open sets, not of conditions, because the
+last step of the hint, `π(a) ≤ p`, needs a separative partial order. The module docstring has an
+example, and says where the antichains of size `|ℙ|` come from. -/
 theorem mcAloon [Countable V] (ha : Atomless ℙ)
     (hc : ∀ H : Generic ℙ, H.chkEmb ℙ.P ≼ᶜ omega) : ForcEquiv ℙ (colSeq ℙ.P) :=
   let ⟨e, he⟩ := exists_isDenseEmb_colSeq ha hc (.refl _) (.refl _)
