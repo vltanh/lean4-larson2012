@@ -131,7 +131,7 @@ theorem isInc_lam_id {k κ : V} (hk : IsOrd k) (h : k ⊆ κ) : IsInc (lam k fun
   ⟨(isFn_lam k).isFunc fun i hi => by rw [app_lam hi]; exact h i hi, fun j hj i hi => by
     rw [app_lam hj, app_lam (hk.trans hi hj)]; exact hi⟩
 
-/-- The restriction of an increasing sequence of length `k + 1` takes values below its last value. -/
+/-- The restriction of an increasing sequence of length `k + 1` has values below its last value. -/
 theorem IsInc.isFunc_restrict {u k κ : V} (h : IsInc u (succ k) κ) :
     IsFunc (cmp u (lam k fun i => i)) k (app u k) :=
   (isFn_cmp (isFunc_lam_id k)).isFunc fun i hi => by
