@@ -41,7 +41,8 @@ section ZFC
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {A B β κ I N t c p D : V}
 
-theorem _root_.SetModel.IsInacc.mem_Vs_of_subset_Rl (hκ : IsInacc κ) (hA : A ⊆ Rl V) : A ∈ Vs κ := by
+theorem _root_.SetModel.IsInacc.mem_Vs_of_subset_Rl (hκ : IsInacc κ) (hA : A ⊆ Rl V) :
+    A ∈ Vs κ := by
   have h1 := ord_mem_Vs hκ.1.1 hκ.2.1
   exact isTrans_mem_Vs hκ.1.1 (fun x hx => mem_power.2 (mem_Rl.1 (hA x hx)).1)
     (power_mem_Vs hκ.1.1 (prod_mem_Vs hκ.1.1 h1 h1))

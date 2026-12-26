@@ -102,8 +102,8 @@ theorem exists_range_level [IsZF N] (hd : IsWoodinSeq d) (hN : IsLimModel G h' G
   have hi' : ∀ i, i ∈ (omega : V) → tow (some omega) (app d i) ⊆ Vs (supSeq d) := fun i hi b hb =>
     Vs_mono (isOrd_woodinSeq hd hi) hdO (woodinSeq_subset_supSeq hd hi) _ (mem_tow_some.1 hb).1
   let S : V := bigU omega fun i => fnS (tow (some omega) (app d i)) (Vs (succ Θ))
-  have hS : ∀ f, f ∈ S ↔ ∃ i, i ∈ (omega : V) ∧ f ∈ fnS (tow (some omega) (app d i)) (Vs (succ Θ)) :=
-    fun f => mem_bigU (by prove_def)
+  have hS : ∀ f, f ∈ S ↔ ∃ i, i ∈ (omega : V) ∧
+      f ∈ fnS (tow (some omega) (app d i)) (Vs (succ Θ)) := fun f => mem_bigU (by prove_def)
   have hSV : S ∈ Vs α := by
     refine isTrans_mem_Vs hα.1.1 (fun f hf => ?_) (power_mem_Vs hα.1.1 (prod_mem_Vs hα.1.1
       (Vs_mem_Vs hα.1.1 hdα) (Vs_mem_Vs hα.1.1 (hα.1.1.2.2 _ hΘ))))

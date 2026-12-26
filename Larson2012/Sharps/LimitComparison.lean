@@ -69,7 +69,8 @@ variable {V N U : Type u} [L.Structure V] [L.Structure N] [L.Structure U] [IsZFC
   [IsZF U]
 
 /-- A real of a level `V_{j(Θ)}` of `N` is the same real as in `N`. -/
-theorem SameReal.level {a : V} {i : V → U} {i' : setSub a → U} (hi : ∀ x, i' x = i x) {j : V ↪ₑ[L] N} (ha : IsTrans a) (hω : omega ∈ a)
+theorem SameReal.level {a : V} {i : V → U} {i' : setSub a → U} (hi : ∀ x, i' x = i x)
+    {j : V ↪ₑ[L] N} (ha : IsTrans a) (hω : omega ∈ a)
     [IsZFC (setSub a)] [IsZF (setSub (j a))] {j' : setSub a ↪ₑ[L] setSub (j a)}
     (hj' : ∀ x, (j' x : N) = j x) {r : U} {r' : setSub (j a)} :
     SameReal i' j' r r' ↔ SameReal i j r (r' : N) := by
@@ -91,8 +92,8 @@ theorem SameReal.level {a : V} {i : V → U} {i' : setSub a → U} (hi : ∀ x, 
     exact h3.trans (h2 _ _)
   · exact (h k m ((h1 _).1 hk) ((h1 _).1 hm)).trans (h2 k m).symm
 
-/-- **Comparison of the sharps.** Let `i : V → U` and `e : W → U` be inclusions of transitive classes,
-with `V ⊆ W`, and let `j : V → N` be elementary, where a level `V_{j(Θ)}` of `N` is a model of ZFC
+/-- **Comparison of the sharps.** Let `i : V → U` and `e : W → U` be inclusions of transitive
+classes, with `V ⊆ W`, and let `j : V → N` be elementary, where a level `V_{j(Θ)}` of `N` is a model of ZFC
 and isomorphic to a transitive part of `U`, by `σ`. Let `R` be a set of `W` with the same reals as
 `N`. Suppose that `W` and this level have finite increasing sequences of inaccessible cardinals of
 each length in common. Then `R` is the set of the reals of `L(R)` in `W`, because the reals of

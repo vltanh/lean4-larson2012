@@ -193,7 +193,8 @@ sec7:chang	text	0
 sec7:woodin-limit	text	1	sec7:chang,rem:6.4
 sec7:condition	text	0	
 sec7:limit	text	0	
-# "Assuming enough wellfoundedness for N (which holds if α is Woodin ...)."
+# "Assuming enough wellfoundedness for N (which holds if α is Woodin or even completely Jónsson or
+# less)."
 sec7:limit-wf	text	0	
 # "Adapting the argument above for the Chang Model."
 sec7:symmetric	text	1	thm:6.2

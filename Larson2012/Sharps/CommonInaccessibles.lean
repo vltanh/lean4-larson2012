@@ -65,8 +65,8 @@ the restriction of the sequence `j(d)` to `n + 1` is an increasing sequence of i
 cardinals of the ultrapower. It belongs to `V`, and its values are inaccessible cardinals of `V`
 between `λ` and `γ`. -/
 theorem exists_isInaccSeq_wf (hd : IsWoodinSeq d) (hα : IsInacc α) (hαβ : α ⊆ β)
-    (hdα : supSeq d ∈ α) (hN : IsLimModel G h' G' N jN k) (hγ : γ ∈ α) (hj : (uf G).j (supSeq d) = wf G γ)
-    (hn : n ∈ (omega : V)) : ∃ t κ, t ∈ FinSeq γ ∧ κ ∈ γ ∧ IsInaccSeq t n κ ∧
+    (hdα : supSeq d ∈ α) (hN : IsLimModel G h' G' N jN k) (hγ : γ ∈ α)
+    (hj : (uf G).j (supSeq d) = wf G γ) (hn : n ∈ (omega : V)) : ∃ t κ, t ∈ FinSeq γ ∧ κ ∈ γ ∧ IsInaccSeq t n κ ∧
       IsInaccSeq (wf G t) (wf G n) (wf G κ) ∧ supSeq d ∈ κ ∧ ∀ i, i ∈ n → supSeq d ∈ app t i := by
   have hαO := hα.1.1.1
   have hVV := Vs_mono hαO h.lim.1 hαβ

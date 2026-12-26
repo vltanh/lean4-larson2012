@@ -57,8 +57,8 @@ theorem exists_Vs_of_FinSeq [IsZF V] {C s : V} (hC : IsLim C) (hs : s ∈ FinSeq
 
 variable [IsZFC V]
 
-/-- Below an inaccessible cardinal `κ` there are arbitrarily large limit ordinals `Θ` such that `V_Θ`
-is a model of ZFC. The argument finds elementary submodels `V_Θ` of `V_κ`. -/
+/-- Below an inaccessible cardinal `κ` there are arbitrarily large limit ordinals `Θ` such that
+`V_Θ` is a model of ZFC. The argument finds elementary submodels `V_Θ` of `V_κ`. -/
 theorem IsInacc.exists_isZFC_level {κ ξ : V} (hκ : IsInacc κ) (hξ : ξ ∈ κ) :
     ∃ Θ, Θ ∈ κ ∧ ξ ∈ Θ ∧ IsLim Θ ∧ IsZFC (setSub (Vs Θ)) := by
   have hl := hκ.isLim

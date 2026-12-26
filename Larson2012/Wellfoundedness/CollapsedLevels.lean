@@ -88,8 +88,8 @@ theorem exists_isColl_level (hγ : γ ∈ α) (hj : (uf G).j ζ = wf G γ) :
   have key : ∀ f ξ, f ∈ S → dom f ∈ G → ξ ∈ succ γ →
       (Eqr G.gen (app (i F) (i f)) (app (i W) (i ξ)) ↔ rk (cl G f) = wf G ξ) :=
     fun f ξ hf hfG hξ => by
-      rw [← i.map_app, ← i.map_app, eqr_gen_iff _ _ (by rwa [hdF f hf]) (by rwa [hdW ξ hξ]), hF f hf,
-        ← rk_cl hfG (hfn f hf), hW ξ hξ, ← wf_ord_eq_cl ha (h.lim.1.mem (h.lim.1.trans hξ hγα))
+      rw [← i.map_app, ← i.map_app, eqr_gen_iff _ _ (by rwa [hdF f hf]) (by rwa [hdW ξ hξ]),
+        hF f hf, ← rk_cl hfG (hfn f hf), hW ξ hξ, ← wf_ord_eq_cl ha (h.lim.1.mem (h.lim.1.trans hξ hγα))
           (Subset.trans ((h.lim.1.mem hγα).1 _ hξ) haγ)]
       · rw [hdF f hf, hF f hf]; exact isFn_lam _
       · rw [hdW ξ hξ, hW ξ hξ]; exact isFn_lam _
