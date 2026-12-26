@@ -172,15 +172,135 @@ noncomputable def pairR (hB : IsCBA B R) (hC : IsCBA C S) (σ : V) : V :=
     ∀ g : Generic (cbaF C S hC), pfst (pfst w) ∈ g →
       QuoLe hB hC σ g (psnd (pfst w)) (psnd (psnd w))
 
+variable {hB} {hC} in
+theorem mem_pairP (hσ : IsGenName (cbaF B R hB) (cbaF C S hC) σ) {A E : V} :
+    opair A E ∈ pairP hB C S σ ↔ A ∈ cbaP C S ∧ E ∈ B ∧ ∀ A', Le (cbaP C S) (cbaR C S) A' A →
+      ∃ H : Generic (cbaF B R hB), E ∈ H ∧ A' ∈ hσ.names.gen H := by
+  rw [pairP, mem_sep, opair_mem_prod, pfst_opair, psnd_opair, and_assoc]
+  refine and_congr_right fun _ => and_congr_right fun _ => forall_congr' fun A' =>
+    imp_congr_right fun _ => ?_
+  rw [hB.mem_cbaP_iff_gen]
+  exact exists_congr fun H => by rw [hB.gen_bmeet, mem_bval, hσ.names.mem_gen]
+
+theorem exists_of_mem_pairP {z : V} (hz : z ∈ pairP hB C S σ) : ∃ A E, z = opair A E := by
+  obtain ⟨A, E, -, -, rfl⟩ := mem_prod.1 ((mem_sep).1 hz).1
+  exact ⟨A, E, rfl⟩
+
+variable {hB} {hC} in
+/-- `A` forces `ρ_E ≤ ρ_F` if and only if `E ∧ π(A) ≤ F`. -/
+theorem forces_quoLe_iff (hσ : IsGenName (cbaF B R hB) (cbaF C S hC) σ) {A E F : V} :
+    (∀ g : Generic (cbaF C S hC), A ∈ g → QuoLe hB hC σ g E F) ↔
+      QuoRel hB σ E F A := by
+  refine ⟨fun h H hE hH => ?_, fun h g hg => (quoLe_iff hσ).2 ⟨A, hg, h⟩⟩
+  exact ((quoLe_iff hσ).1 (h _ (hσ.names.mem_gen.2 hH))).mem hσ.names hE
+
+variable {hB} {hC} in
+theorem le_pairR (hσ : IsGenName (cbaF B R hB) (cbaF C S hC) σ) {A E A' E' : V} :
+    Le (pairP hB C S σ) (pairR hB hC σ) (opair A E) (opair A' E') ↔
+      opair A E ∈ pairP hB C S σ ∧ opair A' E' ∈ pairP hB C S σ ∧
+        Le (cbaP C S) (cbaR C S) A A' ∧ QuoRel hB σ E E' A := by
+  -- the relation is definable, by the description of `forces_quoLe_iff`
+  have h : ∀ w, (Le (cbaP C S) (cbaR C S) (pfst (pfst w)) (pfst (psnd w)) ∧
+      ∀ g : Generic (cbaF C S hC), pfst (pfst w) ∈ g →
+        QuoLe hB hC σ g (psnd (pfst w)) (psnd (psnd w))) ↔
+      Le (cbaP C S) (cbaR C S) (pfst (pfst w)) (pfst (psnd w)) ∧
+        QuoRel hB σ (psnd (pfst w)) (psnd (psnd w)) (pfst (pfst w)) := fun w =>
+    and_congr_right fun _ => forces_quoLe_iff hσ
+  rw [Le, pairR, mem_sep ((by prove_def : DP fun c : Fin 1 → V =>
+    Le (cbaP C S) (cbaR C S) (pfst (pfst (c 0))) (pfst (psnd (c 0))) ∧
+      QuoRel hB σ (psnd (pfst (c 0))) (psnd (psnd (c 0))) (pfst (pfst (c 0)))).congr
+        fun c => h (c 0)), h, opair_mem_prod]
+  simp only [pfst_opair, psnd_opair]
+  tauto
+
+variable {hB} {hC} in
+/-- For an element `E` of `H` there is `A ∈ σ_H` such that `(A, E)` is one of the pairs. The set
+`A` is a reduction of `E`. -/
+theorem exists_mem_pairP (hσ : IsGenName (cbaF B R hB) (cbaF C S hC) σ)
+    {H : Generic (cbaF B R hB)} {E : V} (hE : E ∈ H) :
+    ∃ A, A ∈ hσ.names.gen H ∧ opair A E ∈ pairP hB C S σ := by
+  obtain ⟨A, hA, h1, h2⟩ := QuotientForcing.exists_red (h := hσ.names.gen H)
+    (fun q => hσ.names.mem_gen.symm) hE
+  refine ⟨A, hA, (mem_pairP hσ).2 ⟨h1, hB.gen_mem' hE, fun A' hA' => ?_⟩⟩
+  obtain ⟨D, hD, h3⟩ := h2 A' hA'
+  obtain ⟨H', hH'⟩ := exists_generic (cbaF B R hB) hD.1
+  exact ⟨H', H'.up hH' hD, hσ.names.mem_gen.2 (h3.2 H' hH')⟩
+
 /-- The forcing notion of the pairs. -/
 noncomputable def pairF (hσ : IsGenName (cbaF B R hB) (cbaF C S hC) σ) : ForcingNotion V where
   P := pairP hB C S σ
   R := pairR hB hC σ
-  isPoset := by sorry
+  isPoset := by
+    refine ⟨?_, fun z hz => ?_, fun x y z h1 h2 => ?_⟩
+    · obtain ⟨b, hb⟩ := (cbaF B R hB).isPoset.1
+      obtain ⟨H, hH⟩ := exists_generic (cbaF B R hB) hb
+      obtain ⟨A, -, h⟩ := exists_mem_pairP hσ hH
+      exact ⟨_, h⟩
+    · obtain ⟨A, E, rfl⟩ := exists_of_mem_pairP hB hz
+      exact (le_pairR hσ).2 ⟨hz, hz, (cbaF C S hC).isPoset.refl ((mem_pairP hσ).1 hz).1,
+        fun H hE _ => hE⟩
+    · obtain ⟨A₁, E₁, rfl⟩ := exists_of_mem_pairP hB h1.1
+      obtain ⟨A₂, E₂, rfl⟩ := exists_of_mem_pairP hB h1.2.1
+      obtain ⟨A₃, E₃, rfl⟩ := exists_of_mem_pairP hB h2.2.1
+      obtain ⟨h3, -, h4, h5⟩ := (le_pairR hσ).1 h1
+      obtain ⟨-, h6, h7, h8⟩ := (le_pairR hσ).1 h2
+      exact (le_pairR hσ).2 ⟨h3, h6, (cbaF C S hC).isPoset.trans h4 h7,
+        fun H hE hA => h8.mono hσ.names h4 H (h5 H hE hA) hA⟩
 
 /-- The map `ν(A, ρ_E) = E ∧ π(A)`. -/
 noncomputable def nuMap (hB : IsCBA B R) (C S σ : V) : V :=
   lam (pairP hB C S σ) fun z => bmeet B R (psnd z) (bval hB σ (pfst z))
+
+variable {hB} {hC} in
+theorem app_nuMap {A E : V} (hz : opair A E ∈ pairP hB C S σ) :
+    app (nuMap hB C S σ) (opair A E) = bmeet B R E (bval hB σ A) := by
+  rw [nuMap, app_lam hz, pfst_opair, psnd_opair]
+
+variable {hB} {hC} in
+theorem mem_nuMap (hσ : IsGenName (cbaF B R hB) (cbaF C S hC) σ) {A E : V}
+    (hz : opair A E ∈ pairP hB C S σ) {H : Generic (cbaF B R hB)} :
+    app (nuMap hB C S σ) (opair A E) ∈ H ↔ E ∈ H ∧ A ∈ hσ.names.gen H := by
+  rw [app_nuMap hz, hB.gen_bmeet, mem_bval, hσ.names.mem_gen]
+
+variable {hB} {hC} in
+/-- The map `ν` is a dense embedding of the pairs in `B`. -/
+theorem isDenseEmb_nuMap (hσ : IsGenName (cbaF B R hB) (cbaF C S hC) σ) :
+    IsDenseEmb (pairF hB hC hσ) (cbaF B R hB) (nuMap hB C S σ) := by
+  have hC' := (cbaF C S hC).isPoset
+  have h0 : ∀ {A E}, opair A E ∈ pairP hB C S σ → app (nuMap hB C S σ) (opair A E) ∈ cbaP B R :=
+    fun {A E} hz => by
+      obtain ⟨hA, -, h1⟩ := (mem_pairP hσ).1 hz
+      obtain ⟨H, h2⟩ := h1 A (hC'.refl hA)
+      exact H.mem_P ((mem_nuMap hσ hz).2 h2)
+  refine ⟨(isFn_lam _).isFunc fun z hz => ?_, fun z w hzw => ?_, fun z w hz hw hzw => ?_,
+    fun b hb => ?_⟩
+  · obtain ⟨A, E, rfl⟩ := exists_of_mem_pairP hB hz
+    exact h0 hz
+  · obtain ⟨A, E, rfl⟩ := exists_of_mem_pairP hB hzw.1
+    obtain ⟨A', E', rfl⟩ := exists_of_mem_pairP hB hzw.2.1
+    obtain ⟨hz, hw, h1, h2⟩ := (le_pairR hσ).1 hzw
+    refine le_cbaR.2 ⟨h0 hz, h0 hw, (hB.le_iff (mem_cbaP.1 (h0 hz)).1 (mem_cbaP.1 (h0 hw)).1).2
+      fun H hH => ?_⟩
+    obtain ⟨h3, h4⟩ := (mem_nuMap hσ hz).1 hH
+    exact (mem_nuMap hσ hw).2 ⟨h2 H h3 (hσ.names.mem_gen.1 h4), (hσ.names.gen H).up h4 h1⟩
+  · obtain ⟨A, E, rfl⟩ := exists_of_mem_pairP hB hz
+    obtain ⟨A', E', rfl⟩ := exists_of_mem_pairP hB hw
+    obtain ⟨b, h1, h2⟩ := hzw
+    obtain ⟨H, hH⟩ := exists_generic (cbaF B R hB) h1.1
+    obtain ⟨hE, hA⟩ := (mem_nuMap hσ hz).1 (H.up hH h1)
+    obtain ⟨hE', hA'⟩ := (mem_nuMap hσ hw).1 (H.up hH h2)
+    obtain ⟨D, hD, h3, h4⟩ := hB.gen_dir hE hE'
+    obtain ⟨A₁, hA₁, h5⟩ := exists_mem_pairP hσ hD
+    obtain ⟨A₂, hA₂, h6, h7⟩ := (hσ.names.gen H).dir hA hA'
+    obtain ⟨A₃, -, h8, h9⟩ := (hσ.names.gen H).dir hA₁ hA₂
+    have h10 : opair A₃ D ∈ pairP hB C S σ := (mem_pairP hσ).2
+      ⟨h8.1, hB.gen_mem' hD, fun A' hA' => ((mem_pairP hσ).1 h5).2.2 A' (hC'.trans hA' h8)⟩
+    exact ⟨_, (le_pairR hσ).2 ⟨h10, hz, hC'.trans h9 h6, fun H' h _ => hB.gen_up h h3⟩,
+      (le_pairR hσ).2 ⟨h10, hw, hC'.trans h9 h7, fun H' h _ => hB.gen_up h h4⟩⟩
+  · obtain ⟨H, hH⟩ := exists_generic (cbaF B R hB) hb
+    obtain ⟨A, hA, hz⟩ := exists_mem_pairP hσ hH
+    exact ⟨_, hz, le_cbaR.2 ⟨h0 hz, hb, (hB.le_iff (mem_cbaP.1 (h0 hz)).1 (mem_cbaP.1 hb).1).2
+      fun H' h => ((mem_nuMap hσ hz).1 h).1⟩⟩
 
 /-- **Remark 4.1** (`rem:4.1-pairs`). The conditions of `C ∗ τ` can be represented as pairs
 `(A, ρ_E)`, and the map `ν(A, ρ_E) = E ∧ π(A)` is a dense embedding of the pairs into `B`. -/
@@ -190,17 +310,27 @@ theorem remark4_1_pairs (hσ : IsGenName (cbaF B R hB) (cbaF C S hC) σ) :
       (∀ g : Generic (cbaF C S hC), g.val A' = cbaP (g.val A) (g.val Q) ∧
         g.val Q' = cbaR (g.val A) (g.val Q)) →
       ∀ h, ForcEquiv (pairF hB hC hσ) (iterF (cbaF C S hC) A' Q' h) := by
-  sorry
+  refine ⟨isDenseEmb_nuMap hσ, fun A Q A' Q' hQ hQ' h => ?_⟩
+  obtain ⟨K, hK⟩ := exists_classMap_name ((isQuoName_iff hσ).1 hQ)
+  exact ⟨_, _, _, isDenseEmb_nuMap hσ,
+    isDenseEmb_iter hσ.names hK (fun g => (hQ' g).1) (fun g => (hQ' g).2) h⟩
 
 /-- **Exercise 4.2** (`ex:4.2`). The embedding `ν` of Remark 4.1 maps `V`-generic filters for `C ∗
 τ` to `V`-generic filters for `B`: the upward closure of the image is a generic filter. The inverse
-`ν⁻¹` does the reverse. -/
+`ν⁻¹` does the reverse. The argument is the one for all dense embeddings: `IsDenseEmb.push` and
+`IsDenseEmb.pull`. -/
 theorem exercise4_2 (hσ : IsGenName (cbaF B R hB) (cbaF C S hC) σ) :
     (∀ K : Generic (pairF hB hC hσ), ∃ H : Generic (cbaF B R hB),
       ∀ b, b ∈ H ↔ b ∈ B ∧ ∃ z, z ∈ K ∧ Le B R (app (nuMap hB C S σ) z) b) ∧
     ∀ H : Generic (cbaF B R hB), ∃ K : Generic (pairF hB hC hσ),
       ∀ z, z ∈ K ↔ z ∈ pairP hB C S σ ∧ app (nuMap hB C S σ) z ∈ H := by
-  sorry
+  have h := isDenseEmb_nuMap hσ
+  refine ⟨fun K => ⟨h.push K, fun b => h.mem_push.trans ⟨fun ⟨z, hz, h1⟩ => ?_,
+    fun ⟨_, z, hz, h1⟩ => ⟨z, hz, ?_⟩⟩⟩, fun H => ⟨h.pull H, fun z => h.mem_pull⟩⟩
+  · obtain ⟨-, h2, h3⟩ := le_cbaR.1 h1
+    exact ⟨(mem_cbaP.1 h2).1, z, hz, h3⟩
+  · have h2 := h.func.app_mem (K.mem_P hz)
+    exact le_cbaR.2 ⟨h2, hB.cbaP_up h2 h1, h1⟩
 
 end Boolean
 
