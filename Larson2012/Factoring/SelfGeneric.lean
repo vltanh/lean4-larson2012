@@ -13,6 +13,8 @@ later step.
 
 * `exists_omega_chain`: the sequence `⟨X_i : i < ω⟩` with the ordinals `ξ_i`. The enumerations `e_i`
   and the bookkeeping function `π` are those of `exists_dc_tasks`.
+* `exists_tower_chain`: a sequence of `ω` extensions, one for each of the towers below `δ_n`,
+  `n < ω`.
 * `IsClubFun`: a function whose closed sets witness that `D ∩ V_l` is semi-proper.
 * `exists_selfGeneric`: every countable `X ≺ V_θ` with the necessary parameters has a countable
   extension that captures each predense set of `ℚ_{<δ}` in it, with the same trace on `V_ξ`.
@@ -146,12 +148,6 @@ theorem exists_omega_chain {S s₀ : V} {Z : V → V} {K : V → V → V → Pro
   refine ⟨d, h6.1 d hdF, hd, ?_⟩
   rwa [inter_sUnion_eq_of_inter_Vs (hS' _ (succ_mem_omega hi)).2 h6.2 hdE]
 
-/-- The function `J` chooses, for a predense set `D` of the tower and `ξ < δ`, a measurable cardinal
-`l` with `ξ < l < δ` such that `D ∩ V_l` is semi-proper, and a function that witnesses this. -/
-def IsReflection (o : Option V) (δ J : V) : Prop :=
-  ∀ D ξ, PredenseIn o δ D → ξ ∈ δ → ∃ l f, app J (opair D ξ) = opair l f ∧
-    l ∈ δ ∧ ξ ∈ l ∧ IsMeasurable l ∧ IsClubFun o l D f
-
 @[defn] protected theorem DP.predenseIn (o : Option V) {f g : (Fin n → V) → V} (hf : DT f)
     (hg : DT g) : DP fun c => PredenseIn o (f c) (g c) := by
   cases o with
@@ -164,6 +160,68 @@ def IsReflection (o : Option V) (δ J : V) : Prop :=
       Pr a (pkEq γ γ) → ∃ b, b ∈ g c ∧ ∃ d, d ∈ tow (some γ) (f c) ∧ Pr d a ∧ Pr d b := by
         prove_def
     exact h.congr fun c => by simp [PredenseIn]
+
+/-- **The sequence for Exercise 5.3.** Let `⟨δ_n : n < ω⟩` be increasing. The elements of `S` are
+pairs `(X, η)` of an elementary submodel `X` of `V_θ` and an ordinal `η`. If each `(X, η) ∈ S` with
+`η < δ_n` has an extension `(Y, δ_n + 1) ∈ S` with `Y ∩ V_η = X ∩ V_η`, such that `Y` captures the
+predense sets of the tower below `δ_n` in it, then `ω` steps, one for each `n`, give an extension
+that captures the predense sets of all these towers in it. Indeed `D ⊆ V_{δ_n}` belongs to
+`V_{δ_n + 1}`, on which the trace does not change after the step `n`. -/
+theorem exists_tower_chain {d S s₀ : V} {Q : V → V → Prop}
+    (hQ : DP fun c : Fin 2 → V => Q (c 0) (c 1))
+    (hd : ∀ n, n ∈ (omega : V) → IsLim (app d n) ∧ app d n ∈ app d (succ n))
+    (h0 : s₀ ∈ S) (h0' : psnd s₀ ∈ app d ∅)
+    (hS : ∀ x, x ∈ S → IsElemSub (pfst x) (Vs θ) ∧ IsOrd (psnd x))
+    (step : ∀ n x, n ∈ (omega : V) → x ∈ S → psnd x ∈ app d n → ∃ y, y ∈ S ∧
+      psnd y = succ (app d n) ∧ pfst x ⊆ pfst y ∧ pfst y ∩ Vs (psnd x) = pfst x ∩ Vs (psnd x) ∧
+        Q n y ∧ ∀ D, D ∈ pfst y → PredenseIn o (app d n) D → Captures (pfst y) D) :
+    ∃ f Y, IsFunc f omega S ∧ Y = bigU omega (fun i => pfst (app f i)) ∧ IsElemSub Y (Vs θ) ∧
+      pfst s₀ ⊆ Y ∧ (∀ n, n ∈ (omega : V) → Q n (app f (succ n)) ∧
+        Y ∩ Vs (succ (app d n)) = pfst (app f (succ n)) ∩ Vs (succ (app d n))) ∧
+      ∀ n D, n ∈ (omega : V) → D ∈ Y → PredenseIn o (app d n) D → Captures Y D := by
+  have hQ' : ∀ {n : ℕ} {f g : (Fin n → V) → V}, DT f → DT g → DP fun c => Q (f c) (g c) :=
+    fun hf hg => DP.comp₂ hQ hf hg
+  let R : V → V → V → Prop := fun n x y => psnd x ∈ app d n → psnd y = succ (app d n) ∧
+    pfst x ⊆ pfst y ∧ pfst y ∩ Vs (psnd x) = pfst x ∩ Vs (psnd x) ∧ Q n y ∧
+      ∀ D, D ∈ pfst y → PredenseIn o (app d n) D → Captures (pfst y) D
+  obtain ⟨f, hf, hf0, hf1⟩ := exists_dc (S := S) (s₀ := s₀) (R := R) (by prove_def) h0
+    fun n hn x hx => by
+      by_cases h : psnd x ∈ app d n
+      · obtain ⟨y, h1, h2⟩ := step n x hn hx h
+        exact ⟨y, h1, fun _ => h2⟩
+      · exact ⟨x, hx, fun h' => (h h').elim⟩
+  have h1 : ∀ n, n ∈ (omega : V) → psnd (app f n) ∈ app d n := fun n hn => by
+    refine omega_induction (P := fun n => psnd (app f n) ∈ app d n) (by prove_def) (hf0 ▸ h0')
+      (fun n hn ih => ?_) hn
+    rw [(hf1 n hn ih).1]
+    exact (hd _ (succ_mem_omega hn)).1.2.2 _ (hd n hn).2
+  have h2 := fun n hn => hf1 n hn (h1 n hn)
+  obtain ⟨h3, h4, -⟩ := isElemSub_bigU_omega (F := fun i => pfst (app f i))
+    (E := fun i => psnd (app f i)) (θ := θ) (by prove_def) (by prove_def)
+    (fun i hi => hS _ (hf.app_mem hi)) fun i hi => by
+      obtain ⟨h5, h6, h7, -⟩ := h2 i hi
+      refine ⟨h6, ?_, h7⟩
+      rw [h5]
+      exact fun z hz => mem_succ.2 (.inl ((hd i hi).1.1.1 _ (h1 i hi) z hz))
+  have h5 : ∀ n, n ∈ (omega : V) → bigU omega (fun i => pfst (app f i)) ∩ Vs (succ (app d n)) =
+      pfst (app f (succ n)) ∩ Vs (succ (app d n)) := fun n hn => by
+    have h := (h4 _ (succ_mem_omega hn)).2
+    rwa [(h2 n hn).1] at h
+  refine ⟨f, _, hf, rfl, h3, hf0 ▸ (h4 ∅ empty_mem_omega).1, fun n hn => ⟨(h2 n hn).2.2.2.1,
+    h5 n hn⟩, fun n D hn hD hDp => ?_⟩
+  have hO := (hd n hn).1.1
+  have hDV : D ⊆ Vs (app d n) := fun e he => (mem_tow.1 (hDp.1 e he)).1
+  have hD' := mem_inter.2 ⟨hD, mem_Vs_succ_of_subset hO hDV⟩
+  rw [h5 n hn] at hD'
+  obtain ⟨e, he, heD, h6⟩ := (h2 n hn).2.2.2.2 D (mem_inter.1 hD').1 hDp
+  refine ⟨e, (h4 _ (succ_mem_omega hn)).1 e he, heD, ?_⟩
+  rwa [inter_sUnion_eq_of_inter_Vs hO.succ (h5 n hn) (Vs_subset_succ hO e (hDV e heD))]
+
+/-- The function `J` chooses, for a predense set `D` of the tower and `ξ < δ`, a measurable cardinal
+`l` with `ξ < l < δ` such that `D ∩ V_l` is semi-proper, and a function that witnesses this. -/
+def IsReflection (o : Option V) (δ J : V) : Prop :=
+  ∀ D ξ, PredenseIn o δ D → ξ ∈ δ → ∃ l f, app J (opair D ξ) = opair l f ∧
+    l ∈ δ ∧ ξ ∈ l ∧ IsMeasurable l ∧ IsClubFun o l D f
 
 theorem _root_.SetModel.Predense.predenseIn (h : Predense (tow o δ) D) : PredenseIn o δ D :=
   ⟨h.1, fun a ha _ => h.2 a ha⟩
