@@ -44,8 +44,11 @@ theorem mem_limit_of_factor {k : Generic (towF (some omega) (app d i) h')} (hk :
     (hi : i ∈ (omega : V)) {a : V} (ha : a ∈ k) : a ∈ G ∧ a ∈ tow (some omega) (supSeq d) :=
   ⟨((hk a).1 ha).1, tow_subset_tow hd.isLim_supSeq.1.1 (hd.isLim_supSeq.2 i hi) a ((hk a).1 ha).2⟩
 
-/-- **The direct limit.** The union `G ∩ ℚ_{<λ}` of the filters `G_i` is a tower ultrafilter, and
-its ultrapower is the direct limit of the `Ult(V, G_i)`. -/
+/-- **The direct limit.** The union `G ∩ ℚ_{<λ}` of the filters `G_i` is a tower ultrafilter. Its
+ultrapower is the direct limit of the `Ult(V, G_i)`: the maps `liftUlt` of the `Ult(V, G_i)` in it
+send the class of a function to the class of the same function (`liftUlt_cls`), so that they commute
+with each other and with the embeddings of `V` (`liftUlt_j`). Each element is in the range of one of
+them, because the domain of a function belongs to some `G_i` (`exists_mem_factor`). -/
 theorem exists_limitUF (hk : ∀ i (hi : i ∈ (omega : V)),
     ∃ k : Generic (towF (some omega) (app d i) (hd.2.1 i hi).suits), IsFactor G k) :
     ∃ J : TowerUF V, ∀ a, a ∈ J.J ↔ a ∈ G ∧ a ∈ tow (some omega) (supSeq d) := by

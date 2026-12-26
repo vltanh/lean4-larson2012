@@ -14,11 +14,10 @@ stages of the chain `hullChain` of the iterated hulls of `X`. The stage `Y_{η+1
 `Y_η` and of its seed `γ_η`. If `Λ` is a regular cardinal and `M` is the transitive collapse of `X`,
 then the transitive collapses of all stages belong to `L(M)`.
 
-The companion notes contain the step, in which the collapse of an end-extension by a seed is the
-ultrapower of the collapse of the submodel (Remark 1.21 there), and its repetition (Remark 1.22
-there). Example 4.7 of the paper says that the collapses are the iteration of length `κ` of `M`, and
-that they therefore belong to `L[M]`. The proof here computes them in `L(M)` from the iterated
-measures.
+Example 4.7 of the paper says that these collapses are the iteration of `M` of length `κ` by the
+image of `U`, which is `IsExtendable.isIteration`, and that they therefore belong to `L[M]`. The
+paper gives no argument for the second claim. Here the iterates are computed in `L(M)` through the
+finite iterated measures `U^k`. The paper writes `L[M]` for this model.
 
 * `IsExtendable.exists_app`: each element of `Y_ξ` is `f(γ_{s(0)}, …, γ_{s(m-1)})` for a function
   `f ∈ X` and a finite sequence `s` of ordinals below `ξ`.
@@ -340,7 +339,7 @@ theorem inL_clp_hullChain {ξ : V} (hΛ : IsReg Λ) (hξ : ξ ⊆ κ) (hξ' : Is
   have hext := hE.isExt_Vs hl
   have hY := h.isElem_hullChain hξ hξ'
   let Γ : V := seedSeq Λ g c X κ U
-  obtain ⟨C, hC, -, hC'⟩ := hE.exists_inL_col hl hω h.defP_termSet
+  obtain ⟨C, hC, -, hC'⟩ := hE.exists_inL_col hl h.defP_termSet
   -- the inverse of the collapse of `X`
   obtain ⟨e, -, he⟩ := exists_fn (R := fun m x => x ∈ X ∧ col X x = m) (clp X) fun m hm => by
     obtain ⟨x, hx, rfl⟩ := mem_clp.1 hm

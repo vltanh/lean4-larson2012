@@ -4,7 +4,7 @@ public import Larson2012.Basic.SetTheory.StationaryOrdinals
 public import Larson2012.ForcingApplications.Factors
 public import Larson2012.ForcingApplications.IterationExtensions
 public import Larson2012.Wellfoundedness.CollapseMap
-public import Larson2012.External.Presat.IteratedHull
+public import Larson2012.External.Presat.Iteration
 public import SetModel.Reflection.CompareTrees
 public import SetModel.Suslin.TreeTypes
 
@@ -20,8 +20,8 @@ sentence with the code `c` is true in `(M, ∈)` if and only if `∅ ∈ Sat M c
 * `cofPts`, `example4_6`, `example4_6_extension`: the condition that changes the cofinality of a
   regular cardinal `λ` to `γ`.
 * `realColl`, `example4_7`, `example4_7_extension`: the condition that adds a real from which `V_κ`
-  is constructible, for a measurable cardinal `κ`. The step with the iterated hulls of a countable
-  elementary submodel is `example4_7_iteration`.
+  is constructible, for a measurable cardinal `κ`. The iterated hulls of a countable elementary
+  submodel, and the iteration of its transitive collapse, are in `example4_7_iteration`.
 -/
 
 @[expose] public section
@@ -403,39 +403,70 @@ measurable cardinal `κ`, let `λ > κ` be a regular cardinal, and let `Y ≺ V_
 `U ∈ Y`. There is a chain `⟨Y_α : α ≤ κ⟩` of elementary submodels of `V_λ` such that `Y_0 = Y`, each
 `Y_{α+1}` has the form `Y_α[γ] = {f(γ) | f : κ → V_λ, f ∈ Y_α}` for some `γ ∈ ⋂ (Y_α ∩ U)`, and
 `Y_α` is the union of the earlier sets for limit ordinals `α`. The order type of `Y_κ ∩ κ` is `κ`.
-If `M_α` is the transitive collapse of `Y_α` and `M` that of `Y`, then `M_α ∈ L[M]` for all
-`α ≤ κ`.
 
-The chain is `hullChain`, and `Y` is an elementary submodel of a structure `(V_λ, ∈, g, c)` with a
-choice function `g` and a constant `c`. The elements of `Y_α` are `f(γ_{η_1}, …, γ_{η_n})` for the
-functions `f ∈ Y` on the finite sequences of elements of `κ` and the chosen `γ_η`, `η < α`. The
-membership relation between two such elements is decided by the image of the iterated measures `U^m`
-in `M`, so that it is in `L[M]`, as a relation between the pairs of the image of `f` in `M` and the
-sequence `⟨η_1, …, η_n⟩`. The model `L[M]` contains the collapse `M_α` of this relation
-(`IsExtendable.inL_clp_hullChain`). The paper has a normal ultrafilter `U`, which is not needed, and
-writes "`M` is the transitive collapse of `X`" for that of `Y`. -/
+Let `M_α` be the transitive collapse of `Y_α`, and let `M` be that of `Y`. The sequence
+`⟨M_α : α ≤ κ⟩`, with the elementary maps `i_{αβ} : M_α → M_β` that are induced by the inclusions
+`Y_α ⊆ Y_β`, is the iteration of `M` of length `κ` by the image of `U` (`IsIteration`): `M_{α+1}` is
+the ultrapower of `M_α` by the image `U_α` of `U`, formed with the functions in `M_α`, and the
+stages at limit ordinals are direct limits. The image `κ_α` in `M_{α+1}` of the ordinal `γ` that is
+added at the step `α` generates the ultrapower: for `i = i_{α,α+1}`, a set `A ∈ M_α` of ordinals
+less than the image of `κ` belongs to `U_α` if and only if `κ_α ∈ i(A)`, and each element of
+`M_{α+1}` is `i(f)(κ_α)` for a function `f ∈ M_α`. The iteration of a set by an ultrafilter is
+unique (`IsIteration.unique`).
+
+All `M_α` belong to `L(M)`, which is the model that the paper writes as `L[M]`. The paper gives no
+argument for this step. Here the iterates are computed in `L(M)` through the finite iterated
+measures. The elements of `Y_α` are `f(γ_{η_1}, …, γ_{η_n})` for the functions `f ∈ Y` on the finite
+sequences of elements of `κ` and the chosen `γ_η`, `η < α`. The membership relation between two such
+elements is decided by the image of the iterated measures `U^m` in `M`, so that it is in `L(M)`, as
+a relation between the pairs of the image of `f` in `M` and the sequence `⟨η_1, …, η_n⟩`. The model
+`L(M)` contains the collapse `M_α` of this relation (`IsExtendable.inL_clp_hullChain`).
+
+The chain is `hullChain`. The set `Y` is an elementary submodel of a structure `(V_λ, ∈, g, c)` with
+a choice function `g` and a constant `c`, which is a narrower class than that of the elementary
+submodels of `V_λ`, and each set of `V_λ` belongs to such a countable `Y`. The paper has a normal
+ultrafilter `U`, which is not needed, and writes "`M` is the transitive collapse of `X`" for that of
+`Y`. -/
 theorem example4_7_iteration {l g c κ U Y : V} (hl : IsReg l) (hB : IsAlg (Vs l) g c)
     (hU : IsMeasOn U κ) (hY : IsElem (Vs l) g c Y) (hYc : Y ≼ᶜ omega) (hUY : U ∈ Y) :
     let Yc : V → V := hullChain l g c Y κ U
+    let i : V → V → V := fun α β => colMap (Yc α) (Yc β)
     Yc ∅ = Y ∧
     (∀ α, α ∈ κ → ∃ γ, γ ∈ κ ∧ (∀ A, A ∈ Yc α → A ∈ U → γ ∈ A) ∧
-      Yc (succ α) = repl (sep (Yc α) fun f => IsFunc f κ (Vs l)) fun f => app f γ) ∧
+      Yc (succ α) = repl (sep (Yc α) fun f => IsFunc f κ (Vs l)) (fun f => app f γ) ∧
+      (∀ A, A ∈ clp (Yc α) → A ⊆ col (Yc α) κ →
+        (A ∈ col (Yc α) U ↔ col (Yc (succ α)) γ ∈ app (i α (succ α)) A)) ∧
+      ∀ z, z ∈ clp (Yc (succ α)) → ∃ f, f ∈ clp (Yc α) ∧ IsFn f (col (Yc α) κ) ∧
+        z = app (app (i α (succ α)) f) (col (Yc (succ α)) γ)) ∧
     (∀ α, α ∈ succ κ → IsLim α → Yc α = bigU α Yc) ∧
+    (∀ α β, β ∈ succ κ → α ∈ succ β → ∀ a, a ∈ Vs (omega : V) → ∀ s, s ∈ FinSeq (clp (Yc α)) →
+      (cmp (i α β) s ∈ Sat (clp (Yc β)) a ↔ s ∈ Sat (clp (Yc α)) a)) ∧
+    IsIteration (clp Y) (col Y U) (col Y κ) κ (lam (succ κ) fun α => clp (Yc α))
+      (lam (prod (succ κ) (succ κ)) fun p => i (pfst p) (psnd p)) ∧
     (∀ α, α ∈ succ κ → IsElemSub (Yc α) (Vs l) ∧ InL (clp Y) (clp (Yc α))) ∧
     ot (Yc κ ∩ κ) = κ := by
   have h : IsExtendable l g c κ U Y :=
     ⟨hl.1, hB, hY, hU, hUY, omega, hU.omega_mem, hYc⟩
   have hκ := hU.card.1
-  refine ⟨hullChain_empty, fun α hα => ?_, fun α _ hα => ext fun z => ?_, fun α hα => ?_,
-    h.ot_hullChain⟩
-  · have h1 := h.hullChain_of_mem hα
-    refine ⟨_, h1.isSeed.1, h1.isSeed.2, ?_⟩
-    rw [h.hullChain_succ hα]
-    exact h1.isSeed.hullAt_eq hl.1 hB h1.elem hU hl (hU.mem_of_mem hl.1 hB h1.elem h1.mem)
-  · rw [mem_hullChain_lim hα, mem_bigU (by prove_def)]
-  · have h1 : IsOrd α := hκ.succ.mem hα
+  have hE : ∀ α, α ∈ succ κ → IsElemSub (hullChain l g c Y κ U α) (Vs l) ∧
+      InL (clp Y) (clp (hullChain l g c Y κ U α)) := fun α hα => by
+    have h1 : IsOrd α := hκ.succ.mem hα
     have h2 : α ⊆ κ := (h1.mem_succ_iff hκ).1 hα
     exact ⟨(h.isElem_hullChain h2 h1).isElemSub hl.1 hB, h.inL_clp_hullChain hl h2 h1⟩
+  refine ⟨hullChain_empty, fun α hα => ?_, fun α _ hα => ext fun z => ?_, fun α β hβ hα a ha s hs =>
+    ?_, h.isIteration hl, hE, h.ot_hullChain⟩
+  · have h1 := h.hullChain_of_mem hα
+    refine ⟨_, h1.isSeed.1, h1.isSeed.2, ?_⟩
+    simp only [h.hullChain_succ hα]
+    exact ⟨h1.isSeed.hullAt_eq hl.1 hB h1.elem hU hl (hU.mem_of_mem hl.1 hB h1.elem h1.mem),
+      fun A hA hAκ => h1.col_mem_col_iff_seed h1.isSeed hA hAκ, fun z hz => by
+        obtain ⟨f, hf, h2⟩ := h1.exists_eq_app_seed h1.isSeed hl hz
+        exact ⟨f, (mem_fnsIn.1 hf).1, (mem_fnsIn.1 hf).2, h2⟩⟩
+  · rw [mem_hullChain_lim hα, mem_bigU (by prove_def)]
+  · have h1 := (hκ.succ.mem hβ).succ.mem hα
+    have h2 := (h1.mem_succ_iff (hκ.succ.mem hβ)).1 hα
+    have h3 := (h1.mem_succ_iff hκ).2 (Subset.trans h2 (((hκ.succ.mem hβ).mem_succ_iff hκ).1 hβ))
+    exact (hE α h3).1.mem_Sat_colMap hl.1 (hE β hβ).1 (hullChain_mono h2) ha hs
 
 /-- **Example 4.7** (`ex:4.7`). If `κ` is a measurable cardinal, then the set `a` of the `X ≺ V_κ`
 such that `ot(X ∩ κ) = κ` and the transitive collapse of `X` is constructible from a real is
@@ -444,7 +475,7 @@ stationary.
 As in the paper, a countable elementary submodel `Y` of some `V_λ`, which contains a given function
 `F` on the finite sequences of elements of `V_κ`, is extended `κ` times by the hull of an element of
 `⋂ (Y_α ∩ U)`. The set `Y_κ ∩ V_κ` is closed under `F`, and its transitive collapse is an element of
-the transitive collapse of `Y_κ`, which belongs to `L[M]` for the transitive collapse `M` of `Y`
+the transitive collapse of `Y_κ`, which belongs to `L(M)` for the transitive collapse `M` of `Y`
 (`example4_7_iteration`). Since `M` is countable, it is constructible from a real. -/
 theorem example4_7 {κ : V} (hκ : IsMeasurable κ) :
     IsStatIn (power (Vs κ)) (Vs κ) (realColl κ) := by

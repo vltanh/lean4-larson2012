@@ -10,7 +10,6 @@ Let `U` look like an extension of `W` by `Col(ω, <κ)` (`CollapseLike`). For a 
 model of `U`, there is an extension `W'` of `W` by a forcing of `V_κ` that contains a parameter `c`
 from which `A` is defined in the Chang model of `U` (`CollapseLike.exists_definition`). For a real
 `x`, whether `x ∈ A` is then decided in each extension of `W'` that contains `x`, by one formula.
-This is the first part of the argument of Solovay.
 
 `CollapseLike.not_isZFC_chang`: the Chang model of `U` does not satisfy the axiom of choice. With
 the axiom of choice there would be an injection of the reals into the ordinals in the Chang model.

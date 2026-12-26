@@ -694,8 +694,10 @@ theorem _root_.SetModel.IsWoodin.exists_strongEmb_of_isFunc {δ f S α : V} (hδ
 `D_ξ` (`ξ < δ`). The value `f(α) > α` is an inaccessible cardinal, hence a `ℶ`-fixed point. If
 `D_ξ ∩ V_α` is not semi-proper, where `ξ < α` and `α` is a limit ordinal, then an element `b` of
 `D_ξ ∩ V_{f(α)}` is compatible with the set of the counterexamples at `α`, and `V_{f(α)}` contains a
-condition `d` that shows it. The paper has the further clause that `D_ξ ∩ V_{f(α)}` is predense in
-`ℙ_{<f(α)}` for `ξ < f(α)`, which its proof does not use. -/
+condition `d` that shows it. For the size-`γ` tower this is asked only for `α > γ` (`BadAt`),
+because `ℚ^γ_{<α}` is defined for a `ℶ`-fixed point `α` only if `γ < α`. The paper has the further
+clause that `D_ξ ∩ V_{f(α)}` is predense in `ℙ_{<f(α)}` for `ξ < f(α)`, which its proof does not
+use. -/
 structure IsCaptureFun (o : Option V) (δ D f : V) : Prop where
   func : IsFunc f δ δ
   inacc : ∀ α, α ∈ δ → IsInacc (app f α)
