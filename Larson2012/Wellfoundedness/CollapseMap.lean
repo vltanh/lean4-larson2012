@@ -11,6 +11,8 @@ A Mostowski collapse `π` of `Ult(V, G)` onto a transitive class of `V[G]`, as i
 * `IsCollOf.map_wf`: the collapse identifies `wf G x` with `x`, for `x ∈ V_α`.
 * `EndEmb.map_cof`: an isomorphism with a transitive class preserves the cofinality of an ordinal if
   the class contains the functions from smaller ordinals to it.
+* `EndEmb.map_isMeasurable`: it preserves the measurability of an ordinal if the class contains the
+  elements of some `V_d`, for a limit ordinal `d` above it.
 -/
 
 @[expose] public section
@@ -38,6 +40,44 @@ theorem map_cof (e : EndEmb W U) {l : W} (hl : IsOrd l)
   refine h3 β hβ ⟨g, e.isFunc_iff.1 hg, fun ζ hζ => ?_⟩
   obtain ⟨ξ, hξ, h8⟩ := e.exists_mem.1 (h7 _ (e.mem_iff.2 hζ))
   exact ⟨ξ, hξ, e.subset_iff.1 (by rwa [e.map_app])⟩
+
+/-- An isomorphism with a transitive class that contains the elements of `V_d`, for a limit ordinal
+`d` above the image of `κ`, preserves the measurability of `κ`. -/
+theorem map_isMeasurable (e : EndEmb W U) {κ : W} {d : U} (hκ : Larson2012.IsMeasurable κ)
+    (hd : IsLim d) (hκd : e κ ∈ d) (h : ∀ x, x ∈ Vs d → ∃ u, x = e u) :
+    Larson2012.IsMeasurable (e κ) := by
+  obtain ⟨hκc, hω, D, hD, hD'⟩ := hκ
+  have h1 : ∀ x, x ⊆ e κ → ∃ u, x = e u ∧ u ⊆ κ := fun x hx => by
+    obtain ⟨u, rfl⟩ := h x (isTrans_mem_Vs hd hx (ord_mem_Vs hd hκd))
+    exact ⟨u, rfl, e.subset_iff.1 hx⟩
+  have h2 : e D ∈ Vs d := isTrans_mem_Vs hd (e.forall_mem.2 fun A hA =>
+    mem_power.2 (e.subset_iff.2 (hD.subset A hA))) (power_mem_Vs hd (ord_mem_Vs hd hκd))
+  have h3 : ∀ γ y f, γ ∈ e κ → y ∈ Vs d → IsFunc f γ y → ∃ u, f = e u := fun γ y f hγ hy hf =>
+    h f (isTrans_mem_Vs hd hf.1 (prod_mem_Vs hd (ord_mem_Vs hd (hd.1.trans hγ hκd)) hy))
+  refine ⟨⟨e.isOrd_iff.2 hκc.1, e.forall_mem.2 fun α hα ⟨f, hf⟩ => ?_⟩, ?_, e D,
+    ⟨e.forall_mem.2 fun A hA => e.subset_iff.2 (hD.subset A hA), ?_, ?_, ?_, ?_⟩, ?_⟩
+  · obtain ⟨u, rfl⟩ := h f (isTrans_mem_Vs hd hf.1.1 (prod_mem_Vs hd (ord_mem_Vs hd hκd)
+      (ord_mem_Vs hd (hd.1.trans (e.mem_iff.2 hα) hκd))))
+    exact hκc.2 α hα ⟨u, e.isInj_iff.1 hf⟩
+  · rw [← e.map_omega]; exact e.mem_iff.2 hω
+  · rw [← e.map_empty, e.mem_iff]; exact hD.empty_notMem
+  · intro A B hA hAB hB
+    obtain ⟨A, hA', rfl⟩ := e.mem_map.1 hA
+    obtain ⟨B, rfl, hB'⟩ := h1 B hB
+    exact e.mem_iff.2 (hD.mono A B hA' (e.subset_iff.1 hAB) hB')
+  · intro A hA
+    obtain ⟨A, rfl, hA'⟩ := h1 A hA
+    rw [← e.map_sdiff, e.mem_iff, e.mem_iff]
+    exact hD.ultra A hA'
+  · intro γ f hγ hf
+    obtain ⟨f, rfl⟩ := h3 γ _ f hγ h2 hf
+    obtain ⟨γ, hγ', rfl⟩ := e.mem_map.1 hγ
+    rw [← e.map_sep (P := fun s => ∀ ξ, ξ ∈ γ → s ∈ app f ξ) fun s _ => ?_, e.mem_iff]
+    · exact hD.complete γ f hγ' (e.isFunc_iff.1 hf)
+    · rw [e.forall_mem]
+      exact forall_congr' fun ξ => imp_congr_right fun _ => by rw [← e.map_app, e.mem_iff]
+  · exact e.forall_mem.2 fun ξ hξ => by
+      rw [← e.map_upair, e.mem_iff]; exact hD' ξ hξ
 
 end SetModel.EndEmb
 

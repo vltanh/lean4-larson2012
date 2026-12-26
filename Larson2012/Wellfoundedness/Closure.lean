@@ -1,5 +1,6 @@
 module
 
+public import Larson2012.CompletelyJonsson.WoodinLimit
 public import Larson2012.Wellfoundedness.ClosedSequences
 public import Larson2012.Wellfoundedness.CollapseClosure
 public import Larson2012.Wellfoundedness.SizeTowerCollapse
@@ -68,12 +69,6 @@ theorem theorem3_10 (hδ : IsWoodin δ) {D : V}
   exact ⟨l, h1, h2, fun ξ hξ => h3 ξ hξ ⟨(hD ξ (hδl.1.trans hξ h1)).1, fun a ha _ =>
     (hD ξ (hδl.1.trans hξ h1)).2 a ha⟩⟩
 
-private theorem isLimJonsson_of_isWoodin (hδ : IsWoodin δ) : IsLimJonsson δ :=
-  ⟨hδ.1.1.1, fun _ hβ =>
-    let ⟨l, hl, h1, h2, _⟩ := exists_isMeasurable_semiProper (o := none) (D := ∅) hδ
-      (fun _ h => by cases h) hβ
-    ⟨l, hl, h1, (theorem2_4 h2).1⟩⟩
-
 theorem isInacc_j_iff {o : Option V} {h : Suits o δ} {G : Generic (towF o δ h)} :
     IsInacc ((uf G).j κ) ↔ IsInacc κ :=
   up_j_iff (P := fun _ c => IsInacc (c 0)) (by unfold IsInacc; prove_up) (uf G) ![κ]
@@ -90,7 +85,7 @@ theorem corollary3_11 (hδ : IsWoodin δ) {h : Suits none δ} (G : Generic (towF
   have hc : ∀ γ, γ ∈ δ → ClosedUnderSeq G γ := fun γ hγ =>
     closedUnderSeq_of_isWoodin hδ (meetsSize_full G) hγ fun _ h => by cases h
   obtain ⟨π, hπ⟩ := (hc _ h.omega_mem).exists_isCollOf
-  have hj := theorem2_5_reg (isLimJonsson_of_isWoodin hδ) hδ.1.1 G
+  have hj := theorem2_5_reg hδ.isLimJonsson hδ.1.1 G
   have hπj := hπ.map_isOrdOf hj
   have hI : IsInacc ((uf G).j δ) := isInacc_j_iff.2 hδ.1
   refine ⟨hc, π, hπ, hπj, fun γ hγ s hs hv => hπ.exists_eq_of_isFn (hc γ hγ) hγ hs hv,
@@ -110,7 +105,7 @@ theorem corollary3_11 (hδ : IsWoodin δ) {h : Suits none δ} (G : Generic (towF
 `G ⊆ ℙ_{<δ}`, the ordinal `δ` is strongly inaccessible in `Ult(V, G)`: it is `j(δ)`. -/
 theorem corollary3_11_inacc (hδ : IsWoodin δ) {h : Suits none δ} (G : Generic (towF none δ h)) :
     IsInacc ((uf G).j δ) ∧ IsOrdOf G ((uf G).j δ) δ :=
-  ⟨isInacc_j_iff.2 hδ.1, theorem2_5_reg (isLimJonsson_of_isWoodin hδ) hδ.1.1 G⟩
+  ⟨isInacc_j_iff.2 hδ.1, theorem2_5_reg hδ.isLimJonsson hδ.1.1 G⟩
 
 /-- The set of the elements of `A` that are compatible with `b` in the tower `tow o δ`. -/
 noncomputable def compatSet (o : Option V) (δ A b : V) : V :=
@@ -194,19 +189,11 @@ theorem exercise3_13 (hδ : IsWoodin δ) (hχ : IsCard χ) (hω : omega ⊆ χ) 
   exact h5 ξ (h4.1.1.trans hξ h3)
 
 /-- **Exercise 3.13** (`ex:3.13-closed`). It follows that the generic ultrapower by `ℚ^χ_{<δ}` is
-closed under sequences of length `χ`, that `j(χ⁺) = δ`, and that `V_δ^M = V_δ^{V[G]}`. -/
+closed under sequences of length `χ`, that `j(χ⁺) = δ`, and that `H_δ^M = H_δ^{V[G]}`, where `H_δ`
+is the set of the elements of transitive sets of size less than `δ`. The paper prints
+`V_δ^M = V_δ^{V[G]}`, which is false (`exercise3_13_closed_false`): in `V[G]`, `P(P(χ))` has more
+than `δ` many elements, and at most `δ` many of them belong to `M`. -/
 theorem exercise3_13_closed (hδ : IsWoodin δ) (hχδ : χ ∈ δ) {h : Suits (some χ) δ}
-    (G : Generic (towF (some χ) δ h)) (hG : MeetsSize G) :
-    ClosedUnderSeq G χ ∧ ∃ π, IsCollOf G π ∧ π ((uf G).j (csucc χ)) = G.chkEmb δ ∧
-      (∀ s : G.Ext, IsFn s (G.chkEmb χ) → (∀ y, y ∈ ran s → ∃ u, y = π u) → ∃ u, s = π u) ∧
-      ∀ x, x ∈ Vs (G.chkEmb δ) ↔ ∃ u, u ∈ Vs ((uf G).j (csucc χ)) ∧ x = π u := by
-  sorry
-
-/-- **Exercise 3.13** (`ex:3.13-closed`), corrected: the generic ultrapower by `ℚ^χ_{<δ}` is closed
-under sequences of length `χ`, `j(χ⁺) = δ`, and `H_δ^M = H_δ^{V[G]}`, for the sets `H_δ` of the
-elements of transitive sets of size less than `δ`. The levels `V_δ^M` and `V_δ^{V[G]}` are different
-(`exercise3_13_Vs_ne`). -/
-theorem exercise3_13_closed_corrected (hδ : IsWoodin δ) (hχδ : χ ∈ δ) {h : Suits (some χ) δ}
     (G : Generic (towF (some χ) δ h)) (hG : MeetsSize G) :
     ClosedUnderSeq G χ ∧ ∃ π, IsCollOf G π ∧ π ((uf G).j (csucc χ)) = G.chkEmb δ ∧
       (∀ s : G.Ext, IsFn s (G.chkEmb χ) → (∀ y, y ∈ ran s → ∃ u, y = π u) → ∃ u, s = π u) ∧
@@ -219,10 +206,11 @@ theorem exercise3_13_closed_corrected (hδ : IsWoodin δ) (hχδ : χ ∈ δ) {h
   exact ⟨hc, π, hπ, hπ.map_j_csucc hδ hG hχδ, fun s hs hv => hπ.exists_eq_of_isFn hc hχδ hs hv,
     fun x => hπ.hereditarily_iff hδ hG hχδ⟩
 
-/-- The equality `V_δ^M = V_δ^{V[G]}` of Exercise 3.13 is false for every generic filter that
-contains `[χ]^χ` and every transitive collapse of the generic ultrapower: `V_δ^{V[G]}` has more than
-`δ` many subsets of the power set of `χ`, and `V_δ^M` has at most `δ` many of them. -/
-theorem exercise3_13_Vs_ne (hδ : IsWoodin δ) (hχδ : χ ∈ δ) {h : Suits (some χ) δ}
+/-- **Exercise 3.13** (`ex:3.13-closed`) as printed is false: `V_δ^M ≠ V_δ^{V[G]}` for every generic
+filter `G` that contains `[χ]^χ` and every transitive collapse `M` of the generic ultrapower. The
+elements of `P(P(χ))^M` are represented by functions in `V_δ`, so that in `V[G]` their number is at
+most `δ = χ⁺ ≤ 2^χ`, and `P(P(χ))` has more elements. -/
+theorem exercise3_13_closed_false (hδ : IsWoodin δ) (hχδ : χ ∈ δ) {h : Suits (some χ) δ}
     (G : Generic (towF (some χ) δ h)) (hG : MeetsSize G) {π : (uf G).Ult → G.Ext}
     (hπ : IsCollOf G π) :
     ¬ ∀ x, x ∈ Vs (G.chkEmb δ) ↔ ∃ u, u ∈ Vs ((uf G).j (csucc χ)) ∧ x = π u := fun hcon => by
