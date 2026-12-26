@@ -111,7 +111,7 @@ cor:3.11-inacc	text	0
 ex:3.12	exercise	0	
 ex:3.12-false	exercise	0	
 ex:3.13	exercise	0	
-ex:3.13-closed	exercise	1	ex:3.13
+ex:3.13-closed	exercise	1	ex:3.13,ex:3.9,ex:3.13-antichains
 ex:3.13-antichains	exercise	0	
 def:3.14	definition	0	
 ex:3.15	exercise	1	
