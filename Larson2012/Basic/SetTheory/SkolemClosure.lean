@@ -22,6 +22,10 @@ universe u
 
 variable {V : Type u} [L.Structure V] [IsZF V] {l g c X : V}
 
+/-- An ordinal is a subset of the rank-initial segment of its height. -/
+theorem ord_subset_Vs_self {α : V} (hα : IsOrd α) : α ⊆ Vs α := fun β hβ =>
+  (mem_Vs hα).2 (by rwa [rk_ord (hα.mem hβ)])
+
 section Functions
 
 variable (hl : IsLim l) (hB : IsAlg (Vs l) g c) {F G : V → V}
