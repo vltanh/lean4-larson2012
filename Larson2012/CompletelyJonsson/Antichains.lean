@@ -559,8 +559,9 @@ of the lift.
 
 The paper has "`D` is not predense" for all `κ`. For an uncountable `κ`, the elements of a condition
 that is incompatible with each element of `D` can have traces with fewer than `κ` elements on
-`V_{β+1}`. Conditions that are incompatible with `[κ]^κ` can exist, for example under Chang's
-Conjecture (`remark1_7_false_of_chang`). If there are such conditions, but none of them is below
+`V_{β+1}`. Conditions that are incompatible with `[κ]^κ` exist, for example, if there is a
+completely Jónsson cardinal between `κ` and `α` (`remark1_7_false_of_isComplJonsson`) or under
+Chang's Conjecture (`remark1_7_false_of_chang`). If there are such conditions, but none is below
 `[V_{β+1}]^κ`, and `[κ]^κ ∈ V_β`, then `D = {[κ]^κ}` is not predense and `a` is not stationary. This
 is the case for `κ = ω₁` and `β = ω₁ + 2` if there is a measurable cardinal below `α`, GCH holds,
 and `□_ν` holds for all cardinals `ν` with `ω₁ ≤ ν ≤ ℵ_{ω₁+2}`, for example in `L[U]`. The argument

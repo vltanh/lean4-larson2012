@@ -14,7 +14,8 @@ intersection of a set of size `κ` with `X` can be smaller, even if `|X| ≥ κ`
 condition to `X` need not be a condition. If Chang's Conjecture holds, then the set of the `X ⊆ ω₂`
 of order type `ω₁` with `X ∩ ω₁` countable is a condition of `ℚ^{ω₁}_{<α}` that is incompatible with
 `[ω₁]^{ω₁}`, and Remark 1.7 fails for the generic filters that contain it
-(`remark1_7_false_of_chang`). The hypothesis is `MeetsSize G`: the generic filter contains `[Z]^κ`
+(`remark1_7_false_of_chang`). It also fails for every uncountable `κ` with a completely Jónsson
+cardinal between `κ` and `α` (`remark1_7_false_of_isComplJonsson`). The hypothesis is `MeetsSize G`: the generic filter contains `[Z]^κ`
 for some set `Z` of size `κ`. It is equivalent to Remark 1.7 for `G` (`remark1_7_size_iff`), and it
 holds for all generic filters on the full tower and on the countable tower (`meetsSize_full`,
 `meetsSize_countable`).
