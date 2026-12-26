@@ -3,6 +3,7 @@ module
 public import SetModel.Determinacy.Elastic
 public import SetModel.Forcing.SmallForcing
 public import SetModel.HODWoodin.BoundedWoodin
+public import SetModel.StationaryTower.HullPair
 
 /-!
 # Woodin cardinals in small generic extensions
@@ -60,6 +61,14 @@ theorem isWoodin_chk {ℙ : ForcingNotion V} (G : Generic ℙ) {δ : V} (hδ : I
 structure IsWoodinLim (l : V) : Prop where
   isLim : IsLim l
   woodin : ∀ α, α ∈ l → ∃ δ, α ∈ δ ∧ δ ∈ l ∧ IsWoodin δ
+
+/-- The supremum of an increasing sequence of Woodin cardinals is a limit of Woodin cardinals. -/
+theorem isWoodinLim_of_sup {δ l : V} (hδ : ∀ n, n ∈ (omega : V) → IsWoodin (app δ n))
+    (hinc : ∀ n, n ∈ (omega : V) → app δ n ∈ app δ (succ n))
+    (hsup : ∀ ξ, ξ ∈ l ↔ ∃ n, n ∈ (omega : V) ∧ ξ ∈ app δ n) : IsWoodinLim l where
+  isLim := isLim_of_sup (fun n hn => (hδ n hn).1.1.1) hinc hsup
+  woodin α hα := let ⟨n, hn, h⟩ := (hsup α).1 hα
+    ⟨app δ n, h, (hsup _).2 ⟨_, succ_mem_omega hn, hinc n hn⟩, hδ n hn⟩
 
 namespace IsWoodinLim
 
