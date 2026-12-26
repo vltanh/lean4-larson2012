@@ -1,6 +1,6 @@
 module
 
-public import Larson2012.HomogeneousSets.Towers
+public import Larson2012.External.Martin.HomogeneousGames
 
 /-!
 # Homogeneously Suslin sets and determinacy (Section 8, 8.5 to 8.9)
@@ -24,8 +24,8 @@ theorem theorem8_7 (hκ : IsMeasurable κ) (hA : IsCoanalytic A) : IsHomSuslin �
   sorry
 
 /-- **Theorem 8.8** (`thm:8.8`, Martin). Homogeneously Suslin subsets of `ω^ω` are determined. -/
-theorem theorem8_8 {ω₁ : V} (h1 : IsOmega1 ω₁) (hA : IsHomSuslin ω₁ A) : IsDet omega evs A := by
-  sorry
+theorem theorem8_8 {ω₁ : V} (h1 : IsOmega1 ω₁) (hA : IsHomSuslin ω₁ A) : IsDet omega evs A :=
+  hA.isDet h1 evs
 
 /-- **Theorem 8.9** (`thm:8.9`, Martin and Steel). If `δ` is a Woodin cardinal and `A ⊆ ω^ω` is
 `δ⁺`-weakly homogeneously Suslin, then `ω^ω ∖ A` is `<δ`-homogeneously Suslin. The paper prints
