@@ -52,6 +52,10 @@ theorem fsq_mem_FinSeq (hρ : ρ ⊆ prod M M') (hq : q ∈ FinSeq ρ) : fsq q �
 theorem snq_mem_FinSeq (hρ : ρ ⊆ prod M M') (hq : q ∈ FinSeq ρ) : snq q ∈ FinSeq M' :=
   mem_FinSeq_of_isFunc (mem_FinSeq_dom hq).1 (isFunc_snq (mem_FinSeq_dom (FinSeq_mono hρ _ hq)).2)
 
+theorem isFn_fsq (q : V) : IsFn (fsq q) (dom q) := isFn_lam _
+
+theorem isFn_snq (q : V) : IsFn (snq q) (dom q) := isFn_lam _
+
 theorem dom_fsq (q : V) : dom (fsq q) = dom q := (isFn_lam _).dom_eq
 
 theorem dom_snq (q : V) : dom (snq q) = dom q := (isFn_lam _).dom_eq
@@ -190,7 +194,7 @@ theorem corCl_subset (M M' ρ : V) : corCl M M' ρ ⊆ prod M M' := fun w hw => 
 /-- **The definable closure of an elementary correspondence is an elementary correspondence.** -/
 theorem Cor.corCl (h : Cor M M' ρ) : Cor M M' (corCl M M' ρ) := by
   refine ⟨corCl_subset _ _ _, fun c hc t ht => ?_⟩
-  obtain ⟨σ, -, hσ, ht⟩ := FinSeq_induction_mem 
+  obtain ⟨σ, -, hσ, ht⟩ := FinSeq_induction_mem
     (Q := fun t => ∃ σ, ρ ⊆ σ ∧ Cor M M' σ ∧ t ∈ FinSeq σ)
     ⟨ρ, Subset.refl _, h, empty_mem_FinSeq _⟩ (fun t w _ hw ⟨σ, h1, h2, h3⟩ => by
       obtain ⟨a, b, -, -, rfl⟩ := mem_prod.1 (corCl_subset _ _ _ w hw)
