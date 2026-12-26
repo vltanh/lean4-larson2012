@@ -16,7 +16,9 @@ public import SetModel.Forcing.UniformRelation
 * `belowF ℙ b`: the conditions below `b`. `copiesF ℙ`: an infinite partial order with a dense
   embedding in `ℙ`.
 * `exists_iterF_generic`: for a generic filter `H` on `ℙ` and an `H`-generic filter `H'` on the
-  value of `τ` there is a generic filter `K` on `ℙ ∗ τ` with `V[H][H'] = V[K]`.
+  value of `τ` there is a generic filter `K` on `ℙ ∗ τ` with `V[H][H'] = V[K]`. `iterF_forall`: a
+  statement about elements of `V` that holds in all these `V[H][H']` holds in all extensions by the
+  iteration.
 * `HasForcing χ U v`: some partial order of the model `U` forces the formula `χ` of the elements
   `v`. `exists_iterF_forall`: if this holds in all extensions by `ℙ`, then some iteration `ℙ ∗ τ`
   forces `χ`.
@@ -258,6 +260,28 @@ theorem exists_iterF_generic {A R : V} (h : ∀ H : Generic ℙ, IsPoset (H.val 
       (h G).refl (h5.2 G (G.up hG h2))⟩⟩
   · rw [EndEmb.comp_apply, hE, hF]
 
+/-- **Truth in the extensions by an iteration.** If a uniformly definable statement about elements
+of `V` holds in all extensions `V[H][H']`, where `H'` is a generic filter on the value of the name
+`(A, R)`, then it holds in all extensions by the iteration. If it fails in `V[K]`, then some
+`(p, s) ∈ K` forces this, but `(p, s) ∈ K'` for some `K'` with `V[K'] = V[H][H']`. -/
+theorem iterF_forall {n : ℕ} {Q : ∀ M : ZModel.{u}, (Fin n → M) → Prop} (hQ : UP Q) {A R : V}
+    (h : ∀ H : Generic ℙ, IsPoset (H.val A) (H.val R)) (v : Fin n → V)
+    (h1 : ∀ (H : Generic ℙ) (H' : Generic (⟨H.val A, H.val R, h H⟩ : ForcingNotion H.Ext)),
+      Q ⟨H'.Ext⟩ fun i => H'.chkEmb (H.chkEmb (v i))) (K : Generic (iterF ℙ A R h)) :
+    Q ⟨K.Ext⟩ fun i => K.chkEmb (v i) := by
+  by_contra h4
+  obtain ⟨z, hz, h5⟩ := UP.exists_forced (Q := fun U c => ¬ Q U c) hQ.not K
+    (fun i => chk (v i)) h4
+  obtain ⟨p, s, rfl⟩ := exists_of_mem_iterP (K.mem_P hz)
+  obtain ⟨h6, h7, h8⟩ := mem_iterP.1 (K.mem_P hz)
+  obtain ⟨H, hp⟩ := exists_generic ℙ h7
+  obtain ⟨H', hs⟩ := exists_generic (⟨H.val A, H.val R, h H⟩ : ForcingNotion H.Ext) (h8 H hp)
+  obtain ⟨K', hK', E, hE, hE'⟩ := exists_iterF_generic h H H'
+  refine h5 K' (hK' p s (K.mem_P hz) hp hs) ?_
+  have h9 := (up_iff_of_surjective hQ E hE' fun i => H'.chkEmb (H.chkEmb (v i))).2 (h1 H H')
+  simp only [hE] at h9
+  exact h9
+
 /-! ### Partial orders that force a statement -/
 
 section
@@ -318,8 +342,7 @@ theorem HasForcing.map_inv {W U : Type u} [L.Structure W] [L.Structure U] [IsZF 
 
 /-- **Iterations.** If all extensions by `ℙ` contain a partial order that forces the formula `χ` of
 some elements of `V`, then some iteration `ℙ ∗ τ` forces `χ`. The names for the partial order and
-its relation are given by the maximal principle. If an extension `V[K]` does not satisfy `χ`, then
-some `(p, s) ∈ K` forces this, but `(p, s) ∈ K'` for some `K'` with `V[K'] = V[H][H']`. -/
+its relation are given by the maximal principle. -/
 theorem exists_iterF_forall (ℙ : ForcingNotion V) (v : Fin n → V)
     (h : ∀ H : Generic ℙ, HasForcing χ H.Ext fun i => H.chkEmb (v i)) :
     ∃ A R hA, ∀ K : Generic (iterF ℙ A R hA),
@@ -341,20 +364,8 @@ theorem exists_iterF_forall (ℙ : ForcingNotion V) (v : Fin n → V)
     simpa only [Fin.cons_succ, Fin.cons_zero] using hA H
   simp only [Fin.cons_succ, Fin.cons_zero] at hR
   have h3 := fun H : Generic ℙ => posetForces_iff.1 (hR H)
-  refine ⟨A, R, fun H => (h3 H).1, fun K => ?_⟩
-  by_contra h4
-  obtain ⟨z, hz, h5⟩ := UP.exists_forced (Q := fun U c => ¬ χ.Realize Empty.elim c)
-    (.not ⟨χ, fun _ _ => .rfl⟩) K (fun i => chk (v i)) h4
-  obtain ⟨p, s, rfl⟩ := exists_of_mem_iterP (K.mem_P hz)
-  obtain ⟨h6, h7, h8⟩ := mem_iterP.1 (K.mem_P hz)
-  obtain ⟨H, hp⟩ := exists_generic ℙ h7
-  obtain ⟨H', hs⟩ := exists_generic (⟨H.val A, H.val R, (h3 H).1⟩ : ForcingNotion H.Ext) (h8 H hp)
-  obtain ⟨K', hK', E, hE, hE'⟩ := exists_iterF_generic (fun H => (h3 H).1) H H'
-  refine h5 K' (hK' p s (K.mem_P hz) hp hs) ?_
-  have h9 := (up_iff_of_surjective (P := fun U c => χ.Realize Empty.elim c) ⟨χ, fun _ _ => .rfl⟩
-    E hE' fun i => H'.chkEmb (H.chkEmb (v i))).2 ((h3 H).2 H')
-  simp only [hE] at h9
-  exact h9
+  exact ⟨A, R, fun H => (h3 H).1, iterF_forall (Q := fun _ c => χ.Realize Empty.elim c)
+    ⟨χ, fun _ _ => .rfl⟩ (fun H => (h3 H).1) v fun H => (h3 H).2⟩
 
 end
 
