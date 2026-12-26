@@ -61,6 +61,26 @@ variable [Countable V]
 def IsWoodinLim (δ : V) : Prop :=
   IsWoodin δ ∧ ∀ α, α ∈ δ → ∃ β, α ∈ β ∧ β ∈ δ ∧ IsWoodin β
 
+/-- **Theorem 6.2**, first claim of the proof (`thm:6.2-ult`). Let `δ` be a Woodin cardinal, let `G ⊆
+ℚ_{<δ}` be a generic filter, and let `M` be the transitive collapse of the generic ultrapower. Then
+`M` and `V[G]` have the same Chang model. -/
+theorem theorem6_2_ult {δ : V} (hδ : IsWoodin δ) {h : Suits (some omega) δ}
+    (G : Generic (towF (some omega) δ h)) : ∃ π, IsCollOf G π ∧
+      ∀ x : G.Ext, InChang x ↔ ∃ u : (uf G).Ult, InChang u ∧ x = π u := by
+  sorry
+
+/-- **Theorem 6.2**, second claim of the proof (`thm:6.2-ext`). Let `δ` be a Woodin limit of Woodin
+cardinals, and let `G ⊆ ℚ_{<δ}` be a generic filter. Then some forcing notion `ℚ` of `V[G]` adds a
+`V`-generic filter `H ⊆ Col(ω, <δ)` such that `V[G]` and `V[H]` have the same Chang model, as a
+class of the extension of `V[G]`. -/
+theorem theorem6_2_ext {δ : V} (hδ : IsWoodinLim δ) {h : Suits (some omega) δ}
+    (G : Generic (towF (some omega) δ h)) : ∃ ℚ : ForcingNotion G.Ext, ∀ K : Generic ℚ,
+      ∃ (H : Generic (levyCol δ)) (i : EndEmb H.Ext K.Ext),
+        (∀ x, i (H.chkEmb x) = K.chkEmb (G.chkEmb x)) ∧
+        ∀ z : K.Ext, (∃ x : G.Ext, InChang x ∧ z = K.chkEmb x) ↔
+          ∃ y : H.Ext, InChang y ∧ z = i y := by
+  sorry
+
 /-- **Theorem 6.2** (`thm:6.2`). Suppose that `δ` is a Woodin limit of Woodin cardinals. Then in a
 forcing extension `V[H]` there is an elementary embedding `e` from the Chang model of `V` to the
 Chang model of a forcing extension `V[K]` of `V` by `Col(ω, <δ)`. The extension `V[K]` is a
