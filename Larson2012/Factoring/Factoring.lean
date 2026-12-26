@@ -1,7 +1,7 @@
 module
 
 public import Larson2012.ForcingApplications.Examples
-public import Larson2012.Factoring.Restriction
+public import Larson2012.Factoring.SelfGeneric
 
 /-!
 # Factoring the stationary tower (Section 5)
@@ -38,6 +38,12 @@ theorem suits_some_of_isInacc (hδ : IsInacc δ) (hκ : IsCard κ) (hω : omega 
   exact ⟨hκ, hω, fun h1 => hδ.1.isCard.2 κ hκδ
     ((leC_of_subset fun z hz => ord_mem_Vs hδ.1.1 hz).trans h1)⟩
 
+/-- A subset `D` of the tower below `δ` is an element of `V_{δ+1}`, and its elements are in
+`V_{δ+1}`. -/
+theorem captures_inter_Vs_succ {Y D : V} (hδ : IsOrd δ) (hD : D ⊆ tow o δ) (h : Captures Y D) :
+    Captures (Y ∩ Vs (succ δ)) D :=
+  h.inter_Vs hδ.succ fun d hd => Vs_subset_succ hδ d (mem_tow.1 (hD d hd)).1
+
 /-- **Lemma 5.1** (`lem:5.1-stat`). Suppose that `δ` is a Woodin cardinal. Let `a` be the set of the
 `X ≺ V_{δ+1}` such that for every predense `D ⊆ ℚ_{<δ}` in `X` there is `d ∈ X ∩ D` with `X ∩ ⋃ d ∈
 d`. Then `a` is stationary, and it is compatible with every element of `ℚ_{<δ}`. The countable
@@ -46,7 +52,55 @@ theorem lemma5_1_stat (hδ : IsWoodin δ) :
     IsStatIn (power (Vs (succ δ))) (Vs (succ δ)) (selfGen (some omega) δ) ∧
     ∀ b, b ∈ tow (some omega) δ → IsStatIn (pkEq (Vs (succ δ)) omega) (Vs (succ δ))
       (sep (selfGen (some omega) δ) fun X => X ≼ᶜ omega ∧ X ∩ sUnion b ∈ b) := by
-  sorry
+  have hδL : IsLim δ := hδ.1.1.1
+  have hsub : selfGen (some omega) δ ⊆ power (Vs (succ δ)) := fun X hX => ((mem_sep).1 hX).1
+  have hω : ∀ z, z ∈ (omega : V) → z ∈ Vs (succ δ) := fun z hz => Vs_subset_succ hδL.1 z
+    (ord_mem_Vs hδL (hδL.1.trans hz hδ.1.2.1))
+  suffices h : ∀ b, b ∈ tow (some omega) δ → IsStatIn (pkEq (Vs (succ δ)) omega) (Vs (succ δ))
+      (sep (selfGen (some omega) δ) fun X => X ≼ᶜ omega ∧ X ∩ sUnion b ∈ b) by
+    have h1 : Suits (some omega) δ :=
+      suits_some_of_isInacc hδ.1 isCard_omega (Subset.refl _) hδ.1.2.1
+    refine ⟨(h _ (h1.subs_mem ⟨nonempty_iff.2 ⟨∅, empty_mem_omega⟩, fun κ hκ => ?_⟩
+      (ord_mem_Vs hδL hδ.1.2.1))).to_power.mono (fun X hX => ((mem_sep).1 hX).1) hsub, h⟩
+    obtain rfl := Option.some.inj hκ
+    exact .refl _
+  intro b hb
+  refine isStatIn_iff.2 ⟨nonempty_iff.2 ⟨∅, hω _ empty_mem_omega⟩, fun X hX =>
+    hsub X ((mem_sep).1 hX).1, fun F hF => ?_⟩
+  -- the countable elementary submodel `X_0`
+  obtain ⟨J, hJ⟩ := exists_isReflection hδ (o := some omega) fun χ h => by
+    obtain rfl := Option.some.inj h; exact ⟨isCard_omega, Subset.refl _, hδ.1.2.1⟩
+  let p := opair (opair F J) (opair b δ)
+  obtain ⟨θ, hθ, hpθ⟩ := exists_smallCard_mem (hδL.1.union (isOrd_rk p))
+  have hθL : IsLim θ := hθ.1.1
+  have hδθ : δ ∈ θ := hδL.1.mem_of_subset_of_mem hθL.1 (fun z hz => mem_union.2 (.inl hz)) hpθ
+  have hpθ : p ∈ Vs θ := (mem_Vs hθL.1).2
+    ((isOrd_rk p).mem_of_subset_of_mem hθL.1 (fun z hz => mem_union.2 (.inr hz)) hpθ)
+  obtain ⟨hbδ, hbs, hbω⟩ := mem_tow.1 hb
+  obtain ⟨X, hX, hpX, hXb, hXω⟩ := hbs.exists_isElemSub (Subset.trans (sUnion_subset_Vs hδL.1 hbδ)
+    (Vs_mono hδL.1 hθL.1 (hθL.1.1 _ hδθ))) hpθ isOrd_omega (Subset.refl _) fun A hA =>
+      (mem_pkEq.1 (hbω A hA)).2.1
+  obtain ⟨h1, h2⟩ := hX.of_opair_mem hθL hpX
+  obtain ⟨hFX, hJX⟩ := hX.of_opair_mem hθL h1
+  obtain ⟨hbX, hδX⟩ := hX.of_opair_mem hθL h2
+  -- the ordinal `ξ_0` with `b ∈ V_{ξ_0}`, and the set `X_ω`
+  have hξ : succ (rk b) ∈ X := hX.app_mem_of_defF hθL (F := fun z => succ (rk z)) (by prove_in) hbX
+  obtain ⟨Y, hY, hYω, hXY, hYξ, hYD⟩ := exists_selfGeneric hθ hδL hδθ hJ hX hXω hJX hξ
+    (hδL.2.2 _ ((mem_Vs hδL.1).1 hbδ))
+  have hYb : Y ∩ sUnion b ∈ b := by
+    rwa [inter_sUnion_eq_of_inter_Vs (isOrd_rk b).succ hYξ (mem_Vs_succ_rk b)]
+  have hωY := hY.omega_subset_of_mem hθ
+  have hYZ : Vs (succ δ) ∈ Y :=
+    hY.app_mem_of_defF hθL (F := fun z => Vs (succ z)) (by prove_in) (hXY δ hδX)
+  have hYs : Y ∩ Vs (succ δ) ⊆ Vs (succ δ) := fun z hz => (mem_inter.1 hz).2
+  have hYc : Y ∩ Vs (succ δ) ≼ᶜ omega := (leC_of_subset fun z hz => (mem_inter.1 hz).1).trans hYω
+  refine ⟨Y ∩ Vs (succ δ), (mem_sep).2 ⟨mem_selfGen.2 ⟨⟨hYs, hY.inter hθL hθ.2.1 hYZ
+    (nonempty_iff.2 ⟨∅, hω _ empty_mem_omega⟩)⟩, fun D hD hDp => ?_⟩, hYc, ?_⟩, mem_pkEq.2
+      ⟨hYs, hYc, leC_of_subset fun z hz => mem_inter.2 ⟨hωY z hz, hω z hz⟩⟩,
+    hY.closedSeq_inter hθL hθ.2.1 hF (hXY F hFX)⟩
+  · exact captures_inter_Vs_succ hδL.1 hDp.1 (hYD D (mem_inter.1 hD).1 hDp.predenseIn)
+  · rwa [inter_sUnion_eq_of_inter_Vs (X := Y) hδL.1.succ (ext fun z => by simp [mem_inter])
+      (Vs_subset_succ hδL.1 b hbδ)]
 
 /-- **Lemma 5.1** (`lem:5.1`). Suppose moreover that `α > δ` is a limit ordinal and `G ⊆ ℙ_{<α}` is
 a generic filter. Then `a ∈ G` if and only if `G ∩ ℚ_{<δ}` is a `V`-generic filter for `ℚ_{<δ}`. -/

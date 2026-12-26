@@ -126,8 +126,8 @@ theorem elemSet_mem (G : Generic (towF o α h)) (hG : MeetsSize G) {Z : V} (hZ :
 
 /-- **Lemma 5.1**, second part, for a tower `Q` that is contained in the tower of `G`. Let `c ∈ G`
 be a set of subsets of `V_{δ+1}`, and let `a` be the set of the elements of `c` that capture an
-element of each predense set of `Q` in them. If `a` is a condition, then `a ∈ G` if and only if the trace of
-`G` on `Q` is generic for `Q`. -/
+element of each predense set of `Q` in them. If `a` is a condition, then `a ∈ G` if and only if the
+trace of `G` on `Q` is generic for `Q`. -/
 theorem mem_gen_iff_isGen (G : Generic (towF o α h)) (h' : Suits o' δ)
     (hsub : tow o' δ ⊆ tow o α) {a c : V} (ha : a ∈ tow o α) (hc : c ∈ G)
     (haZ : sUnion a = Vs (succ δ)) (hcZ : sUnion c = Vs (succ δ))
