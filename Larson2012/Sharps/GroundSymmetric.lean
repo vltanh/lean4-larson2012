@@ -132,6 +132,16 @@ theorem exists_ext_leC_omega_ord {W : Type u} [L.Structure W] [IsZFC W] [Countab
   exact ⟨K.Ext, _, inferInstance, K.chkEmb, (K.chkEmb.leC h1).trans
     (levyCol_ctbl hκ.1.succ K (mem_succ.2 (.inr rfl))), fun _ => K.exists_eq_chk_of_isOrd⟩
 
+/-- An extension by a partial order of size less than `l` is an extension by one of `V_l`. -/
+theorem exists_small_ext {V : Type u} [L.Structure V] [IsZFC V] {l : V} (hl : IsLim l)
+    {ℙ : ForcingNotion V} (hP : SizeLt ℙ.P l) (H : Generic ℙ) :
+    ∃ (ℚ : ForcingNotion V) (G : Generic ℚ) (F : EndEmb G.Ext H.Ext), ℚ.P ∈ Vs l ∧ ℚ.R ∈ Vs l ∧
+      (∀ x, F (G.chkEmb x) = H.chkEmb x) ∧ Function.Surjective F := by
+  obtain ⟨ℚ, hPQ, hQ, hR⟩ := exists_small_copy hl hP
+  obtain ⟨G, E, hE, hE'⟩ := hPQ.exists_ext H
+  obtain ⟨F, hF, -⟩ := exists_inv_of_surjective E hE'
+  exact ⟨ℚ, G, F, hQ, hR, fun x => by rw [← hE, hF], fun x => ⟨E x, hF x⟩⟩
+
 /-- **The symmetric reals over the ground model.** Let `l` be a limit of Woodin cardinals, `G` a
 `V`-generic filter for a poset in `V_l`, and `H₂` a `V[G]`-generic filter for `Col(ω, <l)`. In a
 larger model, the reals of the symmetric extension of `V[G]` by `H₂` are the reals of a symmetric

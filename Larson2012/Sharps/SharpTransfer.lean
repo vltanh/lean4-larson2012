@@ -100,6 +100,11 @@ theorem isSharp_map (he : ∀ α : U, IsOrd α → ∃ β, e β = α) {A B : W} 
   obtain ⟨β, I, h1, h2⟩ := h.2.2 α (e.isOrd_iff.1 hα)
   exact ⟨e β, e I, e.isEM_iff.2 h1, by rw [← e.map_ot, h2]⟩
 
+/-- An isomorphism maps the sharp of the reals to the sharp of the reals. -/
+theorem isSharp_Rl_of_surjective (he : Function.Surjective e) {B : W} (h : IsSharp (Rl W) B) :
+    IsSharp (Rl U) (e B) :=
+  e.map_Rl_eq (fun x _ => he x) ▸ e.isSharp_map (fun x _ => he x) h
+
 /-- An enumeration of `V_ω` is one in every larger model. -/
 theorem isEnumHF_map {u : W} (h : IsEnumHF u) : IsEnumHF (e u) := by
   refine ⟨by have := e.isFunc_iff.2 h.1; rwa [e.map_omega, e.map_Vs_omega] at this,

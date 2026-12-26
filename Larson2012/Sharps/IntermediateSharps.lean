@@ -201,9 +201,8 @@ theorem mem_sharp_subEmb_iff (hl : IsLimWoodin l) (hP : ℙ.P ∈ Vs l) (G : Gen
   have : Countable K.Ext := inferInstanceAs (Countable (Quotient _))
   have h7 := h'.map E h5
   rw [← subEmb_chk, h6] at h7
-  have h8 := E.isSharp_map (fun x _ => h5 x) hB'
-  rw [E.map_Rl_eq fun x _ => h5 x] at h8
-  rw [mem_sharp_chk_iff (hl.chk _ h1 h2) h3 h4 K h h7 hB h8 hz, ← h6, E.mem_iff]
+  rw [mem_sharp_chk_iff (hl.chk _ h1 h2) h3 h4 K h h7 hB (E.isSharp_Rl_of_surjective h5 hB') hz,
+    ← h6, E.mem_iff]
 
 end Subalgebra
 
@@ -224,6 +223,13 @@ noncomputable def jElem (G : Generic (towF (some omega) δ h)) : V ↪ₑ[L] (uf
   elemOf (uf G).j fun n φ x => up_j_iff (P := fun M (c : Fin n → M) => φ.Realize Empty.elim c)
     ⟨φ, fun _ _ => Iff.rfl⟩ (uf G) x
 
+/-- The hereditarily finite sets are fixed by the generic embedding. -/
+theorem emb_jElem_of_mem_Vs_omega {G : Generic (towF (some omega) δ h)} {π : (uf G).Ult → G.Ext}
+    (hπ : IsCollOf G π) {x : V} (hx : x ∈ Vs (omega : V)) :
+    hπ.emb (jElem G x) = G.chkEmb x := by
+  refine (congrArg hπ.emb (j_eq_wf_of_mem_Vs_omega hx)).trans ?_
+  exact hπ.map_wf (Vs_mono isOrd_omega h.lim.1 (h.lim.1.1 _ h.omega_mem) _ hx)
+
 /-- **The sharp of the reals of the generic ultrapower** by `ℚ_{<δ}`, for a Woodin cardinal `δ`, is
 that of `V[G]`: the collapse of the ultrapower is a transitive class of `V[G]` with the same reals
 and all ordinals. -/
@@ -233,9 +239,8 @@ theorem mem_codeSet_ult_iff (hδ : IsWoodin δ) (G : Generic (towF (some omega) 
     (∃ B₁, IsSharp (Rl (uf G).Ult) B₁ ∧ r' ∈ codeSet ((uf G).j u) B₁) ↔
       decode (G.chkEmb u) r ∈ B' := by
   obtain ⟨π, hπ, -, -⟩ := exists_sameSeq_tower hδ G
-  have hσ : ∀ x, x ∈ Vs (omega : V) → hπ.emb ((uf G).j x) = G.chkEmb x := fun x hx => by
-    rw [j_eq_wf_of_mem_Vs_omega hx]
-    exact hπ.map_wf (Vs_mono isOrd_omega h.lim.1 (h.lim.1.1 _ h.omega_mem) _ hx)
+  have hσ : ∀ x, x ∈ Vs (omega : V) → hπ.emb (jElem G x) = G.chkEmb x := fun _ =>
+    emb_jElem_of_mem_Vs_omega hπ
   obtain ⟨h1, h2⟩ := exists_sameReal_ult hδ G
   have h3 : hπ.emb (Rl (uf G).Ult) = Rl G.Ext := by
     refine map_Rl_eq_of_sameReal (i := G.chkEmb) (j := jElem G) hσ h1
