@@ -9,7 +9,7 @@ public import SetModel.SetTheory.ModerateMeasures
 A Woodin cardinal is a limit of measurable cardinals (`IsWoodin.exists_isMeasurable`): the critical
 point `κ` of an elementary embedding `j` carries the ultrafilter of the sets `Z ⊆ κ` with
 `κ ∈ j(Z)`. By Theorem 2.4 a Woodin cardinal is a limit of completely Jónsson cardinals
-(`IsWoodin.isLimJonsson`). The proof of Theorem 3.11 uses this.
+(`IsWoodin.isLimJonsson`). The proof of Corollary 3.11 uses this.
 -/
 
 @[expose] public section
@@ -81,7 +81,7 @@ theorem isMeasOn_of_isModMeas [IsZF V] {κ D : V} (h : IsModMeas κ D) (hκ : Is
     rw [mem_upair, or_self] at hs
     exact mem_irrefl _ (hs ▸ h1)
 
-/-- **In the proof of Theorem 3.11**: below a Woodin cardinal the measurable cardinals are
+/-- **In the proof of Corollary 3.11**: below a Woodin cardinal the measurable cardinals are
 cofinal. -/
 theorem _root_.SetModel.IsWoodin.exists_isMeasurable [IsZFC V] {δ α : V} (hδ : IsWoodin δ)
     (hα : α ∈ δ) : ∃ κ, κ ∈ δ ∧ α ∈ κ ∧ IsMeasurable κ := by
@@ -90,7 +90,7 @@ theorem _root_.SetModel.IsWoodin.exists_isMeasurable [IsZFC V] {δ α : V} (hδ 
   exact ⟨κ, hκ, h1, isMeasurable_iff.2 ⟨_, isMeasOn_of_isModMeas h.isModMeas h.isInacc.1.isCard
     h.omega_mem⟩⟩
 
-/-- **In the proof of Theorem 3.11**: a Woodin cardinal is a limit of completely Jónsson
+/-- **In the proof of Corollary 3.11**: a Woodin cardinal is a limit of completely Jónsson
 cardinals. -/
 theorem _root_.SetModel.IsWoodin.isLimJonsson [IsZFC V] {δ : V} (hδ : IsWoodin δ) :
     IsLimJonsson δ :=

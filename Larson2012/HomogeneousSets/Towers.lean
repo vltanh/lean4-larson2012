@@ -183,8 +183,10 @@ theorem IsMeasTower.isComplUF_omega1 {ω₁ i : V} (h1 : IsOmega1 ω₁) (h : Is
 
 /-- **Exercise 8.3** (`ex:8.3`). If `⟨μ_i : i < ω⟩` is a countably complete tower of measures, then
 each `μ_i` is countably complete, so that `Ult(V, μ_i)` is wellfounded, and `Ult(V, μ̄)` is
-wellfounded. A thread through the sets on which the functions of a descending sequence of
-`Ult(V, μ̄)` decrease gives a descending sequence of sets. -/
+wellfounded. The first claim is `IsMeasTower.isComplUF_omega1`: if the intersection `D` of sets
+`A_n ∈ μ_i` is not in `μ_i`, then a thread `σ` with `σ ↾ i ∉ D` and `σ ↾ i ∈ A_n` for all `n < ω` is
+a contradiction. For the last claim, a thread through the sets on which the functions of a
+descending sequence of `Ult(V, μ̄)` decrease gives a descending sequence of sets. -/
 theorem exercise8_3 {ω₁ : V} (h1 : IsOmega1 ω₁) (h : IsMeasTower Z μ) (hc : CtblComplete Z μ) :
     (∀ i, i ∈ (omega : V) → IsComplUF (app μ i) ω₁ (funcs i Z) ∧ UltWF (funcs i Z) (app μ i)) ∧
       TowerWF Z μ := by
@@ -222,10 +224,14 @@ wellfounded tree. Let `f` be its rank function, and let `g_i : Z^i → V` agree 
 functions `g_i` represent a descending sequence in `Ult(V, μ̄)`.
 
 Departure from the paper: to make the sets closed under restriction, the paper replaces `A_i` by
-`⋂_{n ≥ i} {σ ↾ i : σ ∈ A_n}`. These sets need not be closed under restriction: for `A_1 = {⟨0⟩}`
-and `A_i = Z^i` for `i ≠ 1`, they are the sets `A_i`. Here `A_i` is replaced by the set of the
-`σ ∈ Z^i` with `σ ↾ j ∈ A_j` for all `j ≤ i`. This set is in `μ_i` for every tower of measures, so
-that the case in which some `μ_i` is not countably complete needs no separate treatment. -/
+`⋂_{n ≥ i} {σ ↾ i : σ ∈ A_n}`. These sets need not be closed under restriction, and then `f` need
+not exist. For example, let `z ∈ Z` with `{⟨z⟩} ∉ μ_1`, remove `⟨z⟩` from `A_1`, and add to `A_n`,
+for all `n ≥ 2`, the `σ ∈ Z^n` with `σ(0) = z`. There is still no thread. The sets of the paper
+contain all `σ ∈ Z^i` with `σ(0) = z` for `i ≥ 2`, and not `⟨z⟩`. So their union is not a tree, and
+the sequences `⟨z, z, …, z⟩` of length at least `2` form an infinite chain of proper extensions in
+it. Here `A_i` is replaced by the set of the `σ ∈ Z^i` with `σ ↾ j ∈ A_j` for all `j ≤ i`. This set
+is in `μ_i` for every tower of measures, so that the case in which some `μ_i` is not countably
+complete needs no separate treatment. -/
 theorem lemma8_4 (h : IsMeasTower Z μ) (hc : ¬ CtblComplete Z μ) : ¬ TowerWF Z μ := by
   rw [CtblComplete] at hc
   push Not at hc

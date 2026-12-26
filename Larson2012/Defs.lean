@@ -22,8 +22,7 @@ nonempty, and the clubs are given by functions from the finite sequences of elem
 * `IsElemSub X M`: `X ≺ M`. `EndExtends Y X`: the set `Y` end-extends `X`.
 * `sp κ D`, `IsSemiProper κ D`: Definition 3.1, and `IsSemiProperFor o κ D` for both kinds of
   towers.
-* `IsAnti P A`, `EquivIn P a b`, `PredenseIn o κ D`: antichains, equivalence of conditions and
-  predense sets in a tower.
+* `IsAnti P A`, `EquivIn P a b`: antichains and equivalence of conditions in a tower.
 * `IsClubOrd C α`: `C` is a closed unbounded subset of the ordinal `α`.
 * `IsSupercompactFor κ l`, `IsStronglyCompact κ`: Definition 3.14 and strongly compact cardinals.
 -/
@@ -194,8 +193,8 @@ def CapturesBy (κ M D X Y : V) : Prop :=
     DP fun c => CapturesBy (f c) (g c) (h c) (k c) (l c) := by unfold CapturesBy; prove_def
 
 /-- **Definition 3.1.** `sp(D)` is the set of the `X ≺ V_{κ+1}` of size less than `κ` with `D ∈ X`
-for which some `Y ≺ V_{κ+1}` contains `X`, end-extends it below `V_κ`, and captures an element of
-`D`. -/
+for which there is `Y ≺ V_{κ+1}` with `X ⊆ Y` that end-extends `X` below `V_κ` and captures an
+element of `D`. -/
 noncomputable def sp (κ D : V) : V :=
   sep (Pk κ (Vs (succ κ))) fun X =>
     IsElemSub X (Vs (succ κ)) ∧ D ∈ X ∧ ∃ Y, CapturesBy κ (Vs (succ κ)) D X Y
@@ -210,8 +209,8 @@ theorem mem_sp {κ D X : V} : X ∈ sp κ D ↔ (X ⊆ Vs (succ κ) ∧ SizeLt X
 /-- **Definition 3.1.** `D` is **semi-proper**: `sp(D)` contains a club of `[V_{κ+1}]^{<κ}`.
 
 The paper prints "`sp(D)` is club in `[V_κ]^{<κ}`". The elements of `sp(D)` are subsets of
-`V_{κ+1}`, and Definition 4.7 of P. B. Larson, *Notes on getting presaturation from collapsing a
-Woodin cardinal*, says "contains a club". -/
+`V_{κ+1}`, and the analogous Definition 4.7 of P. B. Larson, *Notes on getting presaturation from
+collapsing a Woodin cardinal*, for sets of subsets of `ω₁`, says "contains a club". -/
 def IsSemiProper (κ D : V) : Prop :=
   ∃ c, IsClubIn (Pk κ (Vs (succ κ))) (Vs (succ κ)) c ∧ c ⊆ sp κ D
 
@@ -219,8 +218,7 @@ def IsSemiProper (κ D : V) : Prop :=
     DP fun c => IsSemiProper (f c) (g c) := by unfold IsSemiProper; prove_def
 
 /-- **Definition 3.1** for the tower with the parameter `o`. For `ℙ_{<κ}` it is `IsSemiProper κ D`.
-For the size-`γ` tower `ℚ^γ_{<κ}`, the club is taken in `[V_{κ+1}]^γ`, and only the `X` with
-`|X ∩ γ| = γ` are considered. This condition on `X` is empty for `γ = ω`, where it holds on a club.
+For the size-`γ` tower `ℚ^γ_{<κ}`, the club is taken in `[V_{κ+1}]^γ`.
 
 The paper says that `ℚ^γ_{<κ}` needs no separate definition. With `[V_{κ+1}]^{<κ}` the set of the
 `[V_β]^γ` for `γ < β < κ` is not semi-proper, because no `X` that contains `V_{γ+1}` can be extended
@@ -228,8 +226,7 @@ to capture an element of it: the trace on `V_β` has size greater than `γ`. Exe
 would then be false for `ℚ^γ_{<κ}`. -/
 def IsSemiProperFor : Option V → V → V → Prop
   | none, κ, D => IsSemiProper κ D
-  | some γ, κ, D => ∃ c, IsClubIn (pkEq (Vs (succ κ)) γ) (Vs (succ κ)) c ∧
-      ∀ X, X ∈ c → γ ≼ᶜ X ∩ γ → X ∈ sp κ D
+  | some γ, κ, D => ∃ c, IsClubIn (pkEq (Vs (succ κ)) γ) (Vs (succ κ)) c ∧ c ⊆ sp κ D
 
 @[defn] protected theorem DP.isSemiProperFor (o : Option V) {f g : (Fin n → V) → V} (hf : DT f)
     (hg : DT g) : DP fun c => IsSemiProperFor o (f c) (g c) := by
@@ -237,10 +234,10 @@ def IsSemiProperFor : Option V → V → V → Prop
   | none => change DP fun c => IsSemiProper (f c) (g c); prove_def
   | some γ =>
     change DP fun c => ∃ d, IsClubIn (pkEq (Vs (succ (f c))) γ) (Vs (succ (f c))) d ∧
-      ∀ X, X ∈ d → γ ≼ᶜ X ∩ γ → X ∈ sp (f c) (g c)
+      d ⊆ sp (f c) (g c)
     prove_def
 
-/-! ### Antichains and predense sets -/
+/-! ### Antichains and closed unbounded sets -/
 
 /-- The set `A` is an antichain in the tower with the set `P` of conditions. -/
 def IsAnti (P A : V) : Prop :=
@@ -256,12 +253,6 @@ def EquivIn (P a b : V) : Prop :=
 @[defn] protected theorem DP.equivIn {f g h : (Fin n → V) → V} (hf : DT f) (hg : DT g)
     (hh : DT h) : DP fun c => EquivIn (f c) (g c) (h c) := by unfold EquivIn; prove_def
 
-/-- `D` is predense in the tower with the parameter `o`. For the size-`γ` tower this is meant below
-the condition `[γ]^γ`, which every generic filter contains if `γ = ω`. -/
-def PredenseIn (o : Option V) (α D : V) : Prop :=
-  D ⊆ tow o α ∧ ∀ a, a ∈ tow o α → (∀ γ, o = some γ → Pr a (pkEq γ γ)) →
-    ∃ b, b ∈ D ∧ ∃ d, d ∈ tow o α ∧ Pr d a ∧ Pr d b
-
 /-- `C` is a closed unbounded subset of the ordinal `α`. -/
 def IsClubOrd (C α : V) : Prop :=
   C ⊆ α ∧ (∀ β, β ∈ α → ∃ γ, γ ∈ C ∧ β ⊆ γ) ∧
@@ -273,7 +264,7 @@ def IsClubOrd (C α : V) : Prop :=
 /-! ### Supercompact and strongly compact cardinals -/
 
 /-- **Definition 3.14.** The cardinal `κ` is **`l`-supercompact**. The embeddings are embeddings
-`j : V_θ → N` of rank initial segments of the universe, for all regular `θ > l`, instead of
+`j : V_θ → N` of rank initial segments of the universe, for all regular `θ > κ, l`, instead of
 embeddings of the universe: `N` is transitive and closed under sequences of length `l`, the
 critical point of `j` is `κ`, and `l < j(κ)`. The restriction of an embedding `j : V → M` to `V_θ`
 has these properties. -/

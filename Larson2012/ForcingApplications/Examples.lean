@@ -14,13 +14,14 @@ public import SetModel.Suslin.TreeTypes
 Theories are sets of codes of sentences, in the coding of `SetModel.SetTheory.Satisfaction`: the
 sentence with the code `c` is true in `(M, ∈)` if and only if `∅ ∈ Sat M c`.
 
-* `theorem4_5`: a theory that holds in some `V_α` of an extension by `ℙ` holds in some `V_β` of a
-  further extension of each extension by `ℚ`. The step in the generic ultrapower is
-  `forces_modelsTh_image`.
+* `theorem4_5`: a theory that holds in some `V_α` of an extension by `ℙ`, for `α > 0`, holds in some
+  `V_β`, for `β > 0`, of a further extension of each extension by `ℚ`. The step in the generic
+  ultrapower is `forces_modelsTh_image`.
 * `cofPts`, `example4_6`, `example4_6_extension`: the condition that changes the cofinality of a
   regular cardinal `λ` to `γ`.
 * `realColl`, `example4_7`, `example4_7_extension`: the condition that adds a real from which `V_κ`
-  is constructible, for a measurable cardinal `κ`.
+  is constructible, for a measurable cardinal `κ`. The step with the iterated hulls of a countable
+  elementary submodel is `example4_7_iteration`.
 -/
 
 @[expose] public section
@@ -94,14 +95,15 @@ theorem isReg_chk_tower (hδ : IsWoodin δ) {h : Suits none δ} (G : Generic (to
 
 variable [Countable V]
 
-/-- **Proof of Theorem 4.5** (`thm:4.5-image`). If `ℙ ∈ V_δ` forces `V_α ⊨ T`, then in `V[G]` the
-partial order `j(ℙ)` forces `V_{j(α)} ⊨ T`. It forces this in `M`, and every element of rank less
-than `j(α)` of an extension of `V[G]` by `j(ℙ)` has a name in `V_δ^{V[G]} = V_δ^M`. -/
-theorem forces_modelsTh_image (hδ : IsWoodin δ) (hα : α ∈ δ) {ℙ : ForcingNotion V}
+/-- **Proof of Theorem 4.5** (`thm:4.5-image`). If `ℙ ∈ V_δ` forces `V_α ⊨ T`, for `α > 0`, then in
+`V[G]` the partial order `j(ℙ)` forces `V_{j(α)} ⊨ T`, and `j(α) > 0`. It forces this in `M`, and
+every element of rank less than `j(α)` of an extension of `V[G]` by `j(ℙ)` has a name in
+`V_δ^{V[G]} = V_δ^M`. -/
+theorem forces_modelsTh_image (hδ : IsWoodin δ) (hα₀ : ∅ ∈ α) (hα : α ∈ δ) {ℙ : ForcingNotion V}
     (hP : ℙ.P ∈ Vs δ) (hT : T ⊆ Vs omega)
     (hf : ∀ H : Generic ℙ, ModelsTh (Vs (H.chkEmb α)) (H.chkEmb T)) {h : Suits none δ}
     (G : Generic (towF none δ h)) : ∃ 𝕊 : ForcingNotion G.Ext, ∀ K : Generic 𝕊,
-      ∃ β, IsOrd β ∧ ModelsTh (Vs β) (K.chkEmb (G.chkEmb T)) := by
+      ∃ β, IsOrd β ∧ ∅ ∈ β ∧ ModelsTh (Vs β) (K.chkEmb (G.chkEmb T)) := by
   obtain ⟨-, π, hπ, h1, -, h2⟩ := corollary3_11 hδ G
   have hαO := h.lim.1.mem hα
   obtain ⟨χ, hχ⟩ := up_modelsTh.{u}
@@ -146,14 +148,18 @@ theorem forces_modelsTh_image (hδ : IsWoodin δ) (hα : α ∈ δ) {ℙ : Forci
     exact ⟨_, (hE u).symm⟩
   have h10 := h7.map E
   rw [map_Vs_of_forall E (EndEmb.isOrd_iff _ |>.2 hjα) h9, hE', hE', hT'] at h10
-  exact ⟨_, K.chkEmb.isOrd_iff.2 (hL.1.mem h8), h10⟩
+  have h11 : ∅ ∈ K.chkEmb (π ((uf G).j α)) := by
+    have h12 := (up_j_iff (P := fun _ c => ∅ ∈ c 0) (by prove_up) (uf G) ![α]).2 hα₀
+    rw [← K.chkEmb.map_empty, K.chkEmb.mem_iff, ← hπ.emb.map_empty]
+    exact hπ.emb.mem_iff.2 h12
+  exact ⟨_, K.chkEmb.isOrd_iff.2 (hL.1.mem h8), h11, h10⟩
 
 end
 
-/-- **Theorem 4.5** (`thm:4.5`). Suppose that `δ` is a Woodin cardinal, `α < δ`, `ℙ` and `ℚ` are
-partial orders in `V_δ`, and `ℙ` forces that `V_α ⊨ T`, for some theory `T`. Then there is a
-`ℚ`-name `τ` for a partial order such that in the `ℚ ∗ τ`-extension there is an ordinal `β` with
-`V_β ⊨ T`.
+/-- **Theorem 4.5** (`thm:4.5`). Suppose that `δ` is a Woodin cardinal, `0 < α < δ`, `ℙ` and `ℚ`
+are partial orders in `V_δ`, and `ℙ` forces that `V_α ⊨ T`, for some theory `T`. Then there is a
+`ℚ`-name `τ` for a partial order such that in the `ℚ ∗ τ`-extension there is an ordinal `β > 0` with
+`V_β ⊨ T`. The ordinals `α` and `β` are positive because a structure is nonempty, and `V_0 = ∅`.
 
 The application that the paper names before the theorem is the case where there is exactly one huge
 cardinal (or extendible cardinal, or cardinal `κ` that is `2^κ`-supercompact) and `ℚ` makes it
@@ -162,21 +168,23 @@ cardinal. If `V_α ⊨ T` for some `α < δ`, then in a further extension of the
 has such a cardinal.
 
 Departure from the paper: Remark 4.3 needs an infinite partial order, and it is applied to `ℚ × ω`,
-which has a dense embedding in `ℚ`. An extension by `ℚ ∗ τ₀` is an extension `V[G]` by `ℙ_{<δ}`
-below the condition `[P(ℚ × ω)]^{ℵ₀}`, and there `j(ℙ)` forces `V_{j(α)} ⊨ T`
-(`forces_modelsTh_image`). -/
-theorem theorem4_5 [Countable V] {δ α T : V} (hδ : IsWoodin δ) (hα : α ∈ δ) {ℙ ℚ : ForcingNotion V}
-    (hP : ℙ.P ∈ Vs δ) (hQ : ℚ.P ∈ Vs δ) (hT : T ⊆ Vs omega)
+which has a dense embedding in `ℚ`. An extension by `(ℚ × ω) ∗ τ₀` is an extension `V[G]` by
+`ℙ_{<δ}` below the condition `[P(ℚ × ω)]^{ℵ₀}`, and there `j(ℙ)` forces `V_{j(α)} ⊨ T`
+(`forces_modelsTh_image`). This gives a name for `ℚ × ω`, and the name `τ` for `ℚ` is obtained from
+the dense embedding. -/
+theorem theorem4_5 [Countable V] {δ α T : V} (hδ : IsWoodin δ) (hα₀ : ∅ ∈ α) (hα : α ∈ δ)
+    {ℙ ℚ : ForcingNotion V} (hP : ℙ.P ∈ Vs δ) (hQ : ℚ.P ∈ Vs δ) (hT : T ⊆ Vs omega)
     (hf : ∀ H : Generic ℙ, ModelsTh (Vs (H.chkEmb α)) (H.chkEmb T)) :
-    ∃ A R h, ∀ K : Generic (iterF ℚ A R h), ∃ β, IsOrd β ∧ ModelsTh (Vs β) (K.chkEmb T) := by
+    ∃ A R h, ∀ K : Generic (iterF ℚ A R h), ∃ β, IsOrd β ∧ ∅ ∈ β ∧
+      ModelsTh (Vs β) (K.chkEmb T) := by
   have hL : IsLim δ := hδ.1.1.1
   have hω : omega ∈ δ := hδ.1.2.1
   let h : Suits none δ := ⟨hL, hω, fun _ h => by cases h⟩
   have hU : UP.{u} fun _ (c : Fin 1 → _) =>
-      ∃ β, IsOrd β ∧ ∀ x, x ∈ c 0 → ∅ ∈ Sat (Vs β) x := by prove_up
+      ∃ β, IsOrd β ∧ ∅ ∈ β ∧ ∀ x, x ∈ c 0 → ∅ ∈ Sat (Vs β) x := by prove_up
   obtain ⟨χ, hχ⟩ := hU
   have hχ' : ∀ {U : Type u} [L.Structure U] [IsZFC U] {c : Fin 1 → U},
-      χ.Realize Empty.elim c ↔ ∃ β, IsOrd β ∧ ModelsTh (Vs β) (c 0) := fun {U} _ _ {c} =>
+      χ.Realize Empty.elim c ↔ ∃ β, IsOrd β ∧ ∅ ∈ β ∧ ModelsTh (Vs β) (c 0) := fun {U} _ _ {c} =>
     (hχ ⟨U⟩ c).symm
   -- the forcing notion `ℙ_{<δ}` below the condition `[P(ℚ × ω)]^{ℵ₀}`
   have hQ' : (copiesF ℚ).P ∈ Vs δ := prod_mem_Vs hL hQ (ord_mem_Vs hL hω)
@@ -196,7 +204,7 @@ theorem theorem4_5 [Countable V] {δ α T : V} (hδ : IsWoodin δ) (hα : α ∈
     obtain ⟨F, h4, h5⟩ := hO.exists_ext D
     refine .map_inv (F.comp E) (h5.comp h3) (k := (hO.lift D).chkEmb) (fun x => ?_) ?_
     · rw [EndEmb.comp_apply, h2, h4]
-    · obtain ⟨𝕊, h6⟩ := forces_modelsTh_image hδ hα hP hT hf (hO.lift D)
+    · obtain ⟨𝕊, h6⟩ := forces_modelsTh_image hδ hα₀ hα hP hT hf (hO.lift D)
       exact ⟨𝕊, fun K => hχ'.2 (h6 K)⟩
   have h2 : ∀ H : Generic (copiesF ℚ), HasForcing χ H.Ext fun i => H.chkEmb (![T] i) := fun H => by
     obtain ⟨A', R', hA', h3⟩ := exists_iterF_forall (χ := χ) ⟨H.val A, H.val R, hA H⟩
@@ -390,14 +398,54 @@ theorem mem_realColl {κ X : V} : X ∈ realColl κ ↔ X ⊆ Vs κ ∧ IsElemSu
     ot (X ∩ κ) = κ ∧ ∃ r, r ∈ Rl V ∧ InL r (ot X) := by
   rw [realColl, mem_sep, mem_power]
 
+/-- **Example 4.7** (`ex:4.7-iteration`). Let `U` be a `κ`-complete nonprincipal ultrafilter on the
+measurable cardinal `κ`, let `λ > κ` be a regular cardinal, and let `Y ≺ V_λ` be countable with
+`U ∈ Y`. There is a chain `⟨Y_α : α ≤ κ⟩` of elementary submodels of `V_λ` such that `Y_0 = Y`, each
+`Y_{α+1}` has the form `Y_α[γ] = {f(γ) | f : κ → V_λ, f ∈ Y_α}` for some `γ ∈ ⋂ (Y_α ∩ U)`, and
+`Y_α` is the union of the earlier sets for limit ordinals `α`. The order type of `Y_κ ∩ κ` is `κ`.
+If `M_α` is the transitive collapse of `Y_α` and `M` that of `Y`, then `M_α ∈ L[M]` for all
+`α ≤ κ`.
+
+The chain is `hullChain`, and `Y` is an elementary submodel of a structure `(V_λ, ∈, g, c)` with a
+choice function `g` and a constant `c`. The elements of `Y_α` are `f(γ_{η_1}, …, γ_{η_n})` for the
+functions `f ∈ Y` on the finite sequences of elements of `κ` and the chosen `γ_η`, `η < α`. The
+membership relation between two such elements is decided by the image of the iterated measures `U^m`
+in `M`, so that it is in `L[M]`, as a relation between the pairs of the image of `f` in `M` and the
+sequence `⟨η_1, …, η_n⟩`. The model `L[M]` contains the collapse `M_α` of this relation
+(`IsExtendable.inL_clp_hullChain`). The paper has a normal ultrafilter `U`, which is not needed, and
+writes "`M` is the transitive collapse of `X`" for that of `Y`. -/
+theorem example4_7_iteration {l g c κ U Y : V} (hl : IsReg l) (hB : IsAlg (Vs l) g c)
+    (hU : IsMeasOn U κ) (hY : IsElem (Vs l) g c Y) (hYc : Y ≼ᶜ omega) (hUY : U ∈ Y) :
+    let Yc : V → V := hullChain l g c Y κ U
+    Yc ∅ = Y ∧
+    (∀ α, α ∈ κ → ∃ γ, γ ∈ κ ∧ (∀ A, A ∈ Yc α → A ∈ U → γ ∈ A) ∧
+      Yc (succ α) = repl (sep (Yc α) fun f => IsFunc f κ (Vs l)) fun f => app f γ) ∧
+    (∀ α, α ∈ succ κ → IsLim α → Yc α = bigU α Yc) ∧
+    (∀ α, α ∈ succ κ → IsElemSub (Yc α) (Vs l) ∧ InL (clp Y) (clp (Yc α))) ∧
+    ot (Yc κ ∩ κ) = κ := by
+  have h : IsExtendable l g c κ U Y :=
+    ⟨hl.1, hB, hY, hU, hUY, omega, hU.omega_mem, hYc⟩
+  have hκ := hU.card.1
+  refine ⟨hullChain_empty, fun α hα => ?_, fun α _ hα => ext fun z => ?_, fun α hα => ?_,
+    h.ot_hullChain⟩
+  · have h1 := h.hullChain_of_mem hα
+    refine ⟨_, h1.isSeed.1, h1.isSeed.2, ?_⟩
+    rw [h.hullChain_succ hα]
+    exact h1.isSeed.hullAt_eq hl.1 hB h1.elem hU hl (hU.mem_of_mem hl.1 hB h1.elem h1.mem)
+  · rw [mem_hullChain_lim hα, mem_bigU (by prove_def)]
+  · have h1 : IsOrd α := hκ.succ.mem hα
+    have h2 : α ⊆ κ := (h1.mem_succ_iff hκ).1 hα
+    exact ⟨(h.isElem_hullChain h2 h1).isElemSub hl.1 hB, h.inL_clp_hullChain hl h2 h1⟩
+
 /-- **Example 4.7** (`ex:4.7`). If `κ` is a measurable cardinal, then the set `a` of the `X ≺ V_κ`
 such that `ot(X ∩ κ) = κ` and the transitive collapse of `X` is constructible from a real is
 stationary.
 
-As in the paper, a countable elementary submodel `Y` is extended `κ` times by the hull of a seed
-(`hullChain`), and the transitive collapses are the iteration of length `κ` of the collapse `M` of
-`Y`. That the last collapse belongs to `L[M]` is proved with the terms for the elements of the
-iterate and the indiscernibility of the seeds (`IsExtendable.exists_real_inL_col`). -/
+As in the paper, a countable elementary submodel `Y` of some `V_λ`, which contains a given function
+`F` on the finite sequences of elements of `V_κ`, is extended `κ` times by the hull of an element of
+`⋂ (Y_α ∩ U)`. The set `Y_κ ∩ V_κ` is closed under `F`, and its transitive collapse is an element of
+the transitive collapse of `Y_κ`, which belongs to `L[M]` for the transitive collapse `M` of `Y`
+(`example4_7_iteration`). Since `M` is countable, it is constructible from a real. -/
 theorem example4_7 {κ : V} (hκ : IsMeasurable κ) :
     IsStatIn (power (Vs κ)) (Vs κ) (realColl κ) := by
   obtain ⟨U, hU⟩ := isMeasurable_iff.1 hκ

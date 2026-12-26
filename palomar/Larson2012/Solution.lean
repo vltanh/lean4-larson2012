@@ -18,13 +18,16 @@ namespace Larson2012Challenge
 
 open SetModel Larson2012
 
-/-- Over a countable model every condition `p` of a partial order belongs to a generic filter `G`,
-and the extension `V[G]` exists. -/
-theorem exists_genExt {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {P R p : V}
-    (hP : IsPoset P R) (hp : p ∈ P) :
-    ∃ G : Set V, IsGen P R G ∧ p ∈ G ∧
-      ∃ (W : Type u) (_ : L.Structure W) (_ : IsZFC W) (i : V → W), IsGenExt G W i :=
-  exists_isGenExt hP hp
+/-- Over a countable model every condition `p` of a partial order belongs to a generic filter. -/
+theorem exists_gen {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {P R p : V}
+    (hP : IsPoset P R) (hp : p ∈ P) : ∃ G : Set V, IsGen P R G ∧ p ∈ G :=
+  main_exists_gen hP hp
+
+/-- Every generic filter `G` on a partial order has a generic extension `V[G]`. -/
+theorem exists_genExt {V : Type u} [L.Structure V] [IsZFC V] {P R : V} {G : Set V}
+    (hP : IsPoset P R) (hG : IsGen P R G) :
+    ∃ (W : Type u) (_ : L.Structure W) (_ : IsZFC W) (i : V → W), IsGenExt G W i :=
+  main_exists_genExt hP hG
 
 /-- Two generic extensions by the same filter are isomorphic over the ground model. -/
 theorem genExt_unique {V : Type u} [L.Structure V] [IsZFC V] {P R : V} {G : Set V}
@@ -32,6 +35,24 @@ theorem genExt_unique {V : Type u} [L.Structure V] [IsZFC V] {P R : V} {G : Set 
     [IsZFC U] {i : V → W} {k : V → U} (hi : IsGenExt G W i) (hk : IsGenExt G U k) :
     ∃ e : W ≃[L] U, ∀ x, e (i x) = k x :=
   hi.exists_equiv_of hP hG hk
+
+/-- Satisfaction in a set `M` of `V` is truth in Mathlib's first-order logic. Every formula `φ` with
+`n` free variables has a code `c ∈ V_ω` such that for every `M` and all `a₀, ..., aₙ₋₁ ∈ M` the
+sequence `⟨a₀, ..., aₙ₋₁⟩` belongs to `Sat M c` if and only if `φ(a₀, ..., aₙ₋₁)` is true in the
+structure `(M, ∈)`. For a sentence `φ`, this says that `∅ ∈ Sat M c` if and only if `M ⊨ φ`. -/
+theorem sat_code {V : Type u} [L.Structure V] [IsZF V] {n : ℕ} (φ : L.BoundedFormula Empty n) :
+    ∃ c : V, c ∈ Vs (omega : V) ∧ ∀ (M : V) (a : Fin n → classSub fun x => x ∈ M),
+      Fin.foldl n (fun s i => snoc s (a i : V)) ∅ ∈ Sat M c ↔ φ.Realize Empty.elim a :=
+  main_sat_code φ
+
+/-- The class `L(X)` is the least transitive class that satisfies ZF and contains the ordinals and
+`X`. -/
+theorem inL_least {V : Type u} [L.Structure V] [IsZF V] (X : V) :
+    (IsZF (classSub (InL X)) ∧ (∀ x y, InL X x → y ∈ x → InL X y) ∧ (∀ α, IsOrd α → InL X α) ∧
+      InL X X) ∧
+    ∀ N : V → Prop, IsZF (classSub N) → (∀ x y, N x → y ∈ x → N y) → (∀ α, IsOrd α → N α) →
+      N X → ∀ x, InL X x → N x :=
+  main_inL_least X
 
 /-- **Theorem 2.4.** Measurable cardinals are completely Jónsson, and are limits of completely
 Jónsson cardinals. -/
@@ -62,23 +83,26 @@ theorem corollary3_11 {V : Type u} [L.Structure V] [IsZFC V] {δ : V} {J : Set V
       ∀ x : W, x ∈ Vs (i δ) ↔ ∃ y : ultM J π, y ∈ Vs (j δ) ∧ (y : W) = x :=
   main_corollary3_11 hδ hJ hW
 
-/-- **Theorem 4.5.** Suppose that `δ` is a Woodin cardinal, `α < δ`, `ℙ = (P, S)` and `ℚ = (Q, R)`
-are partial orders in `V_δ`, and `ℙ` forces that `V_α ⊨ T`, for some theory `T`. Then there is a
-`ℚ`-name `τ` for a partial order such that in the `ℚ ∗ τ`-extension there is an ordinal `β` with
-`V_β ⊨ T`. The name `τ` is given by names `A` and `B` for the set of conditions and for the order,
-and the `ℚ ∗ τ`-extensions are the extensions `V[G][H]`, where `G` is generic for `ℚ` and `H` is
-generic over `V[G]` for the value of `τ`. -/
+/-- **Theorem 4.5.** Suppose that `δ` is a Woodin cardinal, `0 < α < δ`, `ℙ = (P, S)` and
+`ℚ = (Q, R)` are partial orders in `V_δ`, and `ℙ` forces that `V_α ⊨ T`, for some theory `T`. Then
+there is a `ℚ`-name `τ` for a partial order such that in the `ℚ ∗ τ`-extension there is an ordinal
+`β > 0` with `V_β ⊨ T`. The ordinals `α` and `β` are positive because a structure is nonempty, and
+`V_0 = ∅`.
+
+The name `τ` is given by names `A` and `B` for the set of conditions and for the order, and the
+`ℚ ∗ τ`-extensions are the extensions `V[G][H]`, where `G` is generic for `ℚ` and `H` is generic
+over `V[G]` for the value of `τ`. -/
 theorem theorem4_5 {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {δ α T P S Q R : V}
-    (hδ : IsWoodin δ) (hα : α ∈ δ) (hP : IsPoset P S) (hPδ : P ∈ Vs δ) (hQ : IsPoset Q R)
-    (hQδ : Q ∈ Vs δ) (hT : T ⊆ Vs omega)
+    (hδ : IsWoodin δ) (hα₀ : ∅ ∈ α) (hα : α ∈ δ) (hP : IsPoset P S) (hPδ : P ∈ Vs δ)
+    (hQ : IsPoset Q R) (hQδ : Q ∈ Vs δ) (hT : T ⊆ Vs omega)
     (hf : ∀ G, IsGen P S G → ∀ (W : Type u) [L.Structure W] [IsZFC W] (i : V → W),
       IsGenExt G W i → ∀ c, c ∈ i T → ∅ ∈ Sat (Vs (i α)) c) :
     ∃ A B : V, ∀ G, IsGen Q R G → ∀ (W : Type u) [L.Structure W] [IsZFC W] (i : V → W),
       IsGenExt G W i → ∀ g : W, (∀ w, w ∈ g ↔ ∃ p, p ∈ G ∧ w = i p) →
         IsPoset (ev g (i A)) (ev g (i B)) ∧ ∀ H, IsGen (ev g (i A)) (ev g (i B)) H →
           ∀ (U : Type u) [L.Structure U] [IsZFC U] (k : W → U), IsGenExt H U k →
-            ∃ β : U, IsOrd β ∧ ∀ c, c ∈ k (i T) → ∅ ∈ Sat (Vs β) c :=
-  main_theorem4_5 hδ hα hP hPδ hQ hQδ hT hf
+            ∃ β : U, IsOrd β ∧ ∅ ∈ β ∧ ∀ c, c ∈ k (i T) → ∅ ∈ Sat (Vs β) c :=
+  main_theorem4_5 hδ hα₀ hα hP hPδ hQ hQδ hT hf
 
 /-- **Lemma 5.1.** Suppose that `δ` is a Woodin cardinal. Let `a` be the set of the `X ≺ V_{δ+1}`
 such that for every predense `D ⊆ ℚ_{<δ}` in `X` there is `d ∈ X ∩ D` with `X ∩ ⋃ d ∈ d`. Then `a`
@@ -111,7 +135,10 @@ theorem theorem6_2 {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {δ : V}
   main_theorem6_2 hδ hl
 
 /-- **Remark 6.4.** If `δ` is a Woodin limit of Woodin cardinals, then no forcing of cardinality
-less than `δ` can change the theory of the Chang model. -/
+less than `δ` can change the theory of the Chang model.
+
+The paper adds, without proof, that a weaker hypothesis suffices: `δ` is a limit of Woodin cardinals
+with a measurable cardinal above it. That claim is not stated here. -/
 theorem remark6_4 {V : Type u} [L.Structure V] [IsZFC V] {δ P R : V}
     (hδ : IsWoodin δ) (hl : ∀ α, α ∈ δ → ∃ β, α ∈ β ∧ β ∈ δ ∧ IsWoodin β) (hP : IsPoset P R)
     (hPδ : SizeLt P δ) {G : Set V} (hG : IsGen P R G) {W : Type u} [L.Structure W]

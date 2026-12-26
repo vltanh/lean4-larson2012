@@ -110,11 +110,12 @@ theorem isGen_restrict_iff (G : Generic (towF o α h)) (h' : Suits o' δ)
       obtain ⟨h1, h2⟩ := (mem_sep).1 hd
       exact ⟨d, h1, hdG, h2⟩
 
-/-- The elements of `subs o Z` that are elementary submodels of `(Z, ∈)` form a set of `G`. -/
-theorem elemSet_mem (G : Generic (towF o α h)) (hG : MeetsSize G) {Z : V} (hZ : Z ∈ Vs α)
-    (hF : Fits o Z) : OnLevel G Z (sep (subs o Z) fun X => IsElemSub X Z) := by
-  obtain ⟨h1, h2⟩ := onLevel_subs hG hZ hF
-  obtain ⟨f, hf, h3⟩ := remark1_2_mem hF.1
+/-- If `subs o Z ∈ G`, then the elements of `subs o Z` that are elementary submodels of `(Z, ∈)`
+form a set of `G`. -/
+theorem elemSet_mem (G : Generic (towF o α h)) {Z : V} (hZ : OnLevel G Z (subs o Z)) :
+    OnLevel G Z (sep (subs o Z) fun X => IsElemSub X Z) := by
+  obtain ⟨h1, h2⟩ := hZ
+  obtain ⟨f, hf, h3⟩ := remark1_2_mem (h2 ▸ (gen_fits h1).1 : Z ≠ ∅)
   obtain ⟨h4, h5⟩ := gen_club h1 (h2.symm ▸ Subset.refl _) hf
   have h6 := gen_mono h4 (b := sep (subs o Z) fun X => IsElemSub X Z) (fun X hX => by
     obtain ⟨h6, h7⟩ := (mem_sep).1 hX

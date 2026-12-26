@@ -1,11 +1,18 @@
 module
 
 public import Larson2012.External.Martin.IteratedMeasures
+public import Larson2012.HomogeneousSets.Bridges
 
 /-!
 # Coanalytic sets are homogeneously Suslin
 
-D. A. Martin, *Measurable cardinals and analytic games*, Fund. Math. 66 (1970).
+* D. A. Martin, *Measurable cardinals and analytic games*, Fund. Math. 66 (1970), 287–291.
+* I. Neeman, *Determinacy in L(ℝ)*, Handbook of Set Theory, Section 4.
+
+Martin proves the determinacy of analytic games. The use of the Brouwer–Kleene order and of the
+ordinals below `κ` is his. The division of the proof into this theorem and the determinacy of the
+homogeneously Suslin sets (`Larson2012.External.Martin.HomogeneousGames`) is that of Neeman's
+Section 4. The definition of homogeneous trees is due independently to Kechris and Martin.
 
 * `isHomSuslin_of_isCoanalytic`: if `κ` is a measurable cardinal, then every coanalytic set is
   `κ`-homogeneously Suslin.

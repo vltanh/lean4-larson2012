@@ -1,5 +1,6 @@
 module
 
+public import Larson2012.External.Solovay.MeasureTrees
 public import Larson2012.Factoring.Factoring
 public import SetModel.Determinacy.DependentChoice
 
@@ -109,7 +110,10 @@ variable {V : Type u} [L.Structure V] [IsZFC V]
 
 /-- The measure of `2^ω` is not at most `1/2`: the outer measure given by `OutLe` is not trivial. -/
 theorem not_outLe_cantor : ¬ OutLe (succ ∅) (cantor V) := by
-  sorry
+  rintro ⟨M, S, hM, -, hS, h⟩
+  obtain ⟨x, hx, h1⟩ := exists_avoid hM hS
+  obtain ⟨i, hi, h2⟩ := h x (mem_funcs.2 hx)
+  exact h1 i hi ((mem_sep).1 h2).2
 
 /-- `R` is the set of the **symmetric reals** of the generic filter `H ⊆ Col(ω, <l)`: the reals that
 belong to `V[H ∩ Col(ω, <γ)]` for some `γ < l`. Such a real `x` has a nice name `t`: it is the set
