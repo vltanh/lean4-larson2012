@@ -48,6 +48,18 @@ theorem interp_id (hA : ∀ a, a ∈ A → a ∉ (omega : V)) (hN : N ∈ (omega
   · exact app_interp_real hi (hA _ h1)
   · rw [app_interp_omega hi (mem_omega_subset hN _ h1), hf _ h1]
 
+/-- The first `N` numbers form an increasing sequence. It gives every constant `i_n` with `n < N`
+the value `n`. -/
+theorem exists_isIncr_id (hA : ∀ a, a ∈ A → a ∉ (omega : V)) (hN : N ∈ (omega : V)) :
+    ∃ f, IsIncr f N omega ∧ (∀ i, i ∈ N → app f i = i) ∧
+      ∀ p, p ∈ FinSeq (A ∪ N) → interp f p = p := by
+  obtain ⟨f, hf⟩ : ∃ f, f = lam N fun i => i := ⟨_, rfl⟩
+  have h1 : ∀ i, i ∈ N → app f i = i := fun i hi => hf ▸ app_lam hi
+  refine ⟨f, ⟨(hf ▸ isFn_lam _ : IsFn f N).isFunc fun i hi => ?_, fun i j hj hij => ?_⟩, h1,
+    fun p hp => interp_id hA hN h1 hp⟩
+  · rw [h1 i hi]; exact mem_omega_subset hN _ hi
+  · rwa [h1 j hj, h1 i ((isOrd_of_mem_omega hN).1 _ hj _ hij)]
+
 /-- The sequence with the only entry `x`. -/
 theorem singleton_seq (hx : x ∈ X) : snoc ∅ x ∈ FinSeq X ∧ dom (snoc ∅ x) = num 1 ∧
     app (snoc ∅ x) ∅ = x := by
@@ -94,14 +106,14 @@ theorem defBy_of_hfTerm (hw : HFTerm (FinSeq X) B w c) : DefBy M c (assign σ �
       ((h.mem_iff_mem hc hs hZx h0 h6 hv).2 hz)
     rwa [(h.eqv_iff_eq hc hs (hYH _ (hf.app_mem (h2 y hy))) h0 h6 (ih y hy (h2 y hy))).1 h7]
 
-variable (hT : IsThy (FinSeq X) B)
-include hT
+variable (hZ : IsZFs M)
+include hZ
 
 /-- A term satisfies the formula "`x` is a real" if and only if its value is a real. -/
 theorem tr₁_real_iff (hc : c ∈ Vs (omega : V)) (hs : s ∈ FinSeq X)
     (hx : DefBy M c (assign σ s) x) :
     Tr₁ (FinSeq X) B (code realF.{u}) c s ↔ IsFunc x omega omega := by
-  have := (h.isZFs hT).isZF
+  have := hZ.isZF
   have h1 : RIn M realF.{u} ![x] ↔ IsFunc x omega omega := by
     have h2 := (rIn_iff realF.{u} ![(⟨x, hx.1⟩ : setSub M)]).trans
       (up_isReal.{u}.choose_spec ⟨setSub M⟩ ![⟨x, hx.1⟩]).symm
@@ -114,7 +126,7 @@ theorem tr₁_real_iff (hc : c ∈ Vs (omega : V)) (hs : s ∈ FinSeq X)
 /-- A term satisfies the formula "`x` is an ordinal" if and only if its value is an ordinal. -/
 theorem tr₁_ord_iff (hc : c ∈ Vs (omega : V)) (hs : s ∈ FinSeq X)
     (hx : DefBy M c (assign σ s) x) : Tr₁ (FinSeq X) B (code ordF.{u}) c s ↔ IsOrd x := by
-  have := (h.isZFs hT).isZF
+  have := hZ.isZF
   have h1 : RIn M ordF.{u} ![x] ↔ IsOrd x := by
     have h2 := (rIn_iff ordF.{u} ![(⟨x, hx.1⟩ : setSub M)]).trans
       (up_isOrdinal.{u}.choose_spec ⟨setSub M⟩ ![⟨x, hx.1⟩]).symm
@@ -138,7 +150,7 @@ theorem app_real (ha : a ∈ A) : app σ a = a := by
   have hv := (h.defBy_const haX).2 rfl
   obtain ⟨h2, h3⟩ := hT.real _ hr hd fun h' =>
     notMem_Vs_omega_of_mem_Rl (hA.1 _ ha) (h1 ▸ h')
-  have h4 := (h.tr₁_real_iff hT hc hr hv).1 h2
+  have h4 := (h.tr₁_real_iff (h.isZFs hT) hc hr hv).1 h2
   have key : ∀ w, w ∈ Vs (omega : V) → (w ∈ a ↔ w ∈ app σ a) := fun w hw => by
     obtain ⟨c, hc', h5, h6⟩ := h3 w hw
     have h0 := empty_mem_FinSeq (A ∪ omega)
@@ -157,7 +169,7 @@ theorem mem_reals_iff : x ∈ A ↔ x ∈ M ∧ IsFunc x omega omega := by
   refine ⟨fun hx => ⟨h.app_real hT hA hx ▸ h.app_mem x (mem_union.2 (.inl hx)),
     mem_Rl.1 (hA.1 _ hx)⟩, fun ⟨hx, h1⟩ => ?_⟩
   obtain ⟨c, s, hc', hs, h2⟩ := h.onto x hx
-  obtain ⟨r, hr, hd, h3, h4⟩ := hT.isReal c hc' s hs ((h.tr₁_real_iff hT hc' hs h2).2 h1)
+  obtain ⟨r, hr, hd, h3, h4⟩ := hT.isReal c hc' s hs ((h.tr₁_real_iff (h.isZFs hT) hc' hs h2).2 h1)
   obtain ⟨h5, h6⟩ := eq_singleton_seq hr hd
   have h7 : app r ∅ ∈ A := (mem_union.1 h5).resolve_right fun h' => h3 (omega_subset_Vs_omega _ h')
   rw [h6, h.eqv_iff_eq hc' hs hc (singleton_seq h5).1 h2 ((h.defBy_const h5).2 rfl),
@@ -191,7 +203,7 @@ include h hT in
 theorem isOrd_app (hn : n' ∈ (omega : V)) : IsOrd (app σ n') := by
   have hnX : n' ∈ A ∪ omega := mem_union.2 (.inr hn)
   obtain ⟨hr, hd, h1⟩ := singleton_seq hnX
-  exact (h.tr₁_ord_iff hT cVar_mem hr ((h.defBy_const hnX).2 rfl)).1
+  exact (h.tr₁_ord_iff (h.isZFs hT) cVar_mem hr ((h.defBy_const hnX).2 rfl)).1
     (hT.ord _ hr hd (by rw [h1]; exact omega_subset_Vs_omega _ hn))
 
 include h hT in
@@ -295,7 +307,8 @@ theorem isRem : IsRem A β I := by
   · obtain ⟨k, hk, rfl⟩ := (hI x).1 hx
     exact hZ.mem_of_isOrd hβ (h.isOrd_app hT hk) (hM ▸ h.app_mem k (mem_union.2 (.inr hk)))
   · obtain ⟨c, s, hc, hs, h1⟩ := h.onto ξ (hM ▸ ord_subset_Lv A hβ _ hξ)
-    obtain ⟨r, hr, hd, h2, h3⟩ := hT.unbounded c hc s hs ((h.tr₁_ord_iff hT hc hs h1).2 (hβ.mem hξ))
+    obtain ⟨r, hr, hd, h2, h3⟩ := hT.unbounded c hc s hs
+      ((h.tr₁_ord_iff (h.isZFs hT) hc hs h1).2 (hβ.mem hξ))
     obtain ⟨h4, h5⟩ := eq_singleton_seq hr hd
     have h6 : app r ∅ ∈ (omega : V) := (mem_union.1 h4).resolve_left fun h' =>
       notMem_Vs_omega_of_mem_Rl (hA.1 _ h') h2
@@ -355,20 +368,16 @@ theorem emTh_eq (hB : B ⊆ sentences A) : emTh A β I = B := by
   obtain ⟨N, hN, hp'⟩ := exists_mem_FinSeq_union hp
   have hNω := mem_omega_subset hN
   -- the first `N` constants
-  obtain ⟨f, hf⟩ : ∃ f, f = lam N fun i => i := ⟨_, rfl⟩
+  obtain ⟨f, -, h1, h3⟩ := exists_isIncr_id hA.notMem_omega hN
   obtain ⟨e, he⟩ : ∃ e, e = lam N fun i => app σ i := ⟨_, rfl⟩
-  have h1 : ∀ i, i ∈ N → app f i = i := fun i hi => hf ▸ app_lam hi
   have h2 : ∀ i, i ∈ N → app e i = app σ i := fun i hi => he ▸ app_lam hi
-  have hfi : IsIncr f N omega := ⟨(hf ▸ isFn_lam _ : IsFn f N).isFunc fun i hi =>
-    by rw [h1 i hi]; exact hNω _ hi, fun i j hj hij => by
-      rwa [h1 j hj, h1 i ((isOrd_of_mem_omega hN).1 _ hj _ hij)]⟩
   have hei : IsIncr e N I := ⟨(he ▸ isFn_lam _ : IsFn e N).isFunc fun i hi =>
     (hI _).2 ⟨i, hNω _ hi, h2 i hi⟩, fun i j hj hij => by
       have hi := (isOrd_of_mem_omega hN).1 _ hj _ hij
       rw [h2 j hj, h2 i hi]
       exact (h.app_mem_app hT (hNω _ hi) (hNω _ hj)).1 hij⟩
   rw [hR.mem_emTh_iff hA.notMem_omega hN hei hc hp', h.interp_eq_assign hT hA hN
-    (fun i hi => by rw [h1 i hi, h2 i hi]) hp', interp_id hA.notMem_omega hN h1 hp', ← hM,
+    (fun i hi => by rw [h1 i hi, h2 i hi]) hp', h3 p hp', ← hM,
     h.truth c p hc hp]
 
 end IsTermMod

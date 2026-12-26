@@ -77,12 +77,8 @@ theorem Mem.termMem (hA : IsRealsOf A) (hc : c ∈ Vs (omega : V)) (hs : s ∈ F
     rw [IsTermMod.forall_isTm_snoc k1 hy, IsTermMod.forall_isTm_snoc h0 hx, hd1, dom_empty_eq]
     exact ⟨⟨fun i hi => (notMem_empty i hi).elim, h2⟩, h3⟩
   obtain ⟨N, hN, hq'⟩ := exists_mem_FinSeq_union hq
-  obtain ⟨f, hf⟩ : ∃ f, f = lam N fun i => i := ⟨_, rfl⟩
-  have h7 : ∀ i, i ∈ N → app f i = i := fun i hi => hf ▸ app_lam hi
-  have h8 : IsIncr f N omega := ⟨(hf ▸ isFn_lam _ : IsFn f N).isFunc fun i hi => by
-    rw [h7 i hi]; exact mem_omega_subset hN _ hi, fun i j hj hij => by
-      rwa [h7 j hj, h7 i ((isOrd_of_mem_omega hN).1 _ hj _ hij)]⟩
-  refine ⟨d, q, hd, hq, ⟨N, f, q, hN, h8, hq', interp_id hA.notMem_omega hN h7 hq', h6⟩,
+  obtain ⟨f, h8, -, h7⟩ := exists_isIncr_id hA.notMem_omega hN
+  refine ⟨d, q, hd, hq, ⟨N, f, q, hN, h8, hq', h7 q hq', h6⟩,
     fun M σ hσ => ?_⟩
   simp only [pfst_opair, psnd_opair]
   exact snt_iff_mem (fun x hx => hσ.app_mem hx) hq hc hs hc' hs' hR h5
