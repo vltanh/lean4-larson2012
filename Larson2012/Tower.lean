@@ -196,8 +196,8 @@ subset of `P(Y)` for a proper subset `Y` of `X`, for example `P(Y)` itself, and 
 from an element of `G_X`. -/
 def OnLevel (X a : V) : Prop := a ∈ G ∧ sUnion a = X
 
-/-- For the size-`κ` tower: `[Z]^κ ∈ G` for some set `Z` of size `κ`. If `κ < α`, then this says that
-`[κ]^κ ∈ G`. It always holds for the full tower and for the countable tower. -/
+/-- For the size-`κ` tower: `[Z]^κ ∈ G` for some set `Z` of size `κ`. If `κ < α`, then this says
+that `[κ]^κ ∈ G`. It always holds for the full tower and for the countable tower. -/
 def MeetsSize : Prop := ∀ κ, o = some κ → ∃ Z, Z ≼ᶜ κ ∧ pkEq Z κ ∈ G
 
 /-- The element of `Ult(V, G)` represented by `Y ↦ X ∩ Y`, on a condition `a ∈ G` with `X ⊆ ⋃ a`.
@@ -225,8 +225,8 @@ def IllFounded (u : (uf G).Ult) : Prop :=
     (∀ k, k ∈ (omega : V) → ∃ a, a ∈ G ∧ IsFn (r k) a) ∧
     cl G (r ∅) ∈ u ∧ ∀ k, k ∈ (omega : V) → cl G (r (succ k)) ∈ cl G (r k)
 
-/-- `Ult(V, G)` is **closed under sequences of length `γ`** in `V[G]`, for `γ < α`: if `s ∈ V[G]` is a
-function on `γ` whose values are functions of `V` that represent elements of `Ult(V, G)`, then the
+/-- `Ult(V, G)` is **closed under sequences of length `γ`** in `V[G]`, for `γ < α`: if `s ∈ V[G]` is
+a function on `γ` whose values are functions of `V` that represent elements of `Ult(V, G)`, then the
 sequence of these elements is in `Ult(V, G)`. It is a function there with domain `γ`, as an element
 of the wellfounded part. -/
 def ClosedUnderSeq (γ : V) : Prop := ∀ (s : G.Ext) (r : V → V), IsFn s (G.chkEmb γ) →

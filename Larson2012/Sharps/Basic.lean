@@ -1,0 +1,114 @@
+module
+
+public import Larson2012.Sharps.Defs
+
+/-!
+# The basic facts on `A^#` (Section 7)
+
+The paper uses the four facts of its list without proof.
+-/
+
+@[expose] public section
+
+open FirstOrder FirstOrder.Language SetModel
+
+namespace Larson2012
+
+universe u
+
+/-! ### Definability in `L(ℝ)` -/
+
+/-- **Section 7** (`sec7:definable`). In `L(ℝ)` every set is definable from a finite set of reals
+and ordinals. The finite set of reals is given as a finite sequence. -/
+theorem sec7_definable {V : Type u} [L.Structure V] [IsZF V] (z : classSub (InL (Rl V))) :
+    ∃ r, r ∈ FinSeq (Rl (classSub (InL (Rl V)))) ∧ IsOD r z := by
+  sorry
+
+/-- **Section 7** (`sec7:od`). For each fixed finite set of reals `a`, the class of the sets that
+are ordinal definable from `a` has a definable wellordering, given by one formula for all `a`. -/
+theorem sec7_od : ∃ φ : L.BoundedFormula Empty 3,
+    ∀ {V : Type u} [L.Structure V] [IsZF V] (a : V),
+      (∀ x : V, IsOD a x → ¬ φ.Realize Empty.elim ![a, x, x]) ∧
+      (∀ x y z : V, IsOD a x → IsOD a y → IsOD a z → φ.Realize Empty.elim ![a, x, y] →
+        φ.Realize Empty.elim ![a, y, z] → φ.Realize Empty.elim ![a, x, z]) ∧
+      ∀ S : V, (∃ x, x ∈ S ∧ IsOD a x) → ∃ x, x ∈ S ∧ IsOD a x ∧
+        ∀ y, y ∈ S → IsOD a y → y ≠ x → φ.Realize Empty.elim ![a, x, y] := by
+  sorry
+
+variable {V : Type u} [L.Structure V] [IsZFC V] {A B B' : V}
+
+/-! ### The models `Γ(A^#, α)` -/
+
+/-- **Section 7** (`sec7:models`). The models `Γ(A^#, α)` satisfy `V = L(ℝ)`, and their reals are
+exactly the elements of `A`. That they satisfy ZF (`IsZFs.isZF`) is part of the definition
+`IsEM`. -/
+theorem sec7_models (hB : IsSharp A B) {β I : V} (h : IsEM A B β I) [IsZF (setSub (Lv A β))] :
+    (∀ z : setSub (Lv A β), InL (Rl (setSub (Lv A β))) z) ∧
+      ∀ z : setSub (Lv A β), z ∈ Rl (setSub (Lv A β)) ↔ z.val ∈ A := by
+  sorry
+
+/-- **Section 7** (`sec7:measure`), the first fact. If `U` is a normal uniform measure on a cardinal
+`κ`, then there is a set `X ∈ U` such that for each `N < ω` any two increasing `N`-tuples from `X`
+satisfy the same formulas in `L_κ(ℝ)`, allowing constants for real numbers. The theory that is
+satisfied by the finite tuples from `X` is `ℝ^#`. -/
+theorem sec7_measure {κ U : V} (hκ : IsCard κ) (hω : omega ∈ κ) (hU : IsComplUF U κ κ)
+    (hu : ∀ ξ, ξ ∈ κ → upair ξ ξ ∉ U)
+    (hn : ∀ f, IsFn f κ → (sep κ fun ξ => app f ξ ∈ ξ) ∈ U →
+      ∃ γ, (sep κ fun ξ => app f ξ = γ) ∈ U) :
+    ∃ X, X ∈ U ∧ (∀ N e e' c p, N ∈ (omega : V) → IsIncr e N X → IsIncr e' N X →
+        c ∈ Vs (omega : V) → p ∈ FinSeq (Rl V ∪ N) →
+        (interp e p ∈ Sat (Lv (Rl V) κ) c ↔ interp e' p ∈ Sat (Lv (Rl V) κ) c)) ∧
+      IsSharp (Rl V) (sep (sentences (Rl V)) fun z => ∃ N e, N ∈ (omega : V) ∧ IsIncr e N X ∧
+        psnd z ∈ FinSeq (Rl V ∪ N) ∧ interp e (psnd z) ∈ Sat (Lv (Rl V) κ) (pfst z)) := by
+  sorry
+
+/-- **Section 7** (`sec7:jonsson`), the first fact, last sentence: a completely Jónsson cardinal is
+enough for the existence of `ℝ^#`. -/
+theorem sec7_jonsson {κ : V} (hκ : IsComplJonsson κ) : ∃ B, IsSharp (Rl V) B := by
+  sorry
+
+/-- **Section 7** (`sec7:unique`), the second fact: `A^#` is unique. -/
+theorem sec7_unique (h : IsSharp A B) (h' : IsSharp A B') : B = B' := by
+  sorry
+
+/-- **Section 7** (`sec7:countable`), the second fact: a set `B` of sentences is `A^#` as soon as
+there are transitive models `Γ(B, α)` for all countable ordinals `α`.
+
+The paper states this with a `Δ_0` formula `φ` that says of `(A, {B}, ∈)` that `B` is a complete
+and consistent theory of the right kind, so that the structure `Γ(B, α)` is defined, and requires
+that `Γ(B, α)` is wellfounded for all countable ordinals `α`. Here these conditions on `B` are part
+of the existence of a transitive model `Γ(B, α)`. -/
+theorem sec7_countable (hA : IsRealsOf A) (hB : B ⊆ sentences A) :
+    IsSharp A B ↔ ∀ α, IsOrd α → α ≼ᶜ omega → ∃ β I, IsEM A B β I ∧ ot I = α := by
+  sorry
+
+/-- **Section 7** (`sec7:height`), the third fact. For all cardinals `κ > |A|`, the ordinal height
+of `Γ(A^#, κ)` is `κ`, and `κ` is an indiscernible of `Γ(A^#, α)` for all `α > κ`. That the
+indiscernibles of `Γ(A^#, α)` form a club of order type `α`, for limit ordinals `α`, is part of the
+definition `IsEM`. -/
+theorem sec7_height (hB : IsSharp A B) {κ : V} (hκ : IsCard κ) (hA : SizeLt A κ) :
+    (∀ β I, IsEM A B β I → ot I = κ → β = κ) ∧
+      ∀ β I, IsEM A B β I → κ ∈ ot I → κ ∈ I := by
+  sorry
+
+/-- **Section 7** (`sec7:sets`), the fourth fact. Every set of reals in `L(A)` is definable from
+`A^#` and a finite sequence of elements of `A`: for some formula with the code `c` and constants
+`p`, the real `x ∈ A` belongs to `X` if and only if the sentence `(c, p⌢x)` belongs to `A^#`. -/
+theorem sec7_sets (hB : IsSharp A B) {X : V} (hX : InL A X) (hXA : X ⊆ A) :
+    ∃ c p, c ∈ Vs (omega : V) ∧ p ∈ FinSeq (A ∪ omega) ∧
+      ∀ x, x ∈ A → (x ∈ X ↔ opair c (snoc p x) ∈ B) := by
+  sorry
+
+/-- **Section 8, last paragraphs** (`sec8:preimage`). Every set of reals in `L(ℝ)` is a continuous
+preimage of `ℝ^#`, coded as a set of reals. The paper says "every set of reals". -/
+theorem sec8_preimage (hB : IsSharp (Rl V) B) {u X : V} (hu : IsEnumHF u) (hX : InL (Rl V) X)
+    (hXR : X ⊆ Rl V) : ∃ F, IsCts F ∧ X = pre (Rl V) F (codeSet u B) := by
+  sorry
+
+/-- **Section 7** (`sec7:chang`). `ℝ^#` is a definable element of the Chang model: it belongs to the
+Chang model, and it is `ℝ^#` in the sense of the Chang model. -/
+theorem sec7_chang (hB : IsSharp (Rl V) B) : ∃ (R₀ B₀ : Chang V), R₀.val = Rl V ∧ B₀.val = B ∧
+    R₀ = Rl (Chang V) ∧ IsSharp R₀ B₀ := by
+  sorry
+
+end Larson2012
