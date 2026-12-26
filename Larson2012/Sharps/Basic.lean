@@ -4,6 +4,7 @@ public import Larson2012.Sharps.Defs
 public import Larson2012.Sharps.Definability
 public import Larson2012.Sharps.Height
 public import Larson2012.Sharps.Stretching
+public import Larson2012.Sharps.SetsOfReals
 
 /-!
 # The basic facts on `A^#` (Section 7)
@@ -132,17 +133,27 @@ theorem sec7_height (hB : IsSharp A B) {κ : V} (hκ : IsCard κ) (hA : SizeLt A
 
 /-- **Section 7** (`sec7:sets`), the fourth fact. Every set of reals in `L(A)` is definable from
 `A^#` and a finite sequence of elements of `A`: for some formula with the code `c` and constants
-`p`, the real `x ∈ A` belongs to `X` if and only if the sentence `(c, p⌢x)` belongs to `A^#`. -/
+`p`, the real `x ∈ A` belongs to `X` if and only if the sentence `(c, p⌢x)` belongs to `A^#`. The
+set `X` belongs to a model `Γ(A^#, α)`, and a formula defines it there from elements of `A` and
+indiscernibles. -/
 theorem sec7_sets (hB : IsSharp A B) {X : V} (hX : InL A X) (hXA : X ⊆ A) :
     ∃ c p, c ∈ Vs (omega : V) ∧ p ∈ FinSeq (A ∪ omega) ∧
-      ∀ x, x ∈ A → (x ∈ X ↔ opair c (snoc p x) ∈ B) := by
-  sorry
+      ∀ x, x ∈ A → (x ∈ X ↔ opair c (snoc p x) ∈ B) :=
+  IsEMTheory.exists_sentence hB.2 hB.1.notMem_omega hX
 
 /-- **Section 8, last paragraphs** (`sec8:preimage`). Every set of reals in `L(ℝ)` is a continuous
-preimage of `ℝ^#`, coded as a set of reals. The paper says "every set of reals". -/
+preimage of `ℝ^#`, coded as a set of reals. The paper says "every set of reals". By `sec7_sets`, the
+real `x` belongs to the set if and only if the sentence `(c, p⌢x)` belongs to `ℝ^#`, for some `c`
+and `p`, and a code of this sentence depends continuously on `x`. -/
 theorem sec8_preimage (hB : IsSharp (Rl V) B) {u X : V} (hu : IsEnumHF u) (hX : InL (Rl V) X)
     (hXR : X ⊆ Rl V) : ∃ F, IsCts F ∧ X = pre (Rl V) F (codeSet u B) := by
-  sorry
+  obtain ⟨c, p, hc, hp, h1⟩ := sec7_sets hB hX hXR
+  obtain ⟨F, hF, h2⟩ := exists_isCts_decode hu hc hp
+  refine ⟨F, hF, ext fun x => ?_⟩
+  rw [mem_pre, codeSet, mem_sep]
+  refine ⟨fun hx => ⟨hXR _ hx, hF.1.app_mem (hXR _ hx), ?_⟩, fun ⟨hx, _, h3⟩ => ?_⟩
+  · rw [h2 x (hXR _ hx)]; exact (h1 x (hXR _ hx)).1 hx
+  · rw [h2 x hx] at h3; exact (h1 x hx).2 h3
 
 /-- **Section 7** (`sec7:chang`). `ℝ^#` is a definable element of the Chang model: it belongs to the
 Chang model, and it is `ℝ^#` in the sense of the Chang model. -/
