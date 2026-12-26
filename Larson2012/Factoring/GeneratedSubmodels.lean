@@ -35,13 +35,13 @@ measurable cardinal `l` with `ξ < l < δ` such that `f(a) ∩ V_l` is semi-prop
 predense in the tower below `δ`, and a function `h` such that `h(a)` witnesses this. -/
 def Reflects (o : Option V) (δ E : V) : Prop :=
   ∀ f ξ, f ∈ E → ξ ∈ E → ξ ∈ δ → ∃ l h, l ∈ E ∧ h ∈ E ∧ l ∈ δ ∧ ξ ∈ l ∧ IsMeasurable l ∧
-    ∀ a, a ∈ Vs ξ → PredenseIn o δ (app f a) → IsClubFun o l (app f a) (app h a)
+    ∀ a, a ∈ Vs ξ → Predense (tow o δ) (app f a) → IsClubFun o l (app f a) (app h a)
 
 /-- **Theorem 3.10** for a family of sets with the index set `V_ξ`, where `ξ < δ`. -/
 theorem exists_isMeasurable_family (hδ : IsWoodin δ)
     (ho : ∀ χ, o = some χ → IsCard χ ∧ omega ⊆ χ ∧ χ ∈ δ) (hξ : ξ ∈ δ) (f : V) :
     ∃ l h, l ∈ δ ∧ ξ ∈ l ∧ IsMeasurable l ∧ h ∈ Vs δ ∧
-      ∀ a, a ∈ Vs ξ → PredenseIn o δ (app f a) → IsClubFun o l (app f a) (app h a) := by
+      ∀ a, a ∈ Vs ξ → Predense (tow o δ) (app f a) → IsClubFun o l (app f a) (app h a) := by
   have hδL : IsLim δ := hδ.1.1.1
   obtain ⟨γ, hγ, h1⟩ := hδ.1.sizeLt_Vs hξ
   obtain ⟨g, -, hg⟩ := exists_onto_of_leC (X := Vs δ) (nonempty_iff.2 ⟨ξ, ord_mem_Vs hδL hξ⟩)
@@ -56,8 +56,8 @@ theorem exists_isMeasurable_family (hδ : IsWoodin δ)
     (hδL.1.mem hγ).mem_of_subset_of_mem hlO (fun z hz => mem_union.2 (.inr hz)) hαl
   let P := power (prod (FinSeq (Vs (succ l))) (Vs (succ l)))
   obtain ⟨h, hh, h3⟩ := exists_fn (R := fun a y => y ∈ P ∧
-    (PredenseIn o δ (app f a) → IsClubFun o l (app f a) y)) (Vs ξ) fun a ha => by
-      by_cases hD : PredenseIn o δ (app f a)
+    (Predense (tow o δ) (app f a) → IsClubFun o l (app f a) y)) (Vs ξ) fun a ha => by
+      by_cases hD : Predense (tow o δ) (app f a)
       · obtain ⟨t, ht, rfl⟩ := hg a ha
         have h4 := h2 t (hlO.trans ht hγl)
         rw [app_lam ht] at h4
@@ -81,7 +81,7 @@ theorem exists_reflects {d p : V} (hθ : SmallCard θ)
   have h0 : Vs θ ≠ ∅ := nonempty_iff.2 ⟨p, hp⟩
   obtain ⟨G, hG, hG'⟩ := exists_fn (R := fun x y => y ∈ Vs θ ∧ ∀ n f ξ, x = opair n (opair f ξ) →
     n ∈ (omega : V) → ξ ∈ app d n → ∃ l h, y = opair l h ∧ l ∈ app d n ∧ ξ ∈ l ∧ IsMeasurable l ∧
-      ∀ a, a ∈ Vs ξ → PredenseIn o (app d n) (app f a) → IsClubFun o l (app f a) (app h a))
+      ∀ a, a ∈ Vs ξ → Predense (tow o (app d n)) (app f a) → IsClubFun o l (app f a) (app h a))
     (Vs θ) fun x _ => by
       by_cases hx : ∃ n f ξ, x = opair n (opair f ξ) ∧ n ∈ (omega : V) ∧ ξ ∈ app d n
       · obtain ⟨n, f, ξ, rfl, hn, hξ⟩ := hx
@@ -111,65 +111,28 @@ theorem exists_reflects {d p : V} (hθ : SmallCard θ)
   obtain ⟨h12, h13⟩ := hE.of_opair_mem hθL (h10 ▸ h1 E hEV h8 _ hx (hEV _ hx))
   exact ⟨l, h, h12, h13, h11⟩
 
-/-- An ordinal of size less than a cardinal `ρ` is an element of `ρ`. -/
-theorem mem_of_sizeLt_isCard {ρ γ : V} (hρ : IsCard ρ) (hγ : IsOrd γ) (h : SizeLt γ ρ) : γ ∈ ρ := by
-  obtain ⟨α, hα, h1⟩ := h
-  exact (hγ.mem_or_subset hρ.1).resolve_right fun h2 => hρ.2 α hα ((leC_of_subset h2).trans h1)
-
-/-- The trace of `X` on `V_ξ` has at most the size of the trace of `X` on some `γ < ρ`, for the
-bound `ρ` of `exists_sizeBound`. For the full tower, `X` contains an injection of `V_ξ` in some
-`γ < l`. For the size-`χ` tower, `X` has size `χ`, and so does `X ∩ χ`. -/
-theorem exists_inter_Vs_leC {ρ : V} (hθ : SmallCard θ) (hl : IsInacc l) (hlθ : l ∈ θ)
-    (hX : IsElemSub X (Vs θ)) (hlX : l ∈ X) (hξX : ξ ∈ X) (hξl : ξ ∈ l)
-    (ho : ∀ χ, o = some χ → omega ⊆ χ ∧ χ ∈ l ∧ X ≼ᶜ χ) (ht : FullTrace o X) (hρ : SmallCard ρ)
-    (h : ∀ Z, SizeLt Z ρ ↔ SizeLt Z l ∧ ∀ χ, o = some χ → Z ≼ᶜ χ) :
-    ∃ γ, γ ∈ ρ ∧ X ∩ Vs ξ ≼ᶜ X ∩ γ := by
-  have hθL : IsLim θ := hθ.1.1
-  have hlO := hl.1.1.1
-  cases o with
-  | none =>
-    obtain ⟨γ, hγ, h1⟩ := hl.sizeLt_Vs hξl
-    obtain ⟨γ, hγX, hγ, h1⟩ := hX.exists_mem (P := fun γ => γ ∈ l ∧ Vs ξ ≼ᶜ γ) (by prove_in)
-      ⟨γ, ord_mem_Vs hθL (hθL.1.trans hγ hlθ), hγ, h1⟩
-    obtain ⟨i, hi, h2⟩ := h1
-    have hξθ := hθL.1.trans hξl hlθ
-    have hγθ := hθL.1.trans hγ hlθ
-    obtain ⟨i, hiX, hi, h2⟩ := hX.exists_mem (P := fun i => IsFunc i (Vs ξ) γ ∧ ∀ a, a ∈ Vs ξ →
-      ∀ b, b ∈ Vs ξ → app i a = app i b → a = b) (by prove_in) ⟨i, isTrans_mem_Vs hθL hi.1
-        (prod_mem_Vs hθL (Vs_mem_Vs hθL hξθ) (ord_mem_Vs hθL hγθ)), hi,
-          fun a ha b hb => h2 a b ha hb⟩
-    refine ⟨γ, mem_of_sizeLt_isCard hρ.1.isCard (hlO.mem hγ) ((h γ).2 ⟨⟨γ, hγ, .refl _⟩,
-      fun _ h => by cases h⟩), leC_of (F := app i) (fun a ha => ?_) fun a b ha hb =>
-        h2 a (mem_inter.1 ha).2 b (mem_inter.1 hb).2⟩
-    exact mem_inter.2 ⟨hX.app_mem_of_defF hθL (F := fun a => app i a) (by prove_in)
-      (mem_inter.1 ha).1, hi.app_mem (mem_inter.1 ha).2⟩
-  | some χ =>
-    obtain ⟨-, h1, h2⟩ := ho χ rfl
-    exact ⟨χ, mem_of_sizeLt_isCard hρ.1.isCard (hlO.mem h1) ((h χ).2 ⟨⟨χ, h1, .refl _⟩,
-      fun _ h => Option.some.inj h ▸ .refl _⟩), (leC_of_subset fun z hz => (mem_inter.1 hz).1).trans
-        (h2.trans ht)⟩
-
-/-- **The step for one function.** Let `X` be an elementary submodel of `V_θ` of the right size with
-a full trace, which contains `ξ < l`, `f` and `h`, where `h(a)` witnesses that `f(a) ∩ V_l` is
-semi-proper for the `a ∈ V_ξ` with a predense set `f(a)`. Then `X` has an extension `Y` of the same
-size that captures an element of `f(a) ∩ V_l` for all these `a ∈ X ∩ V_ξ`, and whose trace on `V_l`
-end-extends the trace of `X`. Every element of `Y` is a value `g(b)` with `g ∈ X` and
-`b ∈ Y ∩ V_l`. -/
+/-- **The step for one function.** Let `X` be an elementary submodel of `V_θ` of size less than `l`,
+and let `X` and `X ∩ V_l` have size `χ` for the size-`χ` tower. Suppose that `X` contains `l` and
+`h`, where `h(a)` witnesses that `f(a) ∩ V_l` is semi-proper for the `a ∈ V_ξ` with a predense set
+`f(a)`. Then `X` has an extension `Y` of the same size that captures an element of `f(a) ∩ V_l` for
+all these `a ∈ X ∩ V_ξ`, and whose trace on `V_l` end-extends the trace of `X`. Every element of `Y`
+is a value `g(b)` with `g ∈ X` and `b ∈ Y ∩ V_l`. The steps of the chain are the
+`a ∈ X ∩ V_ξ`, so that there are fewer than `l` of them, and at most `χ` for the size-`χ` tower. -/
 theorem exists_capture_family {f h : V} (hθ : SmallCard θ) (hl : IsInacc l) (hlθ : l ∈ θ)
-    (hX : IsElemSub X (Vs θ)) (hlX : l ∈ X) (hhX : h ∈ X) (hξX : ξ ∈ X) (hξl : ξ ∈ l)
-    (hXl : SizeLt X l) (ho : ∀ χ, o = some χ → omega ⊆ χ ∧ χ ∈ l ∧ X ≼ᶜ χ) (ht : FullTrace o X)
-    (hh : ∀ a, a ∈ Vs ξ → PredenseIn o δ (app f a) → IsClubFun o l (app f a) (app h a)) :
+    (hX : IsElemSub X (Vs θ)) (hlX : l ∈ X) (hhX : h ∈ X)
+    (hXl : SizeLt X l) (ho : ∀ χ, o = some χ → omega ⊆ χ ∧ χ ∈ l ∧ X ≼ᶜ χ ∧ χ ≼ᶜ X ∩ Vs l)
+    (hh : ∀ a, a ∈ Vs ξ → Predense (tow o δ) (app f a) → IsClubFun o l (app f a) (app h a)) :
     ∃ Y, IsElemSub Y (Vs θ) ∧ X ⊆ Y ∧ EndExtends (Y ∩ Vs l) (X ∩ Vs l) ∧ SizeLt Y l ∧
       (∀ χ, o = some χ → Y ≼ᶜ χ) ∧
       (∀ y, y ∈ Y → ∃ g b, g ∈ X ∧ b ∈ Y ∧ b ∈ Vs l ∧ y = app g b) ∧
-      ∀ a, a ∈ X → a ∈ Vs ξ → PredenseIn o δ (app f a) →
+      ∀ a, a ∈ X → a ∈ Vs ξ → Predense (tow o δ) (app f a) →
         ∃ d, d ∈ app f a ∧ d ∈ Y ∧ d ∈ Vs l ∧ Y ∩ sUnion d ∈ d := by
   have hθL : IsLim θ := hθ.1.1
   have hlL : IsLim l := hl.1.1
   have hlO := hlL.1
   have hlB := isBethFixed_of_isInacc hl
   obtain ⟨ρ, hρ, -, h1, -⟩ := exists_sizeBound (o := o) hl fun χ h => ⟨(ho χ h).1, (ho χ h).2.1⟩
-  obtain ⟨γ, hγ, i, hi, h2⟩ := exists_inter_Vs_leC hθ hl hlθ hX hlX hξX hξl ho ht hρ h1
+  have hXρ : SizeLt X ρ := (h1 X).2 ⟨hXl, fun χ h => (ho χ h).2.2.1⟩
   -- a condition that all sets capture
   let z : V := power (upair ∅ ∅)
   have hzω : z ∈ Vs (omega : V) := power_mem_Vs isLim_omega
@@ -186,38 +149,29 @@ theorem exists_capture_family {f h : V} (hθ : SmallCard θ) (hl : IsInacc l) (h
       ⟨nonempty_iff.2 ⟨∅, by simp⟩, fun _ h => by cases h⟩
       (Vs_mono isOrd_omega hlO (hlO.1 _ hl.2.1) _ (upair_mem_Vs isLim_omega
         (ord_mem_Vs isLim_omega empty_mem_omega) (ord_mem_Vs isLim_omega empty_mem_omega)))
-  have hDl : ∀ a, PredenseIn o δ (app f a) → app f a ∩ Vs l ⊆ tow none l := fun a hD d hd =>
+  have hDl : ∀ a, Predense (tow o δ) (app f a) → app f a ∩ Vs l ⊆ tow none l := fun a hD d hd =>
     mem_tow_none.2 ⟨(mem_inter.1 hd).2, (mem_tow.1 (hD.1 d (mem_inter.1 hd).1)).2.1⟩
-  -- the family with an index set `γ < ρ`
-  obtain ⟨D', -, h3⟩ := exists_fn (R := fun ζ y =>
-    (∀ a, a ∈ X ∩ Vs ξ → app i a = ζ → PredenseIn o δ (app f a) → y = app f a ∩ Vs l) ∧
-      ((¬ ∃ a, a ∈ X ∩ Vs ξ ∧ app i a = ζ ∧ PredenseIn o δ (app f a)) → y = upair z z)) γ
-    fun ζ _ => by
-      by_cases h : ∃ a, a ∈ X ∩ Vs ξ ∧ app i a = ζ ∧ PredenseIn o δ (app f a)
-      · obtain ⟨a, ha, h3, h4⟩ := id h
-        exact ⟨app f a ∩ Vs l, fun b hb h5 _ => by rw [h2 b a hb ha (h5.trans h3.symm)],
-          fun h' => (h' h).elim⟩
-      · exact ⟨upair z z, fun a ha h3 h4 => (h ⟨a, ha, h3, h4⟩).elim, fun _ => rfl⟩
-  obtain ⟨Y₁, ⟨hY₁, hXY₁, hY₁ρ, hY₁e⟩, hcap⟩ := exists_captures_all (θ := θ) (l := l) (D := D')
-    hlO hρ hγ hX ((h1 X).2 ⟨hXl, fun χ h => (ho χ h).2.2⟩) (fun ζ hζ d hd => by
-      by_cases h : ∃ a, a ∈ X ∩ Vs ξ ∧ app i a = ζ ∧ PredenseIn o δ (app f a)
-      · obtain ⟨a, ha, h4, h5⟩ := h
-        rw [(h3 ζ hζ).1 a ha h4 h5] at hd
-        exact (mem_inter.1 hd).2
-      · rw [(h3 ζ hζ).2 h] at hd
-        exact (mem_tow.1 (hzl d hd)).1) fun ζ _ hζ Z ⟨hZ, hXZ, hZρ, _⟩ => by
-      by_cases h : ∃ a, a ∈ X ∩ Vs ξ ∧ app i a = ζ ∧ PredenseIn o δ (app f a)
-      · obtain ⟨a, ha, h4, h5⟩ := h
-        rw [(h3 ζ hζ).1 a ha h4 h5]
-        obtain ⟨haX, haξ⟩ := mem_inter.1 ha
-        have hhZ := hXZ h hhX
-        obtain ⟨h6, h7⟩ := (h1 Z).1 hZρ
-        obtain ⟨Y, h8, h9, h10⟩ := (hh a haξ h5).exists_capturesBy h5.1 hθ hl hlθ hZ (hXZ l hlX)
-          (hZ.app_mem_of_defF hθL (F := fun a => app h a) (by prove_in) (hXZ a haX)) h6
-          (fun χ h => ⟨(ho χ h).1, (ho χ h).2.1, h7 χ h⟩) (ht.mono hXZ)
-        exact ⟨Y, h8, (h1 Y).2 ⟨h9, h10⟩⟩
-      · rw [(h3 ζ hζ).2 h]
-        exact ⟨Z, ⟨hZ, Subset.refl _, .refl _, z, by simp, hz Z hZ⟩, hZρ⟩
+  -- the family of the predense sets among the `f(a)`
+  let S : V := sep (X ∩ Vs ξ) fun a => Predense (tow o δ) (app f a)
+  have hS : ∀ {a}, a ∈ S ↔ (a ∈ X ∧ a ∈ Vs ξ) ∧ Predense (tow o δ) (app f a) := fun {a} => by
+    simp only [S]
+    rw [mem_sep, mem_inter]
+  have hSX : S ⊆ X := fun a ha => (hS.1 ha).1.1
+  have hD' : ∀ a, a ∈ S → app (lam S fun a => app f a ∩ Vs l) a = app f a ∩ Vs l :=
+    fun a ha => app_lam ha
+  obtain ⟨Y₁, ⟨hY₁, hXY₁, hY₁ρ, hY₁e⟩, hcap⟩ := exists_captures_all (θ := θ) (l := l) (S := S)
+    (D := lam S fun a => app f a ∩ Vs l) hlO hρ (.mono (leC_of_subset hSX) hXρ) hX hXρ
+    (fun a ha d hd => by rw [hD' a ha] at hd; exact (mem_inter.1 hd).2)
+    fun a ha Z ⟨hZ, hXZ, hZρ, _⟩ => by
+      rw [hD' a ha]
+      obtain ⟨⟨haX, haξ⟩, hD⟩ := hS.1 ha
+      have hhZ := hXZ h hhX
+      obtain ⟨h6, h7⟩ := (h1 Z).1 hZρ
+      obtain ⟨Y, h8, h9, h10⟩ := (hh a haξ hD).exists_capturesBy hD.1 hθ hl hlθ hZ (hXZ l hlX)
+        (hZ.app_mem_of_defF hθL (F := fun a => app h a) (by prove_in) (hXZ a haX)) h6
+        fun χ h => ⟨(ho χ h).1, (ho χ h).2.1, h7 χ h, (ho χ h).2.2.2.trans (leC_of_subset
+          fun z hz => mem_inter.2 ⟨hXZ z (mem_inter.1 hz).1, (mem_inter.1 hz).2⟩)⟩
+      exact ⟨Y, h8, (h1 Y).2 ⟨h9, h10⟩⟩
   -- the values of the functions in `X` at the elements of the last set of the chain
   have hsub := Vs_subset_succ hlO
   have htr : ∀ Z, Z ∩ Vs (succ l) ∩ Vs l = Z ∩ Vs l := fun Z => ext fun x => by
@@ -236,8 +190,8 @@ theorem exists_capture_family {f h : V} (hθ : SmallCard θ) (hl : IsInacc l) (h
     · rwa [htr, htr]
     · rwa [inter_sUnion_eq_of_inter_Vs (X := Y₁) hlO (htr Y₁) hdl]
   obtain ⟨hY, hXY, hYe, -⟩ := key _ hzl ⟨z, by simp, hz Y₁ hY₁⟩
-  have hYρ : SizeLt Y ρ := hρ.bigU (.mono (leC_of_subset fun x hx => ((mem_sep).1 hx).1)
-    ((h1 X).2 ⟨hXl, fun χ h => (ho χ h).2.2⟩)) (by prove_def) fun g _ =>
+  have hYρ : SizeLt Y ρ := hρ.bigU (.mono (leC_of_subset fun x hx => ((mem_sep).1 hx).1) hXρ)
+    (by prove_def) fun g _ =>
       SmallCard.repl (by prove_def) (.mono (leC_of_subset fun x hx =>
         (mem_inter.1 (mem_inter.1 hx).1).1) hY₁ρ)
   refine ⟨Y, hY, hXY, hYe, ((h1 Y).1 hYρ).1, ((h1 Y).1 hYρ).2, fun y hy => ?_,
@@ -248,20 +202,19 @@ theorem exists_capture_family {f h : V} (hθ : SmallCard θ) (hl : IsInacc l) (h
       app f a = a) (by prove_in) ⟨lam (Vs l) fun a => a, lam_mem_Vs hθL (hX.1 _ hVX) (hX.1 _ hVX)
         (by prove_def) fun a h => h, isFn_lam _, fun a ha => app_lam ha⟩
     exact ⟨g, b, hg, mem_valuesAt.2 ⟨e, he, h4, b, hb, hbl, (h5 b hbl).symm⟩, hbl, rfl⟩
-  · have ha := mem_inter.2 ⟨haX, haξ⟩
-    have h4 := mem_inter.1 (hi.app_mem ha)
-    have h5 := hcap _ h4.1 h4.2
-    rw [(h3 _ h4.2).1 a ha rfl hD] at h5
+  · have ha := hS.2 ⟨⟨haX, haξ⟩, hD⟩
+    have h5 := hcap a ha
+    rw [hD' a ha] at h5
     obtain ⟨-, -, -, d, hd, hdY, h6⟩ := key _ (hDl a hD) h5
     exact ⟨d, (mem_inter.1 hd).1, hdY, (mem_inter.1 hd).2, h6⟩
 
 /-- The elementary submodel `X` of `V_θ` contains `E`, every element of `X` is a value `g(b)` with
-`g ∈ E` and `b ∈ X ∩ V_ξ`, and `X` has at most the size of `ξ ∈ E`. For the size-`χ` tower, `X` has
-size `χ < ξ`, with a full trace on `χ`. -/
+`g ∈ E` and `b ∈ X ∩ V_ξ`, and `X` has at most the size of `ξ ∈ E`. For the size-`χ` tower, `X` and
+`X ∩ V_ξ` have size `χ < ξ`. -/
 def IsGenState (o : Option V) (θ E X ξ : V) : Prop :=
-  IsElemSub X (Vs θ) ∧ E ⊆ X ∧ ξ ∈ E ∧ X ≼ᶜ ξ ∧ FullTrace o X ∧
+  IsElemSub X (Vs θ) ∧ E ⊆ X ∧ ξ ∈ E ∧ X ≼ᶜ ξ ∧
     (∀ y, y ∈ X → ∃ g b, g ∈ E ∧ b ∈ X ∧ b ∈ Vs ξ ∧ y = app g b) ∧
-    ∀ χ, o = some χ → X ≼ᶜ χ ∧ χ ∈ ξ
+    ∀ χ, o = some χ → X ≼ᶜ χ ∧ χ ∈ ξ ∧ χ ≼ᶜ X ∩ Vs ξ
 
 @[defn] protected theorem DP.isGenState (o : Option V) {f g h k : (Fin n → V) → V} (hf : DT f)
     (hg : DT g) (hh : DT h) (hk : DT k) :
@@ -270,12 +223,11 @@ def IsGenState (o : Option V) (θ E X ξ : V) : Prop :=
   | none =>
     have h : DP fun c => IsElemSub (h c) (Vs (f c)) ∧ g c ⊆ h c ∧ k c ∈ g c ∧ h c ≼ᶜ k c ∧
       ∀ y, y ∈ h c → ∃ e b, e ∈ g c ∧ b ∈ h c ∧ b ∈ Vs (k c) ∧ y = app e b := by prove_def
-    exact h.congr fun c => by simp [IsGenState, FullTrace]
+    exact h.congr fun c => by simp [IsGenState]
   | some χ =>
     have h : DP fun c => IsElemSub (h c) (Vs (f c)) ∧ g c ⊆ h c ∧ k c ∈ g c ∧ h c ≼ᶜ k c ∧
-      FullTrace (some χ) (h c) ∧
       (∀ y, y ∈ h c → ∃ e b, e ∈ g c ∧ b ∈ h c ∧ b ∈ Vs (k c) ∧ y = app e b) ∧
-      h c ≼ᶜ χ ∧ χ ∈ k c := by prove_def
+      h c ≼ᶜ χ ∧ χ ∈ k c ∧ χ ≼ᶜ h c ∩ Vs (k c) := by prove_def
     exact h.congr fun c => by simp [IsGenState]
 
 /-- For a function `g` in `E ≺ V_θ` with functions as values, some function `g' ∈ E` satisfies
@@ -307,10 +259,10 @@ tower. -/
 theorem exists_selfGeneric_of_isGenState (hθ : SmallCard θ) (hδ : IsInacc δ) (hδθ : δ ∈ θ)
     (ho : ∀ χ, o = some χ → omega ⊆ χ ∧ IsOrd χ) (hE : IsElemSub E (Vs θ)) (hEω : E ≼ᶜ omega)
     (hEr : Reflects o δ E) (hX : IsGenState o θ E X ξ) (hξδ : ξ ∈ δ) :
-    ∃ Y, IsElemSub Y (Vs θ) ∧ X ⊆ Y ∧ Y ∩ Vs ξ = X ∩ Vs ξ ∧ SizeLt Y δ ∧ FullTrace o Y ∧
+    ∃ Y, IsElemSub Y (Vs θ) ∧ X ⊆ Y ∧ Y ∩ Vs ξ = X ∩ Vs ξ ∧ SizeLt Y δ ∧
       (∀ χ, o = some χ → Y ≼ᶜ χ) ∧
       (∀ y, y ∈ Y → ∃ g b, g ∈ E ∧ b ∈ Y ∧ b ∈ Vs δ ∧ y = app g b) ∧
-      ∀ D, D ∈ Y → PredenseIn o δ D → Captures Y D := by
+      ∀ D, D ∈ Y → Predense (tow o δ) D → Captures Y D := by
   have hθL : IsLim θ := hθ.1.1
   have hδO := hδ.1.1.1
   let S : V := sep (prod (power (Vs θ)) δ) fun x => IsGenState o θ E (pfst x) (psnd x)
@@ -322,31 +274,35 @@ theorem exists_selfGeneric_of_isGenState (hθ : SmallCard θ) (hδ : IsInacc δ)
     obtain ⟨X, ξ, -, -, h⟩ := mem_prod.1 ((mem_sep).1 hx).1; exact ⟨X, ξ, h⟩
   obtain ⟨f, Y, hf, hf0, hY, h1, h2, h3, h4⟩ := exists_omega_chain (θ := θ) (S := S)
     (s₀ := opair X ξ) (Z := fun _ => E) (K := fun g x D => ∃ b, b ∈ pfst x ∧ b ∈ Vs (psnd x) ∧
-      D = app g b ∧ PredenseIn o δ D) (by prove_def) (by prove_def) (hS.2 ⟨hξδ, hX⟩)
+      D = app g b ∧ Predense (tow o δ) D) (by prove_def) (by prove_def) (hS.2 ⟨hξδ, hX⟩)
     (fun x hx => by
       obtain ⟨X, ξ, rfl⟩ := hS' x hx
       rw [pfst_opair, psnd_opair]
       exact ⟨(hS.1 hx).2.1, hδO.mem (hS.1 hx).1⟩) (fun _ _ => hEω)
     (fun _ _ => ⟨ξ, hX.2.2.1⟩) fun g x hx hg => by
       obtain ⟨X, ξ, rfl⟩ := hS' x hx
-      obtain ⟨hξδ, hX, hEX, hξE, hXξ, hXt, hXg, hXo⟩ := hS.1 hx
+      obtain ⟨hξδ, hX, hEX, hξE, hXξ, hXg, hXo⟩ := hS.1 hx
       obtain ⟨l, h, hlE, hhE, hlδ, hξl, hl, hh⟩ := hEr g ξ hg hξE hξδ
       have hli := hl.isInacc
       have hlO := hli.1.1.1
       have hlθ := hθL.1.trans hlδ hδθ
+      have hξV := Vs_mono (hlO.mem hξl) hlO (hlO.1 _ hξl)
+      have hξl' : ∀ Z, Z ∩ Vs ξ ≼ᶜ Z ∩ Vs l := fun Z => leC_of_subset fun z hz =>
+        mem_inter.2 ⟨(mem_inter.1 hz).1, hξV z (mem_inter.1 hz).2⟩
       obtain ⟨Y, h1, h2, h3, h4, h5, h6, h7⟩ := exists_capture_family hθ hli hlθ hX (hEX l hlE)
-        (hEX h hhE) (hEX ξ hξE) hξl ⟨ξ, hξl, hXξ⟩ (fun χ h => ⟨(ho χ h).1,
-          hlO.trans (hXo χ h).2 hξl, (hXo χ h).1⟩) hXt hh
+        (hEX h hhE) ⟨ξ, hξl, hXξ⟩ (fun χ h => ⟨(ho χ h).1,
+          hlO.trans (hXo χ h).2.1 hξl, (hXo χ h).1, (hXo χ h).2.2.trans (hξl' X)⟩) hh
       obtain ⟨α, hα, h8⟩ := h4
-      have hξl' := Vs_mono (hlO.mem hξl) hlO (hlO.1 _ hξl)
       refine ⟨opair Y l, hS.2 ⟨hlδ, h1, Subset.trans hEX h2, hlE,
-        h8.trans (leC_of_subset (hlO.1 _ hα)), hXt.mono h2, fun y hy => ?_, fun χ h =>
-          ⟨h5 χ h, hlO.trans (hXo χ h).2 hξl⟩⟩, Subset.refl _, ?_⟩
+        h8.trans (leC_of_subset (hlO.1 _ hα)), fun y hy => ?_, fun χ h =>
+          ⟨h5 χ h, hlO.trans (hXo χ h).2.1 hξl, (hXo χ h).2.2.trans ((leC_of_subset fun z hz =>
+            mem_inter.2 ⟨h2 z (mem_inter.1 hz).1, (mem_inter.1 hz).2⟩).trans (hξl' Y))⟩⟩,
+              Subset.refl _, ?_⟩
       · obtain ⟨g₁, b, hg₁, hb, hbl, rfl⟩ := h6 y hy
         obtain ⟨g₂, b₂, hg₂, hb₂, hb₂ξ, rfl⟩ := hXg g₁ hg₁
         obtain ⟨g₃, hg₃, h9⟩ := hE.exists_uncurry hθ hli hlθ hlE hg₂
         exact ⟨g₃, opair b₂ b, hg₃, h1.opair_mem hθL (h2 b₂ hb₂) hb,
-          opair_mem_Vs hli.1.1 (hξl' b₂ hb₂ξ) hbl, (h9 b₂ b (hξl' b₂ hb₂ξ) hbl).symm⟩
+          opair_mem_Vs hli.1.1 (hξV b₂ hb₂ξ) hbl, (h9 b₂ b (hξV b₂ hb₂ξ) hbl).symm⟩
       · simp only [pfst_opair, psnd_opair]
         refine ⟨h2, hlO.1 _ hξl, h3.inter_Vs_eq hli.1.1 (hEX ξ hξE) hξl, fun D hD => ?_⟩
         obtain ⟨b, hb, hbξ, rfl, hD⟩ := hD
@@ -362,20 +318,20 @@ theorem exists_selfGeneric_of_isGenState (hθ : SmallCard θ) (hδ : IsInacc δ)
     rwa [hY, mem_bigU (by prove_def)] at hy
   have h0 := h2 ∅ empty_mem_omega
   rw [hf0, pfst_opair, psnd_opair] at h0
-  refine ⟨Y, h1, h0.1, h0.2, ?_, hX.2.2.2.2.1.mono h0.1, fun χ h => ?_, fun y hy => ?_,
+  refine ⟨Y, h1, h0.1, h0.2, ?_, fun χ h => ?_, fun y hy => ?_,
     fun D hD hDp => ?_⟩
   · rw [hY]
     exact hδ.smallCard.bigU hδ.smallCard.omega_lt (by prove_def) fun i hi =>
       ⟨_, (hst i hi).1, (hst i hi).2.2.2.2.1⟩
   · rw [hY]
     exact bigU_leC_ord (ho χ h).2 (ho χ h).1 (leC_of_subset (ho χ h).1) (by prove_def)
-      fun i hi => ((hst i hi).2.2.2.2.2.2.2 χ h).1
+      fun i hi => ((hst i hi).2.2.2.2.2.2 χ h).1
   · obtain ⟨i, hi, hy⟩ := hYi hy
     obtain ⟨h5, h6⟩ := hst i hi
-    obtain ⟨g, b, hg, hb, hbξ, h7⟩ := h6.2.2.2.2.2.1 y hy
+    obtain ⟨g, b, hg, hb, hbξ, h7⟩ := h6.2.2.2.2.1 y hy
     exact ⟨g, b, hg, (h2 i hi).1 b hb, Vs_mono (hδO.mem h5) hδO (hδO.1 _ h5) b hbξ, h7⟩
   · obtain ⟨j, hj, hD⟩ := hYi hD
-    obtain ⟨g, b, hg, hb, hbξ, h5⟩ := (hst j hj).2.2.2.2.2.2.1 D hD
+    obtain ⟨g, b, hg, hb, hbξ, h5⟩ := (hst j hj).2.2.2.2.2.1 D hD
     obtain ⟨i, hi, hji, h6⟩ := h4 j g hj hg
     have h7 : b ∈ Vs (psnd (app f i)) := Vs_mono (hδO.mem (hst j hj).1) (hδO.mem (hst i hi).1)
       (h3 j i hj hi hji) b hbξ
@@ -401,17 +357,16 @@ theorem IsElemSub.subset_of_mem_countable {W S : V} (hθ : SmallCard θ) (hW : I
     (hW.omega_subset_of_mem hθ t ht)
 
 /-- Let `E ⊆ W` be elementary submodels of `V_θ`, where `E` contains the inaccessible cardinal
-`l > χ`, and `W` has size `χ`, with a trace of size `χ` on `χ`. The values of the functions in `E`
-at the elements of `W ∩ V_l` form an elementary submodel of `V_θ` that is generated by `E` and has
-the same trace on `V_l` as `W`. -/
+`l > χ`, and `W` and `W ∩ V_l` have size `χ`. The values of the functions in `E` at the
+elements of `W ∩ V_l` form an elementary submodel of `V_θ` that is generated by `E` and has the same
+trace on `V_l` as `W`. -/
 theorem exists_isGenState_size {W : V} (hθ : SmallCard θ) (hl : IsInacc l) (hlθ : l ∈ θ)
     (hE : IsElemSub E (Vs θ)) (hlE : l ∈ E) (hχl : χ ∈ l) (hW : IsElemSub W (Vs θ))
-    (hEW : E ⊆ W) (hWχ : W ≼ᶜ χ) (hWt : χ ≼ᶜ W ∩ χ) :
+    (hEW : E ⊆ W) (hWχ : W ≼ᶜ χ) (hWt : χ ≼ᶜ W ∩ Vs l) :
     ∃ X, IsGenState (some χ) θ E X l ∧ X ∩ Vs l = W ∩ Vs l := by
   have hθL : IsLim θ := hθ.1.1
   have hlO := hl.1.1.1
   have hsub := Vs_subset_succ hlO
-  have hχV : χ ⊆ Vs l := fun z hz => ord_mem_Vs hl.1.1 (hlO.trans hz hχl)
   let W' : V := W ∩ Vs (succ l)
   have hWl : ∀ {b}, b ∈ W → b ∈ Vs l → b ∈ W' := fun hb hbl => mem_inter.2 ⟨hb, hsub _ hbl⟩
   have hW' : IsElemSub W' (Vs (succ l)) := hW.inter hθL hθ.2.1
@@ -430,9 +385,8 @@ theorem exists_isGenState_size {W : V} (hθ : SmallCard θ) (hl : IsInacc l) (hl
       (.const hθL hW (hEW g hg)) (.id hθL hW)) (mem_inter.1 hb).1
   refine ⟨valuesAt l E W', ⟨isElemSub_valuesAt hθL hl.1.1 hl.2.1 hE hlE
     (fun P hP hP' a ha hx => ?_) hW', hEX, hlE,
-    (leC_of_subset hXW).trans (hWχ.trans (leC_of_subset (hlO.1 _ hχl))),
-    hWt.trans (leC_of_subset fun z hz => mem_inter.2 ⟨hWX z (mem_inter.1 hz).1
-      (hχV z (mem_inter.1 hz).2), (mem_inter.1 hz).2⟩), fun y hy => ?_, fun χ' h => ?_⟩,
+    (leC_of_subset hXW).trans (hWχ.trans (leC_of_subset (hlO.1 _ hχl))), fun y hy => ?_,
+    fun χ' h => ?_⟩,
     ext fun z => ?_⟩
   · -- a set in `V_θ`, and hence one in `E`, contains witnesses for all arguments in `V_l`
     have hP₂ : ∀ {n : ℕ} {f g : (Fin n → V) → V}, DT f → DT g → DP fun c => P (f c) (g c) :=
@@ -459,7 +413,8 @@ theorem exists_isGenState_size {W : V} (hθ : SmallCard θ) (hl : IsInacc l) (hl
   · obtain ⟨g, hg, -, b, hb, hbl, rfl⟩ := mem_valuesAt.1 hy
     exact ⟨g, b, hg, hWX b (mem_inter.1 hb).1 hbl, hbl, rfl⟩
   · obtain rfl := Option.some.inj h
-    exact ⟨(leC_of_subset hXW).trans hWχ, hχl⟩
+    exact ⟨(leC_of_subset hXW).trans hWχ, hχl, hWt.trans (leC_of_subset fun z hz => mem_inter.2
+      ⟨hWX z (mem_inter.1 hz).1 (mem_inter.1 hz).2, (mem_inter.1 hz).2⟩)⟩
   · simp only [mem_inter]
     exact ⟨fun h => ⟨hXW z h.1, h.2⟩, fun h => ⟨hWX z h.1 h.2, h.2⟩⟩
 
@@ -469,7 +424,7 @@ theorem isGenState_none_self (hθ : SmallCard θ) (hE : IsElemSub E (Vs θ)) (hE
     (hξE : ξ ∈ E) (hξ : IsLim ξ) : IsGenState none θ E E ξ := by
   have hθL : IsLim θ := hθ.1.1
   have h0 : (∅ : V) ∈ Vs (omega : V) := ord_mem_Vs isLim_omega empty_mem_omega
-  refine ⟨hE, Subset.refl E, hξE, hEω.trans (leC_of_subset (omega_subset_of_isLim hξ)), trivial,
+  refine ⟨hE, Subset.refl E, hξE, hEω.trans (leC_of_subset (omega_subset_of_isLim hξ)),
     fun y hy => ?_, fun _ h => by cases h⟩
   have h1 : (∅ : V) ∈ upair (∅ : V) ∅ := by simp
   have h2 : upair (∅ : V) ∅ ∈ Vs θ :=

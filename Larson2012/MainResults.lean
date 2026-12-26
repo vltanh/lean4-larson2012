@@ -469,10 +469,10 @@ theorem IsCollOf.map_isRealOf {δ : V} {h : Suits (some omega) δ}
 
 /-- **Theorem 8.15** (Woodin), the Tree Production Lemma. Suppose that `δ` is a Woodin cardinal. Let
 `φ` and `ψ` be binary formulas, let `x` and `y` be sets, and assume that for every generic filter
-`G` on `ℚ_{<δ}` and each real number `r` of `V[G]`, `M ⊨ φ(r, j(y))` if and only if `V[r] ⊨ ψ(r,
-x)`, where `j : V → M` is the induced embedding. Then there are trees `S` and `T` on `ω × γ`, for
-some ordinal `γ`, such that `p[S] = {r ∈ ℝ : φ(r, y)}`, and `S` and `T` project to complements in
-every forcing extension by `Col(ω, <δ)`. -/
+`G` on `ℚ_{<δ}` and each real number `r` of `V[G]`, `M ⊨ φ(r, j(y))` if and only if
+`V[r] ⊨ ψ(r, x)`, where `j : V → M` is the induced embedding. Then there are trees `S` and `T` on
+`ω × γ`, for some ordinal `γ`, such that `p[S] = {r ∈ ℝ : φ(r, y)}`, and `S` and `T` project to
+complements in every forcing extension by `Col(ω, <δ)`. -/
 theorem main_theorem8_15 [Countable V] {δ : V} (hδ : IsWoodin δ) (φ ψ : L.BoundedFormula Empty 2)
     (x y : V)
     (H : ∀ G, IsGen (tow (some omega) δ) (towerRel (tow (some omega) δ)) G →
@@ -488,7 +488,7 @@ theorem main_theorem8_15 [Countable V] {δ : V} (hδ : IsWoodin δ) (φ ψ : L.B
   have h := hδ.1.suits_omega
   obtain ⟨γ, S, T, hγ, hS, hT, h1, h2⟩ := theorem8_15 hδ (h := h) φ ψ x y
     fun G r r' hr r₀ x₀ hr₀ hx₀ => by
-      obtain ⟨-, ρ, hρ, -⟩ := exercise3_13_closed hδ hδ.1.2.1 G (meetsSize_countable G)
+      obtain ⟨-, ρ, hρ, -⟩ := exercise3_13_closed hδ hδ.1.2.1 G
       let e : G.Ext ≃[L] G.Ext := .refl L _
       have hπ : IsUltMap G.carrier G.chkEmb fun f => ρ (cl G f) :=
         hρ.isUltMap e (fun _ => rfl) fun _ _ => rfl
