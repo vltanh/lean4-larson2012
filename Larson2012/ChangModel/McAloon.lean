@@ -752,7 +752,8 @@ theorem forcEquiv_prod_levyCol_succ (hl : IsOrd l) (hω : omega ⊆ l) (hP : ℙ
   obtain ⟨h5, h6, h7, h8⟩ := levyCol_succ_facts hl hω
   exact forcEquiv_of_size h1 h5 h2 h6 (h3.trans h8) (h7.trans h4)
 
-/-- `ℙ × Col(ω, <l + 1)` is forcing equivalent to `Col(ω, l)` if `|ℙ| ≤ |l|`. -/
+/-- Remark 6.4 (`rem:6.4-step`), the step for the coordinates of the collapse up to `l`:
+`ℙ × Col(ω, <l + 1)` is forcing equivalent to `Col(ω, l)` if `|ℙ| ≤ |l|`. -/
 theorem forcEquiv_prod_colSeq (hl : IsOrd l) (hω : omega ⊆ l) (hP : ℙ.P ≼ᶜ l) :
     ForcEquiv (prodF ℙ (levyCol (succ l))) (colSeq l) :=
   let ⟨h1, h2, h3, h4⟩ := prod_levyCol_succ_facts hl hω hP

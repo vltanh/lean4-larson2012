@@ -11,8 +11,8 @@ Let `B` be a complete Boolean algebra and `σ` a `B`-name for a `V`-generic filt
 order `ℙ`. For a generic filter `g` on `ℙ`, the relation `E ∧ π(p) ≤ F` for some `p ∈ g`, where
 `π(p) = [[p̌ ∈ σ]]`, is a preorder on `B`. The algebra `τ_g` of its classes is a complete Boolean
 algebra in `V[g]` (`exists_quo`), and it has names (`exists_quo_names`). The iteration `ℙ ∗ τ` has a
-dense embedding in `B` (`isDenseEmb_iter`). This is the argument of Remark 4.1 of the paper, for a
-partial order in place of the complete Boolean algebra `C`.
+dense embedding in `B` (`isDenseEmb_iter`). Together these are the general form of Remark 4.1 of the
+paper, for a partial order in place of the complete Boolean algebra `C` (`exists_quo_iter`).
 -/
 
 @[expose] public section
@@ -563,6 +563,22 @@ theorem isDenseEmb_iter {A Q K A' Q' : V}
     refine QLe.mem hσ ((h15 E b hEB hbB).1 ?_) hE
     rw [← h11, ← h12]
     exact h13.poset.refl ((h14 _).2 ⟨b, hbB, rfl⟩)
+
+/-- **Remark 4.1** (`rem:4.1`), the general form, for a partial order `ℙ` in place of the complete
+Boolean algebra `C`: if `σ` is a `B`-name for a `V`-generic filter on `ℙ`, and each condition of `ℙ`
+belongs to some value of `σ`, then there are `ℙ`-names `A` and `Q` for the quotient of `B` by the
+relation `∼`, where `E ∼ F` if and only if `E ∧ π(p) = F ∧ π(p)` for some `p` in the generic filter,
+and the iteration of `ℙ` and the partial order `(A', Q')` of the nonzero elements of the quotient
+has a dense embedding in `B`. -/
+theorem exists_quo_iter
+    (hπ : ∀ p, p ∈ ℙ.P → ∃ H : Generic (cbaF B R hB), H.chkEmb p ∈ H.val σ) :
+    ∃ A Q A' Q', (∀ g : Generic ℙ, (∃ k, IsQuoAt hB σ g (g.val A) (g.val Q) k) ∧
+      g.val A' = cbaP (g.val A) (g.val Q) ∧ g.val Q' = cbaR (g.val A) (g.val Q)) ∧
+      ∃ h e, IsDenseEmb (iterF ℙ A' Q' h) (cbaF B R hB) e := by
+  obtain ⟨A, Q, A', Q', h⟩ := exists_quo_names hσ hπ
+  obtain ⟨K, hK⟩ := exists_classMap_name fun g => (h g).1
+  exact ⟨A, Q, A', Q', h, fun g => by rw [(h g).2.1, (h g).2.2]; exact (hK g).1.isPoset_cba, _,
+    isDenseEmb_iter hσ hK (fun g => (h g).2.1) (fun g => (h g).2.2) _⟩
 
 end Quotient
 

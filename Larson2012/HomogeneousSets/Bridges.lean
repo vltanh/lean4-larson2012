@@ -41,11 +41,6 @@ section ZF
 
 variable [IsZF V] {S U I J κ κ' Z μ s x A M : V}
 
-theorem sep_iff_congr {P Q : V → Prop} (h : ∀ s, s ∈ S → (P s ↔ Q s))
-    (hP : DP fun c : Fin 1 → V => P (c 0) := by prove_def)
-    (hQ : DP fun c : Fin 1 → V => Q (c 0) := by prove_def) : sep S P = sep S Q := ext fun s => by
-  rw [mem_sep hP, mem_sep hQ]; exact and_congr_right (h s)
-
 /-- A function is not changed by the restriction to a set that contains its domain. -/
 theorem isFunc_rst_eq_self {d k : V} (hs : IsFunc s d M) (h : d ⊆ k) :
     rst s k = s := ext fun p => by

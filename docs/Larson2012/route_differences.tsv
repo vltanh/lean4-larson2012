@@ -12,3 +12,6 @@ rem:2.6	+rem:2.2-local	the paper uses, without a citation, that complete Jónsso
 ex:2.8-antichain	-ex:2.8-stat	the proof of the first statement is repeated for the sets A_m, m ≠ λ, together with the complement of A_λ
 ex:2.10	+ex:2.10-equiv	the exercise states first that the lifts form an antichain, and the argument of the hint uses this
 ex:2.10-size	+ex:2.10-equiv	the exercise states first that the lifts form an antichain, and the argument of the hint uses this
+lem:5.1-stat	+lem:3.5-proof	each step of the construction captures an element of a semi-proper set without changing the trace below an ordinal, which is the argument of Lemma 3.5; the paper uses it without a citation
+lem:5.1	+lem:5.1-stat	the equivalence of a ∈ G with j[⋃a] ∈ j(a) is for conditions a, and the first part of the lemma says that a is a condition
+lem:5.1	+rem:1.5-glb	that the intersection of G with the smaller tower is a filter uses that the greatest lower bound of two of its conditions is in the smaller tower, which the paper does not mention

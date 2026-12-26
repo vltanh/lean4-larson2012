@@ -135,9 +135,13 @@ thm:4.5-image	theorem	1	cor:3.11
 thm:4.5	theorem	1	rem:4.3,rem:4.3-tower,cor:3.11,thm:4.5-image
 # "We get that j[⋃b] ∈ j(b)" is Lemma 1.11(3).
 ex:4.6	example	1	lem:1.11.3
-ex:4.6-extension	example	1	cor:3.11
-ex:4.7	example	1	
-ex:4.7-extension	example	1	ex:4.7
+# "These facts hold in V[G] also", for the facts of the example.
+ex:4.6-extension	example	1	cor:3.11,ex:4.6
+# "Then M_α ∈ L[M] for all α ≤ κ", for the iterated hulls of a countable submodel.
+ex:4.7-iteration	example	1	
+ex:4.7	example	1	ex:4.7-iteration
+# "Still measurable in M and thus in V[G]", and j[⋃a] ∈ j(a).
+ex:4.7-extension	example	1	ex:4.7,cor:3.11,lem:1.11.3
 
 # Section 5. Factoring
 lem:5.1-stat	lemma	1	thm:3.10

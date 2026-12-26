@@ -23,6 +23,12 @@ universe u
 
 variable {V : Type u} [L.Structure V] [IsZF V] {U κ S : V}
 
+/-- Predicates that are equivalent on `S` define the same subset of `S`. -/
+theorem sep_iff_congr {P Q : V → Prop} (h : ∀ s, s ∈ S → (P s ↔ Q s))
+    (hP : DP fun c : Fin 1 → V => P (c 0) := by prove_def)
+    (hQ : DP fun c : Fin 1 → V => Q (c 0) := by prove_def) : sep S P = sep S Q := ext fun s => by
+  rw [mem_sep hP, mem_sep hQ]; exact and_congr_right (h s)
+
 namespace IsComplUF
 
 variable (hU : IsComplUF U κ S)
