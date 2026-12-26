@@ -10,6 +10,9 @@ public import Larson2012.ForcingApplications.BooleanAlgebras
   algebra of `ℙ`.
 * `ForcEquiv.trans`: forcing equivalence is transitive.
 * `IsDenseEmb.prod_right`: a dense embedding of `ℙ` in `ℚ` gives one of `ℙ × ℝ` in `ℚ × ℝ`.
+* `forcEquiv_prodF_comm`: `ℙ × ℚ` and `ℚ × ℙ` are forcing equivalent.
+* `forcEquiv_of_forall_comp`: two partial orders whose conditions are pairwise compatible are
+  forcing equivalent.
 -/
 
 @[expose] public section
@@ -150,5 +153,53 @@ theorem IsDenseEmb.prod_right (h : IsDenseEmb ℙ ℚ e) (ℝ : ForcingNotion V)
     obtain ⟨p, hp, h2⟩ := h.dense q hq
     exact ⟨opair p r, opair_mem_prod.2 ⟨hp, hr⟩, by
       rw [h1 p r hp hr]; exact le_prodF.2 ⟨h2, ℝ.isPoset.refl hr⟩⟩
+
+/-- Forcing equivalence is preserved by products with a partial order. -/
+theorem ForcEquiv.prod_right (h : ForcEquiv ℙ ℚ) (ℝ : ForcingNotion V) :
+    ForcEquiv (prodF ℙ ℝ) (prodF ℚ ℝ) :=
+  let ⟨_, _, _, he, hf⟩ := h
+  ⟨_, _, _, he.prod_right ℝ, hf.prod_right ℝ⟩
+
+/-- The two factors of a product can be exchanged. -/
+theorem forcEquiv_prodF_comm (ℙ ℚ : ForcingNotion V) : ForcEquiv (prodF ℙ ℚ) (prodF ℚ ℙ) := by
+  have h1 : ∀ p q, p ∈ ℙ.P → q ∈ ℚ.P →
+      app (lam (prod ℙ.P ℚ.P) fun z => opair (psnd z) (pfst z)) (opair p q) = opair q p :=
+    fun p q hp hq => by
+      rw [app_lam (opair_mem_prod.2 ⟨hp, hq⟩), pfst_opair, psnd_opair]
+  refine IsDenseEmb.forcEquiv (e := lam (prod ℙ.P ℚ.P) fun z => opair (psnd z) (pfst z))
+    ⟨(isFn_lam _).isFunc fun z hz => ?_, fun z w hzw => ?_, fun z w hz hw hzw => ?_,
+      fun w hw => ?_⟩
+  · obtain ⟨p, q, hp, hq, rfl⟩ := mem_prod.1 hz
+    rw [h1 p q hp hq]; exact opair_mem_prod.2 ⟨hq, hp⟩
+  · obtain ⟨p, q, hp, hq, rfl⟩ := mem_prod.1 hzw.1
+    obtain ⟨p', q', hp', hq', rfl⟩ := mem_prod.1 hzw.2.1
+    rw [h1 p q hp hq, h1 p' q' hp' hq']
+    exact le_prodF.2 (le_prodF.1 hzw).symm
+  · obtain ⟨p, q, hp, hq, rfl⟩ := mem_prod.1 hz
+    obtain ⟨p', q', hp', hq', rfl⟩ := mem_prod.1 hw
+    rw [h1 p q hp hq, h1 p' q' hp' hq'] at hzw
+    exact comp_prodF.2 (comp_prodF.1 hzw).symm
+  · obtain ⟨q, p, hq, hp, rfl⟩ := mem_prod.1 hw
+    exact ⟨opair p q, opair_mem_prod.2 ⟨hp, hq⟩, by
+      rw [h1 p q hp hq]; exact le_prodF.2 ⟨ℚ.isPoset.refl hq, ℙ.isPoset.refl hp⟩⟩
+
+/-- Two partial orders whose conditions are pairwise compatible are forcing equivalent: both have a
+dense embedding in the partial order with one element. -/
+theorem forcEquiv_of_forall_comp (hP : ∀ p q, p ∈ ℙ.P → q ∈ ℙ.P → Comp ℙ p q)
+    (hQ : ∀ p q, p ∈ ℚ.P → q ∈ ℚ.P → Comp ℚ p q) : ForcEquiv ℙ ℚ := by
+  have h0 : (∅ : V) ∈ FinSeq ∅ := empty_mem_FinSeq ∅
+  have h1 : ∀ s : V, s ∈ FinSeq ∅ → s = ∅ := fun s hs => by
+    obtain ⟨n, -, hs⟩ := mem_FinSeq.1 hs
+    refine eq_empty_iff.2 fun z hz => ?_
+    obtain ⟨a, b, -, hb, -⟩ := mem_prod.1 (hs.1 z hz)
+    exact notMem_empty b hb
+  have key : ∀ {ℝ : ForcingNotion V}, (∀ p q, p ∈ ℝ.P → q ∈ ℝ.P → Comp ℝ p q) →
+      IsDenseEmb ℝ (colSeq ∅) (lam ℝ.P fun _ => ∅) := fun {ℝ} h => by
+    refine ⟨(isFn_lam _).isFunc fun p hp => by rw [app_lam hp]; exact h0, fun p q hpq => ?_,
+      fun p q hp hq _ => h p q hp hq, fun s hs => ?_⟩
+    · rw [app_lam hpq.1, app_lam hpq.2.1]; exact (colSeq ∅).isPoset.refl h0
+    · obtain ⟨p, hp⟩ := ℝ.isPoset.1
+      exact ⟨p, hp, by rw [app_lam hp, h1 s hs]; exact (colSeq ∅).isPoset.refl h0⟩
+  exact ⟨_, _, _, key hP, key hQ⟩
 
 end Larson2012

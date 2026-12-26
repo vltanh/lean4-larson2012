@@ -15,6 +15,7 @@ for an enumeration of the generic filter. The tree is a dense copy of `Col(ω, �
 
 * `mcAloon`: Exercise 6.3. `mcAloon_false_of_atoms`: it fails for a partial order with atoms.
 * `forcEquiv_of_size`: two such partial orders of the same size are forcing equivalent.
+* `remark6_4_step`: the absorption of small partial orders by `Col(ω, γ)`.
 * `prod_levyCol_forcEquiv`: Remark 6.4, the absorption of small partial orders by `Col(ω, <κ)`.
 -/
 
@@ -604,8 +605,10 @@ section Absorption
 variable [Countable V] {l μ κ : V}
 
 omit [Countable V] in
-theorem atomless_levyCol (hμ : IsOrd μ) (hω : omega ⊆ μ) : Atomless (levyCol μ) := fun p hp => by
-  have h2 : succ (succ (∅ : V)) ∈ μ := hω _ (succ_mem_omega (succ_mem_omega empty_mem_omega))
+/-- `Col(ω, <μ)` is atomless for `μ > 2`: two conditions can have different values at a pair
+`(2, m)`. -/
+theorem atomless_levyCol (hμ : IsOrd μ) (h2 : succ (succ ∅) ∈ μ) :
+    Atomless (levyCol μ) := fun p hp => by
   obtain ⟨m, hm⟩ := Descent.exists_isGap hp (succ (succ ∅))
   have key : ∀ v, v ∈ succ (succ (∅ : V)) → _ := fun v hv =>
     insert_mem_colP hp h2 hm.1 hv (hμ.trans hv h2) hm.2.1
@@ -701,7 +704,9 @@ theorem levyCol_succ_facts (hl : IsOrd l) (hω : omega ⊆ l) : Atomless (levyCo
   have h1 : ∀ α, α ∈ l → ∅ ∪ upair (opair (opair l ∅) α) (opair (opair l ∅) α) ∈
       colP (succ l) := fun α hα => insert_mem_colP (empty_mem_colP _) (mem_succ.2 (.inr rfl))
     empty_mem_omega hα (mem_succ.2 (.inl hα)) fun w => notMem_empty _
-  refine ⟨atomless_levyCol hl.succ hω', fun H => ?_, hc,
+  have h2 : succ (succ (∅ : V)) ∈ succ l :=
+    hω' _ (succ_mem_omega (succ_mem_omega empty_mem_omega))
+  refine ⟨atomless_levyCol hl.succ h2, fun H => ?_, hc,
     leC_of (F := fun α => ∅ ∪ upair (opair (opair l ∅) α) (opair (opair l ∅) α)) h1
       fun α β hα hβ h => ?_⟩
   · obtain ⟨g, hg⟩ := hc
@@ -753,6 +758,18 @@ theorem forcEquiv_prod_colSeq (hl : IsOrd l) (hω : omega ⊆ l) (hP : ℙ.P ≼
   let ⟨h1, h2, h3, h4⟩ := prod_levyCol_succ_facts hl hω hP
   let ⟨e, he⟩ := exists_isDenseEmb_colSeq h1 h2 h4 h3
   ⟨_, _, e, isDenseEmb_ro _, he⟩
+
+/-- **Remark 6.4** (`rem:6.4-step`), the step for one cardinal: for an infinite cardinal `γ` and a
+partial order `ℙ` with `|ℙ| ≤ γ`, the product `ℙ × Col(ω, γ)` is forcing equivalent to `Col(ω, γ)`.
+The paper has `|ℙ| < γ`. Both `Col(ω, γ)` and `ℙ × Col(ω, γ)` can be compared with
+`Col(ω, <γ + 1)` by Exercise 6.3. -/
+theorem remark6_4_step {γ : V} (hγ : IsCard γ) (hω : omega ⊆ γ) (hP : ℙ.P ≼ᶜ γ) :
+    ForcEquiv (prodF ℙ (colSeq γ)) (colSeq γ) := by
+  obtain ⟨h1, h2, h3, h4⟩ := levyCol_succ_facts hγ.1 hω
+  obtain ⟨e, he⟩ := exists_isDenseEmb_colSeq h1 h2 h4 h3
+  have h5 : ForcEquiv (colSeq γ) (levyCol (succ γ)) := ⟨_, e, _, he, isDenseEmb_ro _⟩
+  exact (((forcEquiv_prodF_comm ℙ _).trans (h5.prod_right ℙ)).trans
+    (forcEquiv_prodF_comm _ ℙ)).trans (forcEquiv_prod_colSeq hγ.1 hω hP)
 
 omit [Countable V] in
 /-- A bijection that preserves and reflects the order is a dense embedding. -/
@@ -874,15 +891,39 @@ theorem isDenseEmb_split_prod (hμ : IsOrd μ) (hμκ : μ ⊆ κ) :
     exact ⟨⟨h.1, le_colR.2 ⟨(h1 p hp).1, (h1 q hq).1, h5.1⟩⟩,
       le_colTail.2 ⟨(h1 p hp).2, (h1 q hq).2, h5.2⟩⟩
 
-/-- **Remark 6.4** (`rem:6.4-absorption`). For every infinite cardinal `κ` and every partial order
-`ℙ` of cardinality less than `κ`, the product `ℙ × Col(ω, <κ)` is forcing equivalent to
-`Col(ω, <κ)`. For an uncountable `κ`, one coordinate of the collapse absorbs `ℙ`. For `κ = ω`, both
-partial orders are countable and atomless. -/
-theorem prod_levyCol_forcEquiv (hκ : IsCard κ) (hω : omega ≼ᶜ κ) (hP : SizeLt ℙ.P κ) :
+omit [Countable V] in
+/-- For `κ ≤ 2`, all values of the conditions of `Col(ω, <κ)` are `0`, so that the conditions are
+pairwise compatible. -/
+theorem comp_levyCol_of_subset_two (h : κ ⊆ succ (succ ∅)) {p q : V} (hp : p ∈ colP κ)
+    (hq : q ∈ colP κ) : Comp (levyCol κ) p q := by
+  obtain ⟨h1, -, h2⟩ := mem_colP.1 hp
+  obtain ⟨h3, -, h4⟩ := mem_colP.1 hq
+  have h5 := union_mem_fins h1 h3
+  have h6 : ∀ α n β, opair (opair α n) β ∈ p ∪ q → β ∈ α := fun α n β h =>
+    (mem_union.1 h).elim (h2 α n β) (h4 α n β)
+  have h7 : ∀ z β, opair z β ∈ p ∪ q → β = ∅ := fun z β hz => by
+    obtain ⟨hz', -⟩ := opair_mem_prod.1 (fins_subset h5 _ hz)
+    obtain ⟨α, n, hα, -, rfl⟩ := mem_prod.1 hz'
+    have h8 := h6 α n β hz
+    rcases mem_succ.1 (h α hα) with h9 | rfl
+    · rcases mem_succ.1 h9 with h9 | rfl
+      · exact (notMem_empty _ h9).elim
+      · exact (notMem_empty _ h8).elim
+    · exact (mem_succ.1 h8).resolve_left (notMem_empty β)
+  have h8 : p ∪ q ∈ colP κ :=
+    mem_colP.2 ⟨h5, fun z β β' hz hz' => (h7 z β hz).trans (h7 z β' hz').symm, h6⟩
+  exact ⟨p ∪ q, le_colR.2 ⟨h8, hp, fun z hz => mem_union.2 (.inl hz)⟩,
+    le_colR.2 ⟨h8, hq, fun z hz => mem_union.2 (.inr hz)⟩⟩
+
+/-- **Remark 6.4** (`rem:6.4-absorption`). For every cardinal `κ` and every partial order `ℙ` of
+cardinality less than `κ`, the product `ℙ × Col(ω, <κ)` is forcing equivalent to `Col(ω, <κ)`. For
+an uncountable `κ`, one coordinate of the collapse absorbs `ℙ`. For `2 < κ ≤ ω`, both partial orders
+are countable and atomless. For `κ ≤ 2`, all conditions of both partial orders are compatible. -/
+theorem prod_levyCol_forcEquiv (hκ : IsCard κ) (hP : SizeLt ℙ.P κ) :
     ForcEquiv (prodF ℙ (levyCol κ)) (levyCol κ) := by
-  have hωκ : omega ⊆ κ := isCard_omega.subset_of_leC hκ.1 hω
   obtain ⟨α, hα, hPα⟩ := hP
-  rcases isOrd_omega.trichotomy hκ.1 with h | rfl | h
+  have h2ω : succ (succ (∅ : V)) ∈ (omega : V) := succ_mem_omega (succ_mem_omega empty_mem_omega)
+  rcases isOrd_omega.mem_or_subset hκ.1 with h | hκω
   · -- the coordinate `α ∪ ω`
     have h1 : α ∪ omega ∈ κ := hκ.1.union_mem hα h
     have h2 : succ (α ∪ omega) ⊆ κ := fun z hz => (mem_succ.1 hz).elim
@@ -894,20 +935,35 @@ theorem prod_levyCol_forcEquiv (hκ : IsCard κ) (hω : omega ≼ᶜ κ) (hP : S
     obtain ⟨𝔹, e, f, he, hf⟩ := h3
     exact ⟨_, _, _, (isDenseEmb_split_prod h4 h2).trans (he.prod_right _),
       (isDenseEmb_split_levyCol h4 h2).trans (hf.prod_right _)⟩
-  · have hc : colP (omega : V) ≼ᶜ omega := colP_leC isOrd_omega hωκ
-    have hPω : ℙ.P ≼ᶜ omega := hPα.trans (leC_of_subset (isOrd_omega.1 _ hα))
-    have h1 : (prodF ℙ (levyCol omega)).P ≼ᶜ omega := (prod_leC hPω hc).trans omega_prod_leC
+  rcases (isOrd_of_mem_omega h2ω).mem_or_subset hκ.1 with h2 | h2
+  · have hc : colP κ ≼ᶜ omega :=
+      (leC_of_subset (colP_mono hκω)).trans (colP_leC isOrd_omega (Subset.refl _))
+    have hPω : ℙ.P ≼ᶜ omega := hPα.trans (leC_of_subset (isOrd_omega.1 _ (hκω α hα)))
+    have h1 : (prodF ℙ (levyCol κ)).P ≼ᶜ omega := (prod_leC hPω hc).trans omega_prod_leC
     have key : ∀ {ℚ : ForcingNotion V} (H : Generic ℚ) {x : V}, x ≼ᶜ omega →
         H.chkEmb x ≼ᶜ omega := fun H x ⟨g, hg⟩ =>
       ⟨H.chkEmb g, by rw [← H.chkEmb.map_omega]; exact H.chkEmb.isInj_iff.2 hg⟩
-    have ha := atomless_levyCol (isOrd_omega (V := V)) hωκ
+    have ha := atomless_levyCol hκ.1 h2
     have hinf : ∀ {ℚ : ForcingNotion V}, Atomless ℚ → omega ≼ᶜ ℚ.P := fun {ℚ} h =>
       let ⟨p, hp⟩ := ℚ.isPoset.1
       let ⟨F, hF⟩ := h.exists_incFam_omega hp
       hF.leC
     exact forcEquiv_of_size (ha.prodF ℙ) ha (fun H => key H h1) (fun H => key H hc)
       (h1.trans (hinf ha)) (hc.trans (hinf (ha.prodF ℙ)))
-  · exact (mem_irrefl _ (hωκ _ h)).elim
+  · -- `ℙ` has one element
+    have h1 : ∀ ξ, ξ ∈ α → ξ = ∅ := fun ξ hξ => by
+      rcases mem_succ.1 (h2 α hα) with h | rfl
+      · rcases mem_succ.1 h with h | rfl
+        · exact (notMem_empty _ h).elim
+        · exact (notMem_empty _ hξ).elim
+      · exact (mem_succ.1 hξ).resolve_left (notMem_empty ξ)
+    obtain ⟨f, hf, hinj⟩ := hPα
+    refine forcEquiv_of_forall_comp (fun z w hz hw => ?_)
+      fun p q hp hq => comp_levyCol_of_subset_two h2 hp hq
+    obtain ⟨p, r, hp, hr, rfl⟩ := mem_prod.1 hz
+    obtain ⟨q, s, hq, hs, rfl⟩ := mem_prod.1 hw
+    obtain rfl := hinj p q hp hq ((h1 _ (hf.app_mem hp)).trans (h1 _ (hf.app_mem hq)).symm)
+    exact comp_prodF.2 ⟨comp_self hp, comp_levyCol_of_subset_two h2 hr hs⟩
 
 end Absorption
 

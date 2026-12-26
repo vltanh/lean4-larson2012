@@ -23,7 +23,11 @@ variable {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {κ δ A : V}
 Baire does not change if "by partial orders of cardinality at most `κ`" is replaced by
 "by `Col(ω, κ)`". For a partial order `ℙ` of size at most `κ`, McAloon's theorem (Exercise 6.3)
 gives that each extension by `ℙ` is contained in an extension by `Col(ω, κ)` (`extIn_colSeq`), and
-that two trees project to complements is absolute between them. -/
+that two trees project to complements is absolute between them.
+
+The paper has any cardinal `κ`. For a finite `κ ≥ 2` the statement is false. A partial order with at
+most `κ` elements adds nothing, so that every set of reals is `κ`-universally Baire. But `Col(ω, κ)`
+adds a Cohen real, so that the second condition implies the property of Baire. -/
 theorem remark8_12 (hκ : IsCard κ) (hω : omega ⊆ κ) : IsUBIn κ A ↔
     ∃ γ S T, IsOrd γ ∧ IsTreeOn S γ ∧ IsTreeOn T γ ∧ A = proj S γ ∧
       ComplProj (colSeq κ) S T γ :=
