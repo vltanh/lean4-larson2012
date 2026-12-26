@@ -1,7 +1,8 @@
 module
 
+public import Larson2012.Basic.SetTheory.RealSegments
 public import Larson2012.External.Solovay.DenseSets
-public import Larson2012.ForcingApplications.Defs
+public import Larson2012.ForcingApplications.Equivalence
 public import Larson2012.HomogeneousSets.Bridges
 public import SetModel.Determinacy.MartinSteelInV
 
@@ -27,17 +28,6 @@ section ZF
 
 variable {V : Type u} [L.Structure V] [IsZF V]
 
-/-- Two finite initial segments of the same real are comparable. -/
-theorem subset_or_subset_of_subset {s t x : V} (hx : x ∈ Rl V) (hs : s ∈ FinSeq (omega : V))
-    (ht : t ∈ FinSeq (omega : V)) (hsx : s ⊆ x) (htx : t ⊆ x) : s ⊆ t ∨ t ⊆ s := by
-  obtain ⟨h1, -⟩ := mem_FinSeq_dom hs
-  obtain ⟨h2, -⟩ := mem_FinSeq_dom ht
-  have h3 := rst_dom_eq_of_subset hs (mem_Rl.1 hx) hsx
-  have h4 := rst_dom_eq_of_subset ht (mem_Rl.1 hx) htx
-  rcases (isOrd_of_mem_omega h1).mem_or_subset (isOrd_of_mem_omega h2) with h | h
-  · exact .inl (h3 ▸ h4 ▸ rst_mono ((isOrd_of_mem_omega h2).1 _ h))
-  · exact .inr (h3 ▸ h4 ▸ rst_mono h)
-
 /-- The set of the reals that extend a finite sequence is open. -/
 theorem isOpenR_cone {s : V} (hs : s ∈ FinSeq (omega : V)) :
     IsOpenR (sep (Rl V) fun x => s ⊆ x) := by
@@ -52,15 +42,11 @@ section ZFC
 
 variable {V : Type u} [L.Structure V] [IsZFC V]
 
-/-- The order of the forcing notion `Col(ω, X)`. -/
-theorem le_colSeq_iff {X p q : V} :
-    Le (colSeq X).P (colSeq X).R p q ↔ p ∈ FinSeq X ∧ q ∈ FinSeq X ∧ q ⊆ p :=
-  le_sep_iff (V := V) (P := FinSeq X) (Q := fun p q => q ⊆ p) (by prove_def)
-
 /-- The set of the reals that have no initial segment in a given dense set of finite sequences is
 nowhere dense. -/
 theorem isNwd_avoid {D : V} (hD : ∀ s, s ∈ FinSeq (omega : V) → ∃ t, t ∈ D ∧
-    t ∈ FinSeq (omega : V) ∧ s ⊆ t) : IsNwd (openR V) (sep (Rl V) fun x => ∀ t, t ∈ D → ¬ t ⊆ x) := by
+    t ∈ FinSeq (omega : V) ∧ s ⊆ t) :
+    IsNwd (openR V) (sep (Rl V) fun x => ∀ t, t ∈ D → ¬ t ⊆ x) := by
   rintro O hO ⟨x, hx⟩
   obtain ⟨hO, hO'⟩ := ((mem_sep).1 hO).2
   obtain ⟨n, hn, h1⟩ := hO' x hx
@@ -98,12 +84,12 @@ theorem hasBP (h : CollapseLike e κ) {A : U} (hA : InChang A) :
         obtain ⟨p, hp, rfl⟩ := e.mem_map.1 h1.1
         obtain ⟨q, hq, rfl⟩ := e.mem_map.1 h1.2.1
         rw [← heP]
-        exact ⟨h1.1, h1.2.1, e.subset_iff.2 (le_colSeq_iff.1 (e.le_iff.1 h1)).2.2⟩
+        exact ⟨h1.1, h1.2.1, e.subset_iff.2 (le_colSeq.1 (e.le_iff.1 h1)).2.2⟩
       · rw [← heP]
         rintro ⟨h1, h2, h3⟩
         obtain ⟨p, hp, rfl⟩ := e.mem_map.1 h1
         obtain ⟨q, hq, rfl⟩ := e.mem_map.1 h2
-        exact e.le_iff.2 (le_colSeq_iff.2 ⟨hp, hq, e.subset_iff.1 h3⟩)
+        exact e.le_iff.2 (le_colSeq.2 ⟨hp, hq, e.subset_iff.1 h3⟩)
   have hω : omega ∈ κ := h.inacc.2.1
   have hℂ : ℂ.P ∈ Vs κ := FinSeq_mem_Vs h.inacc.isLim hω (ord_mem_Vs h.inacc.isLim hω)
   obtain ⟨𝒯, 𝒯', h𝒯, h𝒯', h1, h2⟩ := h.exists_decision c hℂ (F := fun _ g _ => sUnion g)
