@@ -2,6 +2,7 @@ module
 
 public import Larson2012.Basic.SetTheory.ElementarySubmodels
 public import Larson2012.CompletelyJonsson.Antichains
+public import Larson2012.Wellfoundedness.SupremaAntichain
 public meta import Larson2012.Basic.SetTheory.DefinableInAttr
 
 /-!
@@ -515,14 +516,14 @@ theorem IsElemSub.exists_ord_lst {X β : V} (hκ : IsOrd κ)
 
 /-- **Proof of Lemma 3.5** (`lem:3.5-proof`). For `X ≺ V_λ`, where `λ > κ` is regular or the least
 limit ordinal above `κ`, with `κ ∈ X`, and a set `W ≺ V_{κ+1}` that extends `X ∩ V_{κ+1}` as in the
-definition of `sp(D)`, the set of the values `f(a)`, for `f ∈ X` with domain `V_κ` and `a ∈ W ∩
-V_κ`, extends `X` in the same way. A function `f : V_κ → V_κ` in `X` is an element of `X ∩ V_{κ+1} ⊆
-W`, so that the new set has the same trace on `V_κ` as `W`.
+definition of `sp(D)`, the set of the values `f(a)`, for `f ∈ X` with domain `V_κ` and
+`a ∈ W ∩ V_κ`, extends `X` in the same way. A function `f : V_κ → V_κ` in `X` is an element of
+`X ∩ V_{κ+1} ⊆ W`, so that the new set has the same trace on `V_κ` as `W`.
 
-For other limit ordinals `λ` the claim can fail. Let `κ` be measurable, `λ = κ + κ` and `D =
-{P({∅})}`. For a countable `X ≺ V_λ` with `κ, D ∈ X` there is a set `W` as above such that `W ∩ κ`
-has an element `η` above all ordinals of `X ∩ κ`. The set of the values contains `κ` and `η`, and
-not `κ + η`, which is definable from them in `V_λ`. -/
+For other limit ordinals `λ` the claim can fail. Let `κ` be measurable, `λ = κ + κ` and
+`D = {P({∅})}`. For a countable `X ≺ V_λ` with `κ, D ∈ X` there is a set `W` as above such that
+`W ∩ κ` has an element `η` above all ordinals of `X ∩ κ`. The set of the values contains `κ` and
+`η`, and not `κ + η`, which is definable from them in `V_λ`. -/
 theorem lemma3_5_values (hκ : IsBethFixed κ) (hD : D ⊆ tow none κ) {l X W : V}
     (hl : IsReg l ∨ l = lst fun l => IsLim l ∧ κ ∈ l) (hκl : κ ∈ l) (hX : IsElemSub X (Vs l))
     (hκX : κ ∈ X) (hW : CapturesBy κ (Vs (succ κ)) D (X ∩ Vs (succ κ)) W) :
@@ -745,9 +746,9 @@ noncomputable def cofSet (o : Option V) (α C : V) : V :=
   sep (tow o α) fun a => ∀ X, X ∈ a → ∀ β, β ∈ X → IsOrd β → ∃ γ, γ ∈ X ∧ γ ∈ C ∧ β ⊆ γ
 
 /-- **Exercise 3.7** (`ex:3.7-predense`). Let `C` be a club in the limit ordinal `α`. The set of the
-conditions `a` of `ℙ_{<α}`, or of `ℚ^κ_{<α}`, such that `X ∩ C` is cofinal in `X ∩ Ord` for every `X
-∈ a`, is predense. For `γ ∈ C` with `⋃ a ⊆ V_γ`, the set of the `X ⊆ V_{γ+1}` with `X ∩ ⋃ a ∈ a` and
-`γ ∈ X` is a condition of this kind below `a`, because `γ` is the largest ordinal of `X`. -/
+conditions `a` of `ℙ_{<α}`, or of `ℚ^κ_{<α}`, such that `X ∩ C` is cofinal in `X ∩ Ord` for every
+`X ∈ a`, is predense. For `γ ∈ C` with `⋃ a ⊆ V_γ`, the set of the `X ⊆ V_{γ+1}` with `X ∩ ⋃ a ∈ a`
+and `γ ∈ X` is a condition of this kind below `a`, because `γ` is the largest ordinal of `X`. -/
 theorem exercise3_7_predense (h : Suits o α) {C : V} (hC : IsClubOrd C α) :
     Predense (tow o α) (cofSet o α C) := by
   refine ⟨fun a ha => ((mem_sep).1 ha).1, fun a ha => ?_⟩
@@ -813,10 +814,10 @@ theorem isSemiProper_of_singleton (hκ : IsBethFixed κ) {x : V} (hD : D ⊆ tow
   simp only [mem_inter, mem_sUnion, mem_upair, or_self, exists_eq_left]
   exact ⟨fun h => h.2, fun h => ⟨h ▸ h14, h⟩⟩
 
-/-- **Exercise 3.7** (`ex:3.7-false`). The second claim of the exercise, that `κ ∈ C` whenever `D ∩
-ℙ_{<κ}` is semi-proper, is false for the set `D` of the paper: `D ∩ ℙ_{<κ}` is semi-proper for every
-`ℶ`-fixed point `κ < α` and every set `C`. It contains the condition `{{x}}`, where `x = {1}` is not
-an ordinal, and every set that contains `x` and `{{x}}` captures this condition. -/
+/-- **Exercise 3.7** (`ex:3.7-false`). The second claim of the exercise, that `κ ∈ C` whenever
+`D ∩ ℙ_{<κ}` is semi-proper, is false for the set `D` of the paper: `D ∩ ℙ_{<κ}` is semi-proper for
+every `ℶ`-fixed point `κ < α` and every set `C`. It contains the condition `{{x}}`, where `x = {1}`
+is not an ordinal, and every set that contains `x` and `{{x}}` captures this condition. -/
 theorem exercise3_7_false (hα : IsLim α) (C : V) (hκ : IsBethFixed κ) (hκα : κ ∈ α) :
     IsSemiProper κ (cofSet none α C ∩ Vs κ) := by
   have hκL := hκ.isLim
@@ -873,8 +874,8 @@ theorem predense_tagSet (h : Suits o α) {C A : V} (hC : IsClubOrd C α) :
       definition1_5_order.1 _, definition1_5_order.1 _⟩
 
 /-- Let the antichain `A` contain elements of `V_κ` with arbitrarily large unions, for a limit
-ordinal `κ < α`. If the part of `tagSet` in `V_κ` is predense in the tower of height `κ`, then `κ ∈
-C`. -/
+ordinal `κ < α`. If the part of `tagSet` in `V_κ` is predense in the tower of height `κ`, then
+`κ ∈ C`. -/
 theorem mem_club_of_predenseIn_tagSet (h : Suits o α) {C A : V} (hC : IsClubOrd C α)
     (hA : IsAnti (tow o α) A) (hκ : IsLim κ) (hκα : κ ∈ α)
     (h1 : ∀ ξ, ξ ∈ κ → ∃ a, a ∈ A ∧ a ∈ Vs κ ∧ (∀ γ, o = some γ → Pr a (pkEq γ γ)) ∧
@@ -987,13 +988,43 @@ theorem exercise3_7 (h : Suits none α) {C : V} (hC : IsClubOrd C α) :
   rw [mem_Vs hξO, rk_ord hξO] at h6
   exact mem_irrefl _ h6
 
-/-- **Exercise 3.7** (`ex:3.7-size`), corrected, for the size-`l` tower: this holds if some
-antichain below `[l]^l` is not contained in `V_β` for any `β < α`. -/
-theorem exercise3_7_size {l : V} (h : Suits (some l) α) (hl : l ∈ α) (hc : omega ∈ cof α) {C : V}
-    (hC : IsClubOrd C α) (hA : ∃ A, IsAnti (tow (some l) α) A ∧ (∀ a, a ∈ A → Pr a (pkEq l l)) ∧
-      ∀ β, β ∈ α → ¬ A ⊆ Vs β) :
+/-- **Exercise 3.7** (`ex:3.7-size`), corrected in the same way as `exercise3_7`, for the size-`l`
+tower: for a club `C` in `α`, some predense `D` has the property that `κ ∈ C` for every `ℶ`-fixed
+point `κ` with `l < κ < α` such that the part of `D` in `V_κ` is semi-proper.
+
+The set `D` is the set `tagSet` for the antichain of `exists_isAnti_size`, which has an element with
+the union `m + 1` for each regular `m` with `l < m < α`. For `l = ω` the elements of this antichain
+are stationary by the theorem of Foreman and Magidor on mutual stationarity. -/
+theorem exercise3_7_size {l : V} (h : Suits (some l) α) {C : V} (hC : IsClubOrd C α) :
     ∃ D, Predense (tow (some l) α) D ∧ ∀ κ, IsBethFixed κ → l ∈ κ → κ ∈ α →
       IsSemiProperFor (some l) κ (D ∩ Vs κ) → κ ∈ C := by
-  sorry
+  obtain ⟨A, hA, hAl, hAm⟩ := exists_isAnti_size h
+  refine ⟨_, predense_tagSet h hC (A := A), fun κ hκ hlκ hκα hs => ?_⟩
+  obtain ⟨hl, hω, -⟩ := h.size l rfl
+  have hκL := hκ.isLim
+  have hlO := hl.1
+  have hκs : Suits (some l) κ := ⟨hκL, hκ.2.1, fun γ hγ => by
+    cases hγ
+    exact ⟨hl, hω, fun h1 => hκ.1.2 l hlκ
+      ((leC_of_subset fun z hz => ord_mem_Vs hκL hz).trans h1)⟩⟩
+  have hD : tagSet (some l) α C A ∩ Vs κ ⊆ tow (some l) κ := fun d hd => by
+    obtain ⟨h1, h2⟩ := mem_inter.1 hd
+    exact mem_tow.2 ⟨h2, (mem_tow.1 ((mem_sep).1 h1).1).2⟩
+  refine mem_club_of_predenseIn_tagSet h hC hA hκL hκα (fun ξ hξ => ?_)
+    (exercise3_3_size hκs hD hs)
+  -- the successor cardinal of `l ∪ ξ`
+  have hξO := hκL.1.mem hξ
+  have hm := hκ.csucc_mem (union_mem_Vs hκL (ord_mem_Vs hκL hlκ) (ord_mem_Vs hκL hξ))
+  have h1 : l ≼ᶜ l ∪ ξ := leC_of_subset fun z hz => mem_union.2 (.inl hz)
+  have h2 : ξ ≼ᶜ l ∪ ξ := leC_of_subset fun z hz => mem_union.2 (.inr hz)
+  obtain ⟨a, ha, hU⟩ := hAm _ (isReg_csucc ((leC_of_subset hω).trans h1))
+    (mem_csucc.2 ⟨hlO, h1⟩) (h.lim.1.trans hm hκα)
+  refine ⟨a, ha, ?_, fun γ hγ => by cases hγ; exact hAl a ha, fun h5 => ?_⟩
+  · exact isTrans_mem_Vs hκL (fun x hx => mem_power.2 (subset_sUnion hx))
+      (power_mem_Vs hκL (hU ▸ ord_mem_Vs hκL (hκL.2.2 _ hm)))
+  · rw [hU] at h5
+    have h6 := h5 ξ (mem_succ.2 (.inl (mem_csucc.2 ⟨hξO, h2⟩)))
+    rw [mem_Vs hξO, rk_ord hξO] at h6
+    exact mem_irrefl _ h6
 
 end Larson2012
