@@ -132,45 +132,55 @@ theorem exists_const (hω : omega ⊆ κ) {I : V} (hI : SizeLt I κ) {F : V → 
 
 end IsComplUF
 
-section Nonprincipal
+/-- `U` is a `κ`-complete nonprincipal ultrafilter on the uncountable cardinal `κ`. -/
+structure IsMeasOn (U κ : V) : Prop where
+  card : IsCard κ
+  omega_mem : omega ∈ κ
+  compl : IsComplUF U κ κ
+  nonprincipal : ∀ ξ, ξ ∈ κ → upair ξ ξ ∉ U
 
-variable (hU : IsComplUF U κ κ) (hκ : IsCard κ) (hω : omega ∈ κ)
-  (hn : ∀ ξ, ξ ∈ κ → upair ξ ξ ∉ U)
+theorem isMeasurable_iff : IsMeasurable κ ↔ ∃ U, IsMeasOn U κ :=
+  ⟨fun ⟨h1, h2, U, h3, h4⟩ => ⟨U, h1, h2, h3, h4⟩, fun ⟨U, h⟩ => ⟨h.1, h.2, U, h.3, h.4⟩⟩
 
-include hU hn
+namespace IsMeasOn
 
-theorem IsComplUF.ae_ne {ξ : V} (hξ : ξ ∈ κ) : sep κ (fun s => s ≠ ξ) ∈ U := by
-  refine (hU.ae_or_not (fun s => s = ξ)).resolve_left fun h => hn ξ hξ ?_
+variable (hU : IsMeasOn U κ)
+
+include hU
+
+theorem omega_subset : omega ⊆ κ := hU.card.1.1 _ hU.omega_mem
+
+theorem isLim : IsLim κ := hU.card.isLim hU.omega_subset
+
+theorem ae_ne {ξ : V} (hξ : ξ ∈ κ) : sep κ (fun s => s ≠ ξ) ∈ U := by
+  refine (hU.compl.ae_or_not (fun s => s = ξ)).resolve_left fun h => hU.nonprincipal ξ hξ ?_
   rwa [show upair ξ ξ = sep κ fun s => s = ξ from ext fun s => by
     rw [mem_upair, or_self, mem_sep]; exact ⟨fun h => ⟨h ▸ hξ, h⟩, fun h => h.2⟩]
 
-include hκ hω
-
 /-- The final segments of `κ` belong to a `κ`-complete nonprincipal ultrafilter on `κ`. -/
-theorem IsComplUF.ae_gt {β : V} (hβ : β ∈ κ) : sep κ (fun s => β ∈ s) ∈ U := by
-  have hl := hκ.isLim (hκ.1.1 _ hω)
-  refine hU.ae_mono (hU.ball (I := succ β) (R := fun i s => s ≠ i)
-    ⟨_, hl.2.2 _ hβ, .refl _⟩ fun i hi => hU.ae_ne hn (hκ.1.trans hi (hl.2.2 _ hβ)))
-    fun s hs h => ?_
-  rcases (hκ.1.mem hβ).trichotomy (hκ.1.mem hs) with h1 | h1 | h1
+theorem ae_gt {β : V} (hβ : β ∈ κ) : sep κ (fun s => β ∈ s) ∈ U := by
+  have hκ := hU.card.1
+  have hs := hU.isLim.2.2 _ hβ
+  refine hU.compl.ae_mono (hU.compl.ball (I := succ β) (R := fun i s => s ≠ i)
+    ⟨_, hs, .refl _⟩ fun i hi => hU.ae_ne (hκ.trans hi hs)) fun s hs h => ?_
+  rcases (hκ.mem hβ).trichotomy (hκ.mem hs) with h1 | h1 | h1
   · exact h1
   · exact (h s (by simp [h1]) rfl).elim
   · exact (h s (by simp [h1]) rfl).elim
 
-theorem IsComplUF.isReg : IsReg κ := by
-  refine ⟨hκ.isLim (hκ.1.1 _ hω), fun α hα f hf => ?_⟩
-  obtain ⟨s, hs, h⟩ := hU.exists_of_ae (hU.ball (I := α) (R := fun ξ s => app f ξ ∈ s)
-    ⟨α, hα, .refl _⟩ fun ξ hξ => hU.ae_gt hκ hω hn (hf.app_mem hξ))
+theorem isReg : IsReg κ := by
+  refine ⟨hU.isLim, fun α hα f hf => ?_⟩
+  obtain ⟨s, hs, h⟩ := hU.compl.exists_of_ae (hU.compl.ball (I := α)
+    (R := fun ξ s => app f ξ ∈ s) ⟨α, hα, .refl _⟩ fun ξ hξ => hU.ae_gt (hf.app_mem hξ))
   exact ⟨s, hs, h⟩
 
-end Nonprincipal
+end IsMeasOn
 
 /-- A measurable cardinal is strongly inaccessible. -/
-theorem IsMeasurable.isInacc {V : Type u} [L.Structure V] [IsZFC V] {κ : V} (h : IsMeasurable κ) :
+theorem IsMeasOn.isInacc {V : Type u} [L.Structure V] [IsZFC V] {U κ : V} (h : IsMeasOn U κ) :
     IsInacc κ := by
-  obtain ⟨hκ, hω, U, hU, hn⟩ := h
-  have hω' : omega ⊆ κ := hκ.1.1 _ hω
-  refine ⟨hU.isReg hκ hω hn, hω, fun α hα => hκ.sizeLt_iff.2 ?_⟩
+  have hU := h.compl
+  refine ⟨h.isReg, h.omega_mem, fun α hα => h.card.sizeLt_iff.2 ?_⟩
   rintro ⟨e, he, hinj⟩
   -- almost all sets `e s ⊆ α` are equal
   let D : V := sep α fun ξ => sep κ (fun s => ξ ∈ app e s) ∈ U
@@ -179,14 +189,19 @@ theorem IsMeasurable.isInacc {V : Type u} [L.Structure V] [IsZFC V] {κ : V} (h 
     have h2 : ξ ∈ D ↔ sep κ (fun s => ξ ∈ app e s) ∈ U := (mem_sep).trans (and_iff_right hξ)
     rcases hU.ae_or_not (fun s => ξ ∈ app e s) with h3 | h3
     · exact hU.ae_mono h3 fun s _ hs => ⟨fun _ => h2.2 h3, fun _ => hs⟩
-    · exact hU.ae_mono h3 fun s _ hs => ⟨fun h => (hs h).elim, fun h =>
-        ((hU.ae_not_iff hω').1 h3 (h2.1 h)).elim⟩
+    · exact hU.ae_mono h3 fun s _ hs => ⟨fun h6 => (hs h6).elim, fun h6 =>
+        ((hU.ae_not_iff h.omega_subset).1 h3 (h2.1 h6)).elim⟩
   have h4 : ∀ s, s ∈ κ → (∀ ξ, ξ ∈ α → (ξ ∈ app e s ↔ ξ ∈ D)) → app e s = D := fun s hs h => by
     have h5 := mem_power.1 (he.app_mem hs)
     refine ext fun ξ => ⟨fun h6 => (h ξ (h5 ξ h6)).1 h6, fun h6 => (h ξ ?_).2 h6⟩
     exact ((mem_sep).1 h6).1
   obtain ⟨s, hs, h5⟩ := hU.exists_of_ae h1
-  obtain ⟨t, ht, h6, h7⟩ := hU.exists_of_ae (hU.ae_and hω' h1 (hU.ae_ne hn hs))
+  obtain ⟨t, ht, h6, h7⟩ := hU.exists_of_ae (hU.ae_and h.omega_subset h1 (h.ae_ne hs))
   exact h7 (hinj t s ht hs ((h4 t ht h6).trans (h4 s hs h5).symm))
+
+theorem IsMeasurable.isInacc {V : Type u} [L.Structure V] [IsZFC V] {κ : V} (h : IsMeasurable κ) :
+    IsInacc κ :=
+  let ⟨_, hU⟩ := isMeasurable_iff.1 h
+  hU.isInacc
 
 end Larson2012
