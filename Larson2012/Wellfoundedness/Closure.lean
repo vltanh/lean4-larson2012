@@ -23,14 +23,17 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {κ δ χ : V}
 /-- **Lemma 3.8** (`lem:3.8`). Suppose that `κ` is strongly inaccessible, `γ < κ` is a cardinal, and
 for every family `D_ξ` (`ξ < γ`) of predense subsets of `ℙ_{<κ}` there is a `ℶ`-fixed point `λ < κ`
 such that each `D_ξ ∩ V_λ` is semi-proper. Then `Ult(V, G)` is closed under sequences of length `γ`,
-for every generic filter `G ⊆ ℙ_{<κ}`. -/
+for every generic filter `G ⊆ ℙ_{<κ}`. The paper leaves `λ < κ` implicit; its proof needs it, because
+the set `c` that it defines from `λ` has to be a condition of `ℙ_{<κ}`. -/
 theorem lemma3_8 (hκ : IsInacc κ) {γ : V} (hγ : IsCard γ) (hγκ : γ ∈ κ)
     (hD : ∀ D, (∀ ξ, ξ ∈ γ → Predense (tow none κ) (app D ξ)) →
       ∃ l, l ∈ κ ∧ IsBethFixed l ∧ ∀ ξ, ξ ∈ γ → IsSemiProper l (app D ξ ∩ Vs l))
     {h : Suits none κ} (G : Generic (towF none κ h)) : ClosedUnderSeq G γ := by
   sorry
 
-/-- **Exercise 3.9** (`ex:3.9`). Lemma 3.8 for the tower `ℚ^χ_{<κ}` and a cardinal `γ ≤ χ`. -/
+/-- **Exercise 3.9** (`ex:3.9`). Lemma 3.8 for the tower `ℚ^χ_{<κ}` and a cardinal `γ ≤ χ`. The
+hypothesis asks for `χ < λ`, because for `λ < χ` the definition of semi-proper sets for `ℚ^χ_{<λ}` is
+empty: no elementary submodel of `V_{λ+1}` of size less than `λ` has size `χ`. -/
 theorem exercise3_9 (hκ : IsInacc κ) (hχ : χ ∈ κ) {γ : V} (hγ : IsCard γ) (hγχ : γ ⊆ χ)
     (hD : ∀ D, (∀ ξ, ξ ∈ γ → Predense (tow (some χ) κ) (app D ξ)) →
       ∃ l, l ∈ κ ∧ χ ∈ l ∧ IsBethFixed l ∧
@@ -56,6 +59,12 @@ theorem corollary3_11 (hδ : IsWoodin δ) {h : Suits none δ} (G : Generic (towF
       (∀ γ, γ ∈ δ → ∀ s : G.Ext, IsFn s (G.chkEmb γ) →
         (∀ y, y ∈ ran s → ∃ u, y = π u) → ∃ u, s = π u) ∧
       ∀ x, x ∈ Vs (G.chkEmb δ) ↔ ∃ u, u ∈ Vs ((uf G).j δ) ∧ x = π u := by
+  sorry
+
+/-- **Proof of Corollary 3.11** (`cor:3.11-inacc`). For a Woodin cardinal `δ` and a generic filter
+`G ⊆ ℙ_{<δ}`, the ordinal `δ` is strongly inaccessible in `Ult(V, G)`: it is `j(δ)`. -/
+theorem corollary3_11_inacc (hδ : IsWoodin δ) {h : Suits none δ} (G : Generic (towF none δ h)) :
+    IsInacc ((uf G).j δ) ∧ IsOrdOf G ((uf G).j δ) δ := by
   sorry
 
 /-- The set of the elements of `A` that are compatible with `b` in the tower `tow o δ`. -/
