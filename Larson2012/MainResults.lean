@@ -1,7 +1,8 @@
 module
 
 public import Larson2012.Sharps.Determinacy
-public import SetModel.StationaryTower.GenericUltrapower
+public import Larson2012.Basic.Forcing.Isomorphisms
+public import Larson2012.Wellfoundedness.CollapsedUltrapower
 
 /-!
 # The main results
@@ -23,6 +24,29 @@ is the least transitive class of `W` that contains `V` and `r` and satisfies ZFC
 def adjoin {W : Type u} [L.Structure W] [IsZF W] (i : V → W) (r : W) : L.Substructure W :=
   classSub fun z => ∃ α, IsOrd α ∧ InL (opair (i (Vs α)) r) z
 
+theorem suits_none {α : V} (hα : IsLim α) (hω : omega ∈ α) : Suits none α :=
+  ⟨hα, hω, fun _ h => by cases h⟩
+
+theorem _root_.SetModel.IsInacc.suits_omega {δ : V} (hδ : IsInacc δ) : Suits (some omega) δ :=
+  ⟨hδ.1.1, hδ.2.1, fun κ hκ => by
+    cases hκ
+    exact ⟨isCard_omega, Subset.refl _, fun h => not_power_leC omega ((leC_of_subset fun x hx =>
+      isTrans_Vs hδ.1.1.1 _ (power_mem_Vs hδ.1.1 (ord_mem_Vs hδ.1.1 hδ.2.1)) x hx).trans h)⟩⟩
+
+/-- If one collapse of the ultrapower by the filter of a tower exists, then the maps with the
+property `IsUltMap` exist, and they are the collapse. -/
+theorem IsCollOf.exists_isUltMap {o : Option V} {α : V} {h : Suits o α} {G : Generic (towF o α h)}
+    {ρ : (uf G).Ult → G.Ext} (hρ : IsCollOf G ρ) {W : Type u} [L.Structure W] [IsZFC W] {i : V → W}
+    (hW : IsGenExt G.carrier W i) (e : G.Ext ≃[L] W) (he : ∀ x, e (G.chkEmb x) = i x) :
+    (∃ π, IsUltMap G.carrier i π ∧
+      ∀ π', IsUltMap G.carrier i π' → ∀ f, IsFnOn G.carrier f → π' f = π f) ∧
+    ∀ π, IsUltMap G.carrier i π → ∀ f, IsFnOn G.carrier f → π f = e (ρ (cl G f)) := by
+  have h1 : IsUltMap G.carrier i fun f => e (ρ (cl G f)) := hρ.isUltMap e he fun _ _ => rfl
+  have h2 : ∀ π, IsUltMap G.carrier i π → ∀ f, IsFnOn G.carrier f → π f = e (ρ (cl G f)) :=
+    fun π hπ f hf => IsUltMap.eq_of_isFnOn hW.emb (fun _ => rfl) (P := tow o α)
+      (fun a ha => gen_mem_tow ha) (hW.minimal.imp fun _ h => h.1) h1 hπ hf
+  exact ⟨⟨_, h1, h2⟩, h2⟩
+
 theorem main_theorem2_4 {κ : V} (hκ : IsMeasurable κ) :
     IsComplJonsson κ ∧ ∀ β, β ∈ κ → ∃ l, l ∈ κ ∧ β ∈ l ∧ IsComplJonsson l :=
   theorem2_4 hκ
@@ -32,6 +56,53 @@ theorem main_theorem3_10 {δ D : V} (hδ : IsWoodin δ)
     ∃ l, l ∈ δ ∧ IsMeasurable l ∧ ∀ ξ, ξ ∈ l → IsSemiProper l (app D ξ ∩ Vs l) :=
   theorem3_10 hδ hD
 
+theorem corollary3_11_ultM {δ : V} (hδ : IsWoodin δ) {h : Suits none δ}
+    (G : Generic (towF none δ h)) {W : Type u} [L.Structure W] [IsZFC W] {i : V → W}
+    (hW : IsGenExt G.carrier W i) :
+    (∃ π, IsUltMap G.carrier i π ∧
+      ∀ π', IsUltMap G.carrier i π' → ∀ f, IsFnOn G.carrier f → π' f = π f) ∧
+    ∀ π, IsUltMap G.carrier i π →
+      ∃ (_ : IsZFC (ultM G.carrier π)) (j : V ↪ₑ[L] ultM G.carrier π),
+      (∀ x, IsJ G.carrier π x (j x)) ∧ (j δ : W) = i δ ∧
+      (∀ γ, γ ∈ δ → ∀ s : W, IsFn s (i γ) → (∀ y, y ∈ ran s → y ∈ ultM G.carrier π) →
+        s ∈ ultM G.carrier π) ∧
+      ∀ x : W, x ∈ Vs (i δ) ↔ ∃ y : ultM G.carrier π, y ∈ Vs (j δ) ∧ (y : W) = x := by
+  obtain ⟨e, he⟩ := hW.exists_equiv
+  obtain rfl : (fun x => e (G.chkEmb x)) = i := funext he
+  obtain ⟨-, ρ, hρ, h1, h2, h3⟩ := corollary3_11 hδ G
+  obtain ⟨h4, h5⟩ := hρ.exists_isUltMap hW e he
+  refine ⟨h4, fun π hπ => ?_⟩
+  obtain ⟨t, ht⟩ := hρ.exists_ultM_equiv e (h5 π hπ)
+  obtain ⟨j, hj, hj'⟩ := exists_elementary_ultM t e ht (h5 π hπ)
+  have hZ : IsZFC (ultM G.carrier π) := IsZFC.of_equiv t
+  have hmem : ∀ y : W, y ∈ ultM G.carrier π ↔ ∃ u, y = e (ρ u) := fun y =>
+    ⟨fun hy => by
+      obtain ⟨u, hu⟩ := t.surjective ⟨y, hy⟩
+      exact ⟨u, by rw [← ht, hu]⟩, fun ⟨u, hu⟩ => by rw [hu, ← ht]; exact (t u).2⟩
+  refine ⟨hZ, j, hj', ?_, fun γ hγ s hs hsM => ?_, fun x => ?_⟩
+  · rw [hj, ht, h1]
+  · obtain ⟨s, rfl⟩ := e.surjective s
+    obtain ⟨u, rfl⟩ := h2 γ hγ s ((equivEmb e).isFn_iff.1 hs) fun y hy => by
+      obtain ⟨u, hu⟩ := (hmem _).1 (hsM (e y) ((equivEmb e).map_ran s ▸ (mem_equiv e).2 hy))
+      exact ⟨u, e.injective hu⟩
+    exact (hmem _).2 ⟨u, rfl⟩
+  · obtain ⟨x, rfl⟩ := e.surjective x
+    have h6 : e x ∈ Vs (e (G.chkEmb δ)) ↔ x ∈ Vs (G.chkEmb δ) :=
+      UP.map_iff (P := fun _ c => c 0 ∈ Vs (c 1)) (by prove_up) e.toElementaryEmbedding
+        ![x, G.chkEmb δ]
+    rw [h6, h3]
+    constructor
+    · rintro ⟨u, hu, rfl⟩
+      refine ⟨t u, ?_, ht u⟩
+      rw [hj]
+      exact (UP.map_iff (P := fun _ c => c 0 ∈ Vs (c 1)) (by prove_up) t.toElementaryEmbedding
+        ![u, (uf G).j δ]).2 hu
+    · rintro ⟨y, hy, hyx⟩
+      obtain ⟨u, rfl⟩ := t.surjective y
+      rw [hj] at hy
+      exact ⟨u, (UP.map_iff (P := fun _ c => c 0 ∈ Vs (c 1)) (by prove_up) t.toElementaryEmbedding
+        ![u, (uf G).j δ]).1 hy, e.injective (by rw [← hyx, ht])⟩
+
 theorem main_corollary3_11 {δ : V} {J : Set V} {W : Type u} [L.Structure W] [IsZFC W] {i : V → W}
     (hδ : IsWoodin δ) (hJ : IsGen (tow none δ) (towerRel (tow none δ)) J) (hW : IsGenExt J W i) :
     (∃ π, IsUltMap J i π ∧ ∀ π', IsUltMap J i π' → ∀ f, IsFnOn J f → π' f = π f) ∧
@@ -39,7 +110,9 @@ theorem main_corollary3_11 {δ : V} {J : Set V} {W : Type u} [L.Structure W] [Is
       (∀ x, IsJ J π x (j x)) ∧ (j δ : W) = i δ ∧
       (∀ γ, γ ∈ δ → ∀ s : W, IsFn s (i γ) → (∀ y, y ∈ ran s → y ∈ ultM J π) → s ∈ ultM J π) ∧
       ∀ x : W, x ∈ Vs (i δ) ↔ ∃ y : ultM J π, y ∈ Vs (j δ) ∧ (y : W) = x := by
-  sorry
+  have hJ' : IsGen (towF none δ (suits_none hδ.1.1.1 hδ.1.2.1)).P
+    (towF none δ (suits_none hδ.1.1.1 hδ.1.2.1)).R J := hJ
+  exact corollary3_11_ultM hδ hJ'.generic hW
 
 theorem main_theorem4_5 [Countable V] {δ α T P S Q R : V} (hδ : IsWoodin δ) (hα : α ∈ δ)
     (hP : IsPoset P S) (hPδ : P ∈ Vs δ) (hQ : IsPoset Q R) (hQδ : Q ∈ Vs δ) (hT : T ⊆ Vs omega)
@@ -58,7 +131,21 @@ theorem main_lemma5_1 {δ : V} (hδ : IsWoodin δ) :
     ∀ α, IsLim α → δ ∈ α → ∀ G, IsGen (tow none α) (towerRel (tow none α)) G →
       (selfGen (some omega) δ ∈ G ↔ IsGen (tow (some omega) δ) (towerRel (tow (some omega) δ))
         {d | d ∈ G ∧ d ∈ tow (some omega) δ}) := by
-  sorry
+  obtain ⟨h1, h2⟩ := lemma5_1_stat hδ
+  refine ⟨h1, fun b hb => ?_, fun α hα hδα G hG => ?_⟩
+  · let P : V → Prop := fun X => X ≼ᶜ omega ∧ X ∩ sUnion b ∈ b
+    have h3 : ∀ X, X ∈ sep (selfGen (some omega) δ) P ↔ X ∈ selfGen (some omega) δ ∧ P X :=
+      fun X => mem_sep (by prove_def)
+    obtain ⟨h4, h5⟩ := (h2 b hb).to_power.stat
+    have h6 : sUnion b ⊆ Vs (succ δ) := fun z hz => Vs_mono hδ.1.1.1.1 hδ.1.1.1.1.succ
+      (fun _ h => mem_succ.2 (.inl h)) z (isTrans_Vs hδ.1.1.1.1 _
+        (sUnion_mem_Vs_of_mem_tow hδ.1.1.1 hb) z hz)
+    refine ⟨_, h4, .of_subset (fun X hX => ((h3 X).1 hX).1) ?_, h5 ▸ h6, fun X hX =>
+      ((h3 X).1 hX).2.2⟩
+    rw [h5, stat_sUnion h1]
+  · have hG' : IsGen (towF none α (suits_none hα (hα.1.trans hδ.1.2.1 hδα))).P
+      (towF none α (suits_none hα (hα.1.trans hδ.1.2.1 hδα))).R G := hG
+    exact lemma5_1 hδ hδα hG'.generic
 
 theorem main_theorem6_2 [Countable V] {δ : V} (hδ : IsWoodinLim δ) :
     ∃ P R : V, IsPoset P R ∧ ∀ G, IsGen P R G →
