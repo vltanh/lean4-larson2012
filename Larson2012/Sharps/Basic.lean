@@ -97,12 +97,8 @@ theorem sec7_jonsson {κ : V} (hκ : IsComplJonsson κ) : ∃ B, IsSharp (Rl V) 
 /-- **Section 7** (`sec7:unique`), the second fact: `A^#` is unique. For `κ = |A|⁺` the models
 `Γ(B, κ)` and `Γ(B', κ)` are both `L_κ(A)`, and their sets of indiscernibles are closed and
 unbounded in `κ`. The increasing sequences from the intersection decide both theories. -/
-theorem sec7_unique (h : IsSharp A B) (h' : IsSharp A B') : B = B' := by
-  refine ext fun z => ?_
-  obtain ⟨β, I, h1, h2⟩ := h.2.2 _ (isOrd_csucc A)
-  obtain ⟨β', I', h1', h2'⟩ := h'.2.2 _ (isOrd_csucc A)
-  exact ⟨fun hz => (h1.theory_eq h.1 h1' h2 h2' (h.2.1 _ hz)).1 hz,
-    fun hz => (h1.theory_eq h.1 h1' h2 h2' (h'.2.1 _ hz)).2 hz⟩
+theorem sec7_unique (h : IsSharp A B) (h' : IsSharp A B') : B = B' :=
+  IsEMTheory.unique h.1.notMem_omega h.1.omega_leC h.2 h'.2
 
 /-- **Section 7** (`sec7:countable`), the second fact: a set `B` of sentences is `A^#` as soon as
 there are transitive models `Γ(B, α)` for all countable ordinals `α`.
@@ -123,8 +119,9 @@ from elements of `A` and indiscernibles with an index below `ξ`, so there are f
 theorem sec7_height (hB : IsSharp A B) {κ : V} (hκ : IsCard κ) (hA : SizeLt A κ) :
     (∀ β I, IsEM A B β I → ot I = κ → β = κ) ∧
       ∀ β I, IsEM A B β I → κ ∈ ot I → κ ∈ I := by
-  have hω := omega_mem_of_sizeLt hB.1 hκ hA
-  exact ⟨fun _ _ h => h.height_eq hB.1.1 hκ hA hω, fun _ _ h => h.card_mem hB.1.1 hκ hA hω⟩
+  have hω := omega_mem_of_sizeLt hB.1.omega_leC hκ hA
+  have hAω := hB.1.notMem_omega
+  exact ⟨fun _ _ h => h.height_eq hAω hκ hA hω, fun _ _ h => h.card_mem hAω hκ hA hω⟩
 
 /-- **Section 7** (`sec7:sets`), the fourth fact. Every set of reals in `L(A)` is definable from
 `A^#` and a finite sequence of elements of `A`: for some formula with the code `c` and constants

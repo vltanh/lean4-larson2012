@@ -115,8 +115,8 @@ theorem Cor.eq_of_mem_Vs_omega (h : Cor M M' ρ) (hM' : IsTrans M')
 
 /-! ### The axioms of ZF -/
 
-/-- Each finite sequence of elements of `N` corresponds elementarily to a finite sequence of elements
-of a transitive model of ZF. -/
+/-- Each finite sequence of elements of `N` corresponds elementarily to a finite sequence of
+elements of a transitive model of ZF. -/
 def LocZF (N : V) : Prop := ∀ s, s ∈ FinSeq N → ∃ M ρ q, IsZFs M ∧ Cor M N ρ ∧
   q ∈ FinSeq ρ ∧ snq q = s
 
@@ -139,8 +139,8 @@ theorem exists_eq_num : ∀ {n : ℕ} {j : V}, j ∈ (num n : V) → ∃ i : Fin
 
 /-- A formula of the language of set theory that holds in all transitive models of ZF. -/
 theorem LocZF.realize (h : LocZF N) (φ : L.BoundedFormula Empty n)
-    (hM : ∀ M : V, IsZFs M → ∀ c : Fin n → setSub M, φ.Realize Empty.elim c) (c : Fin n → setSub N) :
-    φ.Realize Empty.elim c := by
+    (hM : ∀ M : V, IsZFs M → ∀ c : Fin n → setSub M, φ.Realize Empty.elim c)
+    (c : Fin n → setSub N) : φ.Realize Empty.elim c := by
   rw [← SetModel.rIn_iff, ← sq_mem_Sat φ fun i => (c i).property]
   refine h.valid (l := num n) (code_mem_Vs φ) (fun M h1 t ht hd => ?_)
     (sq_mem_FinSeq fun i => (c i).property) (dom_sq fun i => (c i).property)
@@ -337,7 +337,8 @@ theorem exists_eq_snoc {t l : V} (ht : t ∈ FinSeq N) (hd : dom t = succ l) :
     rw [dom_snoc hs ha] at hd
     exact succ_inj hd
 
-/-- **A transitive set that is locally elementarily equivalent to models of ZF is a model of ZF.** -/
+/-- **A transitive set that is locally elementarily equivalent to models of ZF is a model of ZF.**
+-/
 theorem isZFs_of_local (hN : IsTrans N) (hω : omega ∈ N) (h : LocZF N) : IsZFs N := by
   have hS : ∀ {M D : V}, D ∈ PDef M → ∃ c s, c ∈ Vs (omega : V) ∧ s ∈ FinSeq M ∧
       ∀ x, x ∈ M → (x ∈ D ↔ snoc s x ∈ Sat M c) := fun hD => by
