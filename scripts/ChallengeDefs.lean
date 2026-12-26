@@ -16,6 +16,7 @@ import all Larson2012.Basic.SetTheory.ElementarySubmodels
 import all Larson2012.Basic.SetTheory.ExtensionalCollapse
 import all Larson2012.Basic.SetTheory.FiniteSequences
 import all Larson2012.Basic.SetTheory.InjectiveChoice
+import all Larson2012.Basic.SetTheory.NormalUltrapower
 import all Larson2012.Basic.SetTheory.PairedSequences
 import all Larson2012.Basic.SetTheory.SeqClosure
 import all Larson2012.Basic.SetTheory.SeqHull
@@ -35,6 +36,7 @@ import all Larson2012.CompletelyJonsson.MeasurableHulls
 import all Larson2012.CompletelyJonsson.StationaryLifts
 import all Larson2012.CompletelyJonsson.WoodinLimit
 import all Larson2012.Defs
+import all Larson2012.External.ForemanMagidor.MutualStationarity
 import all Larson2012.External.Martin.CoanalyticSets
 import all Larson2012.External.Martin.HomogeneousGames
 import all Larson2012.External.Martin.IteratedMeasures
@@ -88,9 +90,14 @@ import all Larson2012.Wellfoundedness.Closure
 import all Larson2012.Wellfoundedness.CollapseClosure
 import all Larson2012.Wellfoundedness.CollapseMap
 import all Larson2012.Wellfoundedness.CollapsedUltrapower
+import all Larson2012.Wellfoundedness.DecidingAntichains
 import all Larson2012.Wellfoundedness.ExistsCollapse
 import all Larson2012.Wellfoundedness.SemiProper
 import all Larson2012.Wellfoundedness.SizeTowerCollapse
+import all Larson2012.Wellfoundedness.SupercompactMeasures
+import all Larson2012.Wellfoundedness.SupercompactSemiProper
+import all Larson2012.Wellfoundedness.SupremaAntichain
+import all Larson2012.Wellfoundedness.SupremaConditions
 import all SetModel.Determinacy.AdmissibleNorm
 import all SetModel.Determinacy.AxiomOfDeterminacy
 import all SetModel.Determinacy.BranchContradiction
@@ -389,7 +396,8 @@ open Lean Elab Command
 
 /-- The main results. -/
 meta def mainResults : List Name :=
-  [`SetModel.exists_isGenExt, `SetModel.IsGenExt.exists_equiv_of, `Larson2012.main_theorem2_4,
+  [`Larson2012.main_exists_gen, `Larson2012.main_exists_genExt, `SetModel.IsGenExt.exists_equiv_of,
+    `Larson2012.main_sat_code, `Larson2012.main_inL_least, `Larson2012.main_theorem2_4,
     `Larson2012.main_theorem3_10, `Larson2012.main_corollary3_11, `Larson2012.main_theorem4_5,
     `Larson2012.main_lemma5_1, `Larson2012.main_theorem6_2, `Larson2012.main_remark6_4,
     `Larson2012.main_sec7_ad, `Larson2012.main_theorem8_15]
