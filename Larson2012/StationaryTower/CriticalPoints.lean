@@ -53,61 +53,14 @@ theorem lemma1_16_full {h : Suits none α} (G : Generic (towF none α h)) (hl : 
   exact Crit.isCritOf_iff_image_mem _ hl.1 (lemma1_11_1_im G hV)
 
 /-- **Lemma 1.16** (`lem:1.16`), second part: for a cardinal `λ ≤ κ⁺ < α` and a generic filter
-`G ⊆ ℚ^κ_{<α}`, the set of the `X ∈ [κ⁺]^κ` with `X ∩ λ ∈ λ` belongs to `G`, as a stationary subset of
-`[κ⁺]^κ`, if and only if `λ` is the critical point of the generic embedding. For an uncountable `κ` the hypothesis `[κ⁺]^κ ∈ G` is
-needed. It follows from `MeetsSize G`, and it holds for all `G` if `κ = ω`. -/
-theorem lemma1_16_size_infinite {h : Suits (some κ) α} (G : Generic (towF (some κ) α h))
-    (hG : pkEq (csucc κ) κ ∈ G) (hl : IsCard l) (hω : omega ⊆ l) (hlκ : l ⊆ csucc κ)
-    (hα : csucc κ ∈ α) :
-    sep (pkEq (csucc κ) κ) (fun X => X ∩ l ∈ l) ∈ G ↔ IsCritOf (uf G).j l := by
-  obtain ⟨hκ, hκω, -⟩ := h.size κ rfl
-  have hU := Crit.sUnion_pkEq_csucc h
-  have hV : csucc κ ∈ Vs α := ord_mem_Vs h.lim hα
-  have hm : ∀ X, X ∈ sep (pkEq (csucc κ) κ) (fun X => X ∩ l ∈ l) ↔
-      X ∈ pkEq (csucc κ) κ ∧ X ∩ l ∈ l := fun X => mem_sep (by prove_def)
-  -- the union of the condition is `κ⁺`
-  have h1 : sep (pkEq (csucc κ) κ) (fun X => X ∩ l ∈ l) ∈ G →
-      sUnion (sep (pkEq (csucc κ) κ) (fun X => X ∩ l ∈ l)) = csucc κ := fun h1 => by
-    refine Subset.antisymm (fun z hz => ?_) fun β hβ => ?_
-    · obtain ⟨X, hX, hz⟩ := mem_sUnion.1 hz
-      exact (mem_pkEq.1 ((hm X).1 hX).1).1 z hz
-    · obtain ⟨X, hX⟩ := nonempty_iff.1 fun h0 => (uf G).empty_notMem (h0 ▸ h1)
-      obtain ⟨hX, hXl⟩ := (hm X).1 hX
-      obtain ⟨h2, h3, h4⟩ := mem_pkEq.1 hX
-      obtain ⟨hβO, hβκ⟩ := Crit.mem_csucc.1 hβ
-      have h0 : ∅ ∈ κ := hκω _ empty_mem_omega
-      have key : ∀ S, S ⊆ csucc κ → S ≼ᶜ κ → β ∈ S → (X ∪ S) ∩ l ∈ l →
-          β ∈ sUnion (sep (pkEq (csucc κ) κ) (fun X => X ∩ l ∈ l)) := fun S hS hSκ hβS hSl =>
-        mem_sUnion.2 ⟨X ∪ S, (hm _).2 ⟨mem_pkEq.2 ⟨fun z hz => (mem_union.1 hz).elim (h2 z) (hS z),
-          union_leC_ord hκ.1 hκω h3 hSκ, h4.trans (leC_of_subset fun z hz => mem_union.2 (.inl hz))⟩,
-          hSl⟩, mem_union.2 (.inr hβS)⟩
-      by_cases hβl : β ∈ l
-      · have h5 := (Crit.isLim_of_isCard hl hω).2.2 β hβl
-        refine key (succ β) (fun z hz => hlκ z (hl.1.1 _ h5 z hz))
-          (union_leC_ord hκ.1 hκω hβκ (Crit.singleton_leC β h0)) (by simp) ?_
-        have h6 : (X ∪ succ β) ∩ l = (X ∩ l) ∪ succ β := ext fun z => by
-          rw [mem_inter, mem_union, mem_union, mem_inter]
-          exact ⟨fun h => h.1.imp_left fun h' => ⟨h', h.2⟩, fun h =>
-            ⟨h.imp_left And.left, h.elim And.right fun h' => hl.1.1 _ h5 z h'⟩⟩
-        rw [h6]
-        exact hl.1.union_mem hXl h5
-      · refine key (upair β β) (fun z hz => ?_) (Crit.singleton_leC β h0) (by simp) ?_
-        · rw [mem_upair, or_self] at hz; exact hz ▸ hβ
-        · have h6 : (X ∪ upair β β) ∩ l = X ∩ l := ext fun z => by
-            simp only [mem_inter, mem_union, mem_upair, or_self]
-            exact ⟨fun ⟨h, h'⟩ => ⟨h.resolve_right fun e => hβl (e ▸ h'), h'⟩,
-              fun ⟨h, h'⟩ => ⟨.inl h, h'⟩⟩
-          rw [h6]; exact hXl
-  -- `j[κ⁺] ∩ j(λ) = j[λ]`
-  rw [← Crit.isCritOf_iff_image_mem _ hl.1 (Crit.mem_im_inter G hV hlκ)]
-  have h3 := Crit.sep_mem_iff G hG (P := fun _ c => c 0 ∩ c 1 ∈ c 1) (by prove_up) l
-  rw [hU] at h3
-  exact ⟨fun h => h3.1 ⟨h, h1 h⟩, fun h => (h3.2 h).1⟩
-
+`G ⊆ ℚ^κ_{<α}`, the set of the `X ∈ [κ⁺]^κ` with `X ∩ λ ∈ λ` belongs to `G`, as a stationary subset
+of `[κ⁺]^κ`, if and only if `λ` is the critical point of the generic embedding. For an uncountable
+`κ` the hypothesis `[κ⁺]^κ ∈ G` is needed. It follows from `MeetsSize G`, and it holds for all `G`
+if `κ = ω`. -/
 theorem lemma1_16_size {h : Suits (some κ) α} (G : Generic (towF (some κ) α h))
     (hG : pkEq (csucc κ) κ ∈ G) (hl : IsCard l) (hlκ : l ⊆ csucc κ) (hα : csucc κ ∈ α) :
-    OnLevel G (csucc κ) (sep (pkEq (csucc κ) κ) fun X => X ∩ l ∈ l) ↔ IsCritOf (uf G).j l := by
-  sorry
+    OnLevel G (csucc κ) (sep (pkEq (csucc κ) κ) fun X => X ∩ l ∈ l) ↔ IsCritOf (uf G).j l :=
+  Crit.onLevel_iff_isCritOf G hG hl.1 hlκ hα
 
 /-- **Lemma 1.17** (`lem:1.17`). If `κ` is a `ℶ`-fixed point and `G ⊆ ℙ_{<κ}` is a generic filter,
 then some uncountable regular cardinal `λ < κ` belongs to `G`. -/
@@ -124,14 +77,26 @@ theorem exercise1_18 {h : Suits none α} (G : Generic (towF none α h)) :
   sorry
 
 /-- **Exercise 1.19** (`ex:1.19`). For a generic filter `G ⊆ ℚ^κ_{<α}`, with `κ⁺ < α`, there is an
-ordinal `λ ≤ κ⁺` such that the set of the `X ∈ [κ⁺]^κ` with `X ∩ λ ∈ λ` belongs to `G`, as a stationary
-subset of `[κ⁺]^κ`. For an uncountable `κ` the hypothesis `[κ⁺]^κ ∈ G` is needed, as in Lemma 1.16: it follows from the
-conclusion. -/
+ordinal `λ ≤ κ⁺` such that the set of the `X ∈ [κ⁺]^κ` with `X ∩ λ ∈ λ` belongs to `G`, as a
+stationary subset of `[κ⁺]^κ`. For an uncountable `κ` the hypothesis `[κ⁺]^κ ∈ G` is needed, as in
+Lemma 1.16: it follows from the conclusion. The proof is a normality argument in `Ult(V, G)`:
+`j[κ⁺]` has size `j(κ)` there, so that it is not `j(κ⁺)`, and `λ` is found from the least ordinal
+that is not in `j[κ⁺]`. -/
 theorem exercise1_19 {h : Suits (some κ) α} (G : Generic (towF (some κ) α h))
     (hG : pkEq (csucc κ) κ ∈ G) (hα : csucc κ ∈ α) :
     ∃ l, IsOrd l ∧ l ⊆ csucc κ ∧
       OnLevel G (csucc κ) (sep (pkEq (csucc κ) κ) fun X => X ∩ l ∈ l) := by
-  sorry
+  have hV : csucc κ ∈ Vs α := ord_mem_Vs h.lim hα
+  have h1 := (lemma1_11_3 G (G.mem_P hG)).1 hG
+  rw [Crit.sUnion_pkEq_csucc h, Crit.j_pkEq, Crit.j_csucc, mem_pkEq] at h1
+  obtain ⟨z, hz, hz'⟩ : ∃ z, z ∈ (uf G).j (csucc κ) ∧ z ∉ im G (csucc κ) := by
+    by_contra hcon
+    push Not at hcon
+    rw [Crit.j_csucc] at hcon
+    exact Crit.not_csucc_leC _ ((leC_of_subset hcon).trans h1.2.1)
+  obtain ⟨l, hl, hc⟩ := Crit.exists_isCritOf G hα hz fun γ hγ he =>
+    hz' ((lemma1_11_1_im G hV z).2 ⟨γ, hγ, he⟩)
+  exact ⟨l, hc.1, hl, (Crit.onLevel_iff_isCritOf G hG hc.1 hl hα).2 hc⟩
 
 /-- **Exercise 1.20** (`ex:1.20`). Forcing with `ℚ^κ_{<α}` below the condition `κ⁺ ∖ κ` adds
 surjections from `κ` onto each `V_β`, for `0 < β < α`. -/

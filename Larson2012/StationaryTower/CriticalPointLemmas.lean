@@ -7,8 +7,8 @@ public import Larson2012.StationaryTower.GenericEmbedding
 # Lemmas on the critical point of the generic embedding
 
 `isCritOf_iff_image_mem` is the step of the proof of Lemma 1.16 that is common to both towers: if
-`j[λ]` is an element `u` of the generic ultrapower, then `u ∈ j(λ)` if and only if `λ` is the critical
-point of `j`.
+`j[λ]` is an element `u` of the generic ultrapower, then `u ∈ j(λ)` if and only if `λ` is the
+critical point of `j`.
 -/
 
 @[expose] public section
@@ -205,10 +205,10 @@ theorem mem_im_inter {X l : V} (hX : X ∈ Vs α) (hl : l ⊆ X) (z : (uf G).Ult
 theorem sUnion_mem_Vs_of_mem (ha : a ∈ G) : sUnion a ∈ Vs α :=
   sUnion_mem_Vs h.lim (mem_tow.1 (G.mem_P ha)).1
 
-/-- A subset of a condition `c ∈ G` that contains the traces on `⋃ c` of the elements of some `b ≤ c`
-in `G` belongs to `G`, and it has the same union as `c`. -/
+/-- A subset of a condition `c ∈ G` that contains the traces on `⋃ c` of the elements of some
+`b ≤ c` in `G` belongs to `G`, and it has the same union as `c`. -/
 theorem mem_of_trace (hc : c ∈ G) (hb : b ∈ G) (hbc : Pr b c) {d : V} (hd : d ⊆ c)
-    (h' : ∀ x, x ∈ b → x ∩ sUnion c ∈ d) : d ∈ G ∧ sUnion d = sUnion c := by
+    (h' : ∀ x, x ∈ b → x ∩ sUnion c ∈ d) : OnLevel G (sUnion c) d := by
   have hU : sUnion d = sUnion c := Subset.antisymm (sUnion_mono hd) fun z hz => by
     obtain ⟨x, hx, hzx⟩ := mem_sUnion.1 (hbc.1 z hz)
     exact mem_sUnion.2 ⟨_, h' x hx, mem_inter.2 ⟨hzx, hz⟩⟩
@@ -228,8 +228,7 @@ theorem mem_of_trace (hc : c ∈ G) (hb : b ∈ G) (hbc : Pr b c) {d : V} (hd : 
 condition in `G` with the same union. -/
 theorem sep_mem_or (hc : c ∈ G) {D : V → Prop}
     (hD : DP fun c : Fin 1 → V => D (c 0) := by prove_def) :
-    (sep c D ∈ G ∧ sUnion (sep c D) = sUnion c) ∨
-      (sep c (fun x => ¬ D x) ∈ G ∧ sUnion (sep c fun x => ¬ D x) = sUnion c) := by
+    OnLevel G (sUnion c) (sep c D) ∨ OnLevel G (sUnion c) (sep c fun x => ¬ D x) := by
   obtain ⟨b, hb, hbc, h1⟩ := (uf G).ultra c hc (sep c D)
   have hsub : ∀ {E : V → Prop}, (DP fun c : Fin 1 → V => E (c 0)) → sep c E ⊆ c :=
     fun hE x hx => ((mem_sep hE).1 hx).1
@@ -238,11 +237,10 @@ theorem sep_mem_or (hc : c ∈ G) {D : V → Prop}
   · refine .inr (mem_of_trace G hc hb hbc (hsub hD.not) fun x hx => ?_)
     exact (mem_sep hD.not).2 ⟨hbc.2 x hx, fun h2 => h1 x hx ((mem_sep hD).2 ⟨hbc.2 x hx, h2⟩)⟩
 
-/-- **Łoś's theorem for `j[⋃ c]`.** The set of the `x ∈ c` with the property `P(x, p)` belongs to `G`
-with the same union as `c`, if and only if `P(j[⋃ c], j(p))` holds in the generic ultrapower. -/
+/-- **Łoś's theorem for `j[⋃ c]`.** The set of the `x ∈ c` with the property `P(x, p)` belongs to
+`G` with the same union as `c`, if and only if `P(j[⋃ c], j(p))` holds in the generic ultrapower. -/
 theorem sep_mem_iff (hc : c ∈ G) {P : ∀ A : ZModel.{u}, (Fin 2 → A) → Prop} (hP : UP.{u} P)
-    (p : V) : (sep c (fun x => P ⟨V⟩ ![x, p]) ∈ G ∧
-      sUnion (sep c fun x => P ⟨V⟩ ![x, p]) = sUnion c) ↔
+    (p : V) : OnLevel G (sUnion c) (sep c fun x => P ⟨V⟩ ![x, p]) ↔
       P ⟨(uf G).Ult⟩ ![im G (sUnion c), (uf G).j p] := by
   have hD : ∀ {Q : ∀ A : ZModel.{u}, (Fin 2 → A) → Prop}, UP.{u} Q →
       DP fun d : Fin 1 → V => Q ⟨V⟩ ![d 0, p] := fun {Q} hQ => by
@@ -268,6 +266,48 @@ theorem sep_mem_iff (hc : c ∈ G) {P : ∀ A : ZModel.{u}, (Fin 2 → A) → Pr
   refine ⟨fun h1 => key hP h1.1 h1.2, fun h1 =>
     (sep_mem_or G hc (hD hP)).resolve_right fun h2 => ?_⟩
   exact key hP.not h2.1 h2.2 h1
+
+/-- If `j(δ) ≠ j[δ]` for an ordinal `δ < α`, then `j` has a critical point `l ≤ δ`. In the generic
+ultrapower let `γ` be the least ordinal that is not in `j[δ]`. Then `j(l)` is the least element of
+`j[δ] ∪ {j(δ)}` above `γ`, and `j[δ] ∩ j(l) = γ`. -/
+theorem exists_isCritOf {δ : V} (hδ : δ ∈ α) {z : (uf G).Ult} (hz : z ∈ (uf G).j δ)
+    (hz' : ∀ γ, γ ∈ δ → z ≠ (uf G).j γ) : ∃ l, l ⊆ δ ∧ IsCritOf (uf G).j l := by
+  have hδO : IsOrd δ := h.lim.1.mem hδ
+  have hV : δ ∈ Vs α := ord_mem_Vs h.lim hδ
+  have hjO := (j_isOrd (uf G)).2 hδO
+  have hu := lemma1_11_1_im G hV
+  have hzu : z ∉ im G δ := fun h => by
+    obtain ⟨γ, hγ, rfl⟩ := (hu z).1 h; exact hz' γ hγ rfl
+  obtain ⟨h1, h2, h3⟩ := lst_spec (P := fun x => x ∉ im G δ) (hjO.mem hz) hzu
+  have h4 := lst_subset (P := fun x => x ∉ im G δ) (hjO.mem hz) hzu
+  generalize lst (fun x => x ∉ im G δ) = γ at h1 h2 h3 h4
+  have h5 : γ ∈ (uf G).j δ := h1.mem_of_subset_of_mem hjO h4 hz
+  have h6 : γ ∈ (uf G).j δ ∧ ((uf G).j δ ∈ im G δ ∨ (uf G).j δ = (uf G).j δ) := ⟨h5, .inr rfl⟩
+  obtain ⟨h7, h8, h9⟩ :=
+    lst_spec (P := fun x => γ ∈ x ∧ (x ∈ im G δ ∨ x = (uf G).j δ)) hjO h6
+  generalize lst (fun x => γ ∈ x ∧ (x ∈ im G δ ∨ x = (uf G).j δ)) = β at h7 h8 h9
+  obtain ⟨l, hl, rfl⟩ : ∃ l, l ⊆ δ ∧ β = (uf G).j l := by
+    rcases h8.2 with h | h
+    · obtain ⟨l, hl, rfl⟩ := (hu β).1 h
+      exact ⟨l, hδO.1 l hl, rfl⟩
+    · exact ⟨δ, Subset.refl δ, h⟩
+  have h10 : im G δ ∩ (uf G).j l = γ := ext fun y => by
+    rw [mem_inter]
+    refine ⟨fun ⟨hy, hyl⟩ => ?_, fun hy => ⟨not_not.1 (h3 y hy), h7.trans hy h8.1⟩⟩
+    refine ((h7.mem hyl).mem_or_subset h1).resolve_right fun h => h9 y hyl ⟨?_, .inl hy⟩
+    exact h1.mem_of_subset (h7.mem hyl) h fun he => h2 (he ▸ hy)
+  refine ⟨l, hl, (isCritOf_iff_image_mem _ ((j_isOrd _).1 h7) (mem_im_inter G hV hl)).1 ?_⟩
+  rw [h10]; exact h8.1
+
+/-- **Lemma 1.16**, second part, for an ordinal `l ≤ κ⁺`: `j[κ⁺] ∩ j(l) = j[l]` is an element of
+`j(l)` if and only if `l` is the critical point. -/
+theorem onLevel_iff_isCritOf {κ l : V} {h : Suits (some κ) α} (G : Generic (towF (some κ) α h))
+    (hG : pkEq (csucc κ) κ ∈ G) (hl : IsOrd l) (hlκ : l ⊆ csucc κ) (hα : csucc κ ∈ α) :
+    OnLevel G (csucc κ) (sep (pkEq (csucc κ) κ) fun X => X ∩ l ∈ l) ↔ IsCritOf (uf G).j l := by
+  have h3 := sep_mem_iff G hG (P := fun _ c => c 0 ∩ c 1 ∈ c 1) (by prove_up) l
+  rw [sUnion_pkEq_csucc h] at h3
+  rw [← isCritOf_iff_image_mem _ hl (mem_im_inter G (ord_mem_Vs h.lim hα) hlκ)]
+  exact h3
 
 end Filter
 
