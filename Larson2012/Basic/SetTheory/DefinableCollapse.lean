@@ -8,6 +8,7 @@ public import Larson2012.Basic.SetTheory.ConstructibleCollapse
 
 * `mem_Sat_iso`: an isomorphism of `(M, ∈)` and `(N, ∈)` preserves the satisfaction of the formulas
   of the model.
+* `IsElemSub.mem_Sat_clp`: so the transitive collapse of `X ≺ V_l` preserves satisfaction.
 * `IsElem.isElemSub`: an elementary submodel of `(V_l, ∈, g, c)`, where `g` is a choice function and
   `c` a constant, is an elementary submodel of `(V_l, ∈)`.
 * `IsElemSub.exists_inL_col`: let `M` be the transitive collapse of `X ≺ V_l`. The image in `M` of a
@@ -151,9 +152,11 @@ theorem IsElem.isElemSub (hX : IsElem (Vs l) g c X) : IsElemSub X (Vs l) := by
 
 end Elem
 
+theorem col_mem_clp {X x : V} (hx : x ∈ X) : col X x ∈ clp X := mem_clp.2 ⟨x, hx, rfl⟩
+
 section Collapse
 
-variable {l X : V} (hl : IsLim l) (hω : (omega : V) ∈ l) (hX : IsElemSub X (Vs l))
+variable {l X : V} (hl : IsLim l) (hX : IsElemSub X (Vs l))
 
 include hl hX
 
@@ -172,9 +175,25 @@ theorem _root_.Larson2012.IsElemSub.isExt_Vs : IsExt X := fun x y hx hy h => by
     (by prove_in) ⟨z, hz', hz⟩
   exact h1 (h w hw)
 
-include hω
+theorem _root_.Larson2012.IsElemSub.empty_mem' : ∅ ∈ X :=
+  hX.app_mem_of_defF hl (F := fun _ => ∅) (by prove_in) (nonempty_iff.1 hX.2.1).choose_spec
 
-omit hω in
+/-- The collapse of an elementary submodel is an isomorphism, so that it preserves satisfaction. -/
+theorem _root_.Larson2012.IsElemSub.mem_Sat_clp {c s : V} (hc : c ∈ Vs (omega : V))
+    (hs : s ∈ FinSeq X) : cmp (lam X (col X)) s ∈ Sat (clp X) c ↔ s ∈ Sat X c := by
+  have hE := hX.isExt_Vs hl
+  have hj : ∀ {x}, x ∈ X → app (lam X (col X)) x = col X x := fun hx => app_lam hx
+  refine mem_Sat_iso ((isFn_lam _).isFunc fun x hx => by rw [hj hx]; exact col_mem_clp hx)
+    (fun y hy => ?_) (fun x y hx hy => by rw [hj hx, hj hy, hE.col_mem_iff hx])
+    (fun x y hx hy h4 => hE.col_inj hx hy (by rwa [hj hx, hj hy] at h4)) (hX.empty_mem' hl) ?_ c hc
+    s hs
+  · obtain ⟨x, hx, rfl⟩ := mem_clp.1 hy
+    exact ⟨x, hx, hj hx⟩
+  · rw [hj (hX.empty_mem' hl)]
+    exact eq_empty_iff.2 fun z hz => by
+      obtain ⟨y, hy, -⟩ := mem_col.1 hz
+      exact notMem_empty y hy
+
 /-- The collapse of an elementary submodel of `V_l` preserves pairs. -/
 theorem _root_.Larson2012.IsElemSub.col_opair {x y : V} (hx : x ∈ X) (hy : y ∈ X) :
     col X (opair x y) = opair (col X x) (col X y) := by
@@ -201,27 +220,15 @@ theorem _root_.Larson2012.IsElemSub.exists_inL_col {P : V → Prop} (hP : DefP (
     ∃ C, InL (clp X) C ∧ C ⊆ clp X ∧ ∀ z, z ∈ X → (col X z ∈ C ↔ P z) := by
   obtain ⟨r, hr, h⟩ := hP
   obtain ⟨c, hc, h1⟩ := h ∅ empty_mem_omega
-  have h0 : ∅ ∈ X := hX.Vs_omega_subset hl hω _ (ord_mem_Vs isLim_omega empty_mem_omega)
-  have hE := hX.isExt_Vs hl
-  -- the collapse is an isomorphism
   let j : V := lam X (col X)
   have hj : ∀ {x}, x ∈ X → app j x = col X x := fun hx => app_lam hx
-  have hcol : ∀ {x}, x ∈ X → col X x ∈ clp X := fun hx => mem_clp.2 ⟨_, hx, rfl⟩
-  have hjf : IsFunc j X (clp X) := (isFn_lam _).isFunc fun x hx => by rw [hj hx]; exact hcol hx
-  have h3 := mem_Sat_iso hjf (fun y hy => by
-      obtain ⟨x, hx, rfl⟩ := mem_clp.1 hy
-      exact ⟨x, hx, hj hx⟩) (fun x y hx hy => by rw [hj hx, hj hy, hE.col_mem_iff hx])
-    (fun x y hx hy h4 => hE.col_inj hx hy (by rwa [hj hx, hj hy] at h4)) h0 (by
-      rw [hj h0]; exact eq_empty_iff.2 fun z hz => by
-        obtain ⟨y, hy, -⟩ := mem_col.1 hz
-        exact notMem_empty y hy) c hc
   have key : ∀ z, z ∈ X → (snoc (snoc ∅ (col X r)) (col X z) ∈ Sat (clp X) c ↔ P z) :=
       fun z hz => by
     have h4 : ∀ {N : V}, IsFunc ∅ ∅ N :=
       ⟨fun z hz => (notMem_empty z hz).elim, fun z hz => (notMem_empty z hz).elim⟩
     have h5 := isFunc_snoc (h4 (N := X)) hr
-    have h6 := h3 _ (mem_FinSeq.2 ⟨_, succ_mem_omega (succ_mem_omega empty_mem_omega),
-      isFunc_snoc h5 hz⟩)
+    have h6 := hX.mem_Sat_clp hl hc (mem_FinSeq.2
+      ⟨_, succ_mem_omega (succ_mem_omega empty_mem_omega), isFunc_snoc h5 hz⟩)
     rw [cmp_snoc h5 hz, cmp_snoc (h4 (N := X)) hr, hj hr, hj hz] at h6
     rw [← h1 ∅ h4 z (hX.1 z hz), ← hX.2.2 c hc _ (mem_FinSeq.2 ⟨_, succ_mem_omega
       (succ_mem_omega empty_mem_omega), isFunc_snoc h5 hz⟩), ← h6]
@@ -229,7 +236,7 @@ theorem _root_.Larson2012.IsElemSub.exists_inL_col {P : V → Prop} (hP : DefP (
       obtain ⟨i, hi, -⟩ := (isFn_cmp (j := j) (h4 (N := X))).mem_iff.1 hz
       exact notMem_empty i hi]
   let e := InL.emb (clp X)
-  obtain ⟨r', hr'⟩ : ∃ r', e r' = col X r := ⟨⟨_, (inL_self (clp X)).mem (hcol hr)⟩, rfl⟩
+  obtain ⟨r', hr'⟩ : ∃ r', e r' = col X r := ⟨⟨_, (inL_self (clp X)).mem (col_mem_clp hr)⟩, rfl⟩
   obtain ⟨c', -, hc'⟩ := e.mem_map.1 ((e.map_Vs_omega).symm ▸ hc)
   let C := sep (InL.base (clp X)) fun z => snoc (snoc ∅ r') z ∈ Sat (InL.base (clp X)) c'
   have hC : e C = sep (clp X) fun z => snoc (snoc ∅ (col X r)) z ∈ Sat (clp X) c :=
@@ -239,7 +246,7 @@ theorem _root_.Larson2012.IsElemSub.exists_inL_col {P : V → Prop} (hP : DefP (
   refine ⟨e C, C.property, ?_⟩
   rw [hC]
   exact ⟨fun z hz => ((mem_sep).1 hz).1, fun z hz => by
-    rw [mem_sep, and_iff_right (hcol hz), key z hz]⟩
+    rw [mem_sep, and_iff_right (col_mem_clp hz), key z hz]⟩
 
 end Collapse
 
