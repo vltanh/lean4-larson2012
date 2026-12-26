@@ -1,6 +1,6 @@
 module
 
-public import Larson2012.Factoring.Factoring
+public import Larson2012.ChangModel.TowerChain
 
 /-!
 # Increasing `ω`-sequences of Woodin cardinals
@@ -20,15 +20,6 @@ universe u
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {d i l α β δ : V}
 
-theorem mem_supSeq_iff (hd : IsWoodinSeq d) :
-    β ∈ supSeq d ↔ ∃ i, i ∈ (omega : V) ∧ β ∈ app d i := by
-  rw [supSeq, mem_sUnion]
-  refine ⟨fun ⟨y, hy, h1⟩ => ?_, fun ⟨i, hi, h1⟩ => ⟨_, hd.1.app_mem hi, h1⟩⟩
-  obtain ⟨i, hi⟩ := mem_ran.1 hy
-  obtain ⟨j, hj, h2⟩ := hd.1.mem_iff.1 hi
-  obtain ⟨rfl, rfl⟩ := opair_inj.1 h2
-  exact ⟨i, hj, h1⟩
-
 theorem isInacc_woodinSeq (hd : IsWoodinSeq d) (hi : i ∈ (omega : V)) : IsInacc (app d i) :=
   (hd.2.1 i hi).1
 
@@ -38,18 +29,8 @@ theorem isLim_woodinSeq (hd : IsWoodinSeq d) (hi : i ∈ (omega : V)) : IsLim (a
 theorem isOrd_woodinSeq (hd : IsWoodinSeq d) (hi : i ∈ (omega : V)) : IsOrd (app d i) :=
   (isLim_woodinSeq hd hi).1
 
-theorem isOrd_supSeq (hd : IsWoodinSeq d) : IsOrd (supSeq d) := by
-  refine isOrd_sUnion fun x hx => ?_
-  obtain ⟨i, hi⟩ := mem_ran.1 hx
-  obtain ⟨j, hj, h2⟩ := hd.1.mem_iff.1 hi
-  obtain ⟨rfl, rfl⟩ := opair_inj.1 h2
-  exact isOrd_woodinSeq hd hj
-
-theorem woodinSeq_mem_supSeq (hd : IsWoodinSeq d) (hi : i ∈ (omega : V)) : app d i ∈ supSeq d :=
-  (mem_supSeq_iff hd).2 ⟨_, succ_mem_omega hi, hd.2.2 i hi⟩
-
 theorem woodinSeq_subset_supSeq (hd : IsWoodinSeq d) (hi : i ∈ (omega : V)) :
-    app d i ⊆ supSeq d := fun _ hx => (mem_supSeq_iff hd).2 ⟨i, hi, hx⟩
+    app d i ⊆ supSeq d := fun _ hx => hd.mem_supSeq.2 ⟨i, hi, hx⟩
 
 /-- The sequence is increasing. -/
 theorem woodinSeq_mono (hd : IsWoodinSeq d) (hl : l ∈ (omega : V)) :
@@ -59,32 +40,6 @@ theorem woodinSeq_mono (hd : IsWoodinSeq d) (hl : l ∈ (omega : V)) :
   rcases mem_succ.1 hi with h1 | rfl
   · exact (isOrd_woodinSeq hd (succ_mem_omega hl)).trans (ih i h1) (hd.2.2 l hl)
   · exact hd.2.2 i hl
-
-theorem omega_mem_supSeq (hd : IsWoodinSeq d) : omega ∈ supSeq d :=
-  (mem_supSeq_iff hd).2 ⟨∅, empty_mem_omega, (isInacc_woodinSeq hd empty_mem_omega).2.1⟩
-
-theorem isLim_supSeq (hd : IsWoodinSeq d) : IsLim (supSeq d) := by
-  refine ⟨isOrd_supSeq hd, ⟨_, omega_mem_supSeq hd⟩, fun β hβ => ?_⟩
-  obtain ⟨i, hi, h1⟩ := (mem_supSeq_iff hd).1 hβ
-  exact (mem_supSeq_iff hd).2 ⟨i, hi, (isLim_woodinSeq hd hi).2.2 β h1⟩
-
-/-- The supremum `λ` of the sequence is a strong limit, in the form `|V_α| < λ` for `α < λ`. -/
-theorem sizeLt_Vs_supSeq (hd : IsWoodinSeq d) (hα : α ∈ supSeq d) : SizeLt (Vs α) (supSeq d) := by
-  obtain ⟨i, hi, h1⟩ := (mem_supSeq_iff hd).1 hα
-  obtain ⟨β, hβ, h2⟩ := (isInacc_woodinSeq hd hi).sizeLt_Vs h1
-  exact ⟨β, woodinSeq_subset_supSeq hd hi _ hβ, h2⟩
-
-/-- The conditions on the parameters of the tower `ℚ_{<δ_i}` are met. -/
-theorem suits_woodinSeq (hd : IsWoodinSeq d) (hi : i ∈ (omega : V)) :
-    Suits (some omega) (app d i) where
-  lim := isLim_woodinSeq hd hi
-  omega_mem := (isInacc_woodinSeq hd hi).2.1
-  size κ hκ := by
-    obtain rfl := Option.some.inj hκ
-    refine ⟨isReg_omega.isCard, Subset.refl _, fun h1 => ?_⟩
-    have h2 := isInacc_woodinSeq hd hi
-    refine h2.1.isCard.2 omega h2.2.1 ((leC_of_subset fun z hz => ?_).trans h1)
-    exact ord_mem_Vs h2.1.1 hz
 
 /-- Below a limit `δ` of Woodin cardinals there is an increasing `ω`-sequence of Woodin cardinals
 above a given ordinal: each term is the least Woodin cardinal above the preceding one. -/

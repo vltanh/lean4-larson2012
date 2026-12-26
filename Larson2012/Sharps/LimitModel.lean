@@ -1,5 +1,6 @@
 module
 
+public import Larson2012.ChangModel.DirectLimit
 public import Larson2012.Sharps.WoodinSequences
 
 /-!
@@ -55,47 +56,13 @@ variable {V : Type u} [L.Structure V] [IsZFC V]
 theorem tow_some_subset_none {κ : V} (α : V) : tow (some κ) α ⊆ tow none α := fun _ hb =>
   mem_tow_none.2 ⟨(mem_tow.1 hb).1, (mem_tow.1 hb).2.1⟩
 
-section SubGeneric
-
-variable {o o' : Option V} {α β : V} {h : Suits o β} {h' : Suits o' α} {G : Generic (towF o β h)}
-  {G' : Generic (towF o' α h')}
-
-/-- The version of `los_factor_iff` for towers with different parameters: a formula holds of
-functions with domains in `G' ⊆ G` in `Ult(V, G)` if and only if it holds of them in `Ult(V, G')`.
--/
-theorem los_subGeneric_iff (hG : ∀ a, a ∈ G' → a ∈ G) {k : ℕ} (φ : L.BoundedFormula Empty k)
-    {f a : Fin k → V} (ha : ∀ i, a i ∈ G') (hf : ∀ i, IsFn (f i) (a i)) :
-    φ.Realize Empty.elim (fun i => cl G (f i)) ↔ φ.Realize Empty.elim fun i => cl G' (f i) := by
-  have h1 : ∀ ψ : L.BoundedFormula Empty k, ψ.Realize Empty.elim (fun i => cl G' (f i)) →
-      ψ.Realize Empty.elim fun i => cl G (f i) := fun ψ hψ => by
-    obtain ⟨c, hc, h2⟩ := (los_cl_iff ψ ha hf).1 hψ
-    exact (los_cl_iff ψ (fun i => hG _ (ha i)) hf).2 ⟨c, hG c hc, h2⟩
-  refine ⟨fun h2 => ?_, h1 φ⟩
-  by_contra h3
-  exact BoundedFormula.realize_not.1 (h1 φ.not (BoundedFormula.realize_not.2 h3)) h2
-
-/-- The factor embedding `k : Ult(V, G') → Ult(V, G)` with `k([f]_{G'}) = [f]_G`, for generic
-filters `G' ⊆ G` of towers with possibly different parameters. -/
-noncomputable def subGenericMap (hG : ∀ a, a ∈ G' → a ∈ G) : (uf G').Ult ↪ₑ[L] (uf G).Ult :=
-  elemOf (Quotient.lift (fun f : (uf G').Fnc => cl G f.val) fun f g ⟨c, hc, h1, h2, h3⟩ =>
-    (cl_eq_iff (hG _ f.dm_mem) (hG _ g.dm_mem) f.isFn g.isFn).2 ⟨c, hG c hc, h1, h2, h3⟩)
-    fun _ φ u => by
-      choose f hf using fun i => (uf G').cls_surjective (u i)
-      obtain rfl : (fun i => (uf G').cls (f i)) = u := funext hf
-      refine (los_subGeneric_iff hG φ (fun i => (f i).dm_mem) fun i => (f i).isFn).trans ?_
-      rw [show (fun i => cl G' (f i).val) = fun i => (uf G').cls (f i) from
-        funext fun i => cl_eq_cls (f i).dm_mem (f i).isFn]
-
-theorem subGenericMap_cl (hG : ∀ a, a ∈ G' → a ∈ G) {f a : V} (ha : a ∈ G') (hf : IsFn f a) :
-    subGenericMap hG (cl G' f) = cl G f := by
-  rw [cl_eq_cls ha hf]; rfl
-
-theorem subGenericMap_j (hG : ∀ a, a ∈ G' → a ∈ G) (x : V) :
-    subGenericMap hG ((uf G').j x) = (uf G).j x := by
-  obtain ⟨a, ha⟩ := G'.exists_mem
-  rw [← cl_const ha, subGenericMap_cl hG ha (isFn_lam _), cl_const (hG a ha)]
-
-end SubGeneric
+/-- The embedding of Remark 5.4 for generic filters `G' ⊆ G` of towers with possibly different
+parameters maps `[f]_{G'}` to `[f]_G`. -/
+theorem liftUlt_cl {o o' : Option V} {α β : V} {h : Suits o β} {h' : Suits o' α}
+    {G : Generic (towF o β h)} {G' : Generic (towF o' α h')} (hG : ∀ a, a ∈ G' → a ∈ G) {f a : V}
+    (ha : a ∈ G') (hf : IsFn f a) :
+    liftUlt (J := uf G') (J' := uf G) hG (cl G' f) = cl G f := by
+  rw [cl_eq_cls ha hf, cl_eq_cls (hG a ha) hf]; exact liftUlt_cls _ _
 
 section Limit
 
@@ -149,15 +116,17 @@ theorem exists_limModel (hd : IsWoodinSeq d) {h : Suits none α} (G : Generic (t
     · exact h4
   let ι := {i : V // i ∈ (omega : V)}
   have : Nonempty ι := ⟨⟨∅, empty_mem_omega⟩⟩
-  let q : ∀ i : ι, (uf (G' i.1 i.2)).Ult ↪ₑ[L] (uf G).Ult := fun i => subGenericMap (h1 i.1 i.2)
+  let q : ∀ i : ι, (uf (G' i.1 i.2)).Ult ↪ₑ[L] (uf G).Ult := fun i =>
+    liftUlt (J := uf (G' i.1 i.2)) (J' := uf G) (h1 i.1 i.2)
   have h3 : ∀ i : ι, ∀ u, u ∈ Set.range (q i) ↔ ∃ b f, b ∈ G' i.1 i.2 ∧ IsFn f b ∧ u = cl G f := by
     intro i u
     constructor
     · rintro ⟨v, rfl⟩
       obtain ⟨f, rfl⟩ := (uf (G' i.1 i.2)).cls_surjective v
-      exact ⟨_, f.val, f.dm_mem, f.isFn, rfl⟩
+      refine ⟨_, f.val, f.dm_mem, f.isFn, ?_⟩
+      exact cl_eq_cls f.dm_mem f.isFn ▸ liftUlt_cl (h1 i.1 i.2) f.dm_mem f.isFn
     · rintro ⟨b, f, hb, hf, rfl⟩
-      exact ⟨_, subGenericMap_cl (h1 i.1 i.2) hb hf⟩
+      exact ⟨_, liftUlt_cl (h1 i.1 i.2) hb hf⟩
   have h4 : ∀ i l : ι, i.1 ⊆ l.1 → Set.range (q i) ⊆ Set.range (q l) := fun i l hil u hu => by
     obtain ⟨b, f, hb, hf, rfl⟩ := (h3 i u).1 hu
     exact (h3 l _).2 ⟨b, f, h2 _ _ i.2 l.2 hil b hb, hf, rfl⟩
@@ -170,9 +139,9 @@ theorem exists_limModel (hd : IsWoodinSeq d) {h : Suits none α} (G : Generic (t
     elemOf (fun v => ⟨q ⟨i, hi⟩ v, ⟨i, hi⟩, v, rfl⟩) fun n φ x =>
       (realize_emb S.subtype φ _).symm.trans (realize_emb (q ⟨i, hi⟩) φ x)
   have h7 : ∀ i hi x, S.subtype (k i hi ((uf (G' i hi)).j x)) = (uf G).j x := fun i hi x =>
-    subGenericMap_j (h1 i hi) x
+    liftUlt_j _ x
   have h8 : ∀ i hi f b, b ∈ G' i hi → IsFn f b → S.subtype (k i hi (cl (G' i hi) f)) = cl G f :=
-    fun i hi f b hb hf => subGenericMap_cl (h1 i hi) hb hf
+    fun i hi f b hb hf => liftUlt_cl (h1 i hi) hb hf
   refine ⟨S, inferInstance, (k ∅ empty_mem_omega).comp
     (elemOf _ fun _ => (uf (G' ∅ empty_mem_omega)).realize_j), k,
     ⟨hG', fun i hi x => S.subtype.injective ?_, fun i l hi hl f b hil hb hf =>

@@ -125,9 +125,9 @@ theorem forall_symReals_iff {V : Type u} [L.Structure V] [IsZFC V] {l r u : V} (
       H.chkEmb r ∈ codeSet (H.chkEmb u) B) ↔
     ∀ H : Generic (levyCol l), ∃ R B, IsSymReals H R ∧ IsSharp R B ∧
       H.chkEmb r ∈ codeSet (H.chkEmb u) B := by
-  refine forall_congr' fun H => ⟨fun ⟨B, h1, h2⟩ => ⟨_, B, isSymReals_symR hl H, h1, h2⟩,
+  refine forall_congr' fun H => ⟨fun ⟨B, h1, h2⟩ => ⟨_, B, isSymReals_symReals hl H, h1, h2⟩,
     fun ⟨R, B, h1, h2, h3⟩ => ⟨B, ?_, h3⟩⟩
-  rwa [h1.eq_symR hl] at h2
+  rwa [h1.eq_symReals hl] at h2
 
 /-! ### The comparison of `V[r]` and `V[G]` -/
 

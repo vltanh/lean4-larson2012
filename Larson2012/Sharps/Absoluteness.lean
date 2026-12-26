@@ -63,13 +63,13 @@ theorem sec7_condition (hd : IsWoodinSeq d) (hα : supSeq d ∈ α) {h : Suits n
     ctblGenSeq d ∈ tow none α ∧ ∀ G : Generic (towF none α h), ctblGenSeq d ∈ G →
       ∀ i, i ∈ (omega : V) → IsGen (tow (some omega) (app d i))
         (towerRel (tow (some omega) (app d i))) {b | b ∈ G ∧ b ∈ tow (some omega) (app d i)} := by
-  have h1 := isLim_supSeq hd
+  have h1 := hd.isLim_supSeq.1
   have hZ : Vs (succ (supSeq d)) ∈ Vs α := Vs_mem_Vs h.lim (h.lim.2.2 _ hα)
   obtain ⟨h2, h3⟩ := mem_tow_of_isStatIn h.lim hZ (fun X hX => (mem_inter.1 hX).2)
     (exercise5_3_countable hd)
   have h4 : ctblGenSeq d ∈ tow none α := tow_some_subset_none α _ h2
   refine ⟨h4, fun G hG i hi => ?_⟩
-  have h5 := woodinSeq_mem_supSeq hd hi
+  have h5 := hd.isLim_supSeq.2 _ hi
   have h6 : app d i ∈ α := h.lim.1.1 _ hα _ h5
   have h7 : tow (some omega) (app d i) ⊆ tow none α := fun b hb =>
     tow_some_subset_none α _ (tow_subset_tow h.lim.1 h6 _ hb)
@@ -77,7 +77,7 @@ theorem sec7_condition (hd : IsWoodinSeq d) (hα : supSeq d ∈ α) {h : Suits n
     Vs_mono (isOrd_woodinSeq hd hi) h1.1.succ fun z hz => mem_succ.2 (.inl (h1.1.1 _ h5 _ hz))
   have h9 : ∀ D, Predense (tow (some omega) (app d i)) D → D ⊆ Vs (app d i) := fun D hD b hb =>
     (mem_tow.1 (hD.1 b hb)).1
-  refine (isGen_restrict_iff G (suits_woodinSeq hd hi) h7).2 fun D hD => ?_
+  refine (isGen_restrict_iff G (hd.2.1 i hi).suits h7).2 fun D hD => ?_
   refine (mem_gen_iff_meets G h4 hG h3 h3
     (fun X => ⟨fun hX => ⟨hX, fun D hD h10 => ?_⟩, fun h => h.1⟩)
     fun D _ hD b hb => ⟨h7 b (hD.1 b hb), h8 b (h9 D hD b hb), Subset.trans
@@ -100,7 +100,7 @@ theorem sec7_limit (hd : IsWoodinSeq d) (hα : supSeq d ∈ α) {h : Suits none 
       ∃ m : N ↪ₑ[L] (uf G).Ult, ∀ i hi f b, b ∈ G' i hi → IsFn f b →
         m (k i hi (cl (G' i hi) f)) = cl G f := by
   have h1 := (sec7_condition hd hα).2 G hG
-  let G' : ∀ i hi, Generic (towF (some omega) (app d i) (suits_woodinSeq hd hi)) := fun i hi =>
+  let G' : ∀ i hi, Generic (towF (some omega) (app d i) (hd.2.1 i hi).suits) := fun i hi =>
     IsGen.generic (h1 i hi)
   obtain ⟨N, _, jN, k, h2, h3⟩ := exists_limModel hd G G' fun i hi b => Iff.rfl
   exact ⟨_, G', N, _, jN, k, h2, h3⟩
@@ -184,7 +184,7 @@ theorem symSharp_of_isWoodin (hd : IsWoodinSeq d) (hα : supSeq d ∈ α) (hW : 
   obtain ⟨p, hp⟩ := ℚ.isPoset.1
   obtain ⟨K, -⟩ := exists_generic ℚ hp
   obtain ⟨H, e, R, h1, h2, h3, h4, h5⟩ := hℚ K
-  obtain rfl := h3.eq_symR (isLim_supSeq hd).1
+  obtain rfl := h3.eq_symReals hd.isLim_supSeq.1.1
   obtain ⟨σ, B', h6, h7, h8⟩ := hN.exists_sharps hW hd hα K H e h2 h4 h5
   refine ⟨H, h1, B', h7, fun z hz => ?_⟩
   have h9 : σ (jN z) = K.chkEmb (G.chkEmb z) :=
@@ -262,12 +262,12 @@ theorem sec7_sharp (hd : IsWoodinSeq d) (hα : supSeq d ∈ α) (h : IsWoodin α
     hT _ ((mem_Vs (isOrd_woodinSeq hd₁ empty_mem_omega)).2 h2) _ (by simp [opair])
   have hQ₁ : ℚ.P ∈ Vs (app d₁ ∅) := hT _ h4 _ (by simp)
   have hR₁ : ℚ.R ∈ Vs (app d₁ ∅) := hT _ h4 _ (by simp)
-  have hα₁ : supSeq d₁ ∈ α := (isOrd_supSeq hd₁).mem_of_subset_of_mem hαO h3 hα
+  have hα₁ : supSeq d₁ ∈ α := hd₁.isLim_supSeq.1.1.mem_of_subset_of_mem hαO h3 hα
   obtain ⟨h6, h7, B₁, hB₁⟩ := symSharp_chk hd₁ hα₁ h hQ₁ hR₁ G
   obtain ⟨B, hB⟩ := exists_isSharp_Rl h hα
   refine ⟨B, hB, F B₁, F.isSharp_Rl_of_surjective hF' hB₁, fun z hz => ?_⟩
   rw [← hF, F.mem_iff]
-  have h10 := Vs_mono (isOrd_woodinSeq hd₁ empty_mem_omega) (isOrd_supSeq hd₁)
+  have h10 := Vs_mono (isOrd_woodinSeq hd₁ empty_mem_omega) hd₁.isLim_supSeq.1.1
     (woodinSeq_subset_supSeq hd₁ empty_mem_omega)
   exact (mem_sharp_chk_iff hd₁.isLimWoodin (h10 _ hQ₁) (h10 _ hR₁) G h6 h7 hB hB₁
     (hB.2.1 _ hz)).1 hz
@@ -285,8 +285,8 @@ theorem remark6_4_reals {δ κ : V} (hδ : IsOrd δ)
     classSub (InL (Rl V)) ≅[L] classSub (InL (Rl H.Ext)) := by
   obtain ⟨β, hβ, h1⟩ := hP
   obtain ⟨d, h2, h3, h4⟩ := exists_woodinSeq hδ hW hβ
-  have h5 : β ∈ supSeq d := (mem_supSeq_iff h2).2 ⟨∅, empty_mem_omega, h3⟩
-  have h6 : supSeq d ∈ κ := (isOrd_supSeq h2).mem_of_subset_of_mem hm.1.1 h4 hκ
+  have h5 : β ∈ supSeq d := h2.mem_supSeq.2 ⟨∅, empty_mem_omega, h3⟩
+  have h6 : supSeq d ∈ κ := h2.isLim_supSeq.1.1.mem_of_subset_of_mem hm.1.1 h4 hκ
   obtain ⟨B, h7, B', h8, h9⟩ := sec7_sharp h2 h6 (.inr (theorem2_4 hm).1) ⟨β, h5, h1⟩ H
   exact elementarilyEquivalent_of_isSharp h7 h8 H.chkEmb h9
 
@@ -332,7 +332,7 @@ theorem sec8_hypotheses {d α δ u : V} (hd : IsWoodinSeq d) (hδ : IsWoodin δ)
   obtain ⟨-, h5, B₁, hB₁⟩ := symSharp_chk hd hα h' hP hR G
   obtain ⟨-, h6, B₂, hB₂⟩ := symSharp_chk hd hα h' hP' hR' K
   have hu' := K.chkEmb.isEnumHF_map hu
-  have h7 := Vs_mono (isOrd_woodinSeq hd empty_mem_omega) (isOrd_supSeq hd)
+  have h7 := Vs_mono (isOrd_woodinSeq hd empty_mem_omega) hd.isLim_supSeq.1.1
     (woodinSeq_subset_supSeq hd empty_mem_omega) _ hP
   obtain ⟨ψ, hψ⟩ := exists_forcedCode_formula.{u}
   have h8 : HoldsAt ψ r₁ (opair (K.chkEmb (supSeq d)) (K.chkEmb u)) ↔
@@ -346,7 +346,7 @@ theorem sec8_hypotheses {d α δ u : V} (hd : IsWoodinSeq d) (hδ : IsWoodin δ)
   rw [h9, ← mem_sharp_subEmb_iff hl h7 G h6 h5 hB₂ hB₁ (decode_mem_sentences hu' hr₁),
     ← forall_mem_codeSet_iff h6 hB₂ hu' hr₁, ← hψ, h8, hψ]
   refine forall_symReals_iff ((adjEmb G _).isOrd_iff.1 ?_)
-  exact (iff_of_eq (congrArg IsOrd h2)).2 (G.chkEmb.isOrd_iff.2 (isOrd_supSeq hd))
+  exact (iff_of_eq (congrArg IsOrd h2)).2 (G.chkEmb.isOrd_iff.2 hd.isLim_supSeq.1.1)
 
 /-- **Section 8, last paragraphs** (`sec8:sharp-ub`). Suppose that `⟨δ_i : i < ω⟩` is an increasing
 sequence of Woodin cardinals with the supremum `λ`, and that there is a Woodin cardinal or a
@@ -361,7 +361,7 @@ theorem sec8_sharp_ub {d α B u : V} (hd : IsWoodinSeq d) (hα : supSeq d ∈ α
   -- a Woodin cardinal `δ > l`, and the Woodin cardinals above it
   obtain ⟨δ, hlδ, hδl, hδ⟩ := hlW.woodin l hl
   obtain ⟨d₁, hd₁, h1, h2⟩ := exists_woodinSeq hlW.isLim.1 hlW.woodin hδl
-  have hα₁ : supSeq d₁ ∈ α := (isOrd_supSeq hd₁).mem_of_subset_of_mem hαO h2 hα
+  have hα₁ : supSeq d₁ ∈ α := hd₁.isLim_supSeq.1.1.mem_of_subset_of_mem hαO h2 hα
   have hs := suits_some_of_isInacc hδ.1 isCard_omega (Subset.refl _) hδ.1.2.1
   -- the formulas
   obtain ⟨φ, hφ⟩ := exists_holdsAt (Z := fun M (r y : M) => ∃ B, IsSharp (Rl M) B ∧
@@ -378,7 +378,7 @@ theorem sec8_sharp_ub {d α B u : V} (hd : IsWoodinSeq d) (hα : supSeq d ∈ α
       have h5 : x₀ = opair l₀ u₀ := (adjEmb G r).inj <| by
         rw [(adjEmb G r).map_opair]; exact hx₀.trans (G.chkEmb.map_opair _ _)
       have h6 : IsOrd l₀ :=
-        (adjEmb G r).isOrd_iff.1 (G.chkEmb.isOrd_iff.2 (isOrd_supSeq hd₁) : IsOrd (l₀ : G.Ext))
+        (adjEmb G r).isOrd_iff.1 (G.chkEmb.isOrd_iff.2 hd₁.isLim_supSeq.1.1 : IsOrd (l₀ : G.Ext))
       refine (hφ ⟨(uf G).Ult⟩ r' ((uf G).j u)).trans ((sec8_hypotheses hd₁ hδ h1 hα₁ h hu G r r' hr
         r₀ l₀ u₀ hr₀ rfl rfl).trans ?_)
       rw [← forall_symReals_iff h6, ← hψ, h5]

@@ -2,15 +2,15 @@ module
 
 public import Larson2012.Sharps.LimitModel
 public import Larson2012.Sharps.ChainForcing
-public import Larson2012.ChangModel.Defs
+public import Larson2012.ChangModel.SymmetricReals
 public import Larson2012.Wellfoundedness.Closure
 public import SetModel.Reflection.SymmetricLevel
 
 /-!
 # Symmetric reals and the reals of the limit model
 
-* `isSymReals_iff_symR`: a definition of the set of the symmetric reals of a filter for
-  `Col(ω, <l)`, and `IsSymReals.mem_emb_iff`: the symmetric reals in a larger model.
+* `IsSymReals.mem_emb_iff`: the symmetric reals of a filter for `Col(ω, <l)`, seen in a larger
+  model.
 * `isChain_woodinSeq`: the filters `G_i ⊆ ℚ_{<δ_i}` of Section 7 form a chain of extensions of `V`.
 * `exists_sameReal_ult`: a generic ultrapower by `ℚ_{<δ}`, for a Woodin cardinal `δ`, has the same
   reals as the generic extension.
@@ -32,41 +32,8 @@ variable {V U : Type u} [L.Structure V] [L.Structure U] [IsZFC V] [IsZF U] {l : 
 theorem isImg_gen {ℙ : ForcingNotion V} (G : Generic ℙ) : IsImg G.chkEmb G G.gen := fun _ =>
   G.mem_gen
 
-/-- The nice names in the definition of `IsSymReals`, as names for selected sets. -/
-theorem forall_mem_iff_eq_ev {x : H.Ext} {α t : V} :
-    (∀ u, u ∈ x ↔ ∃ v q, opair v q ∈ t ∧ q ∈ H ∧ q ∈ colP α ∧ u = H.chkEmb v) ↔
-      x = ev (H.gen ∩ H.chkEmb (colP α)) (selN (H.chkEmb t)) := by
-  have h1 : ∀ u, u ∈ ev (H.gen ∩ H.chkEmb (colP α)) (selN (H.chkEmb t)) ↔
-      ∃ v q, opair v q ∈ t ∧ q ∈ H ∧ q ∈ colP α ∧ u = H.chkEmb v := fun u => by
-    rw [mem_ev_selN]
-    constructor
-    · rintro ⟨p, hp, h3⟩
-      obtain ⟨v, q, h4, rfl, rfl⟩ := H.chkEmb.opair_mem.1 h3
-      obtain ⟨h5, h6⟩ := mem_inter.1 hp
-      exact ⟨v, q, h4, H.chk_mem_gen.1 h5, H.chkEmb.mem_iff.1 h6, rfl⟩
-    · rintro ⟨v, q, h3, hq, hqα, rfl⟩
-      exact ⟨H.chkEmb q, mem_inter.2 ⟨H.chk_mem_gen.2 hq, H.chkEmb.mem_iff.2 hqα⟩, by
-        rw [← H.chkEmb.map_opair]; exact H.chkEmb.mem_iff.2 h3⟩
-  exact ⟨fun h2 => ext fun u => (h2 u).trans (h1 u).symm, fun h2 => h2 ▸ h1⟩
-
-/-- The set of the symmetric reals. -/
-theorem isSymReals_symR (hl : IsOrd l) (H : Generic (levyCol l)) :
-    IsSymReals H (symR (H.chkEmb l) (H.chkEmb (symD l)) H.gen) := by
-  intro x
-  constructor
-  · intro h1
-    obtain ⟨h2, a, ha, t, ht, h3⟩ := (mem_sep (by prove_def)).1 h1
-    obtain ⟨α, hα, rfl⟩ := H.chkEmb.mem_map.1 ha
-    obtain ⟨t, -, rfl⟩ := H.chkEmb.mem_map.1 ht
-    refine ⟨h2, α, t, hα, forall_mem_iff_eq_ev.2 ?_⟩
-    rw [h3, vlN_eq, H.chkEmb.map_colP]
-  · rintro ⟨h1, α, t, hα, h2⟩
-    exact ((isImg_gen H).mem_symR hl).2 ⟨h1, α, hα, selN t, by
-      rw [H.chkEmb.map_selN]; exact forall_mem_iff_eq_ev.1 h2⟩
-
-theorem IsSymReals.eq_symR (hl : IsOrd l) {R : H.Ext} (hR : IsSymReals H R) :
-    R = symR (H.chkEmb l) (H.chkEmb (symD l)) H.gen :=
-  ext fun x => (hR x).trans (isSymReals_symR hl H x).symm
+theorem IsSymReals.eq_symReals (hl : IsOrd l) {R : H.Ext} (hR : IsSymReals H R) : R = symReals H :=
+  ext fun x => (hR x).trans (isSymReals_symReals hl H x).symm
 
 /-- The symmetric reals are the reals of the models `V[H ∩ Col(ω, <α)]`, `α < l`, seen in a larger
 model. -/
@@ -79,12 +46,12 @@ theorem IsSymReals.mem_emb_iff (hl : IsOrd l) {e : EndEmb V U} {S : U} (h : IsIm
   rw [h.emb.mem_map]
   constructor
   · rintro ⟨x, hx, rfl⟩
-    rw [hR.eq_symR hl, (isImg_gen H).mem_symR hl] at hx
+    rw [hR.eq_symReals hl, symReals, (isImg_gen H).mem_symR hl] at hx
     obtain ⟨h2, α, hα, a, rfl⟩ := hx
     exact ⟨mem_Rl.2 (h.emb.isReal_iff.2 (mem_Rl.1 h2)), α, hα, a, h1 α a⟩
   · rintro ⟨h2, α, hα, a, rfl⟩
     refine ⟨_, ?_, (h1 α a).symm⟩
-    rw [hR.eq_symR hl, (isImg_gen H).mem_symR hl]
+    rw [hR.eq_symReals hl, symReals, (isImg_gen H).mem_symR hl]
     rw [← h1, mem_Rl, h.emb.isReal_iff] at h2
     exact ⟨mem_Rl.2 h2, α, hα, a, rfl⟩
 
@@ -99,19 +66,8 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {d δ η : V}
 theorem exists_enum_Vs_of_isWoodin (hδ : IsWoodin δ) {h : Suits (some omega) δ}
     (G : Generic (towF (some omega) δ h)) (hη : η ∈ δ) :
     ∃ c : G.Ext, ∀ x, x ∈ Vs η → ∃ n, n ∈ (omega : V) ∧ app c (G.chkEmb n) = G.chkEmb x := by
-  obtain ⟨-, π, hπ, -⟩ := exercise3_13_closed hδ h.omega_mem G
-  obtain ⟨β, hβ, f, hf⟩ := hδ.1.sizeLt_Vs hη
-  have hβ' := G.chkEmb.mem_iff.2 hβ
-  rw [← hπ.map_j_csucc hδ h.omega_mem] at hβ'
-  obtain ⟨u, hu⟩ := hπ.trans _ _ hβ'
-  rw [hu] at hβ'
-  obtain ⟨g, hg⟩ := (leC_of_mem_j_csucc ((hπ.mem_iff _ _).1 hβ')).2
-  rw [show (uf G).j omega = omega from
-    (up_j_iff (P := fun _ c => c 0 = omega) (by prove_up) (uf G) ![omega]).2 rfl] at hg
-  have h1 : G.chkEmb (Vs η) ≼ᶜ (omega : G.Ext) := .trans
-    ⟨G.chkEmb f, G.chkEmb.isInj_iff.2 hf⟩ ⟨π g, by
-      rw [hu, ← hπ.emb.map_omega]; exact hπ.emb.isInj_iff.2 hg⟩
-  obtain ⟨c, -, -, h2⟩ := exists_enum_omega ∅ h1
+  obtain ⟨c, -, -, h2⟩ := exists_enum_omega ∅
+    (leC_omega_tower hδ G (Vs_mem_Vs hδ.1.1.1 hη))
   refine ⟨c, fun x hx => ?_⟩
   obtain ⟨n, hn, h3⟩ := h2 _ (G.chkEmb.mem_iff.2 hx)
   obtain ⟨n, hn', rfl⟩ := G.chkEmb.exists_omega hn
@@ -128,12 +84,12 @@ theorem isChain_woodinSeq {U : Type u} [L.Structure U] [IsZF U] {e : EndEmb V U}
     IsChain e (supSeq d) g where
   small n hn := by
     obtain ⟨i, hi, rfl⟩ := e.exists_omega hn
-    have h1 := (isLim_supSeq hd).2.2 _ (woodinSeq_mem_supSeq hd hi)
+    have h1 := hd.isLim_supSeq.1.2.2 _ (hd.isLim_supSeq.2 _ hi)
     have h2 : tow (some omega) (app d i) ∈ Vs (supSeq d) := by
-      refine isTrans_mem_Vs (isLim_supSeq hd) (fun b hb => (mem_tow.1 hb).1)
-        (Vs_mem_Vs (isLim_supSeq hd) (woodinSeq_mem_supSeq hd hi))
+      refine isTrans_mem_Vs hd.isLim_supSeq.1 (fun b hb => (mem_tow.1 hb).1)
+        (Vs_mem_Vs hd.isLim_supSeq.1 (hd.isLim_supSeq.2 _ hi))
     refine ⟨_, h2, ?_, G' i hi, hg i hi⟩
-    refine isTrans_mem_Vs (isLim_supSeq hd) (fun z hz => ?_) (prod_mem_Vs (isLim_supSeq hd) h2 h2)
+    refine isTrans_mem_Vs hd.isLim_supSeq.1 (fun z hz => ?_) (prod_mem_Vs hd.isLim_supSeq.1 h2 h2)
     change z ∈ towerRel _ at hz
     rw [towerRel, mem_sep] at hz
     exact hz.1
@@ -151,7 +107,7 @@ theorem isChain_woodinSeq {U : Type u} [L.Structure U] [IsZF U] {e : EndEmb V U}
           obtain ⟨h2, h3⟩ := (hG' i hi b).1 hb
           exact ⟨⟨b, h2, rfl⟩, e.mem_iff.2 h3⟩] at h1
   ctbl η hη := by
-    obtain ⟨i, hi, h1⟩ := (mem_supSeq_iff hd).1 hη
+    obtain ⟨i, hi, h1⟩ := hd.mem_supSeq.1 hη
     obtain ⟨c, hc⟩ := exists_enum_Vs_of_isWoodin (hd.2.1 i hi) (G' i hi) h1
     obtain ⟨a, rfl⟩ := (G' i hi).val_surjective c
     refine ⟨e i, by rw [← e.map_omega]; exact e.mem_iff.2 hi, a, e.forall_mem.2 fun x hx => ?_⟩
@@ -219,7 +175,7 @@ theorem IsLimModel.exists_symmetric (hd : IsWoodinSeq d) {h : Suits none α}
         q ∈ H ∧ (∀ x, e (H.chkEmb x) = K.chkEmb (G.chkEmb x)) ∧ IsSymReals H R ∧
         (∀ r, r ∈ e R → ∃ r', SameReal (fun x => K.chkEmb (G.chkEmb x)) jN r r') ∧
         ∀ r', r' ∈ Rl N → ∃ r, r ∈ e R ∧ SameReal (fun x => K.chkEmb (G.chkEmb x)) jN r r' := by
-  have hL := isLim_supSeq hd
+  have hL := hd.isLim_supSeq.1
   let s : V := lam omega fun i => tow (some omega) (app d i)
   have hs : ∀ i, i ∈ (omega : V) → app s i = tow (some omega) (app d i) := fun i hi => app_lam hi
   let g : G.Ext := lam omega fun i => G.gen ∩ app (G.chkEmb s) i
@@ -237,10 +193,11 @@ theorem IsLimModel.exists_symmetric (hd : IsWoodinSeq d) {h : Suits none α}
     rw [hN.trace, hN.trace]
     exact ⟨fun h1 => ⟨⟨h1.1, tow_subset_tow (isOrd_woodinSeq hd (succ_mem_omega hi))
       (hd.2.2 i hi) b h1.2⟩, h1.2⟩, fun h1 => ⟨h1.1.1, h1.2⟩⟩
-  obtain ⟨ℚ, hℚ⟩ := hc.exists_forcing hL (omega_mem_supSeq hd) (fun _ => sizeLt_Vs_supSeq hd) hq
+  obtain ⟨ℚ, hℚ⟩ := hc.exists_forcing hL hd.omega_mem_supSeq
+    (fun _ => sizeLt_Vs_of_sup hd.2.1 fun _ => hd.mem_supSeq) hq
   refine ⟨ℚ, fun K => ?_⟩
   obtain ⟨H, S, hS, hqH, h1⟩ := hℚ K
-  have hR := isSymReals_symR hL.1 H
+  have hR := isSymReals_symReals hL.1 H
   have h2 : ∀ i hi, IsImg (K.chkEmb.comp G.chkEmb) (G' i hi) (K.chkEmb (app g (G.chkEmb i))) :=
     fun i hi u => by
       rw [K.chkEmb.mem_map]

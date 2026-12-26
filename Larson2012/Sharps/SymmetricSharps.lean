@@ -251,11 +251,11 @@ theorem symSharp_of_isEMTheory [Countable V] {d κ : V} (hd : IsWoodinSeq d) (h�
     SymSharp (supSeq d) := by
   intro B hB H
   obtain ⟨A₀, v, η, S, I, R, hpar⟩ := exists_sharpParam hκ hl hE
-  have hrl := isRealsOf_symReals hd.2.1 hd.2.2 (fun ξ => mem_supSeq_iff hd) H
+  have hrl := isRealsOf_symReals hd.2.1 hd.2.2 (fun ξ => hd.mem_supSeq) H
   refine ⟨_, isSharp_iff.2 ⟨hrl, (hpar.data H hrl).isEMTheory⟩, fun z hz => ?_⟩
   by_contra hcon
   obtain ⟨A, N, sA, sN, zA, zN, -, -, i, δ', l', p', P, hp, H₁, E, hQ, hE₁, hE₂, hΦ⟩ :=
-    exists_hullPair_forced hd.2.1 hd.2.2 (fun ξ => mem_supSeq_iff hd) up_sharpDiff H
+    exists_hullPair_forced hd.2.1 hd.2.2 (fun ξ => hd.mem_supSeq) up_sharpDiff H
       (p := opair (opair (opair z B) (opair A₀ v)) (opair (opair η S) (opair κ (opair I R))))
       ⟨_, isSharp_iff.2 ⟨hrl, (hpar.data H hrl).isEMTheory⟩, by
         simp only [H.chkEmb.map_opair, pfst_opair, psnd_opair, H.chkEmb.mem_iff]; exact hcon⟩

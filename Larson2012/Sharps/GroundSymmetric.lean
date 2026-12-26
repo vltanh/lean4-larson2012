@@ -219,10 +219,10 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {d : V}
 
 /-- The supremum of an increasing sequence of Woodin cardinals is a limit of Woodin cardinals. -/
 theorem IsWoodinSeq.isLimWoodin (hd : IsWoodinSeq d) : IsLimWoodin (supSeq d) where
-  isLim := (isLim_supSeq hd).1
+  isLim := hd.isLim_supSeq.1
   woodin α hα := by
-    obtain ⟨i, hi, h1⟩ := (mem_supSeq_iff hd).1 hα
-    exact ⟨app d i, h1, woodinSeq_mem_supSeq hd hi, hd.2.1 i hi⟩
+    obtain ⟨i, hi, h1⟩ := hd.mem_supSeq.1 hα
+    exact ⟨app d i, h1, hd.isLim_supSeq.2 _ hi, hd.2.1 i hi⟩
 
 theorem chkEmb_supSeq {ℙ : ForcingNotion V} (G : Generic ℙ) (d : V) :
     G.chkEmb (supSeq d) = supSeq (G.chkEmb d) := by
