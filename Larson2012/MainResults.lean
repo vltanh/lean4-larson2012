@@ -2,6 +2,7 @@ module
 
 public import Larson2012.Sharps.Determinacy
 public import Larson2012.Basic.Forcing.Isomorphisms
+public import Larson2012.Basic.SetTheory.CountableSubmodel
 public import Larson2012.Wellfoundedness.CollapsedUltrapower
 
 /-!
@@ -211,15 +212,47 @@ theorem main_theorem6_2 [Countable V] {δ : V} (hδ : IsWoodinLim δ) :
     have h3 := equiv_opair e (hG.generic.chkEmb y) (i₀ (e₀ y))
     exact e.injective.eq_iff.symm.trans (iff_of_eq (congrArg (e z = ·) h3))
 
-theorem main_remark6_4 [Countable V] {δ P R : V} (hδ : IsWoodinLim δ) (hP : IsPoset P R)
-    (hPδ : SizeLt P δ) {G : Set V} (hG : IsGen P R G) {W : Type u} [L.Structure W] [IsZFC W]
-    {i : V → W} (hW : IsGenExt G W i) : Chang V ≅[L] Chang W := by
+/-- Truth of a sentence in the Chang model, as a uniformly definable predicate. -/
+theorem up_chang (σ : L.Sentence) {n : ℕ} : UP.{u} fun A (_ : Fin n → A) =>
+    RC (fun x : A => ∃ β, IsOrd β ∧ InL (funcs omega β) x) σ Fin.elim0 :=
+  (UP.rC (N := fun _ _ x => ∃ β, IsOrd β ∧ InL (funcs omega β) x) (by prove_up) σ
+    (p := fun _ _ => ∅) (w := fun i _ _ => i.elim0) (by prove_up) fun i => i.elim0).congr
+    fun _ _ => iff_of_eq (congrArg _ (Subsingleton.elim _ _))
+
+theorem rC_chang_iff {W : Type u} [L.Structure W] [IsZF W] (σ : L.Sentence) :
+    RC (fun x : W => ∃ β, IsOrd β ∧ InL (funcs omega β) x) σ Fin.elim0 ↔ Chang W ⊨ σ := by
+  refine Iff.trans (iff_of_eq (congrArg _ (Subsingleton.elim _ _)))
+    ((rC_iff (N := InChang (V := W)) σ Fin.elim0).trans (iff_of_eq ?_))
+  exact congrArg₂ _ (funext fun x => x.elim) (Subsingleton.elim _ _)
+
+theorem main_remark6_4 {δ P R : V} (hδ : IsWoodinLim δ) (hP : IsPoset P R) (hPδ : SizeLt P δ)
+    {G : Set V} (hG : IsGen P R G) {W : Type u} [L.Structure W] [IsZFC W] {i : V → W}
+    (hW : IsGenExt G W i) : Chang V ≅[L] Chang W := by
   let ℙ : ForcingNotion V := ⟨P, R, hP⟩
   have hG' : IsGen ℙ.P ℙ.R G := hG
   obtain ⟨e, -⟩ := IsGenExt.exists_equiv (G := hG'.generic) hW
-  have h1 : Chang V ≅[L] Chang hG'.generic.Ext := remark6_4 (ℙ := ℙ) hδ hPδ hG'.generic
+  have key : ∀ σ : L.Sentence, Chang hG'.generic.Ext ⊨ σ → Chang V ⊨ σ := fun σ hσ => by
+    obtain ⟨χ, hχ⟩ := up_chang.{u} σ (n := 0)
+    have hχ' : ∀ (A : Type u) [L.Structure A] [IsZF A] (c : Fin 0 → A),
+        χ.Realize Empty.elim c ↔ Chang A ⊨ σ := fun A _ _ c =>
+      (hχ ⟨A⟩ c).symm.trans (rC_chang_iff σ)
+    obtain ⟨p, hp, h1⟩ := (hG'.generic.realize_iff χ ![]).1 ((hχ' _ _).2 hσ)
+    refine (rC_chang_iff σ).1 (up_of_countable (c := ![δ, P, R, p])
+      (P := fun _ c => ((IsWoodin (c 0) ∧ ∀ α, α ∈ c 0 → ∃ β, α ∈ β ∧ β ∈ c 0 ∧ IsWoodin β) ∧
+        IsPoset (c 1) (c 2) ∧ SizeLt (c 1) (c 0) ∧ c 3 ∈ c 1) ∧ Forces (c 1) (c 2) χ (c 3) ![])
+      (.and (by prove_up) ((UP.forces χ (.var 1) (.var 2) (.var 3) (v := ![])
+        fun i => i.elim0).congr fun _ _ => iff_of_eq (congrArg _ (Subsingleton.elim _ _))))
+      (up_chang σ) ⟨⟨hδ, hP, hPδ, hG.subset p hp⟩, h1⟩ fun S d _ hd => ?_)
+    obtain ⟨⟨h2, h3, h4, h5⟩, h6⟩ := hd
+    let ℚ : ForcingNotion S := ⟨d 1, d 2, h3⟩
+    obtain ⟨H, hH⟩ := exists_generic ℚ h5
+    have h7 := (hχ' _ _).1 ((H.realize_iff χ ![]).2 ⟨_, hH, h6⟩)
+    exact (rC_chang_iff σ).2
+      ((elementarilyEquivalent_iff.1 (remark6_4 (ℙ := ℚ) h2 h4 H) σ).2 h7)
   have h2 := (changEquiv e).toElementaryEmbedding.elementarilyEquivalent
-  exact h1.trans h2
+  refine (elementarilyEquivalent_iff.2 fun σ => ⟨fun h => ?_, key σ⟩).trans h2
+  by_contra h3
+  exact key σ.not h3 h
 
 /-- A sequence of distinct ordinals has a strictly increasing subsequence: the terms `f(n)` with
 `f(n) ≤ f(k)` for all `k ≥ n`. -/
@@ -262,7 +295,8 @@ theorem exists_increasing_of_isInj {κ f : V} (hκ : IsOrd κ) (hf : IsInj f ome
     (h5 _ h6 ((isOrd_of_mem_omega h6).1 _ h7))).resolve_right fun h8 => ?_
   exact mem_irrefl _ (hf.2 _ _ h4 h6 h8 ▸ h7)
 
-theorem main_sec7_ad [Countable V] {κ f : V} (hκ : IsMeasurable κ) (hf : IsInj f omega κ)
+/-- `main_sec7_ad` for countable models. -/
+private theorem sec7_ad_of_isInj [Countable V] {κ f : V} (hκ : IsMeasurable κ) (hf : IsInj f omega κ)
     (hW : ∀ n, n ∈ (omega : V) → IsWoodin (app f n)) :
     ∃ _ : IsZF (classSub (InL (Rl V))), AD (classSub (InL (Rl V))) := by
   obtain ⟨d, hd, h1, h2⟩ := exists_increasing_of_isInj hκ.isInacc.1.1.1 hf
@@ -288,6 +322,19 @@ theorem main_sec7_ad [Countable V] {κ f : V} (hκ : IsMeasurable κ) (hf : IsIn
     rcases (h6.subset_iff (hκO.mem hβ)).1 h5 with h7 | h7
     · exact hκO.trans h7 hβ
     · exact h7 ▸ hβ
+
+theorem main_sec7_ad {κ f : V} (hκ : IsMeasurable κ) (hf : IsInj f omega κ)
+    (hW : ∀ n, n ∈ (omega : V) → IsWoodin (app f n)) :
+    ∃ _ : IsZF (classSub (InL (Rl V))), AD (classSub (InL (Rl V))) := by
+  have h1 := up_of_countable (c := ![κ, f]) (V := V)
+    (P := fun (A : ZModel.{u}) (c : Fin 2 → A) => IsMeasurable (c 0) ∧
+      IsInj (c 1) omega (c 0) ∧ ∀ n, n ∈ (omega : A) → IsWoodin (app (c 1) n))
+    (Q := fun (A : ZModel.{u}) (_ : Fin 2 → A) => relP (InL (Rl A.carrier))
+      (fun B (_ : Fin 0 → B) => ∀ X, X ⊆ Rl B.carrier → IsDet omega evs X) ![])
+    (by simp only [IsMeasurable, isComplUF_iff]; prove_up)
+    (.relP_InL (by prove_up) (by prove_up) fun i => i.elim0) ⟨hκ, hf, hW⟩
+    fun S d _ ⟨h1, h2, h3⟩ => ⟨fun i => i.elim0, (sec7_ad_of_isInj h1 h2 h3).2⟩
+  exact ⟨inferInstance, h1.2⟩
 
 /-- The collapse of the ultrapower by the countable tower maps the element that is the real `r` of
 `V[G]` to `r`. -/
