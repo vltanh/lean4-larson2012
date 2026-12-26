@@ -2,6 +2,7 @@ module
 
 public import Larson2012.Sharps.Defs
 public import Larson2012.Sharps.Definability
+public import Larson2012.Sharps.Height
 
 /-!
 # The basic facts on `A^#` (Section 7)
@@ -93,9 +94,15 @@ enough for the existence of `ℝ^#`. -/
 theorem sec7_jonsson {κ : V} (hκ : IsComplJonsson κ) : ∃ B, IsSharp (Rl V) B := by
   sorry
 
-/-- **Section 7** (`sec7:unique`), the second fact: `A^#` is unique. -/
+/-- **Section 7** (`sec7:unique`), the second fact: `A^#` is unique. For `κ = |A|⁺` the models
+`Γ(B, κ)` and `Γ(B', κ)` are both `L_κ(A)`, and their sets of indiscernibles are closed and
+unbounded in `κ`. The increasing sequences from the intersection decide both theories. -/
 theorem sec7_unique (h : IsSharp A B) (h' : IsSharp A B') : B = B' := by
-  sorry
+  refine ext fun z => ?_
+  obtain ⟨β, I, h1, h2⟩ := h.2.2 _ (isOrd_csucc A)
+  obtain ⟨β', I', h1', h2'⟩ := h'.2.2 _ (isOrd_csucc A)
+  exact ⟨fun hz => (h1.theory_eq h.1 h1' h2 h2' (h.2.1 _ hz)).1 hz,
+    fun hz => (h1.theory_eq h.1 h1' h2 h2' (h'.2.1 _ hz)).2 hz⟩
 
 /-- **Section 7** (`sec7:countable`), the second fact: a set `B` of sentences is `A^#` as soon as
 there are transitive models `Γ(B, α)` for all countable ordinals `α`.
@@ -111,11 +118,13 @@ theorem sec7_countable (hA : IsRealsOf A) (hB : B ⊆ sentences A) :
 /-- **Section 7** (`sec7:height`), the third fact. For all cardinals `κ > |A|`, the ordinal height
 of `Γ(A^#, κ)` is `κ`, and `κ` is an indiscernible of `Γ(A^#, α)` for all `α > κ`. That the
 indiscernibles of `Γ(A^#, α)` form a club of order type `α`, for limit ordinals `α`, is part of the
-definition `IsEM`. -/
+definition `IsEM`. The ordinals below the indiscernible with a limit index `ξ < κ` are definable
+from elements of `A` and indiscernibles with an index below `ξ`, so there are fewer than `κ`. -/
 theorem sec7_height (hB : IsSharp A B) {κ : V} (hκ : IsCard κ) (hA : SizeLt A κ) :
     (∀ β I, IsEM A B β I → ot I = κ → β = κ) ∧
       ∀ β I, IsEM A B β I → κ ∈ ot I → κ ∈ I := by
-  sorry
+  have hω := omega_mem_of_sizeLt hB.1 hκ hA
+  exact ⟨fun _ _ h => h.height_eq hB.1.1 hκ hA hω, fun _ _ h => h.card_mem hB.1.1 hκ hA hω⟩
 
 /-- **Section 7** (`sec7:sets`), the fourth fact. Every set of reals in `L(A)` is definable from
 `A^#` and a finite sequence of elements of `A`: for some formula with the code `c` and constants
