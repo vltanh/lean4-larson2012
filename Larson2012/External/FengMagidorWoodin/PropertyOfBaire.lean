@@ -47,7 +47,8 @@ theorem opair_mem_rdG {H : Generic ℙ} {k m : V} : opair (H.chkEmb k) (H.chkEmb
   rw [rdG, opair_mem_rdn, H.chkEmb.mem_omega_iff, H.chkEmb.mem_omega_iff]
   refine and_congr_right fun _ => ⟨fun ⟨q, hq, h⟩ => ?_, fun ⟨q, hq, h⟩ =>
     ⟨_, H.chk_mem_gen.2 hq, by
-      rw [← Generic.chkEmb_apply, ← H.chkEmb.map_opair, ← H.chkEmb.map_opair]; exact H.chkEmb.mem_iff.2 h⟩⟩
+      rw [← Generic.chkEmb_apply, ← H.chkEmb.map_opair, ← H.chkEmb.map_opair]
+      exact H.chkEmb.mem_iff.2 h⟩⟩
   obtain ⟨q, hq', rfl⟩ := H.mem_gen.1 hq
   rw [← Generic.chkEmb_apply, ← H.chkEmb.map_opair, ← H.chkEmb.map_opair, H.chkEmb.mem_iff] at h
   exact ⟨q, hq', h⟩
@@ -97,7 +98,8 @@ theorem exists_decides_rst (hg : g ∈ spc ℙ.P ℙ.R τ) (hn : n ∈ (omega : 
 
 /-- If a filter `g` of the space contains a condition that forces `σ` to be a branch of `S` over the
 real of `τ`, and conditions that decide all `σ ↾ n`, then the real of `g` is in `p[S]`. -/
-theorem ForcesBranch.rdn_mem_proj (hr : ForcesBranch ℙ S γ τ σ r) (hg : g ∈ spc ℙ.P ℙ.R τ) (hrg : r ∈ g)
+theorem ForcesBranch.rdn_mem_proj (hr : ForcesBranch ℙ S γ τ σ r) (hg : g ∈ spc ℙ.P ℙ.R τ)
+    (hrg : r ∈ g)
     (h : ∀ n, n ∈ (omega : V) → ∃ s, s ∈ g ∧ ∃ t, ForcesRst ℙ σ n t s) : rdn τ g ∈ proj S γ := by
   obtain ⟨⟨hgP, -, -, hdir⟩, hx⟩ := mem_spc.1 hg
   obtain ⟨t, -, ht⟩ := exists_fn (R := fun n t => ∃ s, s ∈ g ∧ ForcesRst ℙ σ n t s) omega

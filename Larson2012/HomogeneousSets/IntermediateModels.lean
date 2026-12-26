@@ -89,7 +89,8 @@ noncomputable def btNot (t : V) : V := nm (upair t t)
   unfold Larson2012.BTrue Larson2012.btVal Larson2012.btStep; prove_up
 
 /-- The truth of codes is absolute. -/
-theorem _root_.SetModel.EndEmb.bTrue_iff {U : Type v} [L.Structure U] [IsZF U] (e : EndEmb V U) {r t : V} :
+theorem _root_.SetModel.EndEmb.bTrue_iff {U : Type v} [L.Structure U] [IsZF U]
+    (e : EndEmb V U) {r t : V} :
     BTrue (e r) (e t) ↔ BTrue r t := by
   have h1 : e (btVal r t) = btVal (e r) (e t) := by
     refine e.map_recT (H := btStep r) (H' := btStep (e r)) (fun x h => ?_) t
@@ -101,11 +102,13 @@ theorem _root_.SetModel.EndEmb.bTrue_iff {U : Type v} [L.Structure U] [IsZF U] (
     simp only [← e.map_app, ← e.map_empty, e.eq_iff]
   rw [BTrue, ← h1, ← e.map_empty, ne_eq, e.eq_iff, BTrue]
 
-theorem _root_.SetModel.EndEmb.bTrue_chk {U : Type v} [L.Structure U] [IsZF U] (e : EndEmb V U) {r : U} {x : V} :
+theorem _root_.SetModel.EndEmb.bTrue_chk {U : Type v} [L.Structure U] [IsZF U]
+    (e : EndEmb V U) {r : U} {x : V} :
     BTrue r (e (chk x)) ↔ e x ∈ r := by
   rw [e.map_chk, Larson2012.bTrue_chk]
 
-theorem _root_.SetModel.EndEmb.bTrue_nm {U : Type v} [L.Structure U] [IsZF U] (e : EndEmb V U) {r : U} {s : V} :
+theorem _root_.SetModel.EndEmb.bTrue_nm {U : Type v} [L.Structure U] [IsZF U]
+    (e : EndEmb V U) {r : U} {s : V} :
     BTrue r (e (nm s)) ↔ ∃ d, d ∈ s ∧ ¬ BTrue r (e d) := by
   rw [e.map_nm, Larson2012.bTrue_nm, e.exists_mem]
 
@@ -173,8 +176,8 @@ noncomputable def subF : ForcingNotion V where
   R := subR ℙ τ
   isPoset := by
     obtain ⟨p, hp⟩ := ℙ.isPoset.1
-    refine ⟨⟨btSet ℙ τ (btNot (nm ∅)), mem_subP.2 ⟨nonempty_iff.2 ⟨p, mem_btSet.2 ⟨hp, fun G _ => ?_⟩⟩,
-      _, rfl⟩⟩, fun b hb => le_sub_iff.2 ⟨hb, hb, Subset.refl b⟩, fun a b c h1 h2 => ?_⟩
+    refine ⟨⟨btSet ℙ τ (btNot (nm ∅)), mem_subP.2
+      ⟨nonempty_iff.2 ⟨p, mem_btSet.2 ⟨hp, fun G _ => ?_⟩⟩, _, rfl⟩⟩, fun b hb => le_sub_iff.2 ⟨hb, hb, Subset.refl b⟩, fun a b c h1 h2 => ?_⟩
     · rw [btNot, EndEmb.bTrue_nm]
       exact ⟨nm ∅, by simp, fun h => by obtain ⟨d, hd, -⟩ := (EndEmb.bTrue_nm _).1 h; simp at hd⟩
     · have h1 := le_sub_iff.1 h1
@@ -198,8 +201,10 @@ noncomputable def subGen (G : Generic ℙ) (τ : V) : Generic (subF ℙ τ) wher
         (nm (upair c c'))))) ↔ BTrue (G.val τ) (G.chkEmb c) ∧ BTrue (G.val τ) (G.chkEmb c') :=
       fun G => by
         rw [EndEmb.bTrue_nm]
-        simp only [mem_upair, or_self, exists_eq_left, EndEmb.bTrue_nm, not_exists, not_and, not_not]
-        exact ⟨fun h => ⟨h c (.inl rfl), h c' (.inr rfl)⟩, fun h => by rintro d (rfl | rfl) <;> tauto⟩
+        simp only [mem_upair, or_self, exists_eq_left, EndEmb.bTrue_nm, not_exists, not_and,
+          not_not]
+        exact ⟨fun h => ⟨h c (.inl rfl), h c' (.inr rfl)⟩, fun h => by
+          rintro d (rfl | rfl) <;> tauto⟩
     obtain ⟨p, hp, h3⟩ := (exists_mem_btSet G).2
       ((key G).2 ⟨(exists_mem_btSet G).1 h2, (exists_mem_btSet G).1 h2'⟩)
     have h4 := mem_subP.2 ⟨nonempty_iff.2 ⟨p, h3⟩, _, rfl⟩
