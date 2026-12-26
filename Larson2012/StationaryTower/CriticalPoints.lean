@@ -1,7 +1,7 @@
 module
 
 public import Larson2012.StationaryTower.CriticalPointLemmas
-public import SetModel.SetTheory.Constructible
+public import Larson2012.StationaryTower.ConstructibleUltrapower
 
 /-!
 # The critical point (Section 1, 1.15 to 1.23)
@@ -136,9 +136,9 @@ theorem exercise1_19 {h : Suits (some κ) α} (G : Generic (towF (some κ) α h)
 
 /-- **Exercise 1.20** (`ex:1.20`). Forcing with `ℚ^κ_{<α}` below the condition `κ⁺ ∖ κ` adds
 surjections from `κ` onto each `V_β`, for `0 < β < α`. The proof uses normality and genericity: `G`
-contains a condition `b` with `⋃ b = κ⁺ ∪ V_β`, whose elements `X` have size `κ` and contain `κ` as a
-subset. For surjections `g_X : κ → X ∩ V_β` in `V`, the generic surjection maps `ξ` to the value of
-`g_X(ξ)` that is the same for almost all `X`. -/
+contains a condition `b` with `⋃ b = κ⁺ ∪ V_β`, whose elements `X` have size `κ` and contain all
+elements of `κ`. For surjections `g_X : κ → X ∩ V_β` in `V`, the generic surjection maps `ξ` to the
+value of `g_X(ξ)` that is the same for almost all `X`. -/
 theorem exercise1_20 {h : Suits (some κ) α} (hα : csucc κ ∈ α) :
     csucc κ \ κ ∈ tow (some κ) α ∧ ∀ G : Generic (towF (some κ) α h), csucc κ \ κ ∈ G →
       ∀ β, β ∈ α → β ≠ ∅ → ∃ f : G.Ext, IsFunc f (G.chkEmb κ) (G.chkEmb (Vs β)) ∧
@@ -175,13 +175,36 @@ theorem exercise1_21 (hL : ∀ x : V, InL ∅ x) {ω₁ : V} (h1 : IsOmega1 ω�
   sorry
 
 /-- **Remark 1.22** (`rem:1.22`). Assume `V = L`. If the critical point of the generic embedding
-induced by `ℙ_{<α}` or `ℚ^κ_{<α}` is a successor cardinal `γ⁺ < α`, then `Ult(V, G)` satisfies
-`V = L` and contains a subset of `γ` that is not in `V`, and `j(γ⁺)` is ill-founded. -/
+induced by `ℙ_{<α}` or `ℚ^κ_{<α}` is a successor cardinal `γ⁺`, then `Ult(V, G)` satisfies `V = L`
+and contains a subset of `γ` that is not in `V`, and `j(γ⁺)` is ill-founded. The embedding is the
+identity on `γ`, so that `j(x) = x` for `x ⊆ γ`, and a subset of `γ` in `Ult(V, G)` is in `V` if and
+only if it is `j(x)` for some `x ∈ V`.
+
+The new subset is `j(e)(z)` for an injection `e : γ⁺ → P(γ)` in `V` and an element `z` of `j(γ⁺)`
+that is no `j(ξ)`. As in the paper, `j(γ⁺)` is ill-founded because each subset of `γ` in `Ult(V, G)`
+is constructed there before `j(γ⁺)`: if `j(γ⁺)` is wellfounded, then it is constructed in `V[G]`,
+and so it is in `V`. -/
 theorem remark1_22 (hL : ∀ x : V, InL ∅ x) (G : Generic (towF o α h)) {γ : V} (hγ : IsCard γ)
-    (hγω : omega ⊆ γ) (hα : csucc γ ∈ α) (hc : IsCritOf (uf G).j (csucc γ)) :
-    (∀ x : (uf G).Ult, InL ∅ x) ∧ (∃ u : (uf G).Ult, u ⊆ wf G γ ∧ ∀ x, x ∈ Vs α → u ≠ wf G x) ∧
+    (hγω : omega ⊆ γ) (hc : IsCritOf (uf G).j (csucc γ)) :
+    (∀ x : (uf G).Ult, InL ∅ x) ∧ (∃ u : (uf G).Ult, u ⊆ (uf G).j γ ∧ ∀ x, u ≠ (uf G).j x) ∧
       IllFounded G ((uf G).j (csucc γ)) := by
-  sorry
+  have hF : Crit.Full (uf G) γ := hc.2.1 γ (mem_csucc_self hγ.1)
+  have hnew : ∃ u : (uf G).Ult, u ⊆ (uf G).j γ ∧ ∀ x, u ≠ (uf G).j x := by
+    obtain ⟨e, he⟩ : csucc γ ≼ᶜ power γ := csucc_leC_iff.2 (not_power_leC γ)
+    obtain ⟨-, -, z, hz, h1⟩ := hc
+    refine ⟨app ((uf G).j e) z, ?_, fun x hx => ?_⟩
+    · exact (up_j_iff (P := fun _ c => ∀ z, z ∈ c 1 → app (c 0) z ⊆ c 2) (by prove_up) (uf G)
+        ![e, csucc γ, γ]).2 (fun z hz => mem_power.1 (he.1.app_mem hz)) z hz
+    · obtain ⟨ξ, hξ, h2⟩ := Crit.exists_eq_j_of_app _ he hz hx
+      exact h1 ξ hξ h2
+  refine ⟨(up_j_iff (P := fun A (_ : Fin 1 → A) => ∀ x : A, InL ∅ x) (by prove_up) (uf G)
+    ![∅]).2 hL, hnew, by_contra fun hwf => ?_⟩
+  obtain ⟨u, hu, h1⟩ := hnew
+  obtain ⟨A, g, r, hA⟩ := (up_j_iff (P := fun _ c => ∀ x, x ⊆ c 0 →
+    ∃ A g r, Crit.IsCodedModel (c 0) x A g r) (by unfold Crit.IsCodedModel; prove_up) (uf G)
+    ![γ]).2 (fun x hx => Crit.exists_coded_model hL hγ.1 hγω hx) u hu
+  obtain ⟨x, hx⟩ := Crit.exists_eq_j_of_isCodedModel hγ.1 hF hu hA hwf
+  exact h1 x hx
 
 /-- **Extra Credit 1.23** (`q:1.23`). The answer to the question is yes: if the limit ordinal
 `α > ω` is not a `ℶ`-fixed point, then some condition of `ℙ_{<α}` forces that the critical point of
