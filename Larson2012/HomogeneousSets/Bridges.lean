@@ -3,6 +3,7 @@ module
 public import Larson2012.HomogeneousSets.Towers
 public import Larson2012.Basic.SetTheory.CardinalArithmetic
 public import SetModel.Determinacy.MeasureChoice
+public import SetModel.Suslin.PointedFunctions
 
 /-!
 # Trees and measures (Section 8)
@@ -14,6 +15,8 @@ and of Martin and Steel use a tree that is homogeneous for such a system.
   the elements of `V_κ`, and not only by the ordinals below `κ`.
 * `IsHomSuslin.mono`, `IsWHomSuslin.mono`: the notions for `κ` imply those for `κ' ≤ κ`.
 * `IsHomSuslin.isWHomSuslin`: homogeneously Suslin sets are weakly homogeneously Suslin.
+* `IsHomSuslin.exReal`: if `B` is homogeneously Suslin, then the set of the `x` with
+  `∃ y (x, y) ∈ B` is weakly homogeneously Suslin.
 * `Cohr Z μ s`: the measures `μ_{s ↾ i}`, for `i ≤ |s|`, project to each other.
 * `exists_tree_of_measures`: for a system of measures there is a tree `T` such that `T_s ∈ μ_s`
   when `Cohr Z μ s` holds, and the projection of `T` is the set of the `x` for which
@@ -243,6 +246,55 @@ theorem IsComplUF.isCM (hκ : IsOrd κ) (hω : omega ⊆ κ) (hU : IsComplUF U �
   have h5 := h4 i hi
   rw [app_lam hi] at h5
   exact (mem_sdiff.1 h5).2 h3
+
+/-- Every finite sequence of natural numbers is an initial segment of a real. -/
+theorem exists_real_of_finSeq (hs : s ∈ FinSeq (omega : V)) :
+    ∃ x, x ∈ Rl V ∧ rst x (dom s) = s := by
+  obtain ⟨hd, hs⟩ := mem_FinSeq_dom hs
+  obtain ⟨x, hx, h⟩ := exists_fn (R := fun k m => m ∈ (omega : V) ∧ (k ∈ dom s → m = app s k))
+      omega fun k _ => by
+    by_cases hk : k ∈ dom s
+    · exact ⟨_, hs.app_mem hk, fun _ => rfl⟩
+    · exact ⟨∅, empty_mem_omega, fun h => (hk h).elim⟩
+  have hx' : IsFunc x omega omega := hx.isFunc fun k hk => (h k hk).1
+  have hdω := mem_omega_subset hd
+  exact ⟨x, mem_Rl.2 hx', (hx'.rst hdω).ext hs fun k hk => by
+    rw [hx'.app_rst hdω hk, (h k (hdω k hk)).2 hk]⟩
+
+/-- **Existential quantification over the reals.** If `B` is `κ`-homogeneously Suslin, then the set
+of the `x` with `∃ y (x, y) ∈ B` is `κ`-weakly homogeneously Suslin. The sequence `(x, y) ↾ n` is
+determined by `x ↾ n` and `y ↾ n`, and `μ_{x ↾ n, y ↾ n}` is the measure for `(x, y) ↾ n`. -/
+theorem IsHomSuslin.exReal {B : V} (hB : IsHomSuslin κ B) : IsWHomSuslin κ (exReal B) := by
+  obtain ⟨-, Z, μ, hU, hB⟩ := hB
+  obtain ⟨ν, -, hν⟩ := exists_fn (R := fun p W => ∀ x y n, x ∈ Rl V → y ∈ Rl V → n ∈ (omega : V) →
+      p = opair (rst x n) (rst y n) → W = app μ (rst (jn x y) n))
+      (prod (FinSeq omega) (FinSeq omega)) fun p _ => by
+    by_cases h : ∃ x y n, x ∈ Rl V ∧ y ∈ Rl V ∧ n ∈ (omega : V) ∧ p = opair (rst x n) (rst y n)
+    · obtain ⟨x, y, n, hx, hy, hn, h1⟩ := h
+      refine ⟨app μ (rst (jn x y) n), fun x' y' n' hx' hy' hn' h2 => ?_⟩
+      obtain ⟨h3, h4⟩ := opair_inj.1 (h1.symm.trans h2)
+      have h5 : n = n' := by
+        rw [← ((mem_Rl.1 hx).rst (mem_omega_subset hn)).dom_eq, h3,
+          ((mem_Rl.1 hx').rst (mem_omega_subset hn')).dom_eq]
+      subst h5
+      exact congrArg (app μ) (rst_jn_eq hx' hy' hx hy hn h3 h4)
+    · exact ⟨∅, fun x y n hx hy hn h1 => (h ⟨x, y, n, hx, hy, hn, h1⟩).elim⟩
+  have hν' : ∀ x y, x ∈ Rl V → y ∈ Rl V → ∀ n, n ∈ (omega : V) →
+      app ν (opair (rst x n) (rst y n)) = app μ (rst (jn x y) n) := fun x y hx hy n hn =>
+    hν _ (opair_mem_prod.2 ⟨(mem_Rl.1 hx).rst_mem_FinSeq hn, (mem_Rl.1 hy).rst_mem_FinSeq hn⟩)
+      x y n hx hy hn rfl
+  refine ⟨fun x hx => ((mem_sep).1 hx).1, Z, ν, fun s t hs ht hst => ?_, fun x hx => ?_⟩
+  · obtain ⟨x, hx, h1⟩ := exists_real_of_finSeq hs
+    obtain ⟨y, hy, h2⟩ := exists_real_of_finSeq ht
+    have hd := (mem_FinSeq_dom hs).1
+    have h3 := hν' x y hx hy _ hd
+    rw [h1, hst, h2, ← hst] at h3
+    have hw := mem_Rl.1 (jn_mem hx hy)
+    have h4 := hU _ (hw.rst_mem_FinSeq hd)
+    rwa [(hw.rst (mem_omega_subset hd)).dom_eq, ← h3] at h4
+  · rw [Larson2012.exReal, mem_sep, and_iff_right hx]
+    refine exists_congr fun y => and_congr_right fun hy => ?_
+    rw [hB _ (jn_mem hx hy), lam_congr fun i hi => hν' x y hx hy i hi]
 
 /-- **The tree of a system of measures.** For every `x` for which `⟨μ_{x ↾ i} : i < ω⟩` is a tower
 that is not countably complete, choose sets `A^x_i ∈ μ_{x ↾ i}` without a thread. The tree `T`

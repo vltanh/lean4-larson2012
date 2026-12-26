@@ -462,8 +462,8 @@ theorem IsWHomSuslin.exists_measures {κ A : V} (hκ : IsLim κ) (hω : omega �
         lam omega fun i => app μ (opair (rst x i) (rst y i)) := fun x y hx hy =>
     lam_congr fun i hi => by
       have h1 := mem_omega_subset hi
-      rw [hμ' _ ((isFunc_zp hx hy).rst_mem_FinSeq hi), rst_zp hx hy h1, fsq_zp (hx.rst h1)
-        (hy.rst h1), snq_zp (hx.rst h1) (hy.rst h1)]
+      rw [hμ' _ ((isFunc_zp_prod hx hy).rst_mem_FinSeq hi), rst_zp_of_subset hx hy h1,
+        fsq_zp (hx.rst h1) (hy.rst h1), snq_zp (hx.rst h1) (hy.rst h1)]
   -- the tree
   let Y : V := prod omega Z
   let T : V := sep (prod (FinSeq omega) (FinSeq Y)) fun p =>
@@ -473,7 +473,7 @@ theorem IsWHomSuslin.exists_measures {κ A : V} (hκ : IsLim κ) (hω : omega �
     rw [show opair s w ∈ T ↔ _ from mem_sep, opair_mem_prod, pfst_opair, psnd_opair]
   have hTn : ∀ s t u n, n ∈ (omega : V) → IsFunc s n omega → IsFunc t n omega → IsFunc u n Z →
       (opair s (zp t u) ∈ T ↔ opair (zp s t) u ∈ T₁) := fun s t u n hn hs ht hu => by
-    have h1 := isFunc_zp ht hu
+    have h1 := isFunc_zp_prod ht hu
     rw [hT, fsq_zp ht hu, snq_zp ht hu]
     exact and_iff_right ⟨mem_FinSeq.2 ⟨n, hn, hs⟩, mem_FinSeq.2 ⟨n, hn, h1⟩⟩ |>.trans
       (and_iff_right (hs.dom_eq.trans h1.dom_eq.symm))
@@ -490,7 +490,7 @@ theorem IsWHomSuslin.exists_measures {κ A : V} (hκ : IsLim κ) (hω : omega �
       rcases (isOrd_of_mem_omega hn).mem_or_subset (isOrd_of_mem_omega h5) with h8 | h8
       · have h9 := (isOrd_of_mem_omega h5).1 n h8
         have h10 := hres _ _ n h4 hn
-        rw [rst_zp h6 (isFunc_fsq h7) h9, rst_fsq h7 h9, rst_snq h7 h9] at h10
+        rw [rst_zp_of_subset h6 (isFunc_fsq h7) h9, rst_fsq h7 h9, rst_snq h7 h9] at h10
         exact (hT _ _).2 ⟨⟨mem_FinSeq.2 ⟨n, hn, h6.rst h9⟩, mem_FinSeq.2 ⟨n, hn, h7.rst h9⟩⟩,
           (h6.rst h9).dom_eq.trans (h7.rst h9).dom_eq.symm, h10⟩
       · rwa [isFunc_rst_eq_self h6 h8, isFunc_rst_eq_self h7 h8]
@@ -503,7 +503,7 @@ theorem IsWHomSuslin.exists_measures {κ A : V} (hκ : IsLim κ) (hω : omega �
       fun u hu => ?_
     obtain ⟨h3, h4⟩ := mem_FinSeq_dom h1
     rw [h2] at h3 h4
-    exact mem_FinSeq.2 ⟨_, h3, isFunc_zp h4 (mem_funcs.1 hu)⟩
+    exact mem_FinSeq.2 ⟨_, h3, isFunc_zp_prod h4 (mem_funcs.1 hu)⟩
   obtain ⟨E, -, hE, hE'⟩ := exists_enum_omega ∅ (FinSeq_leC (omega_prod_leC (V := V)))
   have hEM : ∀ n, n ∈ (omega : V) → app E n ∈ FinSeq M := fun n hn => by
     rcases hE n hn with h | h
@@ -515,18 +515,18 @@ theorem IsWHomSuslin.exists_measures {κ A : V} (hκ : IsLim κ) (hω : omega �
     fun n hn => by rw [hσ n hn]; exact mem_cms.2 (hν _ (hEM n hn)), fun x hx => ?_⟩
   · obtain ⟨hx, w, hw, h1⟩ := mem_proj.1 hx
     have hy := isFunc_fsq hw
-    have h2 : zp x (fsq w) ∈ projM T₁ M Z := mem_projM.2 ⟨isFunc_zp hx hy, snq w, isFunc_snq hw,
-      fun n hn => by
+    have h2 : zp x (fsq w) ∈ projM T₁ M Z :=
+      mem_projM.2 ⟨isFunc_zp_prod hx hy, snq w, isFunc_snq hw, fun n hn => by
         have h3 := mem_omega_subset hn
         have h4 := ((hT _ _).1 (h1 n hn)).2.2
-        rwa [rst_zp hx hy h3, rst_fsq hw h3, rst_snq hw h3]⟩
+        rwa [rst_zp_of_subset hx hy h3, rst_fsq hw h3, rst_snq hw h3]⟩
     obtain ⟨-, h3⟩ := (hproj _).1 h2
     rw [hz x _ hx hy] at h3
     exact (hA x (mem_Rl.2 hx)).2 ⟨fsq w, mem_Rl.2 hy, h3⟩
   · obtain ⟨y, hy, h1, h2⟩ := (hA x (hAR x hx)).1 hx
     have hx := mem_Rl.1 (hAR x hx)
     have hy := mem_Rl.1 hy
-    have hzf := isFunc_zp hx hy
+    have hzf := isFunc_zp_prod hx hy
     have hzn := fun n (hn : n ∈ (omega : V)) => hzf.rst_mem_FinSeq hn
     have hd := fun n (hn : n ∈ (omega : V)) => (hzf.rst (mem_omega_subset hn)).dom_eq
     have hsn := fun n (hn : n ∈ (omega : V)) => by
@@ -550,8 +550,8 @@ theorem IsWHomSuslin.exists_measures {κ A : V} (hκ : IsLim κ) (hω : omega �
           rw [app_lam hn, hσe n hn] at h3
           rw [app_lam hn]
           exact ((hm n hn _).1 h3).2
-      exact ⟨zp y f, (isFunc_zp hy hf).isFn, ∅, empty_mem_omega, fun n hn _ => by
-        rw [rst_zp hy hf (mem_omega_subset hn)]; exact h3 n hn⟩
+      exact ⟨zp y f, (isFunc_zp_prod hy hf).isFn, ∅, empty_mem_omega, fun n hn _ => by
+        rw [rst_zp_of_subset hy hf (mem_omega_subset hn)]; exact h3 n hn⟩
     · refine ⟨sep (FinSeq Y) fun w => opair (rst x n) w ∈ T, ?_, fun t ht => ((mem_sep).1 ht).2⟩
       rw [hσe n hn, hm n hn]
       refine ⟨fun w hw => ((mem_sep).1 hw).1, ?_⟩
@@ -561,8 +561,8 @@ theorem IsWHomSuslin.exists_measures {κ A : V} (hκ : IsLim κ) (hω : omega �
       have h4 := hU' _ (hzn n hn)
       rw [hd n hn] at h4
       refine h4.ae_mono h3 fun u hu h5 => ?_
-      rw [rst_zp hx hy hnω] at h5
-      exact (mem_sep).2 ⟨mem_FinSeq.2 ⟨n, hn, isFunc_zp (hy.rst hnω) (mem_funcs.1 hu)⟩,
+      rw [rst_zp_of_subset hx hy hnω] at h5
+      exact (mem_sep).2 ⟨mem_FinSeq.2 ⟨n, hn, isFunc_zp_prod (hy.rst hnω) (mem_funcs.1 hu)⟩,
         (hTn _ _ _ n hn (hx.rst hnω) (hy.rst hnω) (mem_funcs.1 hu)).2 h5⟩
 
 /-- **The theorem of Martin and Steel.** If `δ` is a Woodin cardinal and `A` is `δ⁺`-weakly

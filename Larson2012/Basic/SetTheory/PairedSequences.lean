@@ -19,7 +19,7 @@ universe u
 
 variable {V : Type u} [L.Structure V] [IsZF V] {a b l m t A B : V}
 
-theorem isFunc_zp (ha : IsFunc a l A) (hb : IsFunc b l B) : IsFunc (zp a b) l (prod A B) := by
+theorem isFunc_zp_prod (ha : IsFunc a l A) (hb : IsFunc b l B) : IsFunc (zp a b) l (prod A B) := by
   have h : IsFn (zp a b) l := by rw [zp, ha.dom_eq]; exact isFn_lam _
   exact h.isFunc fun k hk => by
     rw [zp, ha.dom_eq, app_lam hk]; exact opair_mem_prod.2 ⟨ha.app_mem hk, hb.app_mem hk⟩
@@ -28,21 +28,21 @@ theorem app_zp_of_isFunc {k : V} (ha : IsFunc a l A) (hk : k ∈ l) :
     app (zp a b) k = opair (app a k) (app b k) := by rw [zp, ha.dom_eq, app_lam hk]
 
 theorem fsq_zp (ha : IsFunc a l A) (hb : IsFunc b l B) : fsq (zp a b) = a :=
-  (isFunc_fsq (isFunc_zp ha hb)).ext ha fun k hk => by
-    rw [app_fsq (isFunc_zp ha hb) hk, app_zp_of_isFunc ha hk, pfst_opair]
+  (isFunc_fsq (isFunc_zp_prod ha hb)).ext ha fun k hk => by
+    rw [app_fsq (isFunc_zp_prod ha hb) hk, app_zp_of_isFunc ha hk, pfst_opair]
 
 theorem snq_zp (ha : IsFunc a l A) (hb : IsFunc b l B) : snq (zp a b) = b :=
-  (isFunc_snq (isFunc_zp ha hb)).ext hb fun k hk => by
-    rw [app_snq (isFunc_zp ha hb) hk, app_zp_of_isFunc ha hk, psnd_opair]
+  (isFunc_snq (isFunc_zp_prod ha hb)).ext hb fun k hk => by
+    rw [app_snq (isFunc_zp_prod ha hb) hk, app_zp_of_isFunc ha hk, psnd_opair]
 
-theorem rst_zp (ha : IsFunc a l A) (hb : IsFunc b l B) (hm : m ⊆ l) :
+theorem rst_zp_of_subset (ha : IsFunc a l A) (hb : IsFunc b l B) (hm : m ⊆ l) :
     rst (zp a b) m = zp (rst a m) (rst b m) :=
-  ((isFunc_zp ha hb).rst hm).ext (isFunc_zp (ha.rst hm) (hb.rst hm)) fun k hk => by
-    rw [(isFunc_zp ha hb).app_rst hm hk, app_zp_of_isFunc ha (hm k hk),
+  ((isFunc_zp_prod ha hb).rst hm).ext (isFunc_zp_prod (ha.rst hm) (hb.rst hm)) fun k hk => by
+    rw [(isFunc_zp_prod ha hb).app_rst hm hk, app_zp_of_isFunc ha (hm k hk),
       app_zp_of_isFunc (ha.rst hm) hk, ha.app_rst hm hk, hb.app_rst hm hk]
 
 theorem zp_fsq_snq (ht : IsFunc t l (prod A B)) : zp (fsq t) (snq t) = t :=
-  (isFunc_zp (isFunc_fsq ht) (isFunc_snq ht)).ext ht fun k hk => by
+  (isFunc_zp_prod (isFunc_fsq ht) (isFunc_snq ht)).ext ht fun k hk => by
     rw [app_zp_of_isFunc (isFunc_fsq ht) hk, app_fsq ht hk, app_snq ht hk]
     obtain ⟨x, y, -, -, h⟩ := mem_prod.1 (ht.app_mem hk)
     rw [h, pfst_opair, psnd_opair]
