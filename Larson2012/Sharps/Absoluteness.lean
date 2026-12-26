@@ -4,6 +4,7 @@ public import Larson2012.Sharps.TheoryOfReals
 public import Larson2012.Sharps.SymmetricReals
 public import Larson2012.Sharps.LimitSharp
 public import Larson2012.Sharps.GroundSymmetric
+public import Larson2012.Sharps.IntermediateSharps
 public import Larson2012.HomogeneousSets.ContinuousPreimages
 public import Larson2012.HomogeneousSets.Determinacy
 public import Larson2012.HomogeneousSets.TreeProduction
@@ -189,6 +190,25 @@ theorem symSharp_of_isComplJonsson (hd : IsWoodinSeq d) (hα : supSeq d ∈ α)
       SymSharp (supSeq (G.chkEmb d)) ∧ ∃ B, IsSharp (Rl G.Ext) B := by
   sorry
 
+/-- In `V` and in the extensions by partial orders of `V_{δ_0}`, the sharp of the reals exists and
+agrees with the sharp of the symmetric reals. -/
+theorem symSharp_chk (hd : IsWoodinSeq d) (hα : supSeq d ∈ α)
+    (h : IsWoodin α ∨ IsComplJonsson α) {ℚ : ForcingNotion V} (hP : ℚ.P ∈ Vs (app d ∅))
+    (hR : ℚ.R ∈ Vs (app d ∅)) (G : Generic ℚ) : SymSharp (supSeq d) ∧
+      SymSharp (G.chkEmb (supSeq d)) ∧ ∃ B, IsSharp (Rl G.Ext) B := by
+  have : Countable G.Ext := inferInstanceAs (Countable (Quotient _))
+  rcases h with hW | hJ
+  · have hαO : IsOrd α := hW.1.isLim.1
+    have h1 : Vs (app d ∅) ⊆ Vs α := Vs_mono (isOrd_woodinSeq hd empty_mem_omega) hαO
+      (Subset.trans (woodinSeq_subset_supSeq hd empty_mem_omega) (hαO.1 _ hα))
+    have hW' := isWoodin_chk G hW (h1 _ hP) (h1 _ hR)
+    have hα' := G.chkEmb.mem_iff.2 hα
+    refine ⟨symSharp_of_isWoodin hd hα hW, ?_, exists_isSharp_Rl (.inl hW') hα'⟩
+    rw [chkEmb_supSeq] at hα' ⊢
+    exact symSharp_of_isWoodin (hd.chk G hP hR) hα' hW'
+  · rw [chkEmb_supSeq]
+    exact symSharp_of_isComplJonsson hd hα hJ hP hR G
+
 /-- **Section 7** (`sec7:sharp`). If `α` is a Woodin cardinal or a completely Jónsson cardinal, so
 that `N` is wellfounded enough, and `V[H]` is a generic extension by a partial order of cardinality
 less than `λ`, then `(ℝ^#)^V ⊆ (ℝ^#)^{V[H]}`. -/
@@ -209,22 +229,8 @@ theorem sec7_sharp (hd : IsWoodinSeq d) (hα : supSeq d ∈ α) (h : IsWoodin α
   have hQ₁ : ℚ.P ∈ Vs (app d₁ ∅) := hT _ h4 _ (by simp)
   have hR₁ : ℚ.R ∈ Vs (app d₁ ∅) := hT _ h4 _ (by simp)
   have hα₁ : supSeq d₁ ∈ α := (isOrd_supSeq hd₁).mem_of_subset_of_mem hαO h3 hα
-  have hd₂ := hd₁.chk G hQ₁ hR₁
-  have h5 : SymSharp (supSeq d₁) ∧ SymSharp (G.chkEmb (supSeq d₁)) ∧
-      (∃ B, IsSharp (Rl V) B) ∧ ∃ B', IsSharp (Rl G.Ext) B' := by
-    have h6 : Vs (app d₁ ∅) ⊆ Vs α := Vs_mono (isOrd_woodinSeq hd₁ empty_mem_omega) hαO
-      (Subset.trans (woodinSeq_subset_supSeq hd₁ empty_mem_omega) (hαO.1 _ hα₁))
-    rw [chkEmb_supSeq]
-    rcases h with hW | hJ
-    · have hW' := isWoodin_chk G hW (h6 _ hQ₁) (h6 _ hR₁)
-      obtain ⟨κ, -, -, hκ⟩ := hW.exists_isMeasurable hα
-      obtain ⟨κ', -, -, hκ'⟩ := hW'.exists_isMeasurable (G.chkEmb.mem_iff.2 hα)
-      exact ⟨symSharp_of_isWoodin hd₁ hα₁ hW, symSharp_of_isWoodin hd₂
-        (by rw [← chkEmb_supSeq]; exact G.chkEmb.mem_iff.2 hα₁) hW',
-        sec7_jonsson (theorem2_4 hκ).1, sec7_jonsson (theorem2_4 hκ').1⟩
-    · obtain ⟨h7, h8, h9⟩ := symSharp_of_isComplJonsson hd₁ hα₁ hJ hQ₁ hR₁ G
-      exact ⟨h7, h8, sec7_jonsson hJ, h9⟩
-  obtain ⟨h6, h7, ⟨B, hB⟩, B₁, hB₁⟩ := h5
+  obtain ⟨h6, h7, B₁, hB₁⟩ := symSharp_chk hd₁ hα₁ h hQ₁ hR₁ G
+  obtain ⟨B, hB⟩ := exists_isSharp_Rl h hα
   obtain ⟨F, hF, hF'⟩ := exists_inv_of_surjective E hE'
   have hF₁ : Function.Surjective F := fun x => ⟨E x, hF x⟩
   have h8 : F (Rl G.Ext) = Rl H.Ext := F.map_Rl_eq fun x _ => hF₁ x
@@ -256,6 +262,62 @@ theorem remark6_4_reals {δ κ : V} (hδ : IsOrd δ)
 
 /-! ### Consequences for the sets of reals of `L(ℝ)` -/
 
+/-- **Section 8, last paragraphs** (`sec8:hypotheses`). The hypotheses of the Tree Production Lemma
+for a Woodin cardinal `δ` below the Woodin cardinals `δ_i`, `i < ω`, with the supremum `λ` below a
+Woodin cardinal or a measurable cardinal. Let `φ(r, y)` be the formula "`r ∈ ℝ^#`", for the coding
+of sentences by reals with the enumeration `y`, and `ψ(r, x)` the formula "`r ∈ (ℝ*)^#` after
+forcing with `Col(ω, <λ)`", where `ℝ*` is the set of the symmetric reals. For each real `r` of an
+extension `V[G]` by `ℚ_{<δ}`, `M ⊨ φ(r, j(y))` if and only if `V[r] ⊨ ψ(r, x)`. The model `M` has
+the reals and the ordinals of `V[G]`, so that it computes the sharp of the reals of `V[G]`. This
+sharp and the sharp of the reals of `V[r]` agree with the sharps of the symmetric reals of
+extensions by `Col(ω, <λ)`, and these are the same for `V[r]` and `V[G]`. -/
+theorem sec8_hypotheses {d α δ u : V} (hd : IsWoodinSeq d) (hδ : IsWoodin δ) (hδd : δ ∈ app d ∅)
+    (hα : supSeq d ∈ α) (h : IsWoodin α ∨ IsMeasurable α) (hu : IsEnumHF u)
+    {hs : Suits (some omega) δ} (G : Generic (towF (some omega) δ hs)) (r : G.Ext)
+    (r' : (uf G).Ult) (hr : IsRealOf G r r') [IsZFC (Adj G r)] (r₀ l₀ u₀ : Adj G r)
+    (h1 : r₀.val = r) (h2 : l₀.val = G.chkEmb (supSeq d)) (h3 : u₀.val = G.chkEmb u) :
+    (∃ B, IsSharp (Rl (uf G).Ult) B ∧ r' ∈ codeSet ((uf G).j u) B) ↔
+      ∀ H : Generic (levyCol l₀), ∃ R B, IsSymReals H R ∧ IsSharp R B ∧
+        H.chkEmb r₀ ∈ codeSet (H.chkEmb u₀) B := by
+  have hl := hd.isLimWoodin
+  have h' : IsWoodin α ∨ IsComplJonsson α := h.imp_right fun h => (theorem2_4 h).1
+  have : Countable G.Ext := inferInstanceAs (Countable (Quotient _))
+  have : Countable (Adj G r) := Subtype.countable
+  -- `V[r]` is a generic extension `V[K]`
+  obtain ⟨τ, rfl⟩ := G.val_surjective r
+  have hrX : G.val τ ⊆ G.chkEmb (prod omega omega) := by
+    rw [G.chkEmb.map_prod, G.chkEmb.map_omega]; exact (mem_Rl.1 hr.1).1
+  let K := subGen G τ
+  have : Countable K.Ext := inferInstanceAs (Countable (Quotient _))
+  let f : K.Ext ≃[L] Adj G (G.val τ) := adjEquiv hrX
+  obtain ⟨r₁, h4⟩ := exists_subEmb_eq hrX
+  have hr₀ : f r₁ = r₀ := Subtype.ext ((adjEquiv_val hrX r₁).trans (h4.trans h1.symm))
+  have hx : ∀ (x : V) (x₀ : Adj G (G.val τ)), x₀.val = G.chkEmb x → f (K.chkEmb x) = x₀ :=
+    fun x x₀ hx₀ => Subtype.ext ((adjEquiv_val hrX _).trans ((subEmb_chk G τ x).trans hx₀.symm))
+  have hr₁ : r₁ ∈ Rl K.Ext := (subEmb G τ).mem_Rl_iff.1 (h4 ▸ hr.1)
+  -- the sharps in `V[K]` and in `V[G]`
+  obtain ⟨hP, hR⟩ := towF_mem_Vs (h := hs) (isLim_woodinSeq hd empty_mem_omega) hδd
+  obtain ⟨hP', hR'⟩ := subF_mem_Vs (τ := τ) (isLim_woodinSeq hd empty_mem_omega) hP
+  obtain ⟨B₀, hB₀⟩ := exists_isSharp_Rl h' hα
+  obtain ⟨-, h5, B₁, hB₁⟩ := symSharp_chk hd hα h' hP hR G
+  obtain ⟨-, h6, B₂, hB₂⟩ := symSharp_chk hd hα h' hP' hR' K
+  have hu' := K.chkEmb.isEnumHF_map hu
+  have h7 := Vs_mono (isOrd_woodinSeq hd empty_mem_omega) (isOrd_supSeq hd)
+    (woodinSeq_subset_supSeq hd empty_mem_omega) _ hP
+  obtain ⟨ψ, hψ⟩ := exists_forcedCode_formula.{u}
+  have h8 : HoldsAt ψ r₁ (opair (K.chkEmb (supSeq d)) (K.chkEmb u)) ↔
+      HoldsAt ψ r₀ (opair l₀ u₀) := by
+    rw [← hr₀, ← hx _ _ h2, ← hx _ _ h3]
+    exact (UP.map_iff (P := fun _ c => HoldsAt ψ (c 0) (opair (c 1) (c 2))) (by prove_up)
+      f.toElementaryEmbedding ![r₁, K.chkEmb (supSeq d), K.chkEmb u]).symm
+  have h9 : decode (G.chkEmb u) (G.val τ) = subEmb G τ (decode (K.chkEmb u) r₁) := by
+    rw [EndEmb.map_decode, subEmb_chk, h4]
+  refine (mem_codeSet_ult_iff hδ G hu hB₀ hB₁ hr).trans ?_
+  rw [h9, ← mem_sharp_subEmb_iff hl h7 G h6 h5 hB₂ hB₁ (decode_mem_sentences hu' hr₁),
+    ← forall_mem_codeSet_iff h6 hB₂ hu' hr₁, ← hψ, h8, hψ]
+  refine forall_symReals_iff ((adjEmb G _).isOrd_iff.1 ?_)
+  exact (iff_of_eq (congrArg IsOrd h2)).2 (G.chkEmb.isOrd_iff.2 (isOrd_supSeq hd))
+
 /-- **Section 8, last paragraphs** (`sec8:sharp-ub`). Suppose that `⟨δ_i : i < ω⟩` is an increasing
 sequence of Woodin cardinals with the supremum `λ`, and that there is a Woodin cardinal or a
 measurable cardinal above `λ`. Then `ℝ^#`, coded as a set of reals, is `<λ`-universally Baire. The
@@ -263,8 +325,42 @@ paper prints "`<δ`-universally Baire" for this conclusion, where `δ` is the fi
 cardinals. -/
 theorem sec8_sharp_ub {d α B u : V} (hd : IsWoodinSeq d) (hα : supSeq d ∈ α)
     (h : IsWoodin α ∨ IsMeasurable α) (hB : IsSharp (Rl V) B) (hu : IsEnumHF u) :
-    IsUBLt (supSeq d) (codeSet u B) := by
-  sorry
+    IsUBLt (supSeq d) (codeSet u B) := fun l hl hlc => by
+  have hlW := hd.isLimWoodin
+  have hαO : IsOrd α := h.elim (fun h => h.1.isLim.1) fun h => h.isInacc.isLim.1
+  -- a Woodin cardinal `δ > l`, and the Woodin cardinals above it
+  obtain ⟨δ, hlδ, hδl, hδ⟩ := hlW.woodin l hl
+  obtain ⟨d₁, hd₁, h1, h2⟩ := exists_woodinSeq hlW.isLim.1 hlW.woodin hδl
+  have hα₁ : supSeq d₁ ∈ α := (isOrd_supSeq hd₁).mem_of_subset_of_mem hαO h2 hα
+  have hs := suits_some_of_isInacc hδ.1 isCard_omega (Subset.refl _) hδ.1.2.1
+  -- the formulas
+  obtain ⟨φ, hφ⟩ := exists_holdsAt (Z := fun M (r y : M) => ∃ B, IsSharp (Rl M) B ∧
+    r ∈ codeSet y B) (by prove_up)
+  obtain ⟨ψ, hψ⟩ := exists_forcedCode_formula.{u}
+  obtain ⟨γ, S, T, hγ, hS, hT, h3, h4⟩ := theorem8_15 hδ (h := hs) φ ψ (opair (supSeq d₁) u) u
+    fun G r r' hr r₀ x₀ hr₀ hx₀ => by
+      have : Countable G.Ext := inferInstanceAs (Countable (Quotient _))
+      have : Countable (Adj G r) := Subtype.countable
+      have : IsZFC (Adj G r) := (remark8_15_model G (X := prod omega omega) (by
+        rw [G.chkEmb.map_prod, G.chkEmb.map_omega]; exact (mem_Rl.1 hr.1).1)).1
+      let l₀ : Adj G r := ⟨_, inAdj_chk G r (supSeq d₁)⟩
+      let u₀ : Adj G r := ⟨_, inAdj_chk G r u⟩
+      have h5 : x₀ = opair l₀ u₀ := (adjEmb G r).inj <| by
+        rw [(adjEmb G r).map_opair]; exact hx₀.trans (G.chkEmb.map_opair _ _)
+      have h6 : IsOrd l₀ :=
+        (adjEmb G r).isOrd_iff.1 (G.chkEmb.isOrd_iff.2 (isOrd_supSeq hd₁) : IsOrd (l₀ : G.Ext))
+      refine (hφ ⟨(uf G).Ult⟩ r' ((uf G).j u)).trans ((sec8_hypotheses hd₁ hδ h1 hα₁ h hu G r r' hr
+        r₀ l₀ u₀ hr₀ rfl rfl).trans ?_)
+      rw [← forall_symReals_iff h6, ← hψ, h5]
+      rfl
+  refine ⟨γ, S, T, hγ, hS, hT, ?_, fun ℙ hP => h4.of_extIn hγ hS hT
+    (extIn_levyCol hδ.1.1.isCard ⟨l, hlδ, hP⟩)⟩
+  rw [h3]
+  refine SetModel.ext fun r => ?_
+  refine Iff.trans ?_ (mem_sep (P := fun r => HoldsAt φ r u)).symm
+  rw [hφ ⟨V⟩]
+  exact ⟨fun hr => ⟨((mem_sep).1 hr).1, B, hB, hr⟩,
+    fun ⟨_, B', hB', hr⟩ => sec7_unique hB' hB ▸ hr⟩
 
 /-- **Section 8, last paragraphs** (`sec8:sets`). Under the hypotheses of `sec8_sharp_ub`, every set
 of reals in `L(ℝ)` is `<λ`-universally Baire, and thus `<λ`-homogeneously Suslin. -/

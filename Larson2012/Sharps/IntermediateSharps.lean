@@ -2,6 +2,8 @@ module
 
 public import Larson2012.HomogeneousSets.IntermediateTruth
 public import Larson2012.Sharps.GroundSymmetric
+public import Larson2012.Sharps.LimitSharp
+public import Larson2012.Sharps.SymmetricReals
 
 /-!
 # The sharp of the reals in the models `V[r]`
@@ -117,7 +119,22 @@ theorem forall_mem_codeSet_iff {V : Type u} [L.Structure V] [IsZFC V] [Countable
     obtain ⟨B', h2, h3⟩ := h B hB H
     exact ⟨B', h2, (key H B').2 ((h3 _ (decode_mem_sentences hu hr)).1 h1)⟩
 
+/-- The set of the symmetric reals, in the form of `IsSymReals`. -/
+theorem forall_symReals_iff {V : Type u} [L.Structure V] [IsZFC V] {l r u : V} (hl : IsOrd l) :
+    (∀ H : Generic (levyCol l), ∃ B, IsSharp (symReals H) B ∧
+      H.chkEmb r ∈ codeSet (H.chkEmb u) B) ↔
+    ∀ H : Generic (levyCol l), ∃ R B, IsSymReals H R ∧ IsSharp R B ∧
+      H.chkEmb r ∈ codeSet (H.chkEmb u) B := by
+  refine forall_congr' fun H => ⟨fun ⟨B, h1, h2⟩ => ⟨_, B, isSymReals_symR hl H, h1, h2⟩,
+    fun ⟨R, B, h1, h2, h3⟩ => ⟨B, ?_, h3⟩⟩
+  rwa [h1.eq_symR hl] at h2
+
 /-! ### The comparison of `V[r]` and `V[G]` -/
+
+/-- The model `V[r]` is a transitive class of `V[G]`. -/
+noncomputable def adjEmb {V : Type u} [L.Structure V] [IsZFC V] {ℙ : ForcingNotion V}
+    (G : Generic ℙ) (r : G.Ext) : EndEmb (Adj G r) G.Ext :=
+  classEmb fun _ _ ⟨α, hα, h⟩ hy => ⟨α, hα, h.mem hy⟩
 
 section Subalgebra
 
@@ -189,5 +206,53 @@ theorem mem_sharp_subEmb_iff (hl : IsLimWoodin l) (hP : ℙ.P ∈ Vs l) (G : Gen
   rw [mem_sharp_chk_iff (hl.chk _ h1 h2) h3 h4 K h h7 hB h8 hz, ← h6, E.mem_iff]
 
 end Subalgebra
+
+section Ultrapower
+
+variable {V : Type u} [L.Structure V] [IsZFC V] {δ u B : V} {h : Suits (some omega) δ}
+
+theorem towF_mem_Vs {β : V} (hβ : IsLim β) (hδ : δ ∈ β) :
+    (towF (some omega) δ h).P ∈ Vs β ∧ (towF (some omega) δ h).R ∈ Vs β := by
+  have h1 : tow (some omega) δ ∈ Vs β :=
+    isTrans_mem_Vs hβ (fun a ha => (mem_tow.1 ha).1) (Vs_mem_Vs hβ hδ)
+  refine ⟨h1, isTrans_mem_Vs hβ (fun z hz => ?_) (prod_mem_Vs hβ h1 h1)⟩
+  replace hz : z ∈ towerRel (tow (some omega) δ) := hz
+  rw [towerRel, mem_sep] at hz; exact hz.1
+
+/-- The generic embedding `j : V → Ult(V, G)`, as an elementary embedding. -/
+noncomputable def jElem (G : Generic (towF (some omega) δ h)) : V ↪ₑ[L] (uf G).Ult :=
+  elemOf (uf G).j fun n φ x => up_j_iff (P := fun M (c : Fin n → M) => φ.Realize Empty.elim c)
+    ⟨φ, fun _ _ => Iff.rfl⟩ (uf G) x
+
+/-- **The sharp of the reals of the generic ultrapower** by `ℚ_{<δ}`, for a Woodin cardinal `δ`, is
+that of `V[G]`: the collapse of the ultrapower is a transitive class of `V[G]` with the same reals
+and all ordinals. -/
+theorem mem_codeSet_ult_iff (hδ : IsWoodin δ) (G : Generic (towF (some omega) δ h))
+    (hu : IsEnumHF u) (hB : IsSharp (Rl V) B) {B' : G.Ext} (hB' : IsSharp (Rl G.Ext) B') {r : G.Ext}
+    {r' : (uf G).Ult} (hr : IsRealOf G r r') :
+    (∃ B₁, IsSharp (Rl (uf G).Ult) B₁ ∧ r' ∈ codeSet ((uf G).j u) B₁) ↔
+      decode (G.chkEmb u) r ∈ B' := by
+  obtain ⟨π, hπ, -, -⟩ := exists_sameSeq_tower hδ G
+  have hσ : ∀ x, x ∈ Vs (omega : V) → hπ.emb ((uf G).j x) = G.chkEmb x := fun x hx => by
+    rw [j_eq_wf_of_mem_Vs_omega hx]
+    exact hπ.map_wf (Vs_mono isOrd_omega h.lim.1 (h.lim.1.1 _ h.omega_mem) _ hx)
+  obtain ⟨h1, h2⟩ := exists_sameReal_ult hδ G
+  have h3 : hπ.emb (Rl (uf G).Ult) = Rl G.Ext := by
+    refine map_Rl_eq_of_sameReal (i := G.chkEmb) (j := jElem G) hσ h1
+      fun r' hr' => ?_
+    obtain ⟨r, h3⟩ := h2 r' hr'
+    exact ⟨r, h3.1, h3⟩
+  have h6 : hπ.emb ((uf G).j u) = G.chkEmb u :=
+    map_enumHF_eq (i := G.chkEmb) (j := jElem G) hσ hu
+  have h7 : hπ.emb r' = r := SameReal.map_eq (i := G.chkEmb) (j := jElem G) hσ hr
+  have h4 : ∀ B₁, IsSharp (Rl (uf G).Ult) B₁ →
+      (r' ∈ codeSet ((uf G).j u) B₁ ↔ decode (G.chkEmb u) r ∈ B') := fun B₁ hB₁ => by
+    have h5 := sec7_unique (h3 ▸ hπ.emb.isSharp_map (fun _ hβ => hπ.exists_ord hβ) hB₁) hB'
+    rw [← hπ.emb.mem_codeSet_iff, h5, h6, h7, codeSet, mem_sep, and_iff_right hr.1]
+  refine ⟨fun ⟨B₁, h5, h6⟩ => (h4 B₁ h5).1 h6, fun h5 => ?_⟩
+  have h8 := (up_j_iff (P := fun M c => IsSharp (Rl M) (c 0)) (by prove_up) (uf G) ![B]).2 hB
+  exact ⟨_, h8, (h4 _ h8).2 h5⟩
+
+end Ultrapower
 
 end Larson2012

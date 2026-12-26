@@ -100,6 +100,15 @@ theorem isSharp_map (he : ∀ α : U, IsOrd α → ∃ β, e β = α) {A B : W} 
   obtain ⟨β, I, h1, h2⟩ := h.2.2 α (e.isOrd_iff.1 hα)
   exact ⟨e β, e I, e.isEM_iff.2 h1, by rw [← e.map_ot, h2]⟩
 
+/-- An enumeration of `V_ω` is one in every larger model. -/
+theorem isEnumHF_map {u : W} (h : IsEnumHF u) : IsEnumHF (e u) := by
+  refine ⟨by have := e.isFunc_iff.2 h.1; rwa [e.map_omega, e.map_Vs_omega] at this,
+    fun c hc => ?_⟩
+  rw [← e.map_Vs_omega] at hc
+  obtain ⟨c, hc', rfl⟩ := e.mem_map.1 hc
+  obtain ⟨k, hk, rfl⟩ := h.2 c hc'
+  exact ⟨e k, e.mem_omega_iff.2 hk, (e.map_app u k).symm⟩
+
 @[simp] theorem map_decode (u x : W) : e (decode u x) = decode (e u) (e x) := by
   unfold decode
   rw [e.map_opair, e.map_app, e.map_tg, e.map_lam (F' := fun i =>
