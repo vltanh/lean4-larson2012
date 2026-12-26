@@ -28,7 +28,8 @@ trace `v` of `X` on `V_{ρ+1}` that meets the dense sets of `v`, for a poset `�
 let `s` decide the coherent name `t ∈ X` to be the real `z` of `Y`. Then the elements of `X` above
 some `s(n)` form a filter `G` that is generic over `X`, and in its extension the name `t` gives the
 real `z`. This is `HullPair.exists_generic_of_seq` with the definition of `G` in the conclusion. -/
-theorem _root_.SetModel.HullPair.exists_generic_above_seq {ℙ : ForcingNotion P.X} {t ρ : P.X} {s : A} {z : P.Y}
+theorem _root_.SetModel.HullPair.exists_generic_above_seq {ℙ : ForcingNotion P.X} {t ρ : P.X}
+    {s : A} {z : P.Y}
     (hρ : IsLim (ρ : A)) (hPρ : (ℙ.P : A) ∈ Vs (ρ : A)) (hcoh : NameSpace.Coh (ℙ.P : A) ℙ.R t)
     (hs : IsFunc s omega (P.tr (Vs (succ (ρ : A)))))
     (hds : ∀ n, n ∈ (omega : A) → Le (ℙ.P : A) ℙ.R (app s (succ n)) (app s n))
