@@ -176,13 +176,14 @@ theorem j_wf_iff_onLevel {G : Generic (towF o α h)} {a β δ : V} (ha : a ∈ G
     up_j_wf_iff (P := fun _ c => c 0 = c 1) (by prove_up) ha hδ hδa,
     up_j_wf_iff (P := fun _ c => c 1 ⊆ c 0) (by prove_up) ha hδ hδa⟩
 
-/-- **Exercise 1.13** (`ex:1.13`) for the full tower: for ordinals `β ≤ δ < α`, where `δ` is not
-`0`, and each relation `R` among `≤`, `=`, `≥`, the relation `j(β) R δ` holds if and only if the
-set of the `X ⊆ δ` with `β R ot(X)` belongs to `G`, as a stationary subset of `P(δ)`. For `δ = 0`
-there is no stationary subset of `P(δ)`. The argument is Łoś's theorem for the representations of
-`j(β)` by a constant function and of `δ` by `X ↦ ot(X ∩ δ)` (Remark 1.12). -/
+/-- **Exercise 1.13** (`ex:1.13`) for the full tower: for a set `β`, an ordinal `δ < α` that is not
+`0`, and each relation `R` among `≤`, `=`, `≥`, the relation `j(β) R δ` holds if and only if the set
+of the `X ⊆ δ` with `β R ot(X)` belongs to `G`, as a stationary subset of `P(δ)`. For `δ = 0` there
+is no stationary subset of `P(δ)`. The argument is Łoś's theorem for the representations of `j(β)`
+by a constant function and of `δ` by `X ↦ ot(X ∩ δ)` (Remark 1.12). The paper states the
+equivalences for ordinals `β ≤ δ`. -/
 theorem exercise1_13_full {h : Suits none α} (G : Generic (towF none α h)) {β δ : V} (hδ : δ ∈ α)
-    (h0 : δ ≠ ∅) (_hβ : β ⊆ δ) (_hβo : IsOrd β) :
+    (h0 : δ ≠ ∅) :
     ((uf G).j β ⊆ wf G δ ↔ OnLevel G δ (sep (power δ) fun X => β ⊆ ot (X ∩ δ))) ∧
     ((uf G).j β = wf G δ ↔ OnLevel G δ (sep (power δ) fun X => β = ot (X ∩ δ))) ∧
     (wf G δ ⊆ (uf G).j β ↔ OnLevel G δ (sep (power δ) fun X => ot (X ∩ δ) ⊆ β)) := by
@@ -202,7 +203,7 @@ theorem exercise1_13_false_literal {h : Suits none α} (G : Generic (towF none �
   have hj := j_eq_wf_of_subset_omega (G := G) (Subset.refl omega)
   have hω0 : (omega : V) ≠ ∅ := nonempty_iff.2 ⟨∅, empty_mem_omega⟩
   -- almost all subsets of `ω` have the order type `ω`
-  obtain ⟨h1, h2⟩ := (exercise1_13_full G h.omega_mem hω0 (Subset.refl _) isOrd_omega).2.1.1 hj
+  obtain ⟨h1, h2⟩ := (exercise1_13_full G h.omega_mem hω0).2.1.1 hj
   refine ⟨(gen_mono h1 (fun X hX => ?_) fun X hX => ?_).1, fun h3 => ?_⟩
   · obtain ⟨h3, h4⟩ := (mem_sep (by prove_def)).1 hX
     have h5 := mem_power.1 h3
@@ -236,7 +237,7 @@ power set. The paper prints `[β ∪ κ]^κ`. This is wrong: for `κ = β = ω` 
 `X ∈ [ω]^ω` with `ω ≥ ot(X ∩ ω₁)` is `[ω]^ω`, which belongs to every generic filter, and `j(ω) = ω`.
 The hypothesis `MeetsSize G` is that of Remark 1.7. The argument is that of `exercise1_13_full`. -/
 theorem exercise1_13_size {h : Suits (some κ) α} (G : Generic (towF (some κ) α h))
-    (hG : MeetsSize G) (hκ : κ ∈ α) {β δ : V} (hδ : δ ∈ α) (_hβ : β ⊆ δ) (_hβo : IsOrd β) :
+    (hG : MeetsSize G) (hκ : κ ∈ α) {β δ : V} (hδ : δ ∈ α) :
     ((uf G).j β ⊆ wf G δ ↔ OnLevel G (δ ∪ κ) (sep (pkEq (δ ∪ κ) κ) fun X => β ⊆ ot (X ∩ δ))) ∧
     ((uf G).j β = wf G δ ↔ OnLevel G (δ ∪ κ) (sep (pkEq (δ ∪ κ) κ) fun X => β = ot (X ∩ δ))) ∧
     (wf G δ ⊆ (uf G).j β ↔ OnLevel G (δ ∪ κ) (sep (pkEq (δ ∪ κ) κ) fun X => ot (X ∩ δ) ⊆ β)) := by
