@@ -3,6 +3,8 @@ module
 public import Larson2012.HomogeneousSets.Determinacy
 public import Larson2012.HomogeneousSets.ComplementingTrees
 public import Larson2012.External.MartinSolovay.WeaklyHomogeneous
+public import Larson2012.External.Woodin.WeaklyHomogeneous
+public import Larson2012.Factoring.Factoring
 
 /-!
 # Universally Baire sets and weakly homogeneously Suslin sets (Section 8, 8.10 to 8.14)
@@ -55,17 +57,31 @@ theorem theorem8_13 (hκ : IsCard κ) (hA : IsWHomSuslin κ A) : IsUBLt κ A := 
 
 /-- **Theorem 8.14** (`thm:8.14`, Woodin). Suppose that `δ` is a Woodin cardinal and that `S` and
 `T` are trees on `ω × γ`, for some ordinal `γ`, such that `S` and `T` project to complements in all
-generic extensions by `ℚ_{<δ}`. Then `p[S]` is `<δ`-weakly homogeneously Suslin. -/
+generic extensions by `ℚ_{<δ}`. Then `p[S]` is `<δ`-weakly homogeneously Suslin. The paper cites
+this result. The trees give the property of Baire for the preimages of `p[S]` under the names of
+reals for `ℚ_{<δ}`, and Woodin's capturing argument needs only these names
+(`isWHomSuslinLt_of_complProj`). -/
 theorem theorem8_14 (hδ : IsWoodin δ) {h : Suits (some omega) δ} {S T γ : V} (hγ : IsOrd γ)
     (hS : IsTreeOn S γ) (hT : IsTreeOn T γ) (hc : ComplProj (towF (some omega) δ h) S T γ) :
-    IsWHomSuslinLt δ (proj S γ) := by
-  sorry
+    IsWHomSuslinLt δ (proj S γ) :=
+  isWHomSuslinLt_of_complProj hδ hγ hS hT hc
 
 /-- **Before Theorem 8.13** (`rem:8.12-limit`). If `λ` is a limit of Woodin cardinals, then the
-`<λ`-weakly homogeneously Suslin subsets of `ω^ω` are exactly the `<λ`-universally Baire sets. -/
-theorem remark8_12_limit {l : V} (hl : IsOrd l) (h0 : l ≠ ∅)
+`<λ`-weakly homogeneously Suslin subsets of `ω^ω` are exactly the `<λ`-universally Baire sets. For
+`α < λ` let `δ` be a Woodin cardinal with `α < δ < λ`. The partial order `ℚ_{<δ}` has size at most
+`δ`, so that Theorem 8.14 applies to the trees for `δ`. The other direction is Theorem 8.13. -/
+theorem remark8_12_limit {l : V} (_hl : IsOrd l) (_h0 : l ≠ ∅)
     (hW : ∀ α, α ∈ l → ∃ δ, α ∈ δ ∧ δ ∈ l ∧ IsWoodin δ) :
     IsWHomSuslinLt l A ↔ IsUBLt l A := by
-  sorry
+  refine ⟨fun h p hp hpc => ?_, fun h α hα hαc => ?_⟩
+  · obtain ⟨δ, hpδ, hδl, hδ⟩ := hW p hp
+    exact theorem8_13 hδ.1.1.isCard (h δ hδl hδ.1.1.isCard) p hpδ hpc
+  · obtain ⟨δ, hαδ, hδl, hδ⟩ := hW α hα
+    obtain ⟨γ, S, T, hγ, hS, hT, rfl, hc⟩ := h δ hδl hδ.1.1.isCard
+    have hs : Suits (some omega) δ :=
+      suits_some_of_isInacc hδ.1 isCard_omega (Subset.refl _) hδ.1.2.1
+    refine theorem8_14 hδ (h := hs) hγ hS hT (hc _ (LeC.trans (leC_of_subset fun a ha => ?_)
+      hδ.1.Vs_leC)) α hαδ hαc
+    exact (mem_tow.1 ha).1
 
 end Larson2012
