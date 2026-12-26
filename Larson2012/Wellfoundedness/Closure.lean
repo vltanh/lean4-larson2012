@@ -3,6 +3,7 @@ module
 public import Larson2012.CompletelyJonsson.WoodinLimit
 public import Larson2012.Wellfoundedness.ClosedSequences
 public import Larson2012.Wellfoundedness.CollapseClosure
+public import Larson2012.Wellfoundedness.DecidingAntichains
 public import Larson2012.Wellfoundedness.SizeTowerCollapse
 
 /-!
@@ -34,7 +35,7 @@ of `D_ξ` for each `ξ ∈ X ∩ γ`, and it is stationary because the captures 
 (`stat_captureSet`). At a limit step of this iteration the union must have size less than `λ`. For a
 singular `λ` this holds because all extensions have a common bound of their size below `λ`
 (`IsElemSub.exists_bound_of_singular`). -/
-theorem lemma3_8 (hκ : IsInacc κ) {γ : V} (hγ : IsCard γ) (hγκ : γ ∈ κ)
+theorem lemma3_8 (_hκ : IsInacc κ) {γ : V} (hγ : IsCard γ) (hγκ : γ ∈ κ)
     (hD : ∀ D, (∀ ξ, ξ ∈ γ → Predense (tow none κ) (app D ξ)) →
       ∃ l, l ∈ κ ∧ IsBethFixed l ∧ ∀ ξ, ξ ∈ γ → IsSemiProper l (app D ξ ∩ Vs l))
     {h : Suits none κ} (G : Generic (towF none κ h)) : ClosedUnderSeq G γ :=
@@ -46,7 +47,7 @@ theorem lemma3_8 (hκ : IsInacc κ) {γ : V} (hγ : IsCard γ) (hγκ : γ ∈ �
 /-- **Exercise 3.9** (`ex:3.9`). Lemma 3.8 for the tower `ℚ^χ_{<κ}` and a cardinal `γ ≤ χ`. The
 hypothesis asks for `χ < λ`, because for `λ < χ` the definition of semi-proper sets for `ℚ^χ_{<λ}`
 is empty: no elementary submodel of `V_{λ+1}` of size less than `λ` has size `χ`. -/
-theorem exercise3_9 (hκ : IsInacc κ) (hχ : χ ∈ κ) {γ : V} (hγ : IsCard γ) (hγχ : γ ⊆ χ)
+theorem exercise3_9 (_hκ : IsInacc κ) (hχ : χ ∈ κ) {γ : V} (hγ : IsCard γ) (hγχ : γ ⊆ χ)
     (hD : ∀ D, (∀ ξ, ξ ∈ γ → Predense (tow (some χ) κ) (app D ξ)) →
       ∃ l, l ∈ κ ∧ χ ∈ l ∧ IsBethFixed l ∧
         ∀ ξ, ξ ∈ γ → IsSemiProperFor (some χ) l (app D ξ ∩ Vs l))
@@ -147,12 +148,35 @@ theorem exercise3_12 (hδ : IsWoodin δ) {γ A : V} (hγ : γ ∈ δ)
   exists_sizeLt_compatSet hδ hγ (fun _ h => by cases h) hA hb₀ fun _ h => by cases h
 
 /-- **Exercise 3.12** (`ex:3.12-false`) is false for `δ` many antichains: for a Woodin cardinal `δ`,
-there are maximal antichains `A_ξ` (`ξ < δ`) in `ℙ_{<δ}` such that, for each condition `b`, some
-`A_ξ` has `δ` many elements compatible with `b`. The antichain `A_ξ` decides the value of `j(ξ)`. -/
+there are antichains `A_ξ` (`ξ < δ`) in `ℙ_{<δ}` such that, for each condition `b`, some `A_ξ` has
+`δ` many elements compatible with `b`. The antichain `A_ξ` consists of the conditions
+`{X ⊆ η : ot X = ξ}`, which decide the value `η` of `j(ξ)`. If `ν ≥ |⋃ b|` is an infinite cardinal,
+then `b` is compatible with such conditions for `ξ = ν⁺` and cofinally many `η < δ`. -/
 theorem exercise3_12_false (hδ : IsWoodin δ) :
     ∃ A, (∀ ξ, ξ ∈ δ → IsAnti (tow none δ) (app A ξ)) ∧
       ∀ b, b ∈ tow none δ → ∃ ξ, ξ ∈ δ ∧ ¬ SizeLt (compatSet none δ (app A ξ) b) δ := by
-  sorry
+  have hA : ∀ ξ, ξ ∈ δ → app (lam δ (valueSet δ)) ξ = valueSet δ ξ := fun ξ hξ => app_lam hξ
+  refine ⟨lam δ (valueSet δ), fun ξ hξ => hA ξ hξ ▸ isAnti_valueSet δ ξ, fun b hb => ?_⟩
+  have hL := hδ.1.1.1
+  -- a cardinal `ν < δ` with `|⋃ b| ≤ ν`
+  obtain ⟨l, hl, hbl, hJ⟩ := hδ.isLimJonsson.2 _ ((mem_Vs hL.1).1
+    (sUnion_mem_Vs hL (mem_tow_none.1 hb).1))
+  have hlO := hJ.1.1.1.1
+  have hlc := hJ.1.1.isCard
+  have hω : omega ⊆ l := hlO.1 _ hJ.1.2.1
+  have hbν : sUnion b ≼ᶜ l :=
+    (leC_of_subset (isTrans_Vs hlO _ ((mem_Vs hlO).2 hbl))).trans hJ.1.Vs_leC
+  have hνδ : csucc l ∈ δ := Crit.csucc_mem_of_isBethFixed hδ.1.isBethFixed (ord_mem_Vs hL hl)
+  refine ⟨csucc l, hνδ, fun hs => ?_⟩
+  rw [hA _ hνδ] at hs
+  obtain ⟨ρ, hρ, h1⟩ := exists_bound_of_sizeLt_cof hL
+    (a := compatSet none δ (valueSet δ (csucc l)) b) (by rwa [hδ.1.1.cof_eq]) (F := sUnion)
+    fun a ha => by
+      obtain ⟨h2, h3, -⟩ := mem_valueSet.1 ((mem_sep (by prove_def)).1 ha).1
+      have h4 := sUnion_mem_Vs hL (mem_tow_none.1 h2).1
+      rwa [mem_Vs hL.1, rk_ord h3] at h4
+  obtain ⟨a, ha, h2, h3⟩ := exists_compatible_valueSet hδ.isLimJonsson hlc hω hl hb hbν hρ
+  exact mem_irrefl _ (h2 _ (h1 a ((mem_sep (by prove_def)).2 ⟨ha, h3⟩)))
 
 /-- **Theorem 3.10** for the tower `ℚ^χ_{<δ}` and `δ` many predense sets `D_ξ` (`ξ < δ`), where
 `χ < δ` is an infinite cardinal: there is a measurable cardinal `λ` with `χ < λ < δ` such that
