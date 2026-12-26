@@ -1,7 +1,7 @@
 module
 
 public import Larson2012.Sharps.TheoryOfReals
-public import Larson2012.Sharps.LimitModel
+public import Larson2012.Sharps.SymmetricReals
 public import Larson2012.HomogeneousSets.TreeProduction
 
 /-!
@@ -83,9 +83,10 @@ theorem sec7_limit (hd : IsWoodinSeq d) (hα : supSeq d ∈ α) {h : Suits none 
 
 /-- **Section 7** (`sec7:symmetric`). One can force over `V[G]` to find a `V`-generic filter
 `H ⊆ Col(ω, <λ)` such that the reals of `N` are the reals of the models `V[H ∩ Col(ω, <γ)]` for
-`γ < λ`. The paper prints `Col(ω, λ)`. -/
-theorem sec7_symmetric (hd : IsWoodinSeq d) (hα : supSeq d ∈ α) {h : Suits none α}
-    (G : Generic (towF none α h)) (hG : ctblGenSeq d ∈ G)
+`γ < λ`. The paper prints `Col(ω, λ)`. As in the proof of Theorem 6.2, the conditions are the
+`V`-generic filters for `Col(ω, <γ)`, `γ < λ`, that belong to some `V[G_i]`, ordered by extension. -/
+theorem sec7_symmetric (hd : IsWoodinSeq d) (_hα : supSeq d ∈ α) {h : Suits none α}
+    (G : Generic (towF none α h)) (_hG : ctblGenSeq d ∈ G)
     {h' : ∀ i, i ∈ (omega : V) → Suits (some omega) (app d i)}
     {G' : ∀ i hi, Generic (towF (some omega) (app d i) (h' i hi))} {N : Type u} [L.Structure N]
     [IsZF N] {jN : V ↪ₑ[L] N} {k : ∀ i hi, (uf (G' i hi)).Ult ↪ₑ[L] N}
@@ -94,7 +95,10 @@ theorem sec7_symmetric (hd : IsWoodinSeq d) (hα : supSeq d ∈ α) {h : Suits n
         (∀ x, e (H.chkEmb x) = K.chkEmb (G.chkEmb x)) ∧ IsSymReals H R ∧
         (∀ r, r ∈ e R → ∃ r', SameReal (fun x => K.chkEmb (G.chkEmb x)) jN r r') ∧
         ∀ r', r' ∈ Rl N → ∃ r, r ∈ e R ∧ SameReal (fun x => K.chkEmb (G.chkEmb x)) jN r r' := by
-  sorry
+  obtain ⟨ℚ, hℚ⟩ := hN.exists_symmetric hd (empty_mem_colP _)
+  refine ⟨ℚ, fun K => ?_⟩
+  obtain ⟨H, e, R, -, h1⟩ := hℚ K
+  exact ⟨H, e, R, h1⟩
 
 /-- **Section 7** (`sec7:sharp`). If `α` is a Woodin cardinal or a completely Jónsson cardinal, so
 that `N` is wellfounded enough, and `V[H]` is a generic extension by a partial order of cardinality
