@@ -193,9 +193,9 @@ theorem symSharp_of_isWoodin (hd : IsWoodinSeq d) (hα : supSeq d ∈ α) (hW : 
   exact (UP.map_iff (P := fun _ c => c 0 ∈ c 1) (by prove_up) jN ![z, B]).symm
 
 /-- **In the proof of `sec7_sharp`** for a completely Jónsson cardinal `α`: the comparison of `ℝ^#`
-with the sharp of the symmetric reals, in `V` and in small extensions of `V`. The sets `V_{η+1} ∖ ω`,
-`η < α`, have theories of remarkable indiscernibles, and these give the theories for the sets of
-constants of the extension. -/
+with the sharp of the symmetric reals, in `V` and in small extensions of `V`. The sets
+`V_{η+1} ∖ ω`, `η < α`, have theories of remarkable indiscernibles, and these give the theories for
+the sets of constants of the extension. -/
 theorem symSharp_of_isComplJonsson (hd : IsWoodinSeq d) (hα : supSeq d ∈ α)
     (h : IsComplJonsson α) {ℚ : ForcingNotion V} (hP : ℚ.P ∈ Vs (app d ∅))
     (hR : ℚ.R ∈ Vs (app d ∅)) (G : Generic ℚ) : SymSharp (supSeq d) ∧

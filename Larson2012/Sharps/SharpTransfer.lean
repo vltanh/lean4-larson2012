@@ -11,7 +11,7 @@ model of ZF and a larger model in which it is a transitive class.
 
 * `EndEmb.isSharp_map`: if the two models have the same ordinals, then `A^#` in the smaller model is
   `A^#` in the larger one.
-* `EndEmb.map_codeSet_iff`: the coding of sentences by reals is absolute.
+* `EndEmb.mem_codeSet_iff`: the coding of sentences by reals is absolute.
 -/
 
 @[expose] public section

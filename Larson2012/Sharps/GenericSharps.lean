@@ -8,8 +8,8 @@ public import Larson2012.Sharps.MeasureIndiscernibles
 # Sharps in generic extensions (Section 7)
 
 Let `g` be generic over the models `L_β(A)` (`IsGenOver`), let `κ > |A|` be an inaccessible
-cardinal, and let `I` be the set of the indiscernibles of the model `Γ(S, κ) = L_κ(A)`. Let `A'` be a
-set of constants that is given by `g` and by an element of `A`, such that every element of `A'` is
+cardinal, and let `I` be the set of the indiscernibles of the model `Γ(S, κ) = L_κ(A)`. Let `A'` be
+a set of constants that is given by `g` and by an element of `A`, such that every element of `A'` is
 the value of a name in `A`.
 
 The elements of `I` are remarkable indiscernibles for `L_κ(A')` (`IsGenOver.isRem`). The truth of a
@@ -29,8 +29,8 @@ universe u
 
 /-! ### Reflection on a club -/
 
-/-- For an inaccessible `μ` and a club `C ⊆ μ` there are elements `α` of `C` above each ordinal below
-`μ` such that `L_α(X)` and `L_μ(X)` satisfy the same formulas with parameters in `L_α(X)`. -/
+/-- For an inaccessible `μ` and a club `C ⊆ μ` there are elements `α` of `C` above each ordinal
+below `μ` such that `L_α(X)` and `L_μ(X)` satisfy the same formulas with parameters in `L_α(X)`. -/
 theorem exists_reflect_club {V : Type u} [L.Structure V] [IsZFC V] {μ X C β₀ : V} (hμ : IsInacc μ)
     (hX : X ∈ Vs μ) (hC : IsClub μ C) (hβ₀ : β₀ ∈ μ) : ∃ α, α ∈ C ∧ β₀ ∈ α ∧ IsLim α ∧
       ∀ c, c ∈ Vs (omega : V) → ∀ s, s ∈ FinSeq (Lv X α) →

@@ -54,11 +54,12 @@ theorem unifFn_symFn : UnifFn symFn.{u} where
   map e g w := by rw [symFn, e.map_symR, e.map_pfst, e.map_psnd]; rfl
 
 /-- The parameters for the comparison of the sharps: the inaccessible cardinal `κ > l`, the set
-`A₀ = V_{η+1} ∖ ω` of constants, for an ordinal `η < κ` such that `V_{η+1}` contains the names for the
-reals, the theory `S` for `A₀`, the indiscernibles `I` of its model `L_κ(A₀)`, and the set `R` of the
-reals. -/
+`A₀ = V_{η+1} ∖ ω` of constants, for an ordinal `η < κ` such that `V_{η+1}` contains the names for
+the reals, the theory `S` for `A₀`, the indiscernibles `I` of its model `L_κ(A₀)`, and the set `R`
+of the reals. -/
 def SharpParam (B : ZModel.{u}) (l A₀ v η S κ I R : B) : Prop :=
-  (IsInacc κ ∧ succ omega ∈ κ ∧ η ∈ κ ∧ omega ⊆ η) ∧ (A₀ = Vs (succ η) \ omega ∧ v = Vs η ∧ R = Rl B) ∧
+  (IsInacc κ ∧ succ omega ∈ κ ∧ η ∈ κ ∧ omega ⊆ η) ∧
+    (A₀ = Vs (succ η) \ omega ∧ v = Vs η ∧ R = Rl B) ∧
     (colP l ∈ Vs (succ η) ∧ colR l ∈ Vs (succ η) ∧ opair l (symD l) ∈ Vs (succ η) ∧
       nmL (colP l) (succ omega) ⊆ Vs (succ η)) ∧
         IsEMTheory A₀ S ∧ IsEM A₀ S κ I ∧ ot I = κ
@@ -78,8 +79,9 @@ theorem exists_subset_Vs {κ X : V} (hκ : IsLim κ) (hω : omega ∈ κ) (hX : 
   · exact ⟨omega, hω, Subset.refl _, Subset.trans h (Vs_mono hβO isOrd_omega (isOrd_omega.1 _ h1))⟩
   · exact ⟨β, hβ, h1, h⟩
 
-/-- If the sets `V_{η+1} ∖ ω`, `η < κ`, have theories of remarkable indiscernibles, then every set in
-`V_κ` is contained in a set `V_{η+1}` such that `L_κ(V_{η+1} ∖ ω)` has `κ` such indiscernibles. -/
+/-- If the sets `V_{η+1} ∖ ω`, `η < κ`, have theories of remarkable indiscernibles, then every set
+in `V_κ` is contained in a set `V_{η+1}` such that `L_κ(V_{η+1} ∖ ω)` has `κ` such indiscernibles.
+-/
 theorem exists_isEM_Vs {κ X : V} (hκ : IsInacc κ) (hX : X ∈ Vs κ)
     (hE : ∀ η, η ∈ κ → omega ⊆ η → ∃ S, IsEMTheory (Vs (succ η) \ omega) S) :
     ∃ η S I, η ∈ κ ∧ omega ⊆ η ∧ X ⊆ Vs (succ η) ∧ IsEMTheory (Vs (succ η) \ omega) S ∧
@@ -202,7 +204,8 @@ theorem not_sharpDiff {A N : Type u} [L.Structure A] [L.Structure N] [IsZFC A] [
   have hnot : ∀ a : A, a ∈ (A₀ : A) → a ∉ (omega : A) := fun a ha =>
     (mem_sdiff.1 (hA₀ ▸ ha)).2
   -- the theory in the collapse of `X` is a true theory
-  have h1 := P.isHull_x.isPowBase A₀.property hnot S.property hSA hPBN.isBase hSN v.property hPB hPBN
+  have h1 := P.isHull_x.isPowBase A₀.property hnot S.property hSA hPBN.isBase hSN v.property hPB
+    hPBN
   have h2 := P.isHull_x.isEMTheory A₀.property hnot S.property hSA hPBN.isBase hSN h1.isBase
   -- the collapse of `Y` maps `ℝ^#` to a sharp
   have hRY : (Rl P.Y : A) = R := by
@@ -243,8 +246,8 @@ theorem not_sharpDiff {A N : Type u} [L.Structure A] [L.Structure N] [IsZFC A] [
 
 /-- **The sharp of the symmetric reals.** Let `κ` be an inaccessible cardinal above the supremum `λ`
 of an increasing sequence of Woodin cardinals, such that the sets `V_{η+1} ∖ ω`, `η < κ`, have
-theories of remarkable indiscernibles. Then the sharp of the set of the symmetric reals exists in the
-extensions by `Col(ω, <λ)`, and it contains the same sentences of the ground model as `ℝ^#`. -/
+theories of remarkable indiscernibles. Then the sharp of the set of the symmetric reals exists in
+the extensions by `Col(ω, <λ)`, and it contains the same sentences of the ground model as `ℝ^#`. -/
 theorem symSharp_of_isEMTheory [Countable V] {d κ : V} (hd : IsWoodinSeq d) (hκ : IsInacc κ)
     (hl : supSeq d ∈ κ)
     (hE : ∀ η, η ∈ κ → omega ⊆ η → ∃ S, IsEMTheory (Vs (succ η) \ omega) S) :

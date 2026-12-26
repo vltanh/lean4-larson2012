@@ -29,9 +29,6 @@ section Symmetric
 variable {V U : Type u} [L.Structure V] [L.Structure U] [IsZFC V] [IsZF U] {l : V}
   {H : Generic (levyCol l)}
 
-theorem isImg_gen {ℙ : ForcingNotion V} (G : Generic ℙ) : IsImg G.chkEmb G G.gen := fun _ =>
-  G.mem_gen
-
 theorem IsSymReals.eq_symReals (hl : IsOrd l) {R : H.Ext} (hR : IsSymReals H R) : R = symReals H :=
   ext fun x => (hR x).trans (isSymReals_symReals hl H x).symm
 
@@ -46,12 +43,12 @@ theorem IsSymReals.mem_emb_iff (hl : IsOrd l) {e : EndEmb V U} {S : U} (h : IsIm
   rw [h.emb.mem_map]
   constructor
   · rintro ⟨x, hx, rfl⟩
-    rw [hR.eq_symReals hl, symReals, (isImg_gen H).mem_symR hl] at hx
+    rw [hR.eq_symReals hl, symReals, H.isImg_gen.mem_symR hl] at hx
     obtain ⟨h2, α, hα, a, rfl⟩ := hx
     exact ⟨mem_Rl.2 (h.emb.isReal_iff.2 (mem_Rl.1 h2)), α, hα, a, h1 α a⟩
   · rintro ⟨h2, α, hα, a, rfl⟩
     refine ⟨_, ?_, (h1 α a).symm⟩
-    rw [hR.eq_symReals hl, symReals, (isImg_gen H).mem_symR hl]
+    rw [hR.eq_symReals hl, symReals, H.isImg_gen.mem_symR hl]
     rw [← h1, mem_Rl, h.emb.isReal_iff] at h2
     exact ⟨mem_Rl.2 h2, α, hα, a, rfl⟩
 

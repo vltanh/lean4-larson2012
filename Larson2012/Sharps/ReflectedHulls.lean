@@ -38,7 +38,8 @@ theorem exists_hullPair_elem₂ [Countable V] {δ l c₀ : V}
     ∃ (A N : Type u) (_ : L.Structure A) (_ : L.Structure N) (_ : IsZFC A) (_ : IsZFC N)
       (_ : Countable A) (_ : Countable N) (i : EndEmb A N) (δ' l' c' : A)
       (P : HullPair i δ' l'), c' ∈ P.X ∧
-      ∀ Q : ∀ B : ZModel.{u}, B → B → B → Prop, (UP fun B (c : Fin 3 → B) => Q B (c 0) (c 1) (c 2)) →
+      ∀ Q : ∀ B : ZModel.{u}, B → B → B → Prop,
+        (UP fun B (c : Fin 3 → B) => Q B (c 0) (c 1) (c 2)) →
         (Q ⟨A⟩ δ' l' c' ↔ Q ⟨V⟩ δ l c₀) ∧ (Q ⟨N⟩ (i δ') (i l') (i c') ↔ Q ⟨V⟩ δ l c₀) := by
   have hlim : IsLim l := isLim_of_sup (fun n hn => (hδ n hn).1.1.1) hinc hsup
   obtain ⟨γ, hγ, hlγ, -⟩ := exists_card (Vs l)
@@ -81,11 +82,12 @@ theorem exists_hullPair_elem₂ [Countable V] {δ l c₀ : V}
   · rw [← hQ Q hQ']
     exact (hQ'.map_iff f ![⟨e δ, h1⟩, ⟨e l, h2⟩, ⟨e c₀, h4⟩]).symm
 
-/-- **A property of a symmetric extension in a hull pair.** If the property `Φ` holds in an extension
-by `Col(ω, <l)` for the set of the reals of the symmetric extension and for `p ∈ V`, then there are a
-hull pair `X ⊆ Y` for a transitive model `A` in a model `N`, elements `l', p'` of `A` with the same
-properties in `A` and in `N` as `l, p` in `V`, and an extension of the collapse of `X` that has the
-property `Φ` for `p'` and whose symmetric reals are the reals of the collapse of `Y`. -/
+/-- **A property of a symmetric extension in a hull pair.** If the property `Φ` holds in an
+extension by `Col(ω, <l)` for the set of the reals of the symmetric extension and for `p ∈ V`, then
+there are a hull pair `X ⊆ Y` for a transitive model `A` in a model `N`, elements `l', p'` of `A`
+with the same properties in `A` and in `N` as `l, p` in `V`, and an extension of the collapse of `X`
+that has the property `Φ` for `p'` and whose symmetric reals are the reals of the collapse of `Y`.
+-/
 theorem exists_hullPair_forced [Countable V] {δ l p : V}
     (hδ : ∀ n, n ∈ (omega : V) → IsWoodin (app δ n))
     (hinc : ∀ n, n ∈ (omega : V) → app δ n ∈ app δ (succ n))

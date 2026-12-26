@@ -24,7 +24,8 @@ universe u
 variable {V : Type u} [L.Structure V] [IsZF V] {A A' γ γ' I I' ρ N e e' p p' c x x' : V}
 
 /-- The correspondence `ρ` between `L_γ(A)` and `L_{γ'}(A')` is onto the second model, it relates
-the elements of `A'` to elements of `A`, and `I'` is the set of the images of the elements of `I`. -/
+the elements of `A'` to elements of `A`, and `I'` is the set of the images of the elements of `I`.
+-/
 structure IsImageOf (A γ I A' γ' I' ρ : V) : Prop where
   cor : Cor (Lv A γ) (Lv A' γ') ρ
   isOrd : IsOrd γ
@@ -117,8 +118,8 @@ theorem interp_mem_Sat_iff (hN : N ∈ (omega : V)) (hp : SameConst A A' N ρ p 
   rw [← h1, ← h2]
   exact (h.cor.2 c hc q hq).symm
 
-/-- An element that is defined in the second model is the image of the element that is defined in the
-first model. -/
+/-- An element that is defined in the second model is the image of the element that is defined in
+the first model. -/
 theorem exists_defBy (hN : N ∈ (omega : V)) (hp : SameConst A A' N ρ p p')
     (he : ∀ i, i ∈ N → opair (app e i) (app e' i) ∈ ρ) (hc : c ∈ Vs (omega : V))
     (hx : DefBy (Lv A' γ') c (interp e' p') x') :

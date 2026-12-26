@@ -14,7 +14,7 @@ countable in `N` (`IsHull`). Let `c` be the transitive collapse of `X`. If `S �
 remarkable indiscernibles for the set `A₀ ∈ X` of constants, in `A` and in `N`, then `c(S)` is the
 theory for `c(A₀)` in `N` (`IsHull.isEMTheory`), although the collapse of `X` contains only
 countably many ordinals. In particular the collapse of `ℝ^#` is the sharp of the collapse of `ℝ`
-(`IsHull.isSharp`).
+(`IsHull.isRealsOf`).
 -/
 
 @[expose] public section
@@ -103,8 +103,8 @@ theorem app_mem {s k : A} (hs : s ∈ X) (hk : k ∈ (omega : A)) : app s k ∈ 
     fin_cases i <;> [exact hs; exact h.omega_mem hk]
 
 /-- The trace of `X` on a model `L_β(A₀) ∈ X` is an elementary submodel. -/
-theorem mem_Sat_inter_iff {M : A} (hM : M ∈ X) : ∀ c, c ∈ Vs (omega : N) → ∀ s, s ∈ FinSeq (x ∩ i M) →
-    (s ∈ Sat (x ∩ i M) c ↔ s ∈ Sat (i M) c) := by
+theorem mem_Sat_inter_iff {M : A} (hM : M ∈ X) : ∀ c, c ∈ Vs (omega : N) →
+    ∀ s, s ∈ FinSeq (x ∩ i M) → (s ∈ Sat (x ∩ i M) c ↔ s ∈ Sat (i M) c) := by
   refine mem_Sat_iff_of_witness (fun z hz => (mem_inter.1 hz).2) fun c hc s hs ⟨y, hy, hy'⟩ => ?_
   have hsx := h.FinSeq_mem (FinSeq_mono (fun z hz => (mem_inter.1 hz).1) _ hs)
   obtain ⟨s, rfl⟩ := h.of_mem s hsx
@@ -200,12 +200,14 @@ variable {A N : Type u} [L.Structure A] [L.Structure N] [IsZFC A] [IsZFC N] {i :
   (hB' : IsBase (i A₀)) (hE' : IsEMTheory (i A₀) (i S))
 include h hB hS hE hB' hE'
 
-/-- **The models of the collapse of `S`.** For each ordinal `α` of `N` there is a model of the theory
-`S` in `N` with remarkable indiscernibles whose hull has a collapse `L_γ(c(A₀))` with `γ ≥ α`. -/
+/-- **The models of the collapse of `S`.** For each ordinal `α` of `N` there is a model of the
+theory `S` in `N` with remarkable indiscernibles whose hull has a collapse `L_γ(c(A₀))` with
+`γ ≥ α`. -/
 theorem exists_isImageOf {α : N} (hα : IsOrd α) :
     ∃ β I γ I' ρ, IsImageOf (i A₀) β I (c ⟨A₀, hA⟩) γ I' ρ ∧ IsRem (i A₀) β I ∧
       emTh (i A₀) β I = i S ∧ IsLim (ot I) ∧ α ⊆ γ ∧ α ⊆ ot I' ∧
-        ∀ z : X, (z : A) ∈ A₀ ∨ (z : A) ∈ Vs (omega : A) ∨ (z : A) = A₀ → opair (i z) (c z) ∈ ρ := by
+        ∀ z : X, (z : A) ∈ A₀ ∨ (z : A) ∈ Vs (omega : A) ∨ (z : A) = A₀ →
+          opair (i z) (c z) ∈ ρ := by
   -- a model with sufficiently many indiscernibles
   obtain ⟨κ, hκ, hωκ, hακ⟩ : ∃ κ : N, IsCard κ ∧ omega ∈ κ ∧ α ⊆ κ :=
     ⟨csucc (omega ∪ α), isCard_csucc _, mem_csucc.2 ⟨isOrd_omega, leC_of_subset fun z hz =>
@@ -237,8 +239,8 @@ theorem exists_isImageOf {α : N} (hα : IsOrd α) :
     · obtain ⟨z, hz, rfl⟩ := c.mem_map.1 hy
       intro hzω
       rw [← c.map_omega, c.mem_iff] at hzω
-      exact hB _ (Sub.coe_mem.2 hz) ((UP.map_iff (P := fun B (v : Fin 1 → B) => v 0 ∈ (omega : B)) (by prove_up)
-        (Sub.inc X) ![z]).2 hzω)
+      exact hB _ (Sub.coe_mem.2 hz) ((UP.map_iff
+        (P := fun B (v : Fin 1 → B) => v 0 ∈ (omega : B)) (by prove_up) (Sub.inc X) ![z]).2 hzω)
     · obtain ⟨y, hy⟩ := h1 ι (subset_dhull hEM.gens_subset _ (mem_union.2 (.inr hι)))
       exact ⟨y, (hI' y).2 ⟨hC.snd_mem hy, ι, hι, hy⟩, hy⟩
   have h5 : ot I' = κ := (hIm.ot_eq hEM.subset).trans hI

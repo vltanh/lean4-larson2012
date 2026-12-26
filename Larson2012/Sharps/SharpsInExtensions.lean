@@ -7,9 +7,9 @@ public import Larson2012.Sharps.MappedSharps
 # Theories of remarkable indiscernibles in generic extensions (Section 7)
 
 Let `κ` be an inaccessible cardinal, and let `S` be the theory of remarkable indiscernibles for the
-set `V_{η+1} ∖ ω` of constants, for an ordinal `η < κ`. If `G` is a generic filter on a partial order
-in `V_{η+1}`, then every set of constants of `V[G]` whose elements have names in `V_{η+1}` has such a
-theory in `V[G]` (`Generic.data_chk`).
+set `V_{η+1} ∖ ω` of constants, for an ordinal `η < κ`. If `G` is a generic filter on a partial
+order in `V_{η+1}`, then every set of constants of `V[G]` whose elements have names in `V_{η+1}` has
+such a theory in `V[G]` (`data_chk`).
 -/
 
 @[expose] public section

@@ -25,7 +25,8 @@ variable {V : Type u} [L.Structure V] [IsZF V] {A B β I N e e' c p m x x' ζ : 
 /-- The pairs of the values of two sequences of length `N`. -/
 noncomputable def seqPairs (N e e' : V) : V := repl N fun k => opair (app e k) (app e' k)
 
-theorem mem_seqPairs {w : V} : w ∈ seqPairs N e e' ↔ ∃ k, k ∈ N ∧ w = opair (app e k) (app e' k) := by
+theorem mem_seqPairs {w : V} :
+    w ∈ seqPairs N e e' ↔ ∃ k, k ∈ N ∧ w = opair (app e k) (app e' k) := by
   rw [seqPairs, mem_repl (by prove_def)]
 
 theorem opair_mem_seqPairs {k : V} (hk : k ∈ N) : opair (app e k) (app e' k) ∈ seqPairs N e e' :=
