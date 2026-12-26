@@ -10,8 +10,9 @@ For a countable ordinal `γ`, `enumLevel γ` is the least `β` such that `L_β` 
 enumerates `γ` by natural numbers. If `V = L`, then it is countable (`enumLevel_spec`). For every
 ordinal `S` and every `β ⊆ S`, almost all countable subsets `A` of `S` satisfy
 `ot(A ∩ β) < enumLevel (A ∩ ω₁)` (`exists_ot_mem_enumLevel`): `A = B ∩ S` for a countable
-elementary submodel `B` of a level `V_Θ`, the collapse of `B` is a transitive set `a` that satisfies the fragment `lSent` of `V = L`, and
-`A ∩ ω₁` is the ordinal `ω₁` of `a`, so that no element of `a` enumerates it.
+elementary submodel `B` of a level `V_Θ`, the collapse of `B` is a transitive set `a` that
+satisfies the fragment `lSent` of `V = L`, and `A ∩ ω₁` is the ordinal `ω₁` of `a`, so that no
+element of `a` enumerates it.
 -/
 
 @[expose] public section

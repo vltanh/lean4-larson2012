@@ -12,8 +12,8 @@ is an element of a transitive set `A` of size `γ` that satisfies the fragment `
 (`exists_coded_model`). If a subset `u` of `γ` belongs to `Ult(V, G)`, then such a set `A ∋ u`
 exists in `Ult(V, G)`, coded by a function on `j(γ)`. If `j(γ) = j[γ]`, then `V[G]` has the
 relation on `γ` that codes the membership relation of `A` (`exists_ext_rel`). If this relation is
-wellfounded in `V[G]`, then its collapse is a transitive set of `V[G]` that satisfies `lSent`, so that `u` is
-constructible and `u ∈ V` (`exists_eq_j_of_isCodedModel`).
+wellfounded in `V[G]`, then its collapse is a transitive set of `V[G]` that satisfies `lSent`, so
+that `u` is constructible and `u ∈ V` (`exists_eq_j_of_isCodedModel`).
 -/
 
 @[expose] public section
