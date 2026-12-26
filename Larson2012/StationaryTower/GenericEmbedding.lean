@@ -81,13 +81,13 @@ theorem remark1_12_form (G : Generic (towF o α h)) {f a : V} (ha : a ∈ G) (hf
 
 /-- **Exercise 1.13** (`ex:1.13`) for the full tower: for ordinals `β ≤ δ < α`, where `δ` is not
 `0`, and each relation `R` among `≤`, `=`, `≥`, the relation `j(β) R δ` holds if and only if the set
-of the `X ⊆ δ` with `β R ot(X)` belongs to `G`. For `δ = 0` there is no stationary subset of
-`P(δ)`. -/
+of the `X ⊆ δ` with `β R ot(X)` belongs to `G`, as a stationary subset of `P(δ)`. For `δ = 0` there is
+no stationary subset of `P(δ)`. -/
 theorem exercise1_13_full {h : Suits none α} (G : Generic (towF none α h)) {β δ : V} (hδ : δ ∈ α)
     (h0 : δ ≠ ∅) (hβ : β ⊆ δ) (hβo : IsOrd β) :
-    ((uf G).j β ⊆ wf G δ ↔ sep (power δ) (fun X => β ⊆ ot (X ∩ δ)) ∈ G) ∧
-    ((uf G).j β = wf G δ ↔ sep (power δ) (fun X => β = ot (X ∩ δ)) ∈ G) ∧
-    (wf G δ ⊆ (uf G).j β ↔ sep (power δ) (fun X => ot (X ∩ δ) ⊆ β) ∈ G) := by
+    ((uf G).j β ⊆ wf G δ ↔ OnLevel G δ (sep (power δ) fun X => β ⊆ ot (X ∩ δ))) ∧
+    ((uf G).j β = wf G δ ↔ OnLevel G δ (sep (power δ) fun X => β = ot (X ∩ δ))) ∧
+    (wf G δ ⊆ (uf G).j β ↔ OnLevel G δ (sep (power δ) fun X => ot (X ∩ δ) ⊆ β)) := by
   sorry
 
 /-- **Exercise 1.13** (`ex:1.13`) for the size-`κ` tower, with `[δ ∪ κ]^κ` in place of the full power
@@ -96,9 +96,9 @@ set. The paper prints `[β ∪ κ]^κ`. This is wrong: for `κ = β = ω` and `�
 The hypothesis `MeetsSize G` is that of Remark 1.7. -/
 theorem exercise1_13_size {h : Suits (some κ) α} (G : Generic (towF (some κ) α h))
     (hG : MeetsSize G) (hκ : κ ∈ α) {β δ : V} (hδ : δ ∈ α) (hβ : β ⊆ δ) (hβo : IsOrd β) :
-    ((uf G).j β ⊆ wf G δ ↔ sep (pkEq (δ ∪ κ) κ) (fun X => β ⊆ ot (X ∩ δ)) ∈ G) ∧
-    ((uf G).j β = wf G δ ↔ sep (pkEq (δ ∪ κ) κ) (fun X => β = ot (X ∩ δ)) ∈ G) ∧
-    (wf G δ ⊆ (uf G).j β ↔ sep (pkEq (δ ∪ κ) κ) (fun X => ot (X ∩ δ) ⊆ β) ∈ G) := by
+    ((uf G).j β ⊆ wf G δ ↔ OnLevel G (δ ∪ κ) (sep (pkEq (δ ∪ κ) κ) fun X => β ⊆ ot (X ∩ δ))) ∧
+    ((uf G).j β = wf G δ ↔ OnLevel G (δ ∪ κ) (sep (pkEq (δ ∪ κ) κ) fun X => β = ot (X ∩ δ))) ∧
+    (wf G δ ⊆ (uf G).j β ↔ OnLevel G (δ ∪ κ) (sep (pkEq (δ ∪ κ) κ) fun X => ot (X ∩ δ) ⊆ β)) := by
   sorry
 
 /-- **Exercise 1.13** (`ex:1.13-succ`). For a generic embedding `j` induced by `ℚ^κ_{<α}`, the
