@@ -273,7 +273,7 @@ def IsClubOrd (C α : V) : Prop :=
 /-! ### Supercompact and strongly compact cardinals -/
 
 /-- **Definition 3.14.** The cardinal `κ` is **`l`-supercompact**. The embeddings are embeddings
-`j : V_θ → N` of rank initial segments of the universe, for all regular `θ > l`, instead of
+`j : V_θ → N` of rank initial segments of the universe, for all regular `θ > κ, l`, instead of
 embeddings of the universe: `N` is transitive and closed under sequences of length `l`, the
 critical point of `j` is `κ`, and `l < j(κ)`. The restriction of an embedding `j : V → M` to `V_θ`
 has these properties. -/

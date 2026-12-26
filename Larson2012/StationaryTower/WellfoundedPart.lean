@@ -605,8 +605,8 @@ theorem wf_omega : wf G omega = omega := by
 /-! ### The restrictions of the embedding -/
 
 /-- For `X ∈ V_α`, the restriction of `j` to `X` belongs to the ultrapower. For `X = V_β` this is
-the restriction in the proof of Lemma 1.11(4) (`lem:1.11.4-restrict`). It is the inverse of the
-collapse of `j[T]`, for a transitive set `T ∈ V_α` with `X ⊆ T`. -/
+the restriction in the proof of Lemma 1.11(4) (`lem:1.11.4-restrict`). It is the restriction to `X`
+of the inverse of the collapse of `j[T]`, for a transitive set `T ∈ V_α` with `X ⊆ T`. -/
 theorem exists_j_restrict {X : V} (hX : X ∈ Vs α) :
     ∃ g : (uf G).Ult, IsFn g (wf G X) ∧ ∀ x, x ∈ X → app g (wf G x) = (uf G).j x := by
   obtain ⟨T, hT, ht, hXT, -⟩ := exists_isTrans_mem h.lim hX hX
