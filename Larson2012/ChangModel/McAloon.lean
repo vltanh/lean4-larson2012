@@ -691,30 +691,41 @@ theorem forcEquiv_of_size {ℚ : ForcingNotion V} (hP : Atomless ℙ) (hQ : Atom
   obtain ⟨e, he⟩ := exists_isDenseEmb_colSeq hP hPc h2 h1
   exact ForcEquiv.trans ⟨_, _, e, isDenseEmb_ro ℙ, he⟩ (mcAloon hQ hQc).symm
 
-/-- **Remark 6.4**, for one coordinate of the collapse: `ℙ × Col(ω, <l + 1)` is forcing equivalent
-to `Col(ω, <l + 1)` if `|ℙ| ≤ |l|`. -/
-theorem forcEquiv_prod_levyCol_succ (hl : IsOrd l) (hω : omega ⊆ l) (hP : ℙ.P ≼ᶜ l) :
-    ForcEquiv (prodF ℙ (levyCol (succ l))) (levyCol (succ l)) := by
+omit [Countable V] in
+/-- `Col(ω, <l + 1)` is atomless, has size `|l|`, and makes itself countable. -/
+theorem levyCol_succ_facts (hl : IsOrd l) (hω : omega ⊆ l) : Atomless (levyCol (succ l)) ∧
+    (∀ H : Generic (levyCol (succ l)), H.chkEmb (levyCol (succ l)).P ≼ᶜ omega) ∧
+      (levyCol (succ l)).P ≼ᶜ l ∧ l ≼ᶜ (levyCol (succ l)).P := by
   have hω' : omega ⊆ succ l := fun z hz => mem_succ.2 (.inl (hω z hz))
   have hc : colP (succ l) ≼ᶜ l := (colP_leC hl.succ hω').trans (succ_leC_ord hl hω)
-  have hc' : l ≼ᶜ colP (succ l) := by
-    have h1 : ∀ α, α ∈ l → ∅ ∪ upair (opair (opair l ∅) α) (opair (opair l ∅) α) ∈
-        colP (succ l) := fun α hα => insert_mem_colP (empty_mem_colP _) (mem_succ.2 (.inr rfl))
-      empty_mem_omega hα (mem_succ.2 (.inl hα)) fun w => notMem_empty _
-    refine leC_of (F := fun α => ∅ ∪ upair (opair (opair l ∅) α) (opair (opair l ∅) α)) h1
-      fun α β hα hβ h => ?_
-    refine (mem_colP.1 (h1 β hβ)).2.1 (opair l ∅) α β ?_ (mem_union.2 (.inr (by simp)))
+  have h1 : ∀ α, α ∈ l → ∅ ∪ upair (opair (opair l ∅) α) (opair (opair l ∅) α) ∈
+      colP (succ l) := fun α hα => insert_mem_colP (empty_mem_colP _) (mem_succ.2 (.inr rfl))
+    empty_mem_omega hα (mem_succ.2 (.inl hα)) fun w => notMem_empty _
+  refine ⟨atomless_levyCol hl.succ hω', fun H => ?_, hc,
+    leC_of (F := fun α => ∅ ∪ upair (opair (opair l ∅) α) (opair (opair l ∅) α)) h1
+      fun α β hα hβ h => ?_⟩
+  · obtain ⟨g, hg⟩ := hc
+    exact LeC.trans ⟨H.chkEmb g, H.chkEmb.isInj_iff.2 hg⟩ <|
+      chk_leC_omega_of_proj (π := fun p => p) (fun _ hp => hp) (fun _ _ h => (le_colR.1 h).2.2)
+        (fun p q hp hq h => ⟨q, le_colR.2 ⟨hq, hp, h⟩, Subset.refl _⟩) H
+  · refine (mem_colP.1 (h1 β hβ)).2.1 (opair l ∅) α β ?_ (mem_union.2 (.inr (by simp)))
     exact h ▸ mem_union.2 (.inr (by simp))
+
+omit [Countable V] in
+/-- `ℙ × Col(ω, <l + 1)` is atomless, has size `|l|`, and makes itself countable, if
+`|ℙ| ≤ |l|`. -/
+theorem prod_levyCol_succ_facts (hl : IsOrd l) (hω : omega ⊆ l) (hP : ℙ.P ≼ᶜ l) :
+    Atomless (prodF ℙ (levyCol (succ l))) ∧ (∀ H : Generic (prodF ℙ (levyCol (succ l))),
+      H.chkEmb (prodF ℙ (levyCol (succ l))).P ≼ᶜ omega) ∧
+        (prodF ℙ (levyCol (succ l))).P ≼ᶜ l ∧ l ≼ᶜ (prodF ℙ (levyCol (succ l))).P := by
+  obtain ⟨ha, -, hc, hc'⟩ := levyCol_succ_facts hl hω
   have h1 : (prodF ℙ (levyCol (succ l))).P ≼ᶜ l :=
     (prod_leC hP hc).trans (square_leC (leC_of_subset hω))
-  have key : ∀ {ℚ : ForcingNotion V} (H : Generic ℚ) {x : V}, x ≼ᶜ l → H.chkEmb l ≼ᶜ omega →
-      H.chkEmb x ≼ᶜ omega := fun H x ⟨g, hg⟩ h =>
-    LeC.trans ⟨H.chkEmb g, H.chkEmb.isInj_iff.2 hg⟩ h
-  have ha := atomless_levyCol hl.succ hω'
-  refine forcEquiv_of_size (ha.prodF ℙ) ha (fun H => key H h1 ?_) (fun H => key H hc ?_)
-    (h1.trans hc') ?_
-  · refine chk_leC_omega_of_proj (π := psnd) (fun z hz => ?_) (fun z w hzw => ?_)
-      (fun z q hz hq hzq => ?_) H
+  refine ⟨ha.prodF ℙ, fun H => ?_, h1, hc'.trans ?_⟩
+  · obtain ⟨g, hg⟩ := h1
+    refine LeC.trans ⟨H.chkEmb g, H.chkEmb.isInj_iff.2 hg⟩ <|
+      chk_leC_omega_of_proj (π := psnd) (fun z hz => ?_) (fun z w hzw => ?_)
+        (fun z q hz hq hzq => ?_) H
     · obtain ⟨p, q, -, hq, rfl⟩ := mem_prod.1 hz
       rw [psnd_opair]; exact hq
     · obtain ⟨p, q, -, -, rfl⟩ := mem_prod.1 hzw.1
@@ -724,12 +735,24 @@ theorem forcEquiv_prod_levyCol_succ (hl : IsOrd l) (hω : omega ⊆ l) (hP : ℙ
       rw [psnd_opair] at hzq
       exact ⟨opair p q, le_prodF.2 ⟨ℙ.isPoset.refl hp, le_colR.2 ⟨hq, hq', hzq⟩⟩, by
         rw [psnd_opair]; exact Subset.refl _⟩
-  · exact chk_leC_omega_of_proj (π := fun p => p) (fun _ hp => hp)
-      (fun _ _ h => (le_colR.1 h).2.2) (fun p q hp hq h => ⟨q, le_colR.2 ⟨hq, hp, h⟩,
-        Subset.refl _⟩) H
   · obtain ⟨p, hp⟩ := ℙ.isPoset.1
     exact leC_of (F := opair p) (fun q hq => opair_mem_prod.2 ⟨hp, hq⟩)
       fun _ _ _ _ h => (opair_inj.1 h).2
+
+/-- **Remark 6.4**, for one coordinate of the collapse: `ℙ × Col(ω, <l + 1)` is forcing equivalent
+to `Col(ω, <l + 1)` if `|ℙ| ≤ |l|`. -/
+theorem forcEquiv_prod_levyCol_succ (hl : IsOrd l) (hω : omega ⊆ l) (hP : ℙ.P ≼ᶜ l) :
+    ForcEquiv (prodF ℙ (levyCol (succ l))) (levyCol (succ l)) := by
+  obtain ⟨h1, h2, h3, h4⟩ := prod_levyCol_succ_facts hl hω hP
+  obtain ⟨h5, h6, h7, h8⟩ := levyCol_succ_facts hl hω
+  exact forcEquiv_of_size h1 h5 h2 h6 (h3.trans h8) (h7.trans h4)
+
+/-- `ℙ × Col(ω, <l + 1)` is forcing equivalent to `Col(ω, l)` if `|ℙ| ≤ |l|`. -/
+theorem forcEquiv_prod_colSeq (hl : IsOrd l) (hω : omega ⊆ l) (hP : ℙ.P ≼ᶜ l) :
+    ForcEquiv (prodF ℙ (levyCol (succ l))) (colSeq l) :=
+  let ⟨h1, h2, h3, h4⟩ := prod_levyCol_succ_facts hl hω hP
+  let ⟨e, he⟩ := exists_isDenseEmb_colSeq h1 h2 h4 h3
+  ⟨_, _, e, isDenseEmb_ro _, he⟩
 
 omit [Countable V] in
 /-- A bijection that preserves and reflects the order is a dense embedding. -/

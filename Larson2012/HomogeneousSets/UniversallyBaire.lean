@@ -1,6 +1,7 @@
 module
 
 public import Larson2012.HomogeneousSets.Determinacy
+public import Larson2012.HomogeneousSets.ComplementingTrees
 
 /-!
 # Universally Baire sets and weakly homogeneously Suslin sets (Section 8, 8.10 to 8.14)
@@ -20,11 +21,16 @@ variable {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {κ δ A : V}
 
 /-- **Remark 8.12** (`rem:8.12`). For an infinite cardinal `κ`, the definition of `κ`-universally
 Baire does not change if "by partial orders of cardinality at most `κ`" is replaced by
-"by `Col(ω, κ)`". -/
+"by `Col(ω, κ)`". For a partial order `ℙ` of size at most `κ`, McAloon's theorem (Exercise 6.3)
+gives that each extension by `ℙ` is contained in an extension by `Col(ω, κ)` (`extIn_colSeq`), and
+that two trees project to complements is absolute between them. -/
 theorem remark8_12 (hκ : IsCard κ) (hω : omega ⊆ κ) : IsUBIn κ A ↔
     ∃ γ S T, IsOrd γ ∧ IsTreeOn S γ ∧ IsTreeOn T γ ∧ A = proj S γ ∧
-      ComplProj (colSeq κ) S T γ := by
-  sorry
+      ComplProj (colSeq κ) S T γ :=
+  ⟨fun ⟨γ, S, T, hγ, hS, hT, hA, h⟩ =>
+    ⟨γ, S, T, hγ, hS, hT, hA, h _ (FinSeq_leC_ord hκ.1 hω)⟩,
+  fun ⟨γ, S, T, hγ, hS, hT, hA, h⟩ =>
+    ⟨γ, S, T, hγ, hS, hT, hA, fun _ hP => h.of_extIn hγ hS hT (extIn_colSeq hκ.1 hω hP)⟩⟩
 
 /-- **Theorem 8.13** (`thm:8.13`, Martin and Solovay). If `κ` is a cardinal and `A ⊆ ω^ω` is
 `κ`-weakly homogeneously Suslin, then `A` is `<κ`-universally Baire. -/
