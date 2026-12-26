@@ -11,6 +11,7 @@ public import SetModel.StationaryTower.Normality
   (`o = some κ`) as a forcing notion. The order is `Pr` of `SetModel.Ultrapower.Los`.
 * `uf G`: the generic filter `G` as a tower ultrafilter. Its ultrapower is `Ult(V, G)`, and
   `(uf G).j` is the generic elementary embedding. `cl G f` is `[f]_G`.
+* `OnLevel G X a`: the set `a` belongs to `G` as a stationary subset of `P(X)`.
 * `MeetsSize G`: for a size-`κ` tower, `G` contains `[Z]^κ` for some set `Z` of size `κ`.
 * `im G X`: the element `j[X]` of `Ult(V, G)`, for `X ∈ V_α`.
 * `wf G x`: the element of `Ult(V, G)` that is identified with `x ∈ V_α` when the wellfounded part
@@ -187,8 +188,16 @@ def uf : TowerUF V where
 noncomputable def cl (f : V) : (uf G).Ult :=
   open Classical in if hf : ∃ a, a ∈ (uf G).J ∧ IsFn f a then (uf G).cls ⟨f, hf⟩ else (uf G).j ∅
 
-/-- For the size-`κ` tower: `[Z]^κ ∈ G` for some set `Z` of size `κ`. If `κ < α`, then this says that
-`[κ]^κ ∈ G`. It always holds for the full tower and for the countable tower. -/
+/-- The set `a` of subsets of `X` belongs to `G`, as a stationary subset of `P(X)`: `a ∈ G` and
+`⋃ a = X`. In the notation of Remark 1.9, `a ∈ G_X`.
+
+The paper writes `a ∈ G` for this. A set of subsets of `X` can also belong to `G` as a stationary
+subset of `P(Y)` for a proper subset `Y` of `X`, for example `P(Y)` itself, and then it is disjoint
+from an element of `G_X`. -/
+def OnLevel (X a : V) : Prop := a ∈ G ∧ sUnion a = X
+
+/-- For the size-`κ` tower: `[Z]^κ ∈ G` for some set `Z` of size `κ`. If `κ < α`, then this says
+that `[κ]^κ ∈ G`. It always holds for the full tower and for the countable tower. -/
 def MeetsSize : Prop := ∀ κ, o = some κ → ∃ Z, Z ≼ᶜ κ ∧ pkEq Z κ ∈ G
 
 /-- The element of `Ult(V, G)` represented by `Y ↦ X ∩ Y`, on a condition `a ∈ G` with `X ⊆ ⋃ a`.
@@ -216,8 +225,8 @@ def IllFounded (u : (uf G).Ult) : Prop :=
     (∀ k, k ∈ (omega : V) → ∃ a, a ∈ G ∧ IsFn (r k) a) ∧
     cl G (r ∅) ∈ u ∧ ∀ k, k ∈ (omega : V) → cl G (r (succ k)) ∈ cl G (r k)
 
-/-- `Ult(V, G)` is **closed under sequences of length `γ`** in `V[G]`, for `γ < α`: if `s ∈ V[G]` is a
-function on `γ` whose values are functions of `V` that represent elements of `Ult(V, G)`, then the
+/-- `Ult(V, G)` is **closed under sequences of length `γ`** in `V[G]`, for `γ < α`: if `s ∈ V[G]` is
+a function on `γ` whose values are functions of `V` that represent elements of `Ult(V, G)`, then the
 sequence of these elements is in `Ult(V, G)`. It is a function there with domain `γ`, as an element
 of the wellfounded part. -/
 def ClosedUnderSeq (γ : V) : Prop := ∀ (s : G.Ext) (r : V → V), IsFn s (G.chkEmb γ) →

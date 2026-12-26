@@ -53,13 +53,14 @@ Then `a` is stationary if and only if `D` is not predense in `ℙ_{<α}`. If `a`
 is incompatible with each element of `D`.
 
 The paper prints "for all `d ∈ D`" and "of size less than `|V_β|`". Both make the statement false
-(`exercise2_9_false_all`, `exercise2_9_false_size`). -/
+(`exercise2_9_false_all`, `exercise2_9_false_size`). The set `a` is meant as a stationary subset of `P(V_{β+1})`. -/
 theorem exercise2_9 (h : Suits none α) {β D : V} (hβ : β ∈ α) (hω : omega ⊆ β)
     (hD : D ⊆ tow none α) (hDβ : D ⊆ Vs β) :
     (IsStatIn (smaller (Vs (succ β))) (Vs (succ β)) (missSet (smaller (Vs (succ β))) D) ↔
       ¬ Predense (tow none α) D) ∧
-    (Stat (missSet (smaller (Vs (succ β))) D) → ∀ d, d ∈ D → ¬ ∃ c, c ∈ tow none α ∧
-      Pr c (missSet (smaller (Vs (succ β))) D) ∧ Pr c d) := by
+    (IsStatIn (smaller (Vs (succ β))) (Vs (succ β)) (missSet (smaller (Vs (succ β))) D) →
+      ∀ d, d ∈ D → ¬ ∃ c, c ∈ tow none α ∧
+        Pr c (missSet (smaller (Vs (succ β))) D) ∧ Pr c d) := by
   sorry
 
 /-- **Exercise 2.9** (`ex:2.9`) with the printed bound on the size is false for `β = ω` and `D = ∅`:
@@ -82,16 +83,18 @@ condition if it is stationary. For `κ = ω` this says that `D` is not predense
 (`exercise2_9_countable`). -/
 theorem exercise2_9_size (h : Suits (some κ) α) {β D : V} (hβ : β ∈ α)
     (hκβ : κ ≼ᶜ Vs (succ β)) (hD : D ⊆ tow (some κ) α) (hDβ : D ⊆ Vs β) :
-    (Stat (missSet (pkEq (Vs (succ β)) κ) D) ↔ ∃ e, e ∈ tow (some κ) α ∧
-      Pr e (pkEq (Vs (succ β)) κ) ∧ ∀ d, d ∈ D → ¬ ∃ c, c ∈ tow (some κ) α ∧ Pr c e ∧ Pr c d) ∧
-    (Stat (missSet (pkEq (Vs (succ β)) κ) D) → ∀ d, d ∈ D → ¬ ∃ c, c ∈ tow (some κ) α ∧
-      Pr c (missSet (pkEq (Vs (succ β)) κ) D) ∧ Pr c d) := by
+    (IsStatIn (pkEq (Vs (succ β)) κ) (Vs (succ β)) (missSet (pkEq (Vs (succ β)) κ) D) ↔
+      ∃ e, e ∈ tow (some κ) α ∧ Pr e (pkEq (Vs (succ β)) κ) ∧
+        ∀ d, d ∈ D → ¬ ∃ c, c ∈ tow (some κ) α ∧ Pr c e ∧ Pr c d) ∧
+    (IsStatIn (pkEq (Vs (succ β)) κ) (Vs (succ β)) (missSet (pkEq (Vs (succ β)) κ) D) →
+      ∀ d, d ∈ D → ¬ ∃ c, c ∈ tow (some κ) α ∧
+        Pr c (missSet (pkEq (Vs (succ β)) κ) D) ∧ Pr c d) := by
   sorry
 
 /-- **Exercise 2.9** (`ex:2.9-size`) for the countable tower. -/
 theorem exercise2_9_countable (h : Suits (some omega) α) {β D : V} (hβ : β ∈ α) (hω : omega ⊆ β)
     (hD : D ⊆ tow (some omega) α) (hDβ : D ⊆ Vs β) :
-    Stat (missSet (pkEq (Vs (succ β)) omega) D) ↔ ¬ Predense (tow (some omega) α) D := by
+    IsStatIn (pkEq (Vs (succ β)) omega) (Vs (succ β)) (missSet (pkEq (Vs (succ β)) omega) D) ↔ ¬ Predense (tow (some omega) α) D := by
   sorry
 
 /-- The lift of the condition `a` to the least level in `C`: the set of the `X ∈ subs o (V_γ)` with
