@@ -146,6 +146,12 @@ partial orders in `V_δ`, and `ℙ` forces that `V_α ⊨ T`, for some theory `T
 `ℚ`-name `τ` for a partial order such that in the `ℚ ∗ τ`-extension there is an ordinal `β` with
 `V_β ⊨ T`.
 
+The application that the paper names before the theorem is the case where there is exactly one huge
+cardinal (or extendible cardinal, or cardinal `κ` that is `2^κ`-supercompact) and `ℚ` makes it
+countable. Take the trivial partial order for `ℙ`, and for `T` the one sentence that there is such a
+cardinal. If `V_α ⊨ T` for some `α < δ`, then in a further extension of the `ℚ`-extension some `V_β`
+has such a cardinal.
+
 Departure from the paper: Remark 4.3 needs an infinite partial order, and it is applied to `ℚ × ω`,
 which has a dense embedding in `ℚ`. An extension by `ℚ ∗ τ₀` is an extension `V[G]` by `ℙ_{<δ}`
 below the condition `[P(ℚ × ω)]^{ℵ₀}`, and there `j(ℙ)` forces `V_{j(α)} ⊨ T`
