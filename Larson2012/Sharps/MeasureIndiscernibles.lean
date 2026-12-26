@@ -50,12 +50,6 @@ theorem subset_of_leC_omega (hκ : IsCard κ) (hω : omega ∈ κ) (hδ : IsOrd 
   · exact (hκ.2 _ hω ((leC_of_subset (hδ.1 _ h1)).trans h)).elim
   · exact h1
 
-/-- A set of reals belongs to `V_κ` for every limit ordinal `κ > ω`. -/
-theorem mem_Vs_of_subset_Rl (hκ : IsLim κ) (hω : omega ∈ κ) (hA : A ⊆ Rl V) : A ∈ Vs κ := by
-  have h1 := ord_mem_Vs hκ hω
-  refine isTrans_mem_Vs hκ (fun x hx => ?_) (power_mem_Vs hκ (prod_mem_Vs hκ h1 h1))
-  exact mem_power.2 (mem_Rl.1 (hA x hx)).1
-
 /-! ### The relations `R_k` -/
 
 /-- The relation that holds of `x` and `s` if `R` holds of `x` and `s ⌢ ξ` for almost all `ξ`. -/

@@ -7,6 +7,7 @@ public import Larson2012.Sharps.Stretching
 public import Larson2012.Sharps.SetsOfReals
 public import Larson2012.Sharps.ChangModel
 public import Larson2012.Sharps.MeasureIndiscernibles
+public import Larson2012.Sharps.JonssonIndiscernibles
 
 /-!
 # The basic facts on `A^#` (Section 7)
@@ -101,13 +102,18 @@ theorem sec7_measure {κ U : V} (hκ : IsCard κ) (hω : omega ∈ κ) (hU : IsC
   have h1 : IsMeasOn U κ := ⟨hκ, hω, hU, hu⟩
   have hR : IsRealsOf (Rl V) := ⟨Subset.refl _, fun _ hx _ => hx⟩
   obtain ⟨X, h2, h3, h4⟩ := h1.exists_isEMTheory hn
-    (mem_Vs_of_subset_Rl h1.isLim hω (Subset.refl _)) hR.isBase
+    (hR.mem_Vs h1.isLim hω) hR.isBase
   exact ⟨X, h2, h3.indisc, hR, h4⟩
 
 /-- **Section 7** (`sec7:jonsson`), the first fact, last sentence: a completely Jónsson cardinal is
-enough for the existence of `ℝ^#`. -/
-theorem sec7_jonsson {κ : V} (hκ : IsComplJonsson κ) : ∃ B, IsSharp (Rl V) B := by
-  sorry
+enough for the existence of `ℝ^#`.
+
+A submodel `Y ≺ V_θ` with `|Y ∩ κ| = κ`, `ℝ ⊆ Y` and a countably closed trace on some `V_μ`, where
+`μ < κ` and not all ordinals below `μ` are in `Y`, gives an elementary embedding of `L_κ(ℝ)` into
+itself (`IsComplJonsson.exists_submodel`, `IsElemSub.exists_isCrit`). The partition argument of the
+case of a normal measure is applied at its critical point (`IsCrit.exists_isEMTheory`). -/
+theorem sec7_jonsson {κ : V} (hκ : IsComplJonsson κ) : ∃ B, IsSharp (Rl V) B :=
+  exists_isSharp_of_isComplJonsson hκ ⟨Subset.refl _, fun _ hx _ => hx⟩
 
 /-- **Section 7** (`sec7:unique`), the second fact: `A^#` is unique. For `κ = |A|⁺` the models
 `Γ(B, κ)` and `Γ(B', κ)` are both `L_κ(A)`, and their sets of indiscernibles are closed and

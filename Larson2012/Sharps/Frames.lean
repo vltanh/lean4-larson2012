@@ -66,6 +66,13 @@ theorem exists_defBy_of_up {P : ∀ M : ZModel.{u}, (Fin (n + 1) → M) → Prop
     ((Fin.snoc v z : Fin (n + 1) → setSub M) i).property).trans ?_
   rw [SetModel.rIn_iff, ← hφ ⟨setSub M⟩, h, Subtype.ext_iff]
 
+/-- A set of reals belongs to `V_κ` for every limit ordinal `κ > ω`. -/
+theorem IsRealsOf.mem_Vs {κ : V} (hA : IsRealsOf A) (hκ : IsLim κ) (hω : omega ∈ κ) :
+    A ∈ Vs κ := by
+  have h1 := ord_mem_Vs hκ hω
+  refine isTrans_mem_Vs hκ (fun x hx => ?_) (power_mem_Vs hκ (prod_mem_Vs hκ h1 h1))
+  exact mem_power.2 (mem_Rl.1 (hA.1 x hx)).1
+
 /-- The reals of `L_β(A)` are exactly the elements of `A`. -/
 theorem IsRealsOf.mem_Rl_iff (hA : IsRealsOf A) (hβ : IsOrd β) (hZ : IsZFs (Lv A β))
     [IsZF (setSub (Lv A β))] (z : setSub (Lv A β)) : z ∈ Rl (setSub (Lv A β)) ↔ (z : V) ∈ A :=
