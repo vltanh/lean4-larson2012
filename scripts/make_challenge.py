@@ -18,7 +18,7 @@ TEMPLATE = ROOT / 'palomar/Larson2012/Challenge.lean.in'
 CHALLENGE = ROOT / 'palomar/Larson2012/Challenge.lean'
 LIST = ROOT / '.lake/challenge_defs.tsv'
 
-DECL = re.compile(r'^(?:@\[[^\]]*\]\s*)?(?:noncomputable )?(def|structure|class|inductive|instance)\s+(\S+)')
+DECL = re.compile(r'^(?:@\[[^\]]*\]\s*)?(?:noncomputable )?(def|abbrev|structure|class|inductive|instance)\s+(\S+)')
 NOTATION = re.compile(r'^@\[inherit_doc\] scoped (?:infix|prefix|notation)\S* ".*" => (\S+)$')
 # The directory of the modules of each root.
 ROOTS = {'Larson2012': ROOT, 'SetModel': ROOT / '.lake/packages/SetModel'}
