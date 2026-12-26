@@ -210,28 +210,37 @@ def IsReflection (o : Option V) (δ J : V) : Prop :=
   ∀ D ξ, Predense (tow o δ) D → ξ ∈ δ → ∃ l f, app J (opair D ξ) = opair l f ∧
     l ∈ δ ∧ ξ ∈ l ∧ IsMeasurable l ∧ IsClubFun o l D f
 
-/-- Theorem 3.10 gives a choice function as in `IsReflection`. -/
+/-- Theorem 3.10 gives a choice function as in `IsReflection`. Its values are in `V_δ`, so that it
+belongs to `V_μ` for each limit ordinal `μ > δ`. -/
 theorem exists_isReflection (hδ : IsWoodin δ)
-    (ho : ∀ χ, o = some χ → IsCard χ ∧ omega ⊆ χ ∧ χ ∈ δ) : ∃ J, IsReflection o δ J := by
-  obtain ⟨J, -, hJ⟩ := exists_fn (R := fun p y => ∀ D ξ, p = opair D ξ → Predense (tow o δ) D →
-    ξ ∈ δ → ∃ l f, y = opair l f ∧ l ∈ δ ∧ ξ ∈ l ∧ IsMeasurable l ∧ IsClubFun o l D f)
+    (ho : ∀ χ, o = some χ → IsCard χ ∧ omega ⊆ χ ∧ χ ∈ δ) :
+    ∃ J, IsReflection o δ J ∧ ∀ μ : V, IsLim μ → δ ∈ μ → J ∈ Vs μ := by
+  have hδL : IsLim δ := hδ.1.1.1
+  have h0 : (∅ : V) ∈ δ := empty_mem_lim hδL
+  obtain ⟨J, hJf, hJ⟩ := exists_fn (R := fun p y => y ∈ Vs δ ∧ ∀ D ξ, p = opair D ξ →
+    Predense (tow o δ) D → ξ ∈ δ →
+      ∃ l f, y = opair l f ∧ l ∈ δ ∧ ξ ∈ l ∧ IsMeasurable l ∧ IsClubFun o l D f)
     (prod (power (Vs δ)) δ) fun p hp => by
       obtain ⟨D, ξ, -, hξ, rfl⟩ := mem_prod.1 hp
       by_cases hD : Predense (tow o δ) D
-      · have h0 : (∅ : V) ∈ δ := empty_mem_lim hδ.1.1.1
-        obtain ⟨l, h1, h2, h3, h4⟩ :=
+      · obtain ⟨l, h1, h2, h3, h4⟩ :=
           exists_isMeasurable_semiProper (D := lam δ fun _ => D) hδ ho hξ
         have h5 := h4 ∅ (empty_mem_lim h3.isInacc.1.1)
         rw [app_lam h0] at h5
         obtain ⟨f, h6⟩ := (h5 hD).exists_fun
-        refine ⟨opair l f, fun D' ξ' h hD' hξ' => ?_⟩
+        have hV := Vs_mem_Vs hδL (hδL.2.2 _ h1)
+        refine ⟨opair l f, opair_mem_Vs hδL (ord_mem_Vs hδL h1) (isTrans_mem_Vs hδL h6.1.1
+          (prod_mem_Vs hδL (FinSeq_mem_Vs_of hδL hδ.1.2.1 hV) hV)), fun D' ξ' h hD' hξ' => ?_⟩
         obtain ⟨rfl, rfl⟩ := opair_inj.1 h
         exact ⟨l, f, rfl, h1, h2, h3, h6⟩
-      · refine ⟨∅, fun D' ξ' h hD' => ?_⟩
+      · refine ⟨∅, ord_mem_Vs hδL h0, fun D' ξ' h hD' => ?_⟩
         obtain ⟨rfl, rfl⟩ := opair_inj.1 h
         exact (hD hD').elim
-  exact ⟨J, fun D ξ hD hξ => hJ _ (opair_mem_prod.2 ⟨mem_power.2 fun d hd =>
-    (mem_tow.1 (hD.1 d hd)).1, hξ⟩) D ξ rfl hD hξ⟩
+  refine ⟨J, fun D ξ hD hξ => (hJ _ (opair_mem_prod.2 ⟨mem_power.2 fun d hd =>
+    (mem_tow.1 (hD.1 d hd)).1, hξ⟩)).2 D ξ rfl hD hξ, fun μ hμ hδμ => ?_⟩
+  have hV := Vs_mem_Vs hμ hδμ
+  exact isTrans_mem_Vs hμ (hJf.isFunc fun p hp => (hJ p hp).1).1
+    (prod_mem_Vs hμ (prod_mem_Vs hμ (power_mem_Vs hμ hV) (ord_mem_Vs hμ hδμ)) hV)
 
 /-- The levels of the hierarchy below an inaccessible cardinal are small, so that it is a `ℶ`-fixed
 point. -/
