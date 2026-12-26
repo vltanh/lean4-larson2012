@@ -55,11 +55,12 @@ theorem idR_subset : idR S ⊆ prod S S := fun w hw => by
 
 /-- **Two parallel assignments.** A finite sequence of pairs from the identity on `A` and from an
 order preserving relation `σ` between sets of ordinals consists of the values of one sequence `p` of
-constants under two increasing sequences `e` and `e'`. -/
-theorem exists_interp_pair (hA : ∀ a, a ∈ A → a ∉ (omega : V)) (hS : ∀ a, a ∈ S → IsOrd a)
+constants under two increasing sequences `e` and `e'`. Every value of `e` and `e'` occurs. -/
+theorem exists_interp_pair_onto (hA : ∀ a, a ∈ A → a ∉ (omega : V)) (hS : ∀ a, a ∈ S → IsOrd a)
     (hS' : ∀ a, a ∈ S' → IsOrd a) (hσ : σ ⊆ prod S S') (hm : PresMem σ)
     (hq : q ∈ FinSeq (idR A ∪ σ)) : ∃ N e e' p, N ∈ (omega : V) ∧ IsIncr e N S ∧
-      IsIncr e' N S' ∧ p ∈ FinSeq (A ∪ N) ∧ interp e p = fsq q ∧ interp e' p = snq q := by
+      IsIncr e' N S' ∧ p ∈ FinSeq (A ∪ N) ∧ interp e p = fsq q ∧ interp e' p = snq q ∧
+        ∀ k, k ∈ N → ∃ i, i ∈ dom q ∧ app q i = opair (app e k) (app e' k) := by
   obtain ⟨hd, hq⟩ := mem_FinSeq_dom hq
   obtain ⟨E, hmE⟩ : ∃ E, ∀ ξ, ξ ∈ E ↔ ξ ∈ S ∧ ∃ i, i ∈ dom q ∧ app q i ∈ σ ∧ ξ = pfst (app q i) :=
     ⟨sep S fun ξ => ∃ i, i ∈ dom q ∧ app q i ∈ σ ∧ ξ = pfst (app q i), fun ξ =>
@@ -121,7 +122,7 @@ theorem exists_interp_pair (hA : ∀ a, a ∈ A → a ∉ (omega : V)) (hS : ∀
   refine ⟨ot E, e, e', p, hN, he.mono fun a ha => ((hmE a).1 ha).1,
     ⟨he'.isFunc fun n hn => (opair_mem_prod.1 (hσ _ (h1 n hn))).2, fun i j hj hij => ?_⟩,
     mem_FinSeq_of_isFunc hd ((hp ▸ isFn_lam _ : IsFn p (dom q)).isFunc fun i hi =>
-      mem_union.2 ((key i hi).imp And.left And.left)), ?_, ?_⟩
+      mem_union.2 ((key i hi).imp And.left And.left)), ?_, ?_, fun k hk => ?_⟩
   · have hi := (isOrd_of_mem_omega hN).1 _ hj _ hij
     exact (hm _ _ _ _ (h1 i hi) (h1 j hj)).1 (he.2 i j hj hij)
   · refine (isFn_interp e p).ext (hpd ▸ isFn_lam _) fun i hi => ?_
@@ -136,6 +137,17 @@ theorem exists_interp_pair (hA : ∀ a, a ∈ A → a ∉ (omega : V)) (hS : ∀
     rcases key i hi' with ⟨h2, -, h3⟩ | ⟨h2, -, h3⟩
     · rw [app_interp_real hi (hA _ h2), h3]
     · rw [app_interp_omega hi (mem_omega_subset hN _ h2), h3]
+  · obtain ⟨-, i, hi, h2, h3⟩ := (hmE _).1 (he.1.app_mem hk)
+    obtain ⟨a, b, -, -, h4⟩ := mem_prod.1 (hσ _ h2)
+    rw [h4, pfst_opair] at h3
+    exact ⟨i, hi, h4.trans (h3 ▸ hun a _ _ (h4 ▸ h2) (h3 ▸ h1 _ hk) ▸ rfl)⟩
+
+theorem exists_interp_pair (hA : ∀ a, a ∈ A → a ∉ (omega : V)) (hS : ∀ a, a ∈ S → IsOrd a)
+    (hS' : ∀ a, a ∈ S' → IsOrd a) (hσ : σ ⊆ prod S S') (hm : PresMem σ)
+    (hq : q ∈ FinSeq (idR A ∪ σ)) : ∃ N e e' p, N ∈ (omega : V) ∧ IsIncr e N S ∧
+      IsIncr e' N S' ∧ p ∈ FinSeq (A ∪ N) ∧ interp e p = fsq q ∧ interp e' p = snq q := by
+  obtain ⟨N, e, e', p, h1, h2, h3, h4, h5, h6, -⟩ := exists_interp_pair_onto hA hS hS' hσ hm hq
+  exact ⟨N, e, e', p, h1, h2, h3, h4, h5, h6⟩
 
 /-- The sequence of the pairs of equal entries. -/
 theorem exists_diag {M : V} (hs : s ∈ FinSeq M) :
