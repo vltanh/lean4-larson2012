@@ -83,7 +83,8 @@ then some uncountable regular cardinal `λ < κ` belongs to `G`.
 
 The proof is that of the paper, and its main step is `Crit.exists_le_reg`. Departure from the paper:
 the cardinal `γ` is chosen above `|V_ρ|`, where `ρ` is the maximum of `ω` and the rank of `⋃ a`, and
-not only above `|⋃ a|`. The condition `b` of the paper is below `a` only if `⋃ a ⊆ V_{γ⁺}`. -/
+not only above `|⋃ a|`. The condition `b` of the paper, a set of `X ≺ V_{γ⁺}` with `|X| < γ`, is
+below `a` only if `⋃ a ⊆ V_{γ⁺}`, and it is empty if `γ ≤ ω`. -/
 theorem lemma1_17 (hκ : IsBethFixed κ) {h : Suits none κ} (G : Generic (towF none κ h)) :
     ∃ l, l ∈ κ ∧ IsReg l ∧ omega ∈ l ∧ l ∈ G := by
   obtain ⟨c, hc, l, hl, hr, hω, hcl⟩ := G.meets'
