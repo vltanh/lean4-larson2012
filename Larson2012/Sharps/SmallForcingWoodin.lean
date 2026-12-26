@@ -10,7 +10,8 @@ public import SetModel.HODWoodin.BoundedWoodin
 A cardinal `δ` with the strong embeddings of a Woodin cardinal is a Woodin cardinal
 (`isWoodin_of_hasStrongEmb`): the extenders of the embeddings have ultrapowers that are given in
 `V_δ`. Since strong embeddings lift to small generic extensions, a Woodin cardinal `δ` remains a
-Woodin cardinal in the extension by a poset in `V_δ` (`isWoodin_chk`).
+Woodin cardinal in the extension by a poset in `V_δ` (`isWoodin_chk`), and a limit `l` of Woodin
+cardinals (`IsWoodinLim`) remains one in the extension by a poset in `V_l` (`IsWoodinLim.chk`).
 -/
 
 @[expose] public section
@@ -38,7 +39,8 @@ theorem isWoodin_of_hasStrongEmb {δ : V} (hδ : HasStrongEmb δ) : IsWoodin δ 
   obtain ⟨Λ, hΛ, hmΛ, hΛr⟩ := hδ.exists_isReg (hl.1.union_mem hκ hl')
   have hΛO := hΛr.1.1
   have hκΛ : κ ∈ Λ := (hl.1.mem hκ).mem_of_subset_of_mem hΛO (fun z hz => mem_union.2 (.inl hz)) hmΛ
-  have hlΛ : l ∈ Λ := (hl.1.mem hl').mem_of_subset_of_mem hΛO (fun z hz => mem_union.2 (.inr hz)) hmΛ
+  have hlΛ : l ∈ Λ :=
+    (hl.1.mem hl').mem_of_subset_of_mem hΛO (fun z hz => mem_union.2 (.inr hz)) hmΛ
   have hωΛ := hΛO.trans hωκ hκΛ
   obtain ⟨μ, N, j, hj⟩ := h Λ hΛ
   exact isWoodinB_witness hδ.1 hj.lim hωκ (hj.isReg.exists_bound_omega hωκ) hΛr.1 hκΛ hΛ
@@ -53,5 +55,51 @@ theorem isWoodin_of_hasStrongEmb {δ : V} (hδ : HasStrongEmb δ) : IsWoodin δ 
 theorem isWoodin_chk {ℙ : ForcingNotion V} (G : Generic ℙ) {δ : V} (hδ : IsWoodin δ)
     (hP : ℙ.P ∈ Vs δ) (hR : ℙ.R ∈ Vs δ) : IsWoodin (G.chkEmb δ) :=
   isWoodin_of_hasStrongEmb (G.hasStrongEmb_chk hδ.hasStrongEmb hP hR)
+
+/-- The ordinal `l` is a limit of Woodin cardinals. -/
+structure IsWoodinLim (l : V) : Prop where
+  isLim : IsLim l
+  woodin : ∀ α, α ∈ l → ∃ δ, α ∈ δ ∧ δ ∈ l ∧ IsWoodin δ
+
+namespace IsWoodinLim
+
+variable {l : V} (h : IsWoodinLim l)
+
+include h
+
+theorem omega_mem : omega ∈ l :=
+  let ⟨_, _, hδ, h1⟩ := h.woodin _ (empty_mem_lim h.isLim); h.isLim.1.trans h1.1.2.1 hδ
+
+/-- A limit of Woodin cardinals is a strong limit. -/
+theorem sizeLt_Vs {α : V} (hα : α ∈ l) : SizeLt (Vs α) l :=
+  let ⟨_, hαδ, hδ, h1⟩ := h.woodin α hα
+  let ⟨β, hβ, h2⟩ := h1.1.sizeLt_Vs hαδ
+  ⟨β, h.isLim.1.trans hβ hδ, h2⟩
+
+theorem exists_isReg {α : V} (hα : α ∈ l) : ∃ μ, μ ∈ l ∧ α ∈ μ ∧ IsReg μ :=
+  let ⟨δ, hαδ, hδ, h1⟩ := h.woodin α hα; ⟨δ, hδ, hαδ, h1.1.1⟩
+
+/-- An element of `V_l` belongs to `V_δ` for a Woodin cardinal `δ < l` above a given ordinal. -/
+theorem exists_mem_Vs {α x : V} (hα : α ∈ l) (hx : x ∈ Vs l) :
+    ∃ δ, α ∈ δ ∧ δ ∈ l ∧ IsWoodin δ ∧ x ∈ Vs δ := by
+  have hlO := h.isLim.1
+  have hx' := (mem_Vs hlO).1 hx
+  obtain ⟨δ, h1, h2, h3⟩ := h.woodin _ (hlO.union_mem hα hx')
+  have hδO := hlO.mem h2
+  exact ⟨δ, (hlO.mem hα).mem_of_subset_of_mem hδO (fun z hz => mem_union.2 (.inl hz)) h1, h2, h3,
+    (mem_Vs hδO).2 ((isOrd_rk x).mem_of_subset_of_mem hδO (fun z hz => mem_union.2 (.inr hz)) h1)⟩
+
+/-- **A limit `l` of Woodin cardinals remains one in the extension by a poset in `V_l`.** -/
+theorem chk {ℙ : ForcingNotion V} (G : Generic ℙ) (hP : ℙ.P ∈ Vs l) (hR : ℙ.R ∈ Vs l) :
+    IsWoodinLim (G.chkEmb l) := by
+  refine ⟨G.chkEmb.isLim_iff.2 h.isLim, fun α hα => ?_⟩
+  obtain ⟨α, hα', rfl⟩ := G.chkEmb.mem_map.1 hα
+  obtain ⟨δ, h1, h2, h3, h4⟩ := h.exists_mem_Vs hα' (opair_mem_Vs h.isLim hP hR)
+  have hT := isTrans_Vs (h.isLim.1.mem h2)
+  have h5 := hT _ h4 (upair ℙ.P ℙ.R) (by simp [opair])
+  exact ⟨_, G.chkEmb.mem_iff.2 h1, G.chkEmb.mem_iff.2 h2,
+    isWoodin_chk G h3 (hT _ h5 _ (by simp)) (hT _ h5 _ (by simp))⟩
+
+end IsWoodinLim
 
 end Larson2012

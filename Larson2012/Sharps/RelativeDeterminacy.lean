@@ -35,8 +35,8 @@ section Defs
 
 variable {V : Type u} [L.Structure V] [IsZF V]
 
-/-- The play `x` follows at the moves in `E` the strategy that is coded by the real `d`: the value of
-the strategy at `x ↾ n` is the value of `d` at the code of `x ↾ n`. -/
+/-- The play `x` follows at the moves in `E` the strategy that is coded by the real `d`: the value
+of the strategy at `x ↾ n` is the value of `d` at the code of `x ↾ n`. -/
 def FolC (d E x : V) : Prop := ∀ n, n ∈ (omega : V) → n ∈ E → app x n = app d (encn x n)
 
 /-- The game with the payoff set `S` is **determined relative to the set `R` of reals**. -/
