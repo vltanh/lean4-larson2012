@@ -29,6 +29,9 @@ DECL = re.compile(r'^(?:@\[[^\]]*\]\s*)?(?:noncomputable )?(def|abbrev|structure
 NOTATION = re.compile(r'^@\[inherit_doc\] scoped (?:infix|prefix|notation)\S* ".*" => (\S+)$')
 # A binder: `{x y : T}`, `(x : T)`, `[C V]`.
 BINDER = re.compile(r'\{[^{}]*\}|\([^()]*\)|\[[^\[\]]*(?:\[[^\[\]]*\][^\[\]]*)*\]')
+# The source of a definition: the lines `open ... in` and `variable ... in`, an optional docstring,
+# and the rest.
+SOURCE = re.compile(r'((?:(?:open|variable)\b[^\n]* in\n)*)(?:/--.*?-/\n)?(.*)', re.S)
 # The directory of the modules of each root.
 ROOTS = {'Larson2012': ROOT, 'SetModel': ROOT / '.lake/packages/SetModel'}
 
@@ -41,6 +44,12 @@ DOCSTRINGS = {
     'SetModel.instUnion': 'The union `x ∪ y` of two sets of `V`.',
     'SetModel.instInter': 'The intersection `x ∩ y` of two sets of `V`.',
     'SetModel.instSDiff': 'The difference `x \\ y` of two sets of `V`.',
+    'SetModel.recV': 'The operation `F` with `F(x) = H(x, F↾x)`, for a definable `H`.',
+    'SetModel.recU': 'The function `F↾tc(x)`, for the operation `F` with `F(x) = H(x, F↾tc(x))` and a '
+        'definable `H`.',
+    'SetModel.recT': 'The operation `F` with `F(x) = H(x, F↾tc(x))`, for a definable `H`.',
+    'SetModel.natRec': 'The operation `F` on the natural numbers with `F(0) = a` and '
+        '`F(n + 1) = H(n, F(n))`, for a definable `H`.',
     'SetModel.Pr': 'The order `c ≤ a` of the stationary towers: `⋃ a ⊆ ⋃ c`, and `x ∩ ⋃ a ∈ a` for '
         'all `x ∈ c`.',
     'SetModel.chk': 'The name of the element `x` of the ground model: its value is `x`.',
@@ -53,7 +62,8 @@ DOCSTRINGS = {
     'SetModel.SatStep': '`s` satisfies the formula coded by `c` in `(M, ∈)`, where `g` gives the '
         'assignments that satisfy its parts. The codes `⟨0, ⟨i, j⟩⟩`, `⟨1, ⟨i, j⟩⟩`, `⟨2, ⟨a, b⟩⟩` '
         'and `⟨3, a⟩` stand for `x_i = x_j`, `x_i ∈ x_j`, `a → b` and `∀ x_n, a`, where `n` is the '
-        'length of `s`.',
+        'length of `s`. No `s` satisfies any other set `c`, so `∅` is a code for falsity. A variable '
+        '`x_i` for which `s` has no value is read as `∅`.',
     'SetModel.Lv': 'The level `L_α(X)` of the constructible hierarchy over `X`: the union of the '
         'transitive closure of `{X}` and of the sets of definable subsets of `L_β(X)` for `β < α`.',
     'SetModel.InL': '`x` belongs to the class `L(X)`, the union of the levels `L_α(X)`: the least '
@@ -206,7 +216,8 @@ def definitions() -> str:
                 out += ['section', *head[1], '']
                 last = head
             if full in DOCSTRINGS:
-                text = docstring(DOCSTRINGS[full]) + '\n' + re.sub(r'\A/--.*?-/\n', '', text, flags=re.S)
+                head_lines, rest = SOURCE.match(text).groups()
+                text = head_lines + docstring(DOCSTRINGS[full]) + '\n' + rest
             out += [text, '']
             symbol = symbols.get(full.removeprefix(f'{ns}.'))
             if symbol:

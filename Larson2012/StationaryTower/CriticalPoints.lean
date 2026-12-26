@@ -48,9 +48,11 @@ theorem remark1_15_forces {ω₁ ω₂ : V} (h1 : IsOmega1 ω₁) (h2 : ω₂ = 
 
 /-- **Lemma 1.16** (`lem:1.16`), first part: for a cardinal `λ < α` of uncountable cofinality and a
 generic filter `G ⊆ ℙ_{<α}`, `λ ∈ G` if and only if `λ` is the critical point of the generic
-embedding. As in the paper, both statements are equivalent to `j[λ] ∈ j(λ)`. The first equivalence
-is Lemma 1.11(3) for the subsets of `P(λ) ∈ G`, so that `λ` need not be a condition. For a singular
-`λ` it is none (`exercise1_14_stat_iff`), and both statements are false. -/
+embedding. As in the paper, both statements are equivalent to `j[λ] ∈ j(λ)`.
+
+Departure from the paper: the first equivalence is Lemma 1.11(3) for the subsets of `P(λ) ∈ G`, and
+not for the condition `λ`, because a singular `λ` is not a condition (`exercise1_14_stat_iff`). For
+a singular `λ` both statements of the lemma are false. -/
 theorem lemma1_16_full {h : Suits none α} (G : Generic (towF none α h)) (hl : IsCard l)
     (hc : omega ∈ cof l) (hlα : l ∈ α) : l ∈ G ↔ IsCritOf (uf G).j l := by
   have hω : omega ∈ l := omega_mem_of_cof hl.1 hc
@@ -83,7 +85,8 @@ then some uncountable regular cardinal `λ < κ` belongs to `G`.
 
 The proof is that of the paper, and its main step is `Crit.exists_le_reg`. Departure from the paper:
 the cardinal `γ` is chosen above `|V_ρ|`, where `ρ` is the maximum of `ω` and the rank of `⋃ a`, and
-not only above `|⋃ a|`. The condition `b` of the paper is below `a` only if `⋃ a ⊆ V_{γ⁺}`. -/
+not only above `|⋃ a|`. The condition `b` of the paper, a set of `X ≺ V_{γ⁺}` with `|X| < γ`, is
+below `a` only if `⋃ a ⊆ V_{γ⁺}`, and it is empty if `γ ≤ ω`. -/
 theorem lemma1_17 (hκ : IsBethFixed κ) {h : Suits none κ} (G : Generic (towF none κ h)) :
     ∃ l, l ∈ κ ∧ IsReg l ∧ omega ∈ l ∧ l ∈ G := by
   obtain ⟨c, hc, l, hl, hr, hω, hcl⟩ := G.meets'

@@ -3,9 +3,9 @@ module
 public import Larson2012.StationaryTower.CriticalPoints
 public import Larson2012.CompletelyJonsson.ElementaryTraces
 public import Larson2012.CompletelyJonsson.LocalFormula
+public import Larson2012.CompletelyJonsson.CollapsedSubmodels
 public import Larson2012.CompletelyJonsson.ConditionSplitting
 public import Larson2012.External.Presat.NormalMeasure
-public import SetModel.Reflection.SymmetricLevel
 
 /-!
 # Completely Jónsson cardinals (Section 2, 2.1 to 2.7)
@@ -86,12 +86,17 @@ theorem isStatIn_traceSet_leC (hα : IsOrd α) {a S : V} (ha : a ∈ tow none α
 /-- **Remark 2.2** (`rem:2.2-le`). For every ordinal `α` and `a ∈ ℙ_{<α}` with `⋃ a` infinite, the
 set of the `X ⊆ V_α` with `X ∩ ⋃ a ∈ a` and `|X ∩ α| ≤ |⋃ a|` is stationary. The paper prints `V_κ`
 and `κ` for `V_α` and `α`. For a finite set `⋃ a` the statement is false
-(`remark2_2_le_false_of_finite`). -/
+(`remark2_2_le_false_of_finite`).
+
+The argument (`isStatIn_traceSet_leC`): since `a` is stationary, some elementary submodel `X` that
+contains a given parameter satisfies `X ∩ ⋃ a ∈ a`. The Skolem hull `Y ⊆ X` of the parameter and
+the trace `X ∩ ⋃ a` has the same trace on `⋃ a` as `X`, and its size is at most `|⋃ a|`. -/
 theorem remark2_2_le (hα : IsOrd α) {a : V} (ha : a ∈ tow none α) (hω : omega ≼ᶜ sUnion a) :
     IsStatIn (power (Vs α)) (Vs α) (traceSet α a fun Y => Y ≼ᶜ sUnion a) :=
   isStatIn_traceSet_leC hα ha hω (.refl _)
 
-/-- **Remark 2.2** (`rem:2.2-le`) for all conditions, with the bound `|⋃ a| + ℵ_0`. -/
+/-- **Remark 2.2** (`rem:2.2-le`) for all conditions, with the bound `|⋃ a| + ℵ_0`. The argument is
+that of `remark2_2_le`. -/
 theorem remark2_2_le_omega (hα : IsOrd α) {a : V} (ha : a ∈ tow none α) :
     IsStatIn (power (Vs α)) (Vs α) (traceSet α a fun Y => Y ≼ᶜ sUnion a ∪ omega) :=
   isStatIn_traceSet_leC hα ha (leC_of_subset fun _ hz => mem_union.2 (.inr hz))
@@ -134,7 +139,12 @@ theorem exists_subset_eqC {Z : V} (hl : IsOrd l) (h : l ≼ᶜ Z) : ∃ S, S ⊆
 /-- **Remark 2.2** (`rem:2.2-eq`). If `κ` is completely Jónsson, then for every infinite cardinal
 `λ` with `|⋃ a| ≤ λ ≤ κ`, the set of the `X ⊆ V_κ` with `X ∩ ⋃ a ∈ a` and `|X ∩ κ| = λ` is
 stationary. The paper states this for any cardinal `λ`. For finite `λ` it is false, for example for
-`a = {{0}}` and `λ = 1` (`remark2_2_eq_false_of_finite`). -/
+`a = {{0}}` and `λ = 1` (`remark2_2_eq_false_of_finite`).
+
+Since `κ` is completely Jónsson, some elementary submodel `X` that contains a given parameter
+satisfies `X ∩ ⋃ a ∈ a` and `|X ∩ κ| = κ`. Let `S ⊆ X ∩ κ` be a set of size `λ`. The Skolem hull
+`Y ⊆ X` of the parameter and `(X ∩ ⋃ a) ∪ S` has the same trace on `⋃ a` as `X`, and
+`|Y ∩ κ| = λ`. -/
 theorem remark2_2_eq (hκ : IsComplJonsson κ) {a : V} (ha : a ∈ tow none κ) (hl : IsCard l)
     (hω : omega ⊆ l) (hal : sUnion a ≼ᶜ l) (hlκ : l ⊆ κ) :
     IsStatIn (power (Vs κ)) (Vs κ) (traceSet κ a fun Y => Y ≼ᶜ l ∧ l ≼ᶜ Y) := by
@@ -456,7 +466,9 @@ theorem IsMeasOn.ae_isComplJonsson {U : V} (hU : IsMeasOn U κ) (hN : IsNormalOn
     exact mem_inter.2 ⟨h12 ▸ hXcl t h11, h8.app_mem h10⟩
 
 /-- **Theorem 2.4** (`thm:2.4`). Measurable cardinals are completely Jónsson, and are limits of
-completely Jónsson cardinals. -/
+completely Jónsson cardinals. The first part is `isComplJonsson_of_isMeasurable`, by end-extensions
+of elementary submodels. For the second part, almost all ordinals below `κ` are completely Jónsson
+cardinals for a normal ultrafilter on `κ` (`IsMeasOn.ae_isComplJonsson`). -/
 theorem theorem2_4 (hκ : IsMeasurable κ) :
     IsComplJonsson κ ∧ ∀ β, β ∈ κ → ∃ l, l ∈ κ ∧ β ∈ l ∧ IsComplJonsson l := by
   refine ⟨isComplJonsson_of_isMeasurable hκ, fun β hβ => ?_⟩
@@ -565,61 +577,37 @@ theorem theorem2_5_reg (hκ : IsLimJonsson κ) (hr : IsReg κ) {h : Suits none �
     rw [h4]
     exact (isOrdOf_wf hl _).2 ⟨γ, hγl, rfl⟩
 
-/-- The least ordinal `l ∈ u` above `x` that satisfies `φ` in the structure `(u, ∈)`. -/
-noncomputable def nextIn {V : Type u} [L.Structure V] [IsZF V] (φ : L.BoundedFormula Empty 1)
-    (u x : V) : V := lst fun l => l ∈ u ∧ x ∈ l ∧ RIn u φ fun _ => l
-
-theorem ut_nextIn (φ : L.BoundedFormula Empty 1) :
-    UT.{u} fun (A : ZModel.{u}) (c : Fin 2 → A) => Larson2012.nextIn φ (c 0) (c 1) := by
-  unfold Larson2012.nextIn
-  exact UT.lst (P := fun A c l => l ∈ c 0 ∧ c 1 ∈ l ∧ RIn (c 0) φ fun _ => l)
-    (UP.and (by prove_up) (UP.and (by prove_up) (UP.rIn φ (by prove_up) fun _ => by prove_up)))
-
 /-- **Remark 2.6** (`rem:2.6`). If `κ` is a limit of completely Jónsson cardinals and
 `G ⊆ ℙ_{<κ}` is a generic filter, then `V_κ` is not an element of `Ult(V, G)`.
 
-Suppose that `f` represents `V_κ`. For an ordinal `α < κ` let `β` be the least completely Jónsson
-cardinal above `α`, and let `β̄(Y)` be the least completely Jónsson cardinal of `f(Y)` above
-`ot(Y ∩ α)`. Then `Y ↦ ot(Y ∩ β)` and `Y ↦ β̄(Y)` represent `β`. For each condition there is a
-completely Jónsson cardinal `α` and a stronger condition of subsets of `V_α` such that `|β̄(X)| ≤ α`
-for all its elements `X`, or `|β̄(X)| > α` for all of them. In the first case it is lifted to a
-condition with `|Y ∩ β| = β > α`, in the second case to one with `|Y ∩ β| ≤ α`. In both cases the
-two functions differ everywhere, and by genericity such a condition belongs to `G`. -/
+Suppose that `f`, with domain `a ∈ G`, represents `V_κ`. Below each condition `b ≤ a` there are a
+completely Jónsson cardinal `α` and a condition of sets `X ⊆ V_α` with `X ∩ ⋃ b ∈ b` and
+`ot(X ∩ α) = α`. Let `β̄` be the least completely Jónsson cardinal of `f(X ∩ ⋃ a)` above `α`. One of
+the sets `b₁`, where `|f(X ∩ ⋃ a) ∩ β̄| ≤ α`, and `b₂`, where this fails, is stationary. Let `β` be
+the least completely Jónsson cardinal above `α`. If `b₁` is stationary, then so is the set `c₁` of
+the `Y ≺ V_{β+1}` with `Y ∩ V_α ∈ b₁` and `|Y ∩ β| = β > α`. If `b₂` is stationary, then so is the
+set `c₂` of the `Y ≺ V_{β+1}` with `Y ∩ V_α ∈ b₂` and `|Y ∩ β| ≤ α`. The function that sends `Y` to
+its transitive collapse `Ȳ` represents `V_{β+1}`, so for almost all `Y` the set `Ȳ` is a rank
+initial segment of `f(Y ∩ ⋃ a)` with the same completely Jónsson cardinals below its height
+(`rankInit_wf`). For such a `Y` the image of `β` under the collapse is `β̄`, and
+`|Ȳ ∩ β̄| = |Y ∩ β|` (`RankInit.inter_nextIn`), which contradicts the choice of `b₁` or of `b₂`. By
+genericity `G` contains a condition of the form `c₁` or `c₂`. -/
 theorem remark2_6 (hκ : IsLimJonsson κ) {h : Suits none κ} (G : Generic (towF none κ h)) :
     ¬ ∃ u : (uf G).Ult, ∀ z, z ∈ u ↔ ∃ x, x ∈ Vs κ ∧ z = wf G x := by
   rintro ⟨u, hu⟩
-  obtain ⟨φ, hφ⟩ := exists_jonssonFormula.{u}
   have hκO := hκ.1.1
-  -- `u` computes the completely Jónsson cardinals below `κ`
-  have h1 : ∀ l, l ∈ κ → (RIn u φ (fun _ => wf G l) ↔ IsComplJonsson l) := fun l hl => by
-    have hlκ := ord_subset_Vs_self hκO l hl
-    rw [← hφ V κ l hκO (hκO.mem hl) hl]
-    have h2 := (wfEmb G).rIn_range (X := u) (fun z => (hu z).trans
-      ⟨fun ⟨x, hx, h3⟩ => ⟨⟨x, hx⟩, h3⟩, fun ⟨x, h3⟩ => ⟨x, x.property, h3⟩⟩) φ
-      fun _ => ⟨l, hlκ⟩
-    have h3 := rIn_iff (M := Vs κ) φ fun _ => ⟨l, hlκ⟩
-    refine h2.trans (h3.symm.trans (iff_of_eq (congrArg _ (funext fun i => ?_))))
-    fin_cases i
-    rfl
-  -- the next completely Jónsson cardinal
-  have h2 : ∀ α β, α ∈ β → β ∈ κ → IsComplJonsson β → (∀ γ, γ ∈ β → α ∈ γ → ¬ IsComplJonsson γ) →
-      nextIn φ u (wf G α) = wf G β := fun α β hαβ hβκ hβ hmin => by
-    have hβO := hκO.mem hβκ
-    refine (lst_eq_iff.2 (.inl ⟨(isOrd_wf hβO).1, ⟨(hu _).2 ⟨β, ord_subset_Vs_self hκO β hβκ, rfl⟩,
-      (isOrdOf_wf hβκ _).2 ⟨α, hαβ, rfl⟩, (h1 β hβκ).2 hβ⟩, fun γ hγ hγ' => ?_⟩)).symm
-    obtain ⟨δ, hδ, rfl⟩ := (isOrdOf_wf hβκ _).1 hγ
-    have hδκ := hκO.trans hδ hβκ
-    exact hmin δ hδ ((wf_mem_wf_iff (ord_subset_Vs_self hκO α (hκO.trans hαβ hβκ))
-      (ord_subset_Vs_self hκO δ hδκ)).1 hγ'.2.1) ((h1 δ hδκ).1 hγ'.2.2)
+  -- complete Jónssonness is computed in each `V_θ`
+  obtain ⟨φ, hφ⟩ : ∃ φ : L.BoundedFormula Empty 1, ∀ θ l : V, IsOrd θ → l ∈ θ →
+      (RIn (Vs θ) φ (fun _ => l) ↔ IsComplJonsson l) := by
+    obtain ⟨φ, hφ⟩ := exists_jonssonFormula.{u}
+    refine ⟨φ, fun θ l hθ hl => ?_⟩
+    rw [← hφ V θ l hθ (hθ.mem hl) hl]
+    exact iff_of_eq (congrArg _ (funext fun i => by fin_cases i; rfl))
   obtain ⟨a, f, ha, hf, rfl⟩ := exists_cl u
-  have ht : DT fun c : Fin 2 → V => nextIn φ (c 0) (c 1) := (ut_nextIn φ).dt ⟨V⟩
-  have ht' : ∀ {n : ℕ} {f g : (Fin n → V) → V}, DT f → DT g → DT fun c => nextIn φ (f c) (g c) :=
-    fun hf hg => ht.subst (t := ![_, _]) fun i => by fin_cases i <;> assumption
-  -- a condition of `G` on which the two functions differ
-  obtain ⟨c, hc, hca, α, β, hαβ, hβκ, hβ, hmin, hβc, h3⟩ := gen_dense ha (D := fun c => ∃ α β,
-      α ∈ β ∧ β ∈ κ ∧ IsComplJonsson β ∧ (∀ γ, γ ∈ β → α ∈ γ → ¬ IsComplJonsson γ) ∧
-      β ⊆ sUnion c ∧ ∀ Y, Y ∈ c →
-        nextIn φ (app f (Y ∩ sUnion a)) (ot (Y ∩ α)) ≠ ot (Y ∩ β)) (fun b hb hba => by
+  -- a condition of `G` such that no `Ȳ` is a rank initial segment of `f(Y ∩ ⋃ a)`
+  obtain ⟨c, hc, hca, β, hβκ, hβc, h1⟩ := gen_dense ha (D := fun c => ∃ β, β ∈ κ ∧
+      Vs (succ β) ⊆ sUnion c ∧ ∀ Y, Y ∈ c →
+        ¬ RankInit φ (ot (Vs (succ β) ∩ Y)) (app f (Y ∩ sUnion a))) (fun b hb hba => by
     obtain ⟨hbκ, hst⟩ := mem_tow_none.1 hb
     obtain ⟨α, hα, h3, hαJ⟩ := hκ.2 _ ((mem_Vs hκO).1 hbκ)
     have hαO := hκO.mem hα
@@ -628,52 +616,83 @@ theorem remark2_6 (hκ : IsLimJonsson κ) {h : Suits none κ} (G : Generic (towF
     obtain ⟨β, hβO, ⟨hαβ, hβ, hβκ⟩, hmin⟩ := (hκO.mem hl).exists_least
       (P := fun β => α ∈ β ∧ IsComplJonsson β ∧ β ∈ κ) ⟨hαl, hlJ, hl⟩
     have hβl := hβ.1.1.1
-    have hβc := hβ.1.1.isCard
+    have hβs : β ∈ succ β := mem_succ.2 (.inr rfl)
+    have hsO := hβO.succ
     obtain ⟨h4, h5, h6⟩ := jonssonSet_mem_tow hβl hαJ hαβ (mem_tow_none.2 ⟨hbα, hst⟩)
-    obtain ⟨h7, h8⟩ := hba
-    have h9 : ∀ Y, Y ∩ Vs α ∩ sUnion a = Y ∩ sUnion a := fun Y => ext fun z => by
-      simp only [mem_inter]
-      exact ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1, sUnion_subset_Vs_of_mem hαO hbα z (h7 z h.2)⟩,
-        h.2⟩⟩
-    obtain ⟨b₁, hb₁, -, h10, h11, h12⟩ := exists_split (o := none)
-      ⟨hβl, hβ.1.2.1, nofun⟩ h4 (D := fun X => nextIn φ (app f (X ∩ sUnion a)) (ot (X ∩ α)) ≼ᶜ α)
-      (by prove_def)
+    obtain ⟨b₁, hb₁, hbs, h10, h11, h12⟩ := exists_split (o := none) ⟨hβl, hβ.1.2.1, nofun⟩ h4
+      (D := fun X => app f (X ∩ sUnion a) ∩ nextIn φ (app f (X ∩ sUnion a)) α ≼ᶜ α) (by prove_def)
     rw [h5] at h10
-    have hsub : ∀ c, sUnion c = Vs β → β ⊆ sUnion c := fun c hc => hc ▸ ord_subset_Vs_self hβO
-    have h13 : ¬ β ≼ᶜ α := fun h => mem_irrefl _ (hβc.subset_of_leC hαO h _ hαβ)
-    have hmin' : ∀ γ, γ ∈ β → α ∈ γ → ¬ IsComplJonsson γ := fun γ hγ h1 h2 =>
-      hmin γ hγ ⟨h1, h2, hκO.trans hγ hβκ⟩
+    -- the lift of `d ≤ b₁` to the elementary submodels of `V_{β+1}`
+    have key : ∀ d, d ∈ tow none κ → sUnion d = Vs β → Pr d b₁ → (∀ Z, Z ∈ d →
+        app f (Z ∩ Vs α ∩ sUnion a) ∩ nextIn φ (app f (Z ∩ Vs α ∩ sUnion a)) α ≠ ot (Z ∩ β)) →
+        ∃ c, c ∈ tow none κ ∧ Pr c b ∧ ∃ β, β ∈ κ ∧ Vs (succ β) ⊆ sUnion c ∧ ∀ Y, Y ∈ c →
+          ¬ RankInit φ (ot (Vs (succ β) ∩ Y)) (app f (Y ∩ sUnion a)) := fun d hd hdU hdb h13 => by
+      have hsub := ord_subset_Vs_self hsO
+      obtain ⟨c, hc, hcU, hcd, h14⟩ := exists_elemSub_lift hκ.1 hd
+        (Vs_mem_Vs hκ.1 (hκ.1.2.2 β hβκ)) (hdU ▸ Vs_mono hβO hsO (hsO.1 β hβs))
+        (hsub α (mem_succ.2 (.inl hαβ))) (hsub β hβs)
+      refine ⟨c, hc, ((hcd.trans hdb).trans h11).trans h6, β, hβκ, hcU ▸ Subset.refl _,
+        fun Y hY h15 => ?_⟩
+      obtain ⟨hYe, hαY, hβY⟩ := h14 Y hY
+      have h16 := hcd.2 Y hY
+      rw [hdU] at h16
+      have h17 := hdb.2 _ h16
+      rw [h10] at h17
+      have h18 : Y ∩ Vs β ∩ Vs α = Y ∩ Vs α := ext fun z => by
+        simp only [mem_inter]
+        exact ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1, Vs_mono hαO hβO (hβO.1 α hαβ) z h.2⟩, h.2⟩⟩
+      have h19 : Y ∩ Vs α ∩ sUnion a = Y ∩ sUnion a := ext fun z => by
+        simp only [mem_inter]
+        exact ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1,
+          sUnion_subset_Vs_of_mem hαO hbα z (hba.1 z h.2)⟩, h.2⟩⟩
+      have h20 := h13 _ h16
+      rw [h18, h19, inter_Vs_inter hβO] at h20
+      have h21 : α ≼ᶜ Y ∩ α := by
+        have h22 := ((mem_sep (by prove_def)).1 (hbs _ h17)).2.2
+        rwa [h18, inter_Vs_inter hαO] at h22
+      rw [show Vs (succ β) ∩ Y = Y from ext fun z => by
+        rw [mem_inter]; exact ⟨fun h => h.2, fun hz => ⟨hYe.1 z hz, hz⟩⟩] at h15
+      refine h20 (h15.inter_nextIn (isTrans_Vs hsO) hYe hαY hβY hβO hαβ ((hφ _ _ hsO hβs).2 hβ)
+        (fun γ hγ hαγ h22 => hmin γ hγ ⟨hαγ, (hφ _ _ hsO (mem_succ.2 (.inl hγ))).1 h22,
+          hκO.trans hγ hβκ⟩) (ot_inter_eq hαJ.1.1.isCard h21))
+    have hO : ∀ Z z, z ∈ Z ∩ β → IsOrd z := fun Z z hz => hβO.mem (mem_inter.1 hz).2
     obtain h12 | h12 := h12
-    · obtain ⟨h14, h15, h16⟩ := jonssonSet_mem_tow hκ.1 hβ hβκ hb₁
-      refine ⟨_, h14, (h16.trans h11).trans h6, α, β, hαβ, hβκ, hβ, hmin', hsub _ h15,
-        fun Y hY h17 => h13 ?_⟩
-      obtain ⟨-, hY1, hY2⟩ := (mem_sep (by prove_def)).1 hY
-      have h18 := h12 _ hY1
-      rwa [h10, h9, inter_Vs_inter hαO, h17, ot_inter_eq hβc hY2] at h18
-    · have h14 := isStatIn_traceSet_leC hβO hb₁ (S := α) (leC_of_subset
+    · -- the set `c₁`
+      obtain ⟨h14, h15, h16⟩ := jonssonSet_mem_tow hκ.1 hβ hβκ hb₁
+      refine key _ h14 h15 h16 fun Z hZ h17 => ?_
+      obtain ⟨-, hZ1, hZ2⟩ := (mem_sep (by prove_def)).1 hZ
+      rw [h10] at hZ1
+      have h18 := h12 _ hZ1
+      rw [h17] at h18
+      exact mem_irrefl _ (hβ.1.1.isCard.subset_of_leC hαO ((hZ2.trans (leC_ot (hO Z))).trans h18)
+        _ hαβ)
+    · -- the set `c₂`
+      have h14 := isStatIn_traceSet_leC hβO hb₁ (S := α) (leC_of_subset
         (omega_subset_of_isLim hαJ.1.1.1)) (h10 ▸ hαJ.1.Vs_leC)
       obtain ⟨h15, h16⟩ := mem_tow_of_isStatIn_Vs hκ.1 hβκ
         (fun X hX => ((mem_sep (by prove_def)).1 hX).1) h14
-      refine ⟨_, h15, .trans ⟨?_, fun Y hY => ((mem_sep (by prove_def)).1 hY).2.1⟩
-        (h11.trans h6), α, β, hαβ, hβκ, hβ, hmin', hsub _ h16, fun Y hY h17 => ?_⟩
+      refine key _ h15 h16 ⟨?_, fun Y hY => ((mem_sep (by prove_def)).1 hY).2.1⟩ fun Z hZ h17 => ?_
       · rw [h16]
         exact sUnion_subset_Vs_of_mem hβO (mem_tow_none.1 hb₁).1
-      obtain ⟨-, hY1, hY2⟩ := (mem_sep (by prove_def)).1 hY
-      have h18 := h12 _ hY1
-      rw [h10, h9, inter_Vs_inter hαO, h17] at h18
-      exact h18 ((ot_leC fun z hz => hβO.mem (mem_inter.1 hz).2).trans hY2)) (by prove_def)
-  have hαO : IsOrd α := (hκO.mem hβκ).mem hαβ
-  have hαc : α ⊆ sUnion c := fun z hz => hβc z ((hκO.mem hβκ).trans hz hαβ)
-  have h4 := h2 α β hαβ hβκ hβ hmin
-  have h5 := ut_lam (G := G) (ut_nextIn φ) hc (F := ![fun Y => app f (Y ∩ sUnion a),
-    fun Y => ot (Y ∩ α)]) (Fin.forall_fin_two.2 ⟨by simp; prove_def, by simp; prove_def⟩)
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at h5
-  rw [cl_lift ha hf hc hca, ← wf_ord_eq_cl hc hαO hαc, h4, wf_ord_eq_cl hc (hκO.mem hβκ) hβc,
-    cl_eq_iff_sep hc (isFn_lam c) (isFn_lam c)] at h5
-  obtain ⟨Y, hY⟩ := gen_ne_empty h5.1
-  obtain ⟨hY, h6⟩ := (mem_sep (by prove_def)).1 hY
-  rw [app_lam hY, app_lam hY] at h6
-  exact h3 Y hY h6.symm
+      obtain ⟨-, hZ1, hZ2⟩ := (mem_sep (by prove_def)).1 hZ
+      rw [h10] at hZ1
+      refine h12 _ hZ1 ?_
+      rw [h17]
+      exact (ot_leC (hO Z)).trans hZ2) (by prove_def)
+  -- the function `Y ↦ Ȳ` represents `V_{β+1}`, a rank initial segment of `V_κ`
+  have hsκ := hκ.1.2.2 β hβκ
+  have hsO := hκO.mem hsκ
+  have h2 := rankInit_wf hu (φ := φ) hsκ fun δ hδ =>
+    (hφ _ δ hsO hδ).trans (hφ κ δ hκO (hκO.trans hδ hsκ)).symm
+  rw [← cl_lift ha hf hc hca, ← ot_eq_self (isTrans_Vs hsO), wf_ot_eq_cl hc hβc] at h2
+  have hd₁ : DT fun c : Fin 1 → V => ot (Vs (succ β) ∩ c 0) := by prove_def
+  have hd₂ : DT fun d : Fin 1 → V => app f (d 0 ∩ sUnion a) := by prove_def
+  have h3 := up_lam_iff (up_rankInit φ) hc (F := ![fun Y => ot (Vs (succ β) ∩ Y),
+    fun Y => app f (Y ∩ sUnion a)]) (Fin.forall_fin_two.2 ⟨hd₁, hd₂⟩)
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at h3
+  obtain ⟨Y, hY⟩ := gen_ne_empty (h3.1 h2).1
+  obtain ⟨hY, h4⟩ := (mem_sep (by prove_def)).1 hY
+  exact h1 Y hY h4
 
 /-- For a completely Jónsson cardinal `l` and `β < l` there is a condition `c` with `⋃ c = V_l`
 whose elements `X` satisfy `|X ∩ β| ≤ ℵ_0` and `|X ∩ l| = l`. It forces `β < j(ω₁) < l`. -/

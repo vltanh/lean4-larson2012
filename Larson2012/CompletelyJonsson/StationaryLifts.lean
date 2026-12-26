@@ -95,7 +95,8 @@ theorem exists_closedSeq_app {X W f : V} (hX : X ≠ ∅) (hf : IsFunc f W X) :
   exact h3 ▸ hcl _ h1
 
 /-- **Normality** for a relation that holds on a club: if every closed set `Z` of the stationary set
-`a` has an element `z` with `R z Z`, then the same `z` is suitable for stationary many `Z ∈ a`. -/
+`a` has an element `z` with `R z Z`, then the same `z` is suitable for stationarily many
+`Z ∈ a`. -/
 theorem Stat.exists_const {a g : V} (ha : Stat a) (hg : IsFunc g (FinSeq (sUnion a)) (sUnion a))
     {R : V → V → Prop} (hR : DP fun c : Fin 2 → V => R (c 0) (c 1))
     (h : ∀ Z, Z ∈ a → ClosedSeq g Z → ∃ z, z ∈ Z ∧ R z Z) :
