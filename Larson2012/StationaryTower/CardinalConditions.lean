@@ -1,6 +1,8 @@
 module
 
 public import Larson2012.Tower
+public import Larson2012.StationaryTower.StationarySets
+public import SetModel.Forcing.SmallForcing
 
 /-!
 # Cardinals as conditions, and the beth function (Section 1, 1.14, 1.15 and before 1.17)
@@ -16,7 +18,138 @@ universe u
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {κ l : V}
 
+/-! ### Ordinals that are closed under a function -/
+
+theorem sUnion_eq_of_isLim (hl : IsLim l) : sUnion l = l := ext fun z => by
+  rw [mem_sUnion]
+  exact ⟨fun ⟨β, hβ, hz⟩ => hl.1.trans hz hβ, fun hz => ⟨_, hl.2.2 z hz, by simp⟩⟩
+
+/-- Below an uncountable regular cardinal `λ` there are arbitrarily large ordinals that are closed
+under a given function `f : λ^{<ω} → λ`: the supremum of a sequence of ordinals `α_n` such that
+`f(s) < α_{n+1}` for all finite sequences `s` of elements of `α_n`. -/
+theorem exists_closedSeq_ord {f β : V} (hl : IsReg l) (hω : omega ∈ l)
+    (hf : IsFunc f (FinSeq l) l) (hβ : β ∈ l) : ∃ α, α ∈ l ∧ β ⊆ α ∧ ClosedSeq f α := by
+  have hS := hl.smallCard hω
+  have hO := hl.1.1
+  let C : V → V := natRec β fun _ α => α ∪ bigU (FinSeq α) fun s => succ (app f s)
+  have hC : DT fun c : Fin 1 → V => C (c 0) := by
+    change DT fun c : Fin 1 → V => natRec β
+      (fun _ α => α ∪ bigU (FinSeq α) fun s => succ (app f s)) (c 0)
+    prove_def
+  have hC' : ∀ {n : ℕ} {f : (Fin n → V) → V}, DT f → DT fun c => C (f c) := fun hf =>
+    hC.subst (t := fun _ => _) fun _ => hf
+  have h0 : C ∅ = β := natRec_empty (by prove_def)
+  have hs : ∀ {k}, k ∈ (omega : V) →
+      C (succ k) = C k ∪ bigU (FinSeq (C k)) fun s => succ (app f s) :=
+    fun hk => natRec_succ (by prove_def) hk
+  have h1 : ∀ k, k ∈ (omega : V) → C k ∈ l := fun k hk => by
+    refine omega_induction (P := fun k => C k ∈ l) (by prove_def) (h0 ▸ hβ) (fun k hk ih => ?_) hk
+    rw [hs hk]
+    have h2 := hO.union_mem ih hω
+    refine hO.union_mem ih (hS.sup_mem ⟨_, h2, FinSeq_leC_of_leC_ord (leC_of_subset fun z hz =>
+      mem_union.2 (.inl hz)) (hO.mem h2) fun z hz => mem_union.2 (.inr hz)⟩ (by prove_def)
+        fun s hs => hf.app_mem (FinSeq_subset (hO.1 _ ih) s hs))
+  have hm : ∀ i j, j ∈ (omega : V) → i ∈ j → C i ⊆ C j := fun i j hj => by
+    refine omega_induction (P := fun j => i ∈ j → C i ⊆ C j) (by prove_def)
+      (fun h => (notMem_empty i h).elim) (fun j hj ih h => ?_) hj
+    have h1 : C j ⊆ C (succ j) := by rw [hs hj]; exact fun z hz => mem_union.2 (.inl hz)
+    rcases mem_succ.1 h with h | rfl
+    · exact Subset.trans (ih h) h1
+    · exact h1
+  have hsup := hS.sup_mem (a := omega) hS.omega_lt hC h1
+  refine ⟨bigU omega C, IsOrd.mem_of_subset_of_mem (isOrd_sUnion fun γ hγ => ?_) hO
+    (fun z hz => ?_) hsup, fun z hz => (mem_bigU hC).2 ⟨∅, empty_mem_omega, h0 ▸ hz⟩,
+    fun s hs' => ?_⟩
+  · obtain ⟨k, hk, rfl⟩ := (mem_repl hC).1 hγ
+    exact hO.mem (h1 k hk)
+  · obtain ⟨k, hk, hz⟩ := (mem_bigU hC).1 hz
+    exact (mem_bigU).2 ⟨k, hk, mem_succ.2 (.inl hz)⟩
+  · obtain ⟨i, hi, h2⟩ := exists_stage_of_FinSeq hC hm hs'
+    refine (mem_bigU hC).2 ⟨succ i, succ_mem_omega hi, ?_⟩
+    rw [hs hi]
+    exact mem_union.2 (.inr ((mem_bigU).2 ⟨s, h2, by simp⟩))
+
 /-! ### Cardinals as stationary sets -/
+
+/-- **Exercise 1.14** (`ex:1.14-stat`), corrected: an infinite cardinal `λ` is a stationary subset of
+`P(⋃ λ)` if and only if it is regular and uncountable. If `h : cof λ → λ` has cofinal values and
+`cof λ < λ`, then `λ` is the only ordinal that contains `cof λ` and is closed under `h`. -/
+theorem exercise1_14_stat_iff (hl : IsCard l) (hω : omega ⊆ l) :
+    Stat l ↔ IsReg l ∧ omega ∈ l := by
+  classical
+  have hL := hl.isLim hω
+  rw [stat_iff, sUnion_eq_of_isLim hL]
+  constructor
+  · rintro ⟨-, h⟩
+    by_contra hcon
+    have hωl : omega ∈ l := by
+      refine ((isOrd_omega.subset_iff hl.1).1 hω).resolve_right fun h1 => ?_
+      obtain ⟨f, hf, h2⟩ := exists_closedSeq_omega hω
+      obtain ⟨A, hA, hcl⟩ := h f hf
+      exact mem_irrefl A (h2 A (hl.1.1 A hA) hcl A (h1 ▸ hA))
+    have hc : cof l ∈ l := ((isOrd_cof l).subset_iff hl.1).1 (cof_subset hl.1) |>.resolve_right
+      fun h1 => hcon ⟨(isReg_iff_cof hL).2 h1, hωl⟩
+    obtain ⟨g, hg, h1⟩ := exists_cofinal hl.1
+    obtain ⟨f₁, hf₁, h2⟩ := exists_closedSeq_const hc
+    obtain ⟨f₂, hf₂, h3⟩ := exists_closedSeq_op (nonempty_iff.2 ⟨_, hc⟩)
+      (H := fun x _ => if x ∈ cof l then app g x else x) fun x _ hx _ => by
+        split_ifs with h
+        exacts [hg.app_mem h, hx]
+    obtain ⟨f, hf, h4⟩ := exists_closedSeq_and hf₁ hf₂
+    obtain ⟨A, hA, hcl⟩ := h f hf
+    have hAl := hl.1.1 A hA
+    obtain ⟨h5, h6⟩ := h4 A hAl hcl
+    obtain ⟨ξ, hξ, h7⟩ := h1 A hA
+    have h8 := (hl.1.mem hA).1 _ (h2 A h5) ξ hξ
+    have h9 := h3 A hAl h6 ξ ξ h8 h8
+    rw [ite_eq_left hξ] at h9
+    exact mem_irrefl _ (h7 _ h9)
+  · rintro ⟨h, hω⟩
+    refine ⟨nonempty_iff.2 ⟨_, hω⟩, fun f hf => ?_⟩
+    obtain ⟨α, h1, -, h2⟩ := exists_closedSeq_ord h hω hf hω
+    exact ⟨α, h1, h2⟩
+
+/-- **Exercise 1.14** (`ex:1.14-stat`) is false for singular cardinals of uncountable cofinality,
+such as `ℶ_{ω₁}`. -/
+theorem exercise1_14_stat_false : ∃ l : V, IsCard l ∧ omega ∈ cof l ∧ ¬ Stat l := by
+  have h1 := isOmega1_csucc (V := V)
+  have hR : IsReg (csucc omega : V) := h1.smallCard.1
+  have hO := isOrd_csucc (omega : V)
+  have hl := isCard_beth hO
+  have hω := omega_subset_beth (csucc omega : V)
+  -- `ω₁ < ℶ_{ω₁}`
+  have h2 : csucc omega ∈ beth (csucc omega : V) := by
+    have h3 : (∅ : V) ∈ csucc omega := (h1.2 _).2
+      ⟨isOrd_empty, leC_of_subset (isOrd_omega.1 _ empty_mem_omega)⟩
+    have h4 : (csucc omega : V) ⊆ beth (succ ∅) := by
+      rw [beth_succ isOrd_empty, beth_empty]
+      exact csucc_subset (isCard_card _).1 fun h =>
+        not_power_leC (omega : V) ((leC_card _).trans h)
+    exact hO.mem_of_subset_of_mem hl.1 h4 (beth_mem_beth (hR.1.2.2 _ h3))
+  have h3 := hl.isLim hω
+  refine ⟨_, hl, ?_, fun h => ?_⟩
+  · -- a countable set of ordinals below `ℶ_{ω₁}` is bounded by some `ℶ_ξ` with `ξ < ω₁`
+    refine (isOrd_omega.mem_or_subset (isOrd_cof _)).resolve_right fun h4 => ?_
+    obtain ⟨g, hg, h5⟩ := exists_cofinal hl.1
+    obtain ⟨k, -, h6⟩ := exists_fn (R := fun n ξ => ξ ∈ csucc omega ∧ app g n ∈ beth ξ)
+      (cof (beth (csucc omega))) fun n hn => by
+        have h7 := hg.app_mem hn
+        rw [beth_lim hR.1] at h7
+        exact (mem_bigU).1 h7
+    obtain ⟨ξ, hξ, h7⟩ := exists_bound_of_countable hR.1 (hR.cof_eq.symm ▸ omega_mem_csucc
+      (Subset.refl _)) (leC_of_subset h4) (F := app k) fun n hn => (h6 n hn).1
+    obtain ⟨n, hn, h8⟩ := h5 _ (beth_mem_beth hξ)
+    exact mem_irrefl _ (h8 _ (beth_mono ((hO.mem hξ).1 _ (h7 n hn)) _ (h6 n hn).2))
+  · -- the values `ℶ_ξ` for `ξ < ω₁` are cofinal
+    have h4 := ((exercise1_14_stat_iff hl hω).1 h).1.cof_eq
+    have h5 : cof (beth (csucc omega : V)) ⊆ csucc omega :=
+      cof_subset_of_cofinal (f := lam (csucc omega) beth) hO ((isFn_lam _).isFunc fun ξ hξ => by
+        rw [app_lam hξ]; exact beth_mem_beth hξ) fun β hβ => by
+          rw [beth_lim hR.1] at hβ
+          obtain ⟨ξ, hξ, h6⟩ := (mem_bigU).1 hβ
+          exact ⟨ξ, hξ, by rw [app_lam hξ]; exact (isOrd_beth ξ).1 _ h6⟩
+    rw [h4] at h5
+    exact mem_irrefl _ (h5 _ h2)
 
 /-- **Exercise 1.14** (`ex:1.14-stat`). A cardinal `λ` of uncountable cofinality is a stationary
 subset of `P(⋃ λ)`, and `⋃ λ = λ`. -/
@@ -59,17 +192,56 @@ theorem remark1_15 {ω₁ ω₂ : V} (h1 : IsOmega1 ω₁) (h2 : ω₂ = csucc �
 `ℶ_β` is the supremum of the `ℶ_α` for `α < β` when `β` is a limit ordinal. -/
 theorem beth_spec : beth ∅ = (omega : V) ∧
     (∀ α : V, IsOrd α → beth (succ α) = card (power (beth α))) ∧
-    ∀ β : V, IsLim β → beth β = bigU β beth := by
-  sorry
+    ∀ β : V, IsLim β → beth β = bigU β beth :=
+  ⟨beth_empty, fun _ => beth_succ, fun _ => beth_lim⟩
 
 /-- **Before Lemma 1.17** (`rem:beth-card`). For every ordinal `α`, `|V_{ω+α}| = ℶ_α`. -/
 theorem card_Vs_omegaAdd {α : V} (hα : IsOrd α) : card (Vs (omegaAdd α)) = beth α := by
-  sorry
+  refine IsOrd.induction (P := fun α => card (Vs (omegaAdd α)) = beth α) (fun α hα ih => ?_) hα
+  have hO := isOrd_omegaAdd hα
+  have hc := isCard_card (Vs (omegaAdd α))
+  -- the elements of `V_{ω+α}` are in `V_ω` or are subsets of `V_{ω+β}` for some `β < α`
+  have h1 : Vs (omegaAdd α) ⊆ Vs omega ∪ bigU α fun β => power (Vs (omegaAdd β)) := fun x hx => by
+    obtain ⟨γ, hγ, hx⟩ := mem_Vs'.1 hx
+    rcases mem_omegaAdd.1 hγ with hγ | ⟨β, hβ, hγ⟩
+    · exact mem_union.2 (.inl (mem_Vs'.2 ⟨γ, hγ, hx⟩))
+    · have hβO := isOrd_omegaAdd (hα.mem hβ)
+      have hγO := hβO.succ.mem hγ
+      exact mem_union.2 (.inr ((mem_bigU).2 ⟨β, hβ, mem_power.2 (Subset.trans hx
+        (Vs_mono hγO hβO ((hγO.mem_succ_iff hβO).1 hγ)))⟩))
+  have h2 : ∀ β, β ∈ α → card (power (Vs (omegaAdd β))) = card (power (beth β)) := fun β hβ => by
+    obtain ⟨h3, h4⟩ := card_eq_iff.1 ((ih β hβ).trans (isCard_beth (hα.mem hβ)).card_eq.symm)
+    exact card_eq_iff.2 ⟨power_leC h3, power_leC h4⟩
+  refine Subset.antisymm (card_subset_of_leC (isOrd_beth α) ((leC_of_subset h1).trans
+    (union_leC_ord (isOrd_beth α) (omega_subset_beth α) (Vs_omega_leC.trans
+      (leC_of_subset (omega_subset_beth α))) (bigU_leC_ord (isOrd_beth α) (omega_subset_beth α)
+        (leC_of_subset (subset_beth hα)) (by prove_def) fun β hβ => ?_)))) fun z hz => ?_
+  · refine (leC_card _).trans (leC_of_subset ?_)
+    rw [h2 β hβ]
+    exact fun z hz => mem_beth.2 (.inr ⟨β, hβ, hz⟩)
+  · have h5 := omega_subset_omegaAdd α
+    rcases mem_beth.1 hz with hz | ⟨β, hβ, hz⟩
+    · have h6 : omega ⊆ Vs (omegaAdd α) := fun k hk =>
+        (mem_Vs hO).2 (by rw [rk_ord (isOrd_omega.mem hk)]; exact h5 k hk)
+      exact omega_subset_card (leC_of_subset h6) z hz
+    · rw [← h2 β hβ] at hz
+      have h6 : power (Vs (omegaAdd β)) ⊆ Vs (omegaAdd α) := fun x hx =>
+        mem_Vs'.2 ⟨_, omegaAdd_mem hβ, mem_power.1 hx⟩
+      exact card_subset_iff.2 (leC_of_subset h6) z hz
 
 /-- **Before Lemma 1.17** (`rem:beth-fixed`). An uncountable cardinal `κ` satisfies `ℶ_κ = κ` if and
 only if `|V_κ| = κ`. For `κ = ω` the second condition holds and the first one does not. -/
 theorem isBethFixed_iff {κ : V} (hκ : IsCard κ) (hω : omega ∈ κ) :
     IsBethFixed κ ↔ beth κ = κ := by
-  sorry
+  have h1 := card_Vs_omegaAdd hκ.1
+  rw [hκ.omegaAdd_eq hω] at h1
+  constructor
+  · rintro ⟨-, -, h⟩
+    rw [← h1]
+    exact Subset.antisymm (card_subset_of_leC hκ.1 h) (by rw [h1]; exact subset_beth hκ.1)
+  · intro h
+    have h2 := leC_card (Vs κ)
+    rw [h1, h] at h2
+    exact ⟨hκ, hω, h2⟩
 
 end Larson2012

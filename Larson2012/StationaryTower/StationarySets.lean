@@ -65,14 +65,70 @@ theorem remark1_2_mem {M : V} (hM : M ≠ ∅) :
   exact ⟨g, hg, fun A hA hcl => ⟨hA, nonempty_iff.2 ⟨_, app_empty_mem hcl⟩,
     mem_Sat_iff_of_witness hA (h1 A hA (h2 A hA hcl))⟩⟩
 
-private theorem ne_empty_of_subset (hX : X ≠ ∅) (h : X ⊆ Y) : Y ≠ ∅ :=
-  let ⟨x, hx⟩ := nonempty_iff.1 hX; nonempty_iff.2 ⟨x, h x hx⟩
+/-! ### Functions with given closure properties -/
 
 private theorem isFunc_empty_empty (X : V) : IsFunc ∅ ∅ X :=
   ⟨fun z hz => (notMem_empty z hz).elim, fun z hz => (notMem_empty z hz).elim⟩
 
 private theorem eq_empty_of_isFunc_empty {f X : V} (h : IsFunc f ∅ X) : f = ∅ :=
   h.ext (isFunc_empty_empty X) fun z hz => (notMem_empty z hz).elim
+
+/-- Every set that is closed under a constant function contains its value. -/
+theorem exists_closedSeq_const {x : V} (hx : x ∈ X) :
+    ∃ f, IsFunc f (FinSeq X) X ∧ ∀ A, ClosedSeq f A → x ∈ A := by
+  refine ⟨lam (FinSeq X) fun _ => x, (isFn_lam _).isFunc fun s hs => by rwa [app_lam hs],
+    fun A hcl => ?_⟩
+  have h := app_empty_mem hcl
+  rwa [app_lam (empty_mem_FinSeq X)] at h
+
+/-- For a definable binary operation on `X` there is a function `f : X^{<ω} → X` such that all sets
+that are closed under `f` are closed under the operation. -/
+theorem exists_closedSeq_op (hX : X ≠ ∅) {H : V → V → V}
+    (h : ∀ x y, x ∈ X → y ∈ X → H x y ∈ X)
+    (hH : DT fun c : Fin 2 → V => H (c 0) (c 1) := by prove_def) :
+    ∃ f, IsFunc f (FinSeq X) X ∧
+      ∀ A, A ⊆ X → ClosedSeq f A → ∀ x y, x ∈ A → y ∈ A → H x y ∈ A := by
+  classical
+  have hH' : ∀ {n : ℕ} {f g : (Fin n → V) → V}, DT f → DT g → DT fun c => H (f c) (g c) :=
+    fun hf hg => hH.subst (t := ![_, _]) fun i => by fin_cases i <;> assumption
+  obtain ⟨x₀, hx₀⟩ := nonempty_iff.1 hX
+  refine ⟨lam (FinSeq X) fun s => if dom s = succ (succ ∅) then H (app s ∅) (app s (succ ∅)) else x₀,
+    (isFn_lam _).isFunc fun s hs => ?_, fun A hA hcl x y hx hy => ?_⟩
+  · rw [app_lam hs]
+    split_ifs with h1
+    · obtain ⟨k, -, hs⟩ := mem_FinSeq.1 hs
+      rw [hs.dom_eq] at h1
+      subst h1
+      exact h _ _ (hs.app_mem (by simp)) (hs.app_mem (by simp))
+    · exact hx₀
+  · have h1 := isFunc_snoc (isFunc_empty_empty A) hx
+    have h2 := isFunc_snoc h1 hy
+    have h3 : snoc (snoc ∅ x) y ∈ FinSeq A := snoc_mem_FinSeq
+      (snoc_mem_FinSeq (empty_mem_FinSeq A) hx) hy
+    have h4 := hcl _ h3
+    rwa [app_lam (FinSeq_subset hA _ h3), ite_eq_left h2.dom_eq, app_snoc_last h1 hy,
+      app_snoc_of_mem h1 hy (by simp), app_snoc_last (isFunc_empty_empty A) hx] at h4
+
+/-- Some function has only closed sets that contain `ω`. -/
+theorem exists_closedSeq_omega (hω : omega ⊆ X) :
+    ∃ f, IsFunc f (FinSeq X) X ∧ ∀ A, A ⊆ X → ClosedSeq f A → omega ⊆ A := by
+  classical
+  obtain ⟨f, hf, h1⟩ := exists_closedSeq_const (hω _ empty_mem_omega)
+  obtain ⟨g, hg, h2⟩ := exists_closedSeq_op (nonempty_iff.2 ⟨_, hω _ empty_mem_omega⟩)
+    (H := fun x _ => if x ∈ (omega : V) then succ x else x) fun x _ hx _ => by
+      split_ifs with h
+      exacts [hω _ (succ_mem_omega h), hx]
+  obtain ⟨k, hk, h3⟩ := exists_closedSeq_and hf hg
+  refine ⟨k, hk, fun A hA hcl n hn => ?_⟩
+  obtain ⟨h4, h5⟩ := h3 A hA hcl
+  refine omega_induction (P := fun n => n ∈ A) (by prove_def) (h1 A h4) (fun n hn ih => ?_) hn
+  have h6 := h2 A hA h5 n n ih ih
+  rwa [ite_eq_left hn] at h6
+
+/-! ### The projection lemma -/
+
+private theorem ne_empty_of_subset (hX : X ≠ ∅) (h : X ⊆ Y) : Y ≠ ∅ :=
+  let ⟨x, hx⟩ := nonempty_iff.1 hX; nonempty_iff.2 ⟨x, h x hx⟩
 
 /-- **Closed sets with a given trace.** For `X ⊆ Y` and `f : Y^{<ω} → Y` there is `g : X^{<ω} → X`
 such that every `A ⊆ X` that is closed under `g` is the trace on `X` of a set `B ⊆ Y` that is closed
