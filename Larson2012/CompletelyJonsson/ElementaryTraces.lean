@@ -11,6 +11,7 @@ public import Larson2012.External.Presat.EndExtension
 * `exists_isElem_between`: the downward Löwenheim–Skolem theorem for `IsElem`, by the hull.
 * `exists_isElem_trace`: for a stationary set `a` some elementary submodel `X` of size at most
   `|⋃ a| + ℵ_0` satisfies `X ∩ ⋃ a ∈ a`.
+* `isElem_sUnion_seq`: unions of chains of length `ω`.
 * `isStatIn_of_isElem`: a set is stationary in `P(T)` if it contains `X ∩ T` for some elementary
   submodel `X` that contains given parameters.
 -/
@@ -111,6 +112,47 @@ theorem exists_isElem_trace {B g c a : V} (hB : IsAlg B g c) (ha : Stat a) (haB 
     (S := C ∩ sUnion a) fun z hz => (mem_inter.1 hz).1
   exact ⟨X, h6, inter_eq_of_between h7 h8 ▸ h5, fun μ hμ haμ => h9 μ hμ ((leC_of_subset fun z hz =>
     (mem_inter.1 hz).2).trans haμ)⟩
+
+/-- The union of a nonempty directed family of elementary submodels is an elementary submodel. -/
+theorem isElem_sUnion {B g c C : V} (h0 : ∃ X, X ∈ C) (h : ∀ X, X ∈ C → IsElem B g c X)
+    (hd : ∀ X Y, X ∈ C → Y ∈ C → ∃ Z, Z ∈ C ∧ X ⊆ Z ∧ Y ⊆ Z) : IsElem B g c (sUnion C) := by
+  refine ⟨fun z hz => ?_, ?_, fun x y hx hy => ?_, fun f hf x hx => ?_⟩
+  · obtain ⟨X, hX, hz⟩ := mem_sUnion.1 hz
+    exact (h X hX).1 z hz
+  · obtain ⟨X, hX⟩ := h0
+    obtain ⟨x, hx⟩ := (h X hX).2.1
+    exact ⟨x, mem_sUnion.2 ⟨X, hX, hx⟩⟩
+  · obtain ⟨X, hX, hx⟩ := mem_sUnion.1 hx
+    obtain ⟨Y, hY, hy⟩ := mem_sUnion.1 hy
+    obtain ⟨Z, hZ, h1, h2⟩ := hd X Y hX hY
+    exact mem_sUnion.2 ⟨Z, hZ, (h Z hZ).2.2.1 x y (h1 x hx) (h2 y hy)⟩
+  · obtain ⟨X, hX, hx⟩ := mem_sUnion.1 hx
+    exact mem_sUnion.2 ⟨X, hX, (h X hX).2.2.2 f hf x hx⟩
+
+/-- A sequence of length `ω` that increases at each step is increasing. -/
+theorem app_subset_of_step {s : V} (h : ∀ n, n ∈ (omega : V) → app s n ⊆ app s (succ n)) {m n : V}
+    (hn : n ∈ (omega : V)) (hmn : m ∈ n) : app s m ⊆ app s n := by
+  refine omega_induction (P := fun n => ∀ m, m ∈ n → app s m ⊆ app s n) (by prove_def)
+    (fun m hm => (notMem_empty m hm).elim) (fun n hn ih m hm => ?_) hn m hmn
+  rcases mem_succ.1 hm with hm | rfl
+  · exact Subset.trans (ih m hm) (h n hn)
+  · exact h m hn
+
+/-- The union of an increasing chain of length `ω` of elementary submodels is an elementary
+submodel. -/
+theorem isElem_sUnion_seq {B g c s : V} (h : ∀ n, n ∈ (omega : V) → IsElem B g c (app s n))
+    (hs : ∀ n, n ∈ (omega : V) → app s n ⊆ app s (succ n)) :
+    IsElem B g c (sUnion (repl omega (app s))) := by
+  refine isElem_sUnion ⟨_, mem_repl_of_mem empty_mem_omega (by prove_def)⟩ (fun X hX => ?_)
+    fun X Y hX hY => ?_
+  · obtain ⟨n, hn, rfl⟩ := (mem_repl).1 hX
+    exact h n hn
+  · obtain ⟨m, hm, rfl⟩ := (mem_repl).1 hX
+    obtain ⟨n, hn, rfl⟩ := (mem_repl).1 hY
+    rcases (isOrd_of_mem_omega hm).trichotomy (isOrd_of_mem_omega hn) with h1 | rfl | h1
+    · exact ⟨_, mem_repl_of_mem hn (by prove_def), app_subset_of_step hs hn h1, Subset.refl _⟩
+    · exact ⟨_, mem_repl_of_mem hm (by prove_def), Subset.refl _, Subset.refl _⟩
+    · exact ⟨_, mem_repl_of_mem hm (by prove_def), Subset.refl _, app_subset_of_step hs hm h1⟩
 
 /-- A family `a` of subsets of `T` is stationary in `P(T)` if for each parameter `p` some elementary
 submodel `X` of some algebra on some `V_l` contains `p` and satisfies `X ∩ T ∈ a`. -/

@@ -252,10 +252,97 @@ theorem exercise2_3 (hκ : IsCard κ) (hω : omega ∈ κ) (h : JonssonProp κ) 
       exact h2.trans (leC_of_subset (hκ.1.1 α hα))
 
 /-- **Exercise 2.3** (`ex:2.3-cof`). The property does not imply uncountable cofinality: every limit
-of measurable cardinals of cofinality `ω` has it. -/
+of measurable cardinals of cofinality `ω` has it. For a condition `a`, start with a small elementary
+submodel `X₀` with `X₀ ∩ ⋃ a ∈ a`, and extend it below measurable cardinals that are cofinal in `κ`,
+by end-extensions that do not change the trace on `⋃ a` (Theorem 1.20 of the notes on
+presaturation). The union of this chain of length `ω` has `κ` elements below `κ`. -/
 theorem exercise2_3_cof (hκ : IsLim κ) (hm : ∀ β, β ∈ κ → ∃ m, m ∈ κ ∧ β ∈ m ∧ IsMeasurable m)
     (hc : cof κ = omega) : IsCard κ ∧ omega ∈ κ ∧ JonssonProp κ := by
-  sorry
+  have hκO := hκ.1
+  have hκC : IsCard κ := ⟨hκO, fun α hα h1 => by
+    obtain ⟨m, hm, hαm, hmm⟩ := hm α hα
+    exact hmm.1.2 α hαm ((leC_of_subset (hκO.1 m hm)).trans h1)⟩
+  have hωκ : omega ∈ κ := by
+    obtain ⟨m, hm, -, hmm⟩ := hm ∅ (empty_mem_lim hκ)
+    exact hκO.trans hmm.2.1 hm
+  refine ⟨hκC, hωκ, fun a ha => ?_⟩
+  obtain ⟨haκ, hst⟩ := mem_tow_none.1 ha
+  -- a sequence of measurable cardinals with measures that is cofinal in `κ`
+  obtain ⟨f, hf, hf'⟩ := exists_cofinal hκO
+  rw [hc] at hf hf'
+  obtain ⟨q, -, hq⟩ := exists_fn (R := fun n y => app f n ∈ pfst y ∧ pfst y ∈ κ ∧
+      IsMeasOn (psnd y) (pfst y)) omega fun n hn => by
+    obtain ⟨m, hm, h1, h2⟩ := hm _ (hf.app_mem hn)
+    obtain ⟨U, hU⟩ := isMeasurable_iff.1 h2
+    exact ⟨opair m U, by simpa using ⟨h1, hm, hU⟩⟩
+  refine (isStatIn_jonssonSet_iff hκO haκ).2 fun p => ?_
+  obtain ⟨l, g, hl, hc, hB⟩ := exists_isAlg_mem (opair (opair p q) (sUnion a))
+  have h2 := (mem_of_opair_mem_Vs hl hc).2
+  obtain ⟨X₀, hX₀, hXa, hXs⟩ := exists_isElem_trace hB hst (isTrans_Vs hl.1 _ h2)
+  set c : V := opair (opair p q) (sUnion a) with hcdef
+  have hρ : rk (sUnion a) ∈ κ := (mem_Vs hκO).1 (sUnion_mem_Vs hκ haκ)
+  -- above each ordinal of `κ` there is a term of the sequence
+  have hab : ∀ β, β ∈ κ → ∃ n, n ∈ (omega : V) ∧ β ∈ pfst (app q n) := fun β hβ => by
+    obtain ⟨n, hn, h3⟩ := hf' β hβ
+    exact ⟨n, hn, (hκO.mem hβ).mem_of_subset_of_mem (hκO.mem (hq n hn).2.1) h3 (hq n hn).1⟩
+  have hX₀κ : SizeLt X₀ κ := by
+    obtain ⟨m, hmκ, h3, h4⟩ := hm _ hρ
+    have h5 := h4.isInacc
+    have h6 := leC_of_subset (h5.1.1.1.1 _ h5.2.1)
+    exact ⟨m, hmκ, hXs m h6 ((leC_of_subset (isTrans_Vs h5.1.1.1 _
+      ((mem_Vs h5.1.1.1).2 h3))).trans h5.Vs_leC)⟩
+  -- the extension at one step
+  have hstep : ∀ n X, n ∈ (omega : V) → X ∈ power (Vs l) →
+      (IsElem (Vs l) g c X ∧ SizeLt X κ) → ∃ Y, Y ∈ power (Vs l) ∧
+        (IsElem (Vs l) g c Y ∧ SizeLt Y κ) ∧ X ⊆ Y ∧ Y ∩ sUnion a = X ∩ sUnion a ∧
+          app f n ≼ᶜ Y ∩ κ := by
+    rintro n X hn - ⟨hX, α, hα, hXα⟩
+    obtain ⟨β, hβ, h3, h4, h5⟩ : ∃ β, β ∈ κ ∧ α ⊆ β ∧ app f n ⊆ β ∧ rk (sUnion a) ⊆ β := by
+      have h6 := hκO.union_mem (hκO.union_mem hα (hf.app_mem hn)) hρ
+      exact ⟨_, h6, fun z hz => by simp [hz], fun z hz => by simp [hz], fun z hz => by simp [hz]⟩
+    obtain ⟨k, hk, hβk⟩ := hab β hβ
+    obtain ⟨-, h6, h7⟩ := hq k hk
+    have hcX : c ∈ X := hX.const_mem
+    have hqX : app q k ∈ X := hX.app_mem hl hB
+      (by simpa [hcdef] using hX.psnd_mem hB (hX.pfst_mem hB hcX)) (hX.omega_subset hl hB k hk)
+    have hmO := h7.card.1
+    have hext : IsExtendable l g c (pfst (app q k)) (psnd (app q k)) X :=
+      ⟨hl, hB, hX, h7, hX.psnd_mem hB hqX, β, hβk, hXα.trans (leC_of_subset h3)⟩
+    obtain ⟨Y, hY, hYX, hYs, hYs', -⟩ := hext.exists_endExt_size h7.card h7.omega_subset
+      (Subset.refl _) (hXα.trans (leC_of_subset (Subset.trans h3 (hmO.1 β hβk))))
+    refine ⟨Y, mem_power.2 hY.1, ⟨hY, _, h6, hYs⟩, hYX.1, ?_, ?_⟩
+    · refine endExt_inter_eq h7.isLim hl hB hX hYX
+        (by simpa [hcdef] using hX.psnd_mem hB hcX) ((mem_Vs hmO).2 ?_)
+      exact (isOrd_rk _).mem_of_subset_of_mem hmO h5 hβk
+    · exact ((leC_of_subset (Subset.trans h4 (hmO.1 β hβk))).trans hYs').trans
+        (leC_of_subset fun z hz => mem_inter.2 ⟨(mem_inter.1 hz).1,
+          hκO.1 _ h6 z (mem_inter.1 hz).2⟩)
+  obtain ⟨s, -, hs0, hs⟩ := exists_dependent_seq (S := power (Vs l)) (x₀ := X₀)
+    (P := fun _ X => IsElem (Vs l) g c X ∧ SizeLt X κ)
+    (R := fun n X Y => X ⊆ Y ∧ Y ∩ sUnion a = X ∩ sUnion a ∧ app f n ≼ᶜ Y ∩ κ)
+    (mem_power.2 hX₀.1) ⟨hX₀, hX₀κ⟩ hstep
+  have hsub : ∀ n, n ∈ (omega : V) → app s n ⊆ sUnion (repl omega (app s)) := fun n hn z hz =>
+    mem_sUnion.2 ⟨_, mem_repl_of_mem hn (by prove_def), hz⟩
+  have hX := isElem_sUnion_seq (fun n hn => (hs n hn).2.1.1) fun n hn => (hs n hn).2.2.1
+  refine ⟨l, g, c, _, hl, hB, hX, ?_, ?_, ?_⟩
+  · simpa [hcdef] using hX.pfst_mem hB (hX.pfst_mem hB hX.const_mem)
+  · have h3 : ∀ n, n ∈ (omega : V) → app s n ∩ sUnion a = X₀ ∩ sUnion a := fun n hn =>
+      omega_induction (P := fun n => app s n ∩ sUnion a = X₀ ∩ sUnion a) (by prove_def)
+        (by rw [hs0]) (fun n hn ih => (hs n hn).2.2.2.1.trans ih) hn
+    convert hXa using 1
+    refine ext fun z => ⟨fun hz => ?_, fun hz => ?_⟩
+    · obtain ⟨h4, h5⟩ := mem_inter.1 hz
+      obtain ⟨Y, hY, h4⟩ := mem_sUnion.1 h4
+      obtain ⟨n, hn, rfl⟩ := (mem_repl).1 hY
+      exact h3 n hn ▸ mem_inter.2 ⟨h4, h5⟩
+    · exact mem_inter.2 ⟨hsub _ empty_mem_omega z (hs0 ▸ (mem_inter.1 hz).1), (mem_inter.1 hz).2⟩
+  · by_contra hcon
+    obtain ⟨α, hα, h3⟩ := hκC.sizeLt_iff.2 hcon
+    obtain ⟨m, hmκ, h4, h5⟩ := hm α hα
+    obtain ⟨n, hn, h6⟩ := hf' m hmκ
+    refine h5.1.2 α h4 ((leC_of_subset h6).trans ((hs n hn).2.2.2.2.trans ((leC_of_subset
+      fun z hz => ?_).trans h3)))
+    exact mem_inter.2 ⟨hsub _ (succ_mem_omega hn) z (mem_inter.1 hz).1, (mem_inter.1 hz).2⟩
 
 /-- **Theorem 2.4** (`thm:2.4`). Measurable cardinals are completely Jónsson, and are limits of
 completely Jónsson cardinals. -/
