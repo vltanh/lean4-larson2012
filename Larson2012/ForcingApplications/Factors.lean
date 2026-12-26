@@ -1,6 +1,6 @@
 module
 
-public import Larson2012.ForcingApplications.Defs
+public import Larson2012.ForcingApplications.QuotientNames
 
 /-!
 # Factoring a forcing notion (Section 4, 4.1 to 4.4)
@@ -39,14 +39,94 @@ noncomputable def bval (hB : IsCBA B R) (σ A : V) : V :=
 def QuoLe (hB : IsCBA B R) (hC : IsCBA C S) (σ : V) (g : Generic (cbaF C S hC)) (E F : V) : Prop :=
   ∃ A, A ∈ C ∧ A ∉ g ∧ Le B R (bmeet B R E (bcompl B R F)) (bval hB σ A)
 
+omit [Countable V] in
+theorem IsGenName.names {ℚ ℙ : ForcingNotion V} {σ : V} (h : IsGenName ℚ ℙ σ) :
+    NamesGen ℚ ℙ σ := h.gen
+
+theorem IsGenName.exists_mem {ℚ ℙ : ForcingNotion V} {σ : V} (h : IsGenName ℚ ℙ σ) (p : V)
+    (hp : p ∈ ℙ.P) : ∃ H : Generic ℚ, H.chkEmb p ∈ H.val σ :=
+  let ⟨_, hq, h1⟩ := h.forced p hp; let ⟨H, hH⟩ := exists_generic ℚ hq; ⟨H, h1 H hH⟩
+
+theorem bval_eq (A : V) : bval hB σ A =
+    lubOf B R (sep (cbaP B R) fun b => QuotientForcing.In (cbaF B R hB) σ b A) := by
+  have h : ∀ b, (b ∈ cbaP B R → QuotientForcing.In (cbaF B R hB) σ b A) ↔
+      ∀ H : Generic (cbaF B R hB), b ∈ H → H.chkEmb A ∈ H.val σ := fun b =>
+    ⟨fun h H hH => (h (H.mem_P hH)).2 H hH, fun h hb => ⟨hb, h⟩⟩
+  have h1 : sep (cbaP B R) (fun b => ∀ H : Generic (cbaF B R hB), b ∈ H →
+      H.chkEmb A ∈ H.val σ) = sep (cbaP B R) fun b => QuotientForcing.In (cbaF B R hB) σ b A := by
+    refine SetModel.ext fun b => ?_
+    rw [mem_sep ((by prove_def : DP fun c : Fin 1 → V => c 0 ∈ cbaP B R →
+      QuotientForcing.In (cbaF B R hB) σ (c 0) A).congr fun c => (h (c 0)).symm), mem_sep]
+    exact and_congr_right fun hb => (h b).symm.trans ⟨fun h1 => h1 hb, fun h1 _ => h1⟩
+  rw [bval, h1]
+
+@[defn] protected theorem DT.bval {n : ℕ} {f : (Fin n → V) → V} (hf : DT f) :
+    DT fun c => bval hB σ (f c) := by simp only [bval_eq]; prove_def
+
+variable {hB} {hC} in
+/-- The generic filter `H` on `B` contains `[[Ǎ ∈ σ]]` if and only if `A ∈ σ_H`. -/
+theorem mem_bval {A : V} {H : Generic (cbaF B R hB)} : bval hB σ A ∈ H ↔ H.chkEmb A ∈ H.val σ := by
+  rw [bval_eq, hB.gen_lub fun b hb => (mem_cbaP.1 ((mem_sep).1 hb).1).1]
+  refine ⟨fun ⟨b, hb, h⟩ => ((mem_sep).1 hb).2.2 H h, fun h => ?_⟩
+  obtain ⟨b, hb, h1⟩ := QuotientForcing.exists_in H h
+  exact ⟨b, (mem_sep).2 ⟨H.mem_P hb, h1⟩, hb⟩
+
+theorem bval_mem (A : V) : bval hB σ A ∈ B := by
+  rw [bval_eq]; exact hB.lub_mem fun b hb => (mem_cbaP.1 ((mem_sep).1 hb).1).1
+
+variable {hB} {hC} in
+/-- The preorder of the quotient in terms of the complements: `E ∖ F ≤ π(A)` for some `A ∈ C ∖ g` if
+and only if `E ∧ π(A) ≤ F` for some `A ∈ g`. -/
+theorem quoLe_iff (hσ : IsGenName (cbaF B R hB) (cbaF C S hC) σ) {g : Generic (cbaF C S hC)}
+    {E F : V} : QuoLe hB hC σ g E F ↔ QLe hB σ g E F := by
+  have h : ∀ {H : Generic (cbaF B R hB)} {A : V}, H.chkEmb (bcompl C S A) ∈ H.val σ ↔
+      H.chkEmb A ∉ H.val σ := fun {H A} => by
+    rw [← hσ.names.mem_gen, hC.gen_bcompl, hσ.names.mem_gen]
+  constructor
+  · rintro ⟨A, hA, hAg, h1⟩
+    refine ⟨bcompl C S A, hC.gen_bcompl.2 hAg, fun H hE h2 => ?_⟩
+    by_contra h3
+    exact h.1 h2 (mem_bval.1 (hB.gen_up (hB.gen_bmeet.2 ⟨hE, hB.gen_bcompl.2 h3⟩) h1))
+  · rintro ⟨p, hp, h1⟩
+    refine ⟨bcompl C S p, hC.bcompl_mem, fun h2 => hC.gen_bcompl.1 h2 hp,
+      (hB.le_iff hB.bmeet_mem (bval_mem hB _)).2 fun H h2 => mem_bval.2 (h.2 fun h3 => ?_)⟩
+    obtain ⟨h4, h5⟩ := hB.gen_bmeet.1 h2
+    exact hB.gen_bcompl.1 h5 (h1 H h4 h3)
+
 /-- **Remark 4.1** (`rem:4.1-embedding`). The map `π(A) = [[Ǎ ∈ σ]]` is an embedding of `C` in `B`:
-it preserves the order in both directions, complements and all least upper bounds. -/
+it preserves the order in both directions, complements and all least upper bounds. Each of these
+holds because the generic filter `H` on `B` contains `π(A)` if and only if the generic filter `σ_H`
+on `C` contains `A`. -/
 theorem remark4_1_embedding (hσ : IsGenName (cbaF B R hB) (cbaF C S hC) σ) :
     (∀ A, A ∈ C → bval hB σ A ∈ B) ∧
     (∀ A A', A ∈ C → A' ∈ C → (Le B R (bval hB σ A) (bval hB σ A') ↔ Le C S A A')) ∧
     (∀ A, A ∈ C → bval hB σ (bcompl C S A) = bcompl B R (bval hB σ A)) ∧
     ∀ T, T ⊆ C → bval hB σ (lubOf C S T) = lubOf B R (repl T (bval hB σ)) := by
-  sorry
+  have h : ∀ {H : Generic (cbaF B R hB)} {A : V}, bval hB σ A ∈ H ↔ A ∈ hσ.names.gen H :=
+    mem_bval.trans (hσ.names.mem_gen).symm
+  have hT : ∀ T, repl T (bval hB σ) ⊆ B := fun T x hx => by
+    obtain ⟨A, -, rfl⟩ := (mem_repl).1 hx; exact bval_mem hB A
+  refine ⟨fun A _ => bval_mem hB A, fun A A' hA hA' => ⟨fun h1 => ?_, fun h1 =>
+    (hB.le_iff (bval_mem hB A) (bval_mem hB A')).2 fun H h2 => h.2 (hC.gen_up (h.1 h2) h1)⟩,
+    fun A _ => hB.eq_of_gen (bval_mem hB _) hB.bcompl_mem fun H => by
+      rw [h, hC.gen_bcompl, hB.gen_bcompl, h], fun T hT' =>
+    hB.eq_of_gen (bval_mem hB _) (hB.lub_mem (hT T)) fun H => ?_⟩
+  · -- a nonzero element below `A` and disjoint from `A'` belongs to some `σ_H`
+    by_contra h2
+    have h3 : bmeet C S A (bcompl C S A') ∈ cbaP C S := by
+      rw [hC.le_iff hA hA'] at h2
+      push Not at h2
+      obtain ⟨g, h3, h4⟩ := h2
+      exact g.mem_P (hC.gen_bmeet.2 ⟨h3, hC.gen_bcompl.2 h4⟩)
+    obtain ⟨H, hH⟩ := hσ.exists_mem _ h3
+    obtain ⟨h4, h5⟩ := hC.gen_bmeet.1 ((hσ.names.mem_gen).2 hH)
+    exact hC.gen_bcompl.1 h5 (h.1 (hB.gen_up (h.2 h4) h1))
+  · rw [h, hC.gen_lub hT', hB.gen_lub (hT T)]
+    constructor
+    · rintro ⟨A, hA, h1⟩; exact ⟨_, (mem_repl).2 ⟨A, hA, rfl⟩, h.2 h1⟩
+    · rintro ⟨x, hx, h1⟩
+      obtain ⟨A, hA, rfl⟩ := (mem_repl).1 hx
+      exact ⟨A, hA, h.1 h1⟩
 
 /-- The name `τ = (A, Q)` of Remark 4.1: for every generic filter `g` on `C`, `(A_g, Q_g)` is the
 complete Boolean algebra of the classes `k(E)` of the elements `E` of `B` for the relation `∼`,
@@ -58,6 +138,12 @@ def IsQuoName (hB : IsCBA B R) (hC : IsCBA C S) (σ A Q : V) : Prop :=
     ∀ E F, E ∈ B → F ∈ B →
       (Le (g.val A) (g.val Q) (app k (g.chkEmb E)) (app k (g.chkEmb F)) ↔ QuoLe hB hC σ g E F)
 
+variable {hB} {hC} in
+theorem isQuoName_iff (hσ : IsGenName (cbaF B R hB) (cbaF C S hC) σ) {A Q : V} :
+    IsQuoName hB hC σ A Q ↔ ∀ g : Generic (cbaF C S hC),
+      ∃ k, IsQuoAt hB σ g (g.val A) (g.val Q) k := by
+  simp only [IsQuoName, IsQuoAt, quoLe_iff hσ, exists_and_left]
+
 /-- **Remark 4.1** (`rem:4.1`). If `B` and `C` are complete Boolean algebras and `σ` is a `B`-name
 for a `V`-generic filter on `C` such that `[[Ǎ ∈ σ]] ≠ 0` for each nonzero `A ∈ C`, then there is a
 `C`-name `τ` for a complete Boolean algebra, the quotient of `B` by the image of the complement of
@@ -67,7 +153,11 @@ theorem remark4_1 (hσ : IsGenName (cbaF B R hB) (cbaF C S hC) σ) :
       (∀ g : Generic (cbaF C S hC), g.val A' = cbaP (g.val A) (g.val Q) ∧
         g.val Q' = cbaR (g.val A) (g.val Q)) ∧
       ∃ h, ForcEquiv (iterF (cbaF C S hC) A' Q' h) (cbaF B R hB) := by
-  sorry
+  obtain ⟨A, Q, A', Q', h⟩ := exists_quo_names hσ.names hσ.exists_mem
+  obtain ⟨K, hK⟩ := exists_classMap_name fun g => (h g).1
+  exact ⟨A, Q, A', Q', (isQuoName_iff hσ).2 fun g => (h g).1, fun g => (h g).2, fun g => by
+    rw [(h g).2.1, (h g).2.2]; exact (hK g).1.isPoset_cba,
+    (isDenseEmb_iter hσ.names hK (fun g => (h g).2.1) (fun g => (h g).2.2) _).forcEquiv⟩
 
 /-- The set of the pairs `(A, E)` that represent the conditions `(A, ρ_E)` of `C ∗ τ` in Remark 4.1:
 `A ∈ C` is not zero, `E ∈ B`, and `E ∧ π(A') ≠ 0` for all nonzero `A' ≤ A`. -/
