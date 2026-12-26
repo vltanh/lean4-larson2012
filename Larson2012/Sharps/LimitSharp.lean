@@ -162,7 +162,8 @@ theorem IsLimModel.exists_sharps {d α : V} (hW : IsWoodin α) (hd : IsWoodinSeq
     exact ⟨_, he γ⟩
   have hσ' : ∀ β : K.Ext, IsOrd β → ∃ γ, σ γ = β := fun β hβ => by
     obtain ⟨γ, hγ, rfl⟩ := hO β hβ
-    obtain ⟨x, hx⟩ := σ₀.exists_eq' _ _ (h4 _ hγ.succ _ (G.chkEmb.mem_iff.2 (mem_succ.2 (.inr rfl))))
+    obtain ⟨x, hx⟩ := σ₀.exists_eq' _ _
+      (h4 _ hγ.succ _ (G.chkEmb.mem_iff.2 (mem_succ.2 (.inr rfl))))
     exact ⟨x, congrArg K.chkEmb hx.symm⟩
   have hR : σ (Rl N) = e R := map_Rl_eq_of_sameReal (i := i) hσ h1 h2
   -- the two sharps
