@@ -123,7 +123,34 @@ theorem main_theorem4_5 [Countable V] {δ α T P S Q R : V} (hδ : IsWoodin δ) 
         IsPoset (ev g (i A)) (ev g (i B)) ∧ ∀ H, IsGen (ev g (i A)) (ev g (i B)) H →
           ∀ (U : Type u) [L.Structure U] [IsZFC U] (k : W → U), IsGenExt H U k →
             ∃ β : U, IsOrd β ∧ ModelsTh (Vs β) (k (i T)) := by
-  sorry
+  obtain ⟨A, B, h, hK⟩ := theorem4_5 hδ hα (ℙ := ⟨P, S, hP⟩) (ℚ := ⟨Q, R, hQ⟩) hPδ hQδ hT
+    fun H => hf _ H.isGen _ _ H.isGenExt
+  refine ⟨A, B, fun G hG W _ _ i hW g hg => ?_⟩
+  let ℚ : ForcingNotion V := ⟨Q, R, hQ⟩
+  have hG₁ : IsGen ℚ.P ℚ.R G := hG
+  let G₁ := hG₁.generic
+  obtain ⟨e, he⟩ := IsGenExt.exists_equiv (G := G₁) hW
+  obtain rfl : (fun x => e (G₁.chkEmb x)) = i := funext he
+  have hgen : g = e G₁.gen := SetModel.ext fun w => by
+    obtain ⟨w, rfl⟩ := e.surjective w
+    rw [hg, mem_equiv, G₁.mem_gen]
+    simp only [e.injective.eq_iff]
+    rfl
+  have hev : ∀ a, ev g (e (G₁.chkEmb a)) = e (G₁.val a) := fun a => by
+    rw [hgen, ← G₁.ev_gen]; exact ((equivEmb e).map_ev _ _).symm
+  rw [hev, hev]
+  refine ⟨(isPoset_equiv e).2 (h G₁), fun H hH U _ _ k hk => ?_⟩
+  let 𝕊 : ForcingNotion G₁.Ext := ⟨G₁.val A, G₁.val B, h G₁⟩
+  have hH₁ : IsGen 𝕊.P 𝕊.R (e ⁻¹' H) := (isGen_equiv e).1 hH
+  obtain ⟨e₁, he₁⟩ := IsGenExt.exists_equiv (G := hH₁.generic) (hk.comp_equiv e)
+  obtain ⟨K, -, E, hE, hE'⟩ := exists_iterF_generic h G₁ hH₁.generic
+  have h1 := hK K
+  have hU : UP.{u} fun _ (c : Fin 1 → _) =>
+    ∃ β, IsOrd β ∧ ∀ x, x ∈ c 0 → ∅ ∈ Sat (Vs β) x := by prove_up
+  rw [← hE] at h1
+  have h2 := (up_iff_of_surjective hU E hE' ![_]).1 h1
+  have h3 := (up_equiv hU e₁ ![_]).2 h2
+  exact (he₁ (G₁.chkEmb T)) ▸ h3
 
 theorem main_lemma5_1 {δ : V} (hδ : IsWoodin δ) :
     IsStatIn (power (Vs (succ δ))) (Vs (succ δ)) (selfGen (some omega) δ) ∧
