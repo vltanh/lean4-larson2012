@@ -23,8 +23,8 @@ variable {V : Type u} [L.Structure V] [IsZFC V]
 def ModelsTh (M T : V) : Prop := ∀ c, c ∈ T → ∅ ∈ Sat M c
 
 /-- **Theorem 4.5** (`thm:4.5`). Suppose that `δ` is a Woodin cardinal, `α < δ`, `ℙ` and `ℚ` are
-partial orders in `V_δ`, and `ℙ` forces that `V_α ⊨ T`, for some theory `T`. Then there is a `ℚ`-name
-`τ` for a partial order such that in the `ℚ ∗ τ`-extension there is an ordinal `β` with
+partial orders in `V_δ`, and `ℙ` forces that `V_α ⊨ T`, for some theory `T`. Then there is a
+`ℚ`-name `τ` for a partial order such that in the `ℚ ∗ τ`-extension there is an ordinal `β` with
 `V_β ⊨ T`. -/
 theorem theorem4_5 [Countable V] {δ α T : V} (hδ : IsWoodin δ) (hα : α ∈ δ) {ℙ ℚ : ForcingNotion V}
     (hP : ℙ.P ∈ Vs δ) (hQ : ℚ.P ∈ Vs δ) (hT : T ⊆ Vs omega)
@@ -36,9 +36,9 @@ theorem theorem4_5 [Countable V] {δ α T : V} (hδ : IsWoodin δ) (hα : α ∈
 noncomputable def cofPts (l γ : V) : V := sep l fun ξ => cof ξ = γ
 
 /-- **Example 4.6** (`ex:4.6`). Suppose that `γ < λ < κ` are infinite regular cardinals and `κ` is a
-Woodin cardinal. Below the condition `b = {ξ < λ : cof(ξ) = γ}` of `ℙ_{<κ}`, the critical point of `j`
-is `λ`, and `λ` has cofinality `γ` in `M = Ult(V, G)`. If `2^ξ < λ`, then all subsets of `ξ` in `M` are
-in `V`. The paper prints "below a Woodin cardinal `κ`" for the last cardinal itself. -/
+Woodin cardinal. Below the condition `b = {ξ < λ : cof(ξ) = γ}` of `ℙ_{<κ}`, the critical point of
+`j` is `λ`, and `λ` has cofinality `γ` in `M = Ult(V, G)`. If `2^ξ < λ`, then all subsets of `ξ` in
+`M` are in `V`. The paper prints "below a Woodin cardinal `κ`" for the last cardinal itself. -/
 theorem example4_6 {γ l κ : V} (hγ : IsReg γ) (hl : IsReg l) (hγl : γ ∈ l) (hlκ : l ∈ κ)
     (hκ : IsWoodin κ) {h : Suits none κ} : cofPts l γ ∈ tow none κ ∧
     ∀ G : Generic (towF none κ h), cofPts l γ ∈ G →
@@ -59,16 +59,16 @@ transitive collapse of `X` is constructible from a real. The paper prints "`ot(X
 noncomputable def realColl (κ : V) : V :=
   sep (power (Vs κ)) fun X => IsElemSub X (Vs κ) ∧ ot (X ∩ κ) = κ ∧ ∃ r, r ∈ Rl V ∧ InL r (ot X)
 
-/-- **Example 4.7** (`ex:4.7`). If `κ` is a measurable cardinal, then the set `a` of the `X ≺ V_κ` such
-that `ot(X ∩ κ) = κ` and the transitive collapse of `X` is constructible from a real is
+/-- **Example 4.7** (`ex:4.7`). If `κ` is a measurable cardinal, then the set `a` of the `X ≺ V_κ`
+such that `ot(X ∩ κ) = κ` and the transitive collapse of `X` is constructible from a real is
 stationary. -/
 theorem example4_7 {κ : V} (hκ : IsMeasurable κ) :
     IsStatIn (power (Vs κ)) (Vs κ) (realColl κ) := by
   sorry
 
-/-- **Example 4.7** (`ex:4.7-extension`). If `δ > κ` is a Woodin cardinal, then forcing with `ℙ_{<δ}`
-below `a` adds a real from which `V_κ` is constructible. The associated embedding maps `κ` to `κ`, and
-`κ` is still measurable in `M` and in `V[G]`. -/
+/-- **Example 4.7** (`ex:4.7-extension`). If `δ > κ` is a Woodin cardinal, then forcing with
+`ℙ_{<δ}` below `a` adds a real from which `V_κ` is constructible. The associated embedding maps `κ`
+to `κ`, and `κ` is still measurable in `M` and in `V[G]`. -/
 theorem example4_7_extension {κ δ : V} (hκ : IsMeasurable κ) (hδ : IsWoodin δ) (hκδ : κ ∈ δ)
     {h : Suits none δ} (G : Generic (towF none δ h)) (hG : realColl κ ∈ G) :
     (∃ r, r ∈ Rl G.Ext ∧ InL r (G.chkEmb (Vs κ))) ∧ (uf G).j κ = wf G κ ∧

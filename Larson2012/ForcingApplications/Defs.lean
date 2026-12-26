@@ -30,8 +30,8 @@ variable {V : Type u} [L.Structure V] [IsZFC V]
 /-- `p` and `q` are compatible in `ℙ`. -/
 def Comp (ℙ : ForcingNotion V) (p q : V) : Prop := ∃ r, Le ℙ.P ℙ.R r p ∧ Le ℙ.P ℙ.R r q
 
-/-- `e` is a dense embedding of `ℙ` in `ℚ`: it preserves the order and incompatibility, and its range
-is dense. -/
+/-- `e` is a dense embedding of `ℙ` in `ℚ`: it preserves the order and incompatibility, and its
+range is dense. -/
 structure IsDenseEmb (ℙ ℚ : ForcingNotion V) (e : V) : Prop where
   func : IsFunc e ℙ.P ℚ.P
   mono : ∀ p q, Le ℙ.P ℙ.R p q → Le ℚ.P ℚ.R (app e p) (app e q)
@@ -99,9 +99,9 @@ is `0`. -/
 def DisjIn (B R a b : V) : Prop :=
   ∀ x, Le B R x a → Le B R x b → ∀ y, y ∈ B → Le B R x y
 
-/-- `(B, R)` is a **complete Boolean algebra** with `0 ≠ 1`: a partial order in which every subset has
-a least upper bound, and each element `b` has a complement `b'`, so that `a ≤ b'` if and only if `a`
-is disjoint from `b`, and `a ≤ b` if and only if `a` is disjoint from `b'`. -/
+/-- `(B, R)` is a **complete Boolean algebra** with `0 ≠ 1`: a partial order in which every subset
+has a least upper bound, and each element `b` has a complement `b'`, so that `a ≤ b'` if and only if
+`a` is disjoint from `b`, and `a ≤ b` if and only if `a` is disjoint from `b'`. -/
 structure IsCBA (B R : V) : Prop where
   poset : IsPoset B R
   antisymm : ∀ a b, Le B R a b → Le B R b a → a = b
