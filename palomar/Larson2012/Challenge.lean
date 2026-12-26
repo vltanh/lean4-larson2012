@@ -17,17 +17,19 @@ Separation and replacement range over the predicates that first-order formulas w
 `V_α` and the Woodin cardinals of `V`, not of Lean.
 
 A statement "the partial order forces ..." of the paper is a statement about all `V`-generic filters
-`G` and all generic extensions `V[G]`. In the theorems with such a statement `V` is countable, so
-that every condition belongs to a generic filter. A theorem about all countable models of ZFC is a
-theorem of ZFC, by the completeness theorem.
+`G` and all generic extensions `V[G]`. In Theorems 4.5, 6.2 and 8.15, where such a statement is a
+hypothesis or the existence of a generic filter matters, `V` is countable, so that every condition
+belongs to a generic filter (`exists_gen`). A theorem about all countable models of ZFC is a theorem
+of ZFC, by the completeness theorem. Corollary 3.11, Lemma 5.1 and Remark 6.4 hold for every `V` and
+every generic filter `G` over it.
 
 **Conventions.**
 
 * `IsGen P R G`: `G` is a `V`-generic filter on the partial order `(P, R)` of `V`.
   `IsGenExt G W i`: the model `W`, with the embedding `i : V → W`, is the generic extension `V[G]`,
   the least transitive model of ZFC that contains `V` and `G`. `exists_genExt` and `genExt_unique`
-  say that it exists and is unique. The value of a name `t` for `G` is `ev g (i t)`, where `g` is
-  the set `G` as an element of `W`.
+  say that it exists and is unique, for every generic filter `G`. The value of a name `t` for `G` is
+  `ev g (i t)`, where `g` is the set `G` as an element of `W`.
 * Stationary sets are those of the paper's Definition 1.1: `IsStatIn (power X) X a` says that
   `a ⊆ P(X)` intersects the set of the subsets of `X` that are closed under `f`, for every function
   `f : X^{<ω} → X`, and `Stat a` says this for `X = ⋃ a`.
@@ -40,17 +42,31 @@ theorem of ZFC, by the completeness theorem.
   `ultM J π` is the model `M`. `IsJ J π x y` says that `y = j(x)`, for the embedding `j : V → M`
   that sends `x` to the class of a function with the constant value `x`.
 * `Chang V` is the Chang model `L(Ord^ω)`, `classSub (InL (Rl V))` is `L(ℝ)`, and `adjoin i r` is
-  the model `V[r]` for a real `r` of an extension of `V`.
+  the model `V[r]` for a real `r` of a generic extension of `V`.
 * `Rl V` is the set of the reals, the functions `ω → ω`. For a tree `S` on `ω × γ`, `proj S γ` is
   its projection `p[S]`, the set of the reals `r` such that `S` has a branch over `r`.
 * `(colP δ, colR δ)` is the partial order `Col(ω, <δ)`.
 * Formulas are those of Mathlib's first-order logic, and `φ.Realize Empty.elim ![a, b]` says that
   `φ(a, b)` is true in the model that contains `a` and `b`. Inside `V` the formulas are coded by
   elements of `V_ω`, and `Sat M c` is the set of the assignments that satisfy the formula with the
-  code `c` in `(M, ∈)`. A set `T ⊆ V_ω` of sentences holds in `V_α` if `∅ ∈ Sat (Vs α) c` for all
-  `c ∈ T`.
+  code `c` in `(M, ∈)`. A set `T ⊆ V_ω` of sentences holds in `V_α`, for `α > 0`, if
+  `∅ ∈ Sat (Vs α) c` for all `c ∈ T`.
 
-**Theorems.**
+**Theorems about the definitions.** They are not in the paper. They tie the definitions on which the
+others depend to known notions.
+
+* `exists_gen`, `exists_genExt`, `genExt_unique`: over a countable `V` generic filters exist, and
+  for every `V` and every generic filter `G` the extension `V[G]` exists and is unique up to
+  isomorphism. So the statements about all `G` and all `V[G]` are not vacuous for a countable `V`,
+  and `IsGenExt` determines `V[G]`.
+* `sat_code`: satisfaction in the sets of `V`, defined by `Sat`, is truth in Mathlib's first-order
+  logic. The truth of a theory `T` in `V_α`, elementary submodels (`IsElemSub`), elementary
+  embeddings (`IsElemEmb`) and with them Woodin cardinals, and the constructible hierarchy are
+  defined with `Sat`.
+* `inL_least`: `L(X)`, defined by `InL`, is the least transitive class model of ZF that contains the
+  ordinals and `X`. The models `L(ℝ)`, `L(Ord^ω)` and `V[r]` are defined with `InL`.
+
+**Theorems of the paper.**
 
 * `theorem2_4`: a measurable cardinal is completely Jónsson, and a limit of completely Jónsson
   cardinals.
@@ -60,8 +76,8 @@ theorem of ZFC, by the completeness theorem.
   `M`, which is closed under sequences of length less than `δ` in `V[J]` and has the same `V_δ` as
   `V[J]`, and `j(δ) = δ`.
 * `theorem4_5`: if `δ` is a Woodin cardinal and a partial order in `V_δ` forces that `V_α ⊨ T`, for
-  some `α < δ`, then for every partial order `ℚ` in `V_δ` some iteration `ℚ ∗ τ` forces that
-  `V_β ⊨ T` for some `β`.
+  some `α` with `0 < α < δ`, then for every partial order `ℚ` in `V_δ` some iteration `ℚ ∗ τ` forces
+  that `V_β ⊨ T` for some `β > 0`.
 * `lemma5_1`: for a Woodin cardinal `δ` there is a stationary set `a`, compatible with every element
   of `ℚ_{<δ}`, such that a generic filter `G` on `ℙ_{<α}`, for a limit ordinal `α > δ`, contains `a`
   if and only if `G ∩ ℚ_{<δ}` is a generic filter on `ℚ_{<δ}`.
@@ -233,7 +249,7 @@ section
 variable {V : Type u} [L.Structure V] [IsZF V]
 
 open Classical in
-/-- The operation defined by recursion on membership from `H`. -/
+/-- The operation `F` with `F(x) = H(x, F↾x)`, for a definable `H`. -/
 noncomputable def recV (H : V → V → V) (x : V) : V :=
   if h : ∃ v, RecRel H x v then h.choose else ∅
 
@@ -314,12 +330,13 @@ variable {V : Type u} [L.Structure V] [IsZF V]
 /-- The proper transitive closure: the members of `x`, their members, and so on. -/
 noncomputable def tc (x : V) : V := recV (fun x g => x ∪ bigU x (app g)) x
 
-/-- The set of the pairs of an element of `tc x` and its value. -/
+/-- The function `F↾tc(x)`, for the operation `F` with `F(x) = H(x, F↾tc(x))` and a definable `H`.
+-/
 noncomputable def recU (H : V → V → V) (x : V) : V :=
   bigU x (recV fun x g =>
     bigU x (app g) ∪ upair (opair x (H x (bigU x (app g)))) (opair x (H x (bigU x (app g)))))
 
-/-- The operation defined by recursion along the transitive closure from `H`. -/
+/-- The operation `F` with `F(x) = H(x, F↾tc(x))`, for a definable `H`. -/
 noncomputable def recT (H : V → V → V) (x : V) : V := H x (recU H x)
 
 end
@@ -369,7 +386,8 @@ noncomputable def snoc (s x : V) : V := s ∪ upair (opair (dom s) x) (opair (do
 
 /-- `s` satisfies the formula coded by `c` in `(M, ∈)`, where `g` gives the assignments that satisfy
 its parts. The codes `⟨0, ⟨i, j⟩⟩`, `⟨1, ⟨i, j⟩⟩`, `⟨2, ⟨a, b⟩⟩` and `⟨3, a⟩` stand for `x_i = x_j`,
-`x_i ∈ x_j`, `a → b` and `∀ x_n, a`, where `n` is the length of `s`. -/
+`x_i ∈ x_j`, `a → b` and `∀ x_n, a`, where `n` is the length of `s`. No `s` satisfies any other set
+`c`, so `∅` is a code for falsity. A variable `x_i` for which `s` has no value is read as `∅`. -/
 def SatStep (M c g s : V) : Prop :=
   (∃ i j, c = opair ∅ (opair i j) ∧ app s i = app s j) ∨
   (∃ i j, c = opair (succ ∅) (opair i j) ∧ app s i ∈ app s j) ∨
@@ -478,7 +496,8 @@ compatible with an element of `A`. -/
 def Predense (P A : V) : Prop := A ⊆ P ∧ ∀ a, a ∈ P → ∃ b, b ∈ A ∧ ∃ d, d ∈ P ∧ Pr d a ∧ Pr d b
 
 open Classical in
-/-- Recursion on the natural numbers. -/
+/-- The operation `F` on the natural numbers with `F(0) = a` and `F(n + 1) = H(n, F(n))`, for a
+definable `H`. -/
 noncomputable def natRec (a : V) (H : V → V → V) (n : V) : V :=
   recV (fun n g => if n = ∅ then a else H (sUnion n) (app g (sUnion n))) n
 
@@ -584,8 +603,8 @@ def CapturesBy (κ M D X Y : V) : Prop :=
   IsElemSub Y M ∧ X ⊆ Y ∧ EndExtends (Y ∩ Vs κ) (X ∩ Vs κ) ∧ ∃ d, d ∈ D ∧ d ∈ Y ∧ Y ∩ sUnion d ∈ d
 
 /-- **Definition 3.1.** `sp(D)` is the set of the `X ≺ V_{κ+1}` of size less than `κ` with `D ∈ X`
-for which some `Y ≺ V_{κ+1}` contains `X`, end-extends it below `V_κ`, and captures an element of
-`D`. -/
+for which there is `Y ≺ V_{κ+1}` with `X ⊆ Y` that end-extends `X` below `V_κ` and captures an
+element of `D`. -/
 noncomputable def sp (κ D : V) : V :=
   sep (Pk κ (Vs (succ κ))) fun X =>
     IsElemSub X (Vs (succ κ)) ∧ D ∈ X ∧ ∃ Y, CapturesBy κ (Vs (succ κ)) D X Y
@@ -593,8 +612,8 @@ noncomputable def sp (κ D : V) : V :=
 /-- **Definition 3.1.** `D` is **semi-proper**: `sp(D)` contains a club of `[V_{κ+1}]^{<κ}`.
 
 The paper prints "`sp(D)` is club in `[V_κ]^{<κ}`". The elements of `sp(D)` are subsets of
-`V_{κ+1}`, and Definition 4.7 of P. B. Larson, *Notes on getting presaturation from collapsing a
-Woodin cardinal*, says "contains a club". -/
+`V_{κ+1}`, and the analogous Definition 4.7 of P. B. Larson, *Notes on getting presaturation from
+collapsing a Woodin cardinal*, for sets of subsets of `ω₁`, says "contains a club". -/
 def IsSemiProper (κ D : V) : Prop :=
   ∃ c, IsClubIn (Pk κ (Vs (succ κ))) (Vs (succ κ)) c ∧ c ⊆ sp κ D
 
@@ -675,9 +694,9 @@ namespace Larson2012
 section
 open SetModel
 
-/-- The model `V[r]`, for an element `r` of an extension `W` of `V` with the embedding `i : V → W`:
-the union of the classes `L(V_α, r)` for the ordinals `α` of `V`. If `r` is a subset of `V`, then it
-is the least transitive class of `W` that contains `V` and `r` and satisfies ZFC. -/
+/-- The model `V[r]`, for an element `r` of a generic extension `W` of `V` with the embedding
+`i : V → W`: the union of the classes `L(V_α, r)` for the ordinals `α` of `V`. If `r` is a subset of
+`V`, then it is the least transitive class of `W` that contains `V` and `r` and satisfies ZFC. -/
 def adjoin {V : Type u} [L.Structure V] [IsZF V] {W : Type u} [L.Structure W] [IsZF W] (i : V → W)
     (r : W) : L.Substructure W :=
   classSub fun z => ∃ α, IsOrd α ∧ InL (opair (i (Vs α)) r) z
@@ -691,12 +710,15 @@ namespace Larson2012Challenge
 
 open SetModel Larson2012
 
-/-- Over a countable model every condition `p` of a partial order belongs to a generic filter `G`,
-and the extension `V[G]` exists. -/
-theorem exists_genExt {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {P R p : V}
-    (hP : IsPoset P R) (hp : p ∈ P) :
-    ∃ G : Set V, IsGen P R G ∧ p ∈ G ∧
-      ∃ (W : Type u) (_ : L.Structure W) (_ : IsZFC W) (i : V → W), IsGenExt G W i := by
+/-- Over a countable model every condition `p` of a partial order belongs to a generic filter. -/
+theorem exists_gen {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {P R p : V}
+    (hP : IsPoset P R) (hp : p ∈ P) : ∃ G : Set V, IsGen P R G ∧ p ∈ G := by
+  sorry
+
+/-- Every generic filter `G` on a partial order has a generic extension `V[G]`. -/
+theorem exists_genExt {V : Type u} [L.Structure V] [IsZFC V] {P R : V} {G : Set V}
+    (hP : IsPoset P R) (hG : IsGen P R G) :
+    ∃ (W : Type u) (_ : L.Structure W) (_ : IsZFC W) (i : V → W), IsGenExt G W i := by
   sorry
 
 /-- Two generic extensions by the same filter are isomorphic over the ground model. -/
@@ -704,6 +726,24 @@ theorem genExt_unique {V : Type u} [L.Structure V] [IsZFC V] {P R : V} {G : Set 
     (hP : IsPoset P R) (hG : IsGen P R G) {W U : Type u} [L.Structure W] [L.Structure U] [IsZFC W]
     [IsZFC U] {i : V → W} {k : V → U} (hi : IsGenExt G W i) (hk : IsGenExt G U k) :
     ∃ e : W ≃[L] U, ∀ x, e (i x) = k x := by
+  sorry
+
+/-- Satisfaction in a set `M` of `V` is truth in Mathlib's first-order logic. Every formula `φ` with
+`n` free variables has a code `c ∈ V_ω` such that for every `M` and all `a₀, ..., aₙ₋₁ ∈ M` the
+sequence `⟨a₀, ..., aₙ₋₁⟩` belongs to `Sat M c` if and only if `φ(a₀, ..., aₙ₋₁)` is true in the
+structure `(M, ∈)`. For a sentence `φ`, this says that `∅ ∈ Sat M c` if and only if `M ⊨ φ`. -/
+theorem sat_code {V : Type u} [L.Structure V] [IsZF V] {n : ℕ} (φ : L.BoundedFormula Empty n) :
+    ∃ c : V, c ∈ Vs (omega : V) ∧ ∀ (M : V) (a : Fin n → classSub fun x => x ∈ M),
+      Fin.foldl n (fun s i => snoc s (a i : V)) ∅ ∈ Sat M c ↔ φ.Realize Empty.elim a := by
+  sorry
+
+/-- The class `L(X)` is the least transitive class that satisfies ZF and contains the ordinals and
+`X`. -/
+theorem inL_least {V : Type u} [L.Structure V] [IsZF V] (X : V) :
+    (IsZF (classSub (InL X)) ∧ (∀ x y, InL X x → y ∈ x → InL X y) ∧ (∀ α, IsOrd α → InL X α) ∧
+      InL X X) ∧
+    ∀ N : V → Prop, IsZF (classSub N) → (∀ x y, N x → y ∈ x → N y) → (∀ α, IsOrd α → N α) →
+      N X → ∀ x, InL X x → N x := by
   sorry
 
 /-- **Theorem 2.4.** Measurable cardinals are completely Jónsson, and are limits of completely
@@ -735,22 +775,25 @@ theorem corollary3_11 {V : Type u} [L.Structure V] [IsZFC V] {δ : V} {J : Set V
       ∀ x : W, x ∈ Vs (i δ) ↔ ∃ y : ultM J π, y ∈ Vs (j δ) ∧ (y : W) = x := by
   sorry
 
-/-- **Theorem 4.5.** Suppose that `δ` is a Woodin cardinal, `α < δ`, `ℙ = (P, S)` and `ℚ = (Q, R)`
-are partial orders in `V_δ`, and `ℙ` forces that `V_α ⊨ T`, for some theory `T`. Then there is a
-`ℚ`-name `τ` for a partial order such that in the `ℚ ∗ τ`-extension there is an ordinal `β` with
-`V_β ⊨ T`. The name `τ` is given by names `A` and `B` for the set of conditions and for the order,
-and the `ℚ ∗ τ`-extensions are the extensions `V[G][H]`, where `G` is generic for `ℚ` and `H` is
-generic over `V[G]` for the value of `τ`. -/
+/-- **Theorem 4.5.** Suppose that `δ` is a Woodin cardinal, `0 < α < δ`, `ℙ = (P, S)` and
+`ℚ = (Q, R)` are partial orders in `V_δ`, and `ℙ` forces that `V_α ⊨ T`, for some theory `T`. Then
+there is a `ℚ`-name `τ` for a partial order such that in the `ℚ ∗ τ`-extension there is an ordinal
+`β > 0` with `V_β ⊨ T`. The ordinals `α` and `β` are positive because a structure is nonempty, and
+`V_0 = ∅`.
+
+The name `τ` is given by names `A` and `B` for the set of conditions and for the order, and the
+`ℚ ∗ τ`-extensions are the extensions `V[G][H]`, where `G` is generic for `ℚ` and `H` is generic
+over `V[G]` for the value of `τ`. -/
 theorem theorem4_5 {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {δ α T P S Q R : V}
-    (hδ : IsWoodin δ) (hα : α ∈ δ) (hP : IsPoset P S) (hPδ : P ∈ Vs δ) (hQ : IsPoset Q R)
-    (hQδ : Q ∈ Vs δ) (hT : T ⊆ Vs omega)
+    (hδ : IsWoodin δ) (hα₀ : ∅ ∈ α) (hα : α ∈ δ) (hP : IsPoset P S) (hPδ : P ∈ Vs δ)
+    (hQ : IsPoset Q R) (hQδ : Q ∈ Vs δ) (hT : T ⊆ Vs omega)
     (hf : ∀ G, IsGen P S G → ∀ (W : Type u) [L.Structure W] [IsZFC W] (i : V → W),
       IsGenExt G W i → ∀ c, c ∈ i T → ∅ ∈ Sat (Vs (i α)) c) :
     ∃ A B : V, ∀ G, IsGen Q R G → ∀ (W : Type u) [L.Structure W] [IsZFC W] (i : V → W),
       IsGenExt G W i → ∀ g : W, (∀ w, w ∈ g ↔ ∃ p, p ∈ G ∧ w = i p) →
         IsPoset (ev g (i A)) (ev g (i B)) ∧ ∀ H, IsGen (ev g (i A)) (ev g (i B)) H →
           ∀ (U : Type u) [L.Structure U] [IsZFC U] (k : W → U), IsGenExt H U k →
-            ∃ β : U, IsOrd β ∧ ∀ c, c ∈ k (i T) → ∅ ∈ Sat (Vs β) c := by
+            ∃ β : U, IsOrd β ∧ ∅ ∈ β ∧ ∀ c, c ∈ k (i T) → ∅ ∈ Sat (Vs β) c := by
   sorry
 
 /-- **Lemma 5.1.** Suppose that `δ` is a Woodin cardinal. Let `a` be the set of the `X ≺ V_{δ+1}`
@@ -784,7 +827,10 @@ theorem theorem6_2 {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {δ : V}
   sorry
 
 /-- **Remark 6.4.** If `δ` is a Woodin limit of Woodin cardinals, then no forcing of cardinality
-less than `δ` can change the theory of the Chang model. -/
+less than `δ` can change the theory of the Chang model.
+
+The paper adds, without proof, that a weaker hypothesis suffices: `δ` is a limit of Woodin cardinals
+with a measurable cardinal above it. That claim is not stated here. -/
 theorem remark6_4 {V : Type u} [L.Structure V] [IsZFC V] {δ P R : V}
     (hδ : IsWoodin δ) (hl : ∀ α, α ∈ δ → ∃ β, α ∈ β ∧ β ∈ δ ∧ IsWoodin β) (hP : IsPoset P R)
     (hPδ : SizeLt P δ) {G : Set V} (hG : IsGen P R G) {W : Type u} [L.Structure W]
