@@ -87,8 +87,8 @@ cardinals below `λ`, gives trees that make this set of `V` `<λ`-universally Ba
 homogeneously Suslin and determined.
 
 The paper gives no argument for the limits `λ` of uncountable cofinality. The proof reduces singular
-limits to cofinality `ω` by a collapse below `λ` that adds `x`, and regular limits to singular ones
-by reflection to a smaller limit of Woodin cardinals. -/
+limits to cofinality `ω` by a collapse below `λ`, whose extension also contains `x`, and regular
+limits to singular ones by reflection to a smaller limit of Woodin cardinals. -/
 theorem sec8_derived {l : V} (hl : IsOrd l) (h0 : l ≠ ∅)
     (hW : ∀ α, α ∈ l → ∃ δ, α ∈ δ ∧ δ ∈ l ∧ IsWoodin δ) (H : Generic (levyCol l)) :
     ∃ R : H.Ext, IsSymReals H R ∧ AD (classSub (InL R)) := by

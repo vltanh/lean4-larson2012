@@ -112,8 +112,8 @@ theorem isChain_prod_gen (hl : IsLimWoodin l) {ℙ : ForcingNotion V} (hP : ℙ.
     have hF : ∀ a, F (G'.chkEmb a) = E.comp G.chkEmb a := fun a =>
       (congrArg hk.emb (h3 a)).trans (hk.emb_chk _)
     have h6 : F G'.gen = app g n := by
-      rw [hgn n hn, show F G'.gen = hk.emb (E' G'.gen) from rfl, map_gen_prodF hα₀ h5 h3, hk.emb.map_prod, hk.emb_chk,
-        hk.emb_gen]
+      rw [hgn n hn, show F G'.gen = hk.emb (E' G'.gen) from rfl, map_gen_prodF hα₀ h5 h3,
+        hk.emb.map_prod, hk.emb_chk, hk.emb_gen]
     refine ⟨α, hα, k, hk, G', h6 ▸ isImg_emb_gen hF, fun y => ?_⟩
     rw [← h6, inExt_emb_gen hF, hk.inExt_iff]
     exact ⟨fun ⟨b, hb⟩ => ⟨E' b, hb⟩, fun ⟨c, hc⟩ => let ⟨b, hb⟩ := h4 c; ⟨b, hc.trans (hb ▸ rfl)⟩⟩
