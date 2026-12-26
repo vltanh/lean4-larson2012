@@ -221,10 +221,73 @@ theorem main_remark6_4 [Countable V] {δ P R : V} (hδ : IsWoodinLim δ) (hP : I
   have h2 := (changEquiv e).toElementaryEmbedding.elementarilyEquivalent
   exact h1.trans h2
 
+/-- A sequence of distinct ordinals has a strictly increasing subsequence: the terms `f(n)` with
+`f(n) ≤ f(k)` for all `k ≥ n`. -/
+theorem exists_increasing_of_isInj {κ f : V} (hκ : IsOrd κ) (hf : IsInj f omega κ) :
+    ∃ d, IsFn d omega ∧ (∀ i, i ∈ (omega : V) → ∃ n, n ∈ (omega : V) ∧ app d i = app f n) ∧
+      ∀ i, i ∈ (omega : V) → app d i ∈ app d (succ i) := by
+  have hO : ∀ k, k ∈ (omega : V) → IsOrd (app f k) := fun k hk => hκ.mem (hf.1.app_mem hk)
+  let Q : V → Prop := fun n => ∀ k, k ∈ (omega : V) → n ⊆ k → app f n ⊆ app f k
+  have h1 : ∀ n, n ∈ (omega : V) → ∃ m, m ∈ (omega : V) ∧ Q m ∧ n ∈ m := fun n hn => by
+    have hn' := succ_mem_omega hn
+    obtain ⟨β, -, ⟨m, hm, hnm, rfl⟩, h2⟩ := (hO _ hn').exists_least
+      (P := fun β => ∃ k, k ∈ (omega : V) ∧ succ n ⊆ k ∧ β = app f k)
+      ⟨_, hn', Subset.refl _, rfl⟩
+    refine ⟨m, hm, fun k hk hmk => ?_, hnm n (mem_succ.2 (.inr rfl))⟩
+    refine ((hO k hk).not_mem_iff (hO m hm)).1 fun h3 => ?_
+    exact h2 _ h3 ⟨k, hk, Subset.trans hnm hmk, rfl⟩
+  obtain ⟨g, -, hg⟩ := exists_fn (R := fun n m => m ∈ (omega : V) ∧ Q m ∧ n ∈ m) omega h1
+  obtain ⟨n₀, hn₀, hQ₀, -⟩ := h1 ∅ empty_mem_omega
+  let e : V → V := natRec n₀ fun _ n => app g n
+  have he₀ : e ∅ = n₀ := natRec_empty (by prove_def)
+  have he : ∀ i, i ∈ (omega : V) → e (succ i) = app g (e i) := fun i hi =>
+    natRec_succ (by prove_def) hi
+  have hed : DT fun c : Fin 1 → V => e (c 0) := by
+    change DT fun c : Fin 1 → V => natRec n₀ (fun _ n => app g n) (c 0); prove_def
+  have h2 : ∀ i, i ∈ (omega : V) → e i ∈ (omega : V) ∧ Q (e i) := fun i hi => by
+    refine omega_induction (P := fun i => e i ∈ (omega : V) ∧ Q (e i)) (by prove_def)
+      (by rw [he₀]; exact ⟨hn₀, hQ₀⟩) (fun i hi ih => ?_) hi
+    rw [he i hi]
+    exact ⟨(hg _ ih.1).1, (hg _ ih.1).2.1⟩
+  have h3 : ∀ i, i ∈ (omega : V) → app (lam omega fun i => app f (e i)) i = app f (e i) :=
+    fun i hi => app_lam hi
+  refine ⟨lam omega fun i => app f (e i), isFn_lam _, fun i hi => ⟨_, (h2 i hi).1, h3 i hi⟩,
+    fun i hi => ?_⟩
+  have hi' := succ_mem_omega hi
+  obtain ⟨h4, h5⟩ := h2 i hi
+  obtain ⟨h6, -⟩ := h2 _ hi'
+  have h7 : e i ∈ e (succ i) := by rw [he i hi]; exact (hg _ h4).2.2
+  rw [h3 i hi, h3 _ hi']
+  refine (((hO _ h4).subset_iff (hO _ h6)).1
+    (h5 _ h6 ((isOrd_of_mem_omega h6).1 _ h7))).resolve_right fun h8 => ?_
+  exact mem_irrefl _ (hf.2 _ _ h4 h6 h8 ▸ h7)
+
 theorem main_sec7_ad [Countable V] {κ f : V} (hκ : IsMeasurable κ) (hf : IsInj f omega κ)
     (hW : ∀ n, n ∈ (omega : V) → IsWoodin (app f n)) :
     ∃ _ : IsZF (classSub (InL (Rl V))), AD (classSub (InL (Rl V))) := by
-  sorry
+  obtain ⟨d, hd, h1, h2⟩ := exists_increasing_of_isInj hκ.isInacc.1.1.1 hf
+  have h3 : ∀ i, i ∈ (omega : V) → app d i ∈ κ := fun i hi => by
+    obtain ⟨n, hn, h4⟩ := h1 i hi
+    exact h4 ▸ hf.1.app_mem hn
+  obtain ⟨β, hβ, h4⟩ := hκ.isInacc.1.2 omega hκ.isInacc.2.1 d (hd.isFunc h3)
+  have hκO := hκ.isInacc.1.1.1
+  refine ⟨inferInstance, sec7_ad (d := d) ⟨hd, fun i hi => ?_, h2⟩ ?_ hκ⟩
+  · obtain ⟨n, hn, h4⟩ := h1 i hi
+    exact h4 ▸ hW n hn
+  · have hr : ∀ y, y ∈ ran d → ∃ i, i ∈ (omega : V) ∧ app d i = y := fun y hy => by
+      obtain ⟨i, hi⟩ := mem_ran.1 hy
+      have hi' := (opair_mem_prod.1 (hd.1 _ hi)).1
+      exact ⟨i, hi', ((IsFunc.opair_mem_iff hd hi').1 hi).symm⟩
+    have h5 : supSeq d ⊆ β := fun z hz => by
+      obtain ⟨y, hy, hz⟩ := mem_sUnion.1 hz
+      obtain ⟨i, hi, rfl⟩ := hr y hy
+      exact (hκO.mem hβ).1 _ (h4 i hi) z hz
+    have h6 : IsOrd (supSeq d) := isOrd_sUnion fun y hy => by
+      obtain ⟨i, hi, rfl⟩ := hr y hy
+      exact hκO.mem (h3 i hi)
+    rcases (h6.subset_iff (hκO.mem hβ)).1 h5 with h7 | h7
+    · exact hκO.trans h7 hβ
+    · exact h7 ▸ hβ
 
 /-- The collapse of the ultrapower by the countable tower maps the element that is the real `r` of
 `V[G]` to `r`. -/
