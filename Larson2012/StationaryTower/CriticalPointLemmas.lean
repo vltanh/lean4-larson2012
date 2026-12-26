@@ -2,7 +2,7 @@ module
 
 public import Larson2012.StationaryTower.CardinalConditions
 public import Larson2012.StationaryTower.GenericEmbedding
-public import Larson2012.StationaryTower.Generics
+public import Larson2012.StationaryTower.GenericFunctions
 
 /-!
 # Lemmas on the critical point of the generic embedding
@@ -221,7 +221,7 @@ end Csucc
 
 section Skolem
 
-variable {M S a c f p δ : V}
+variable {M S a c f p δ κ : V}
 
 /-- The set `A` contains a witness `u` of `R(x, y, u)` for all `x, y ∈ A` for which there is one in
 `M`. -/
@@ -322,6 +322,24 @@ theorem exists_closed_small (ha : Stat a) (hSM : sUnion a ⊆ M) (hf : IsFunc f 
       simp only [mem_inter]
       exact ⟨fun h => ⟨hX2 z h.1, h.2⟩, fun h => ⟨hX1 z (by simp [h]), h.2⟩⟩
     rw [h4]; exact hYa
+
+/-- For an infinite cardinal `κ`, the set `κ⁺ ∖ κ` of the ordinals of cardinality `κ` is stationary,
+and its union is `κ⁺`. -/
+theorem stat_csucc_sdiff (hκ : IsCard κ) (hω : omega ⊆ κ) :
+    sUnion (csucc κ \ κ) = csucc κ ∧ Stat (csucc κ \ κ) := by
+  have hO := isOrd_csucc κ
+  have hκ' : κ ∈ csucc κ := mem_csucc_self hκ.1
+  have h0 : csucc κ ≠ ∅ := nonempty_iff.2 ⟨κ, hκ'⟩
+  have h1 := (exercise1_14_stat_iff (isCard_csucc κ) (Subset.trans hω (subset_csucc hκ.1))).2
+    ⟨isReg_csucc (leC_of_subset hω), omega_mem_csucc hω⟩
+  have hU := sUnion_eq_of_isLim (isLim_csucc (leC_of_subset hω))
+  rw [stat_iff, hU] at h1
+  refine stat_of_forall h0 (fun X hX => hO.1 X (mem_sdiff.1 hX).1) fun f hf => ?_
+  obtain ⟨g, hg, h2⟩ := exists_closedSeq_const hκ'
+  obtain ⟨k, hk, h3⟩ := exists_closedSeq_and hf hg
+  obtain ⟨β, hβ, h4⟩ := h1.2 k hk
+  obtain ⟨h5, h6⟩ := h3 β (hO.1 β hβ) h4
+  exact ⟨β, mem_sdiff.2 ⟨hβ, fun h7 => mem_irrefl κ (hκ.1.trans (h2 β h6) h7)⟩, h5⟩
 
 end Skolem
 

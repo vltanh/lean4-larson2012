@@ -135,12 +135,35 @@ theorem exercise1_19 {h : Suits (some κ) α} (G : Generic (towF (some κ) α h)
   exact ⟨l, hc.1, hl, (Crit.onLevel_iff_isCritOf G hG hc.1 hl hα).2 hc⟩
 
 /-- **Exercise 1.20** (`ex:1.20`). Forcing with `ℚ^κ_{<α}` below the condition `κ⁺ ∖ κ` adds
-surjections from `κ` onto each `V_β`, for `0 < β < α`. -/
+surjections from `κ` onto each `V_β`, for `0 < β < α`. The proof uses normality and genericity: `G`
+contains a condition `b` with `⋃ b = κ⁺ ∪ V_β`, whose elements `X` have size `κ` and contain `κ` as a
+subset. For surjections `g_X : κ → X ∩ V_β` in `V`, the generic surjection maps `ξ` to the value of
+`g_X(ξ)` that is the same for almost all `X`. -/
 theorem exercise1_20 {h : Suits (some κ) α} (hα : csucc κ ∈ α) :
     csucc κ \ κ ∈ tow (some κ) α ∧ ∀ G : Generic (towF (some κ) α h), csucc κ \ κ ∈ G →
       ∀ β, β ∈ α → β ≠ ∅ → ∃ f : G.Ext, IsFunc f (G.chkEmb κ) (G.chkEmb (Vs β)) ∧
         ∀ y, y ∈ Vs β → ∃ ξ, ξ ∈ κ ∧ app f (G.chkEmb ξ) = G.chkEmb y := by
-  sorry
+  obtain ⟨hκ, hω, -⟩ := h.size κ rfl
+  obtain ⟨hU, hst⟩ := Crit.stat_csucc_sdiff hκ hω
+  have hV : csucc κ ∈ Vs α := ord_mem_Vs h.lim hα
+  refine ⟨mem_tow_some.2 ⟨isTrans_mem_Vs h.lim (fun z hz => (mem_sdiff.1 hz).1) hV, hst,
+    fun A hA => ?_⟩, fun G hG β hβ h0 => ?_⟩
+  · obtain ⟨h1, h2⟩ := mem_sdiff.1 hA
+    obtain ⟨h3, h4⟩ := mem_csucc.1 h1
+    exact ⟨h4, leC_of_subset ((h3.mem_or_subset hκ.1).resolve_left h2)⟩
+  · have hβO := h.lim.1.mem hβ
+    obtain ⟨b, hb, hba, hbU⟩ := gen_exists_ge hG (Vs_mem_Vs h.lim hβ)
+    refine exists_onto_of_leC_inter hb (hbU ▸ fun z hz => mem_union.2 (.inr hz)) ?_
+      fun X hX => ⟨?_, ?_⟩
+    · obtain ⟨γ, hγ⟩ := nonempty_iff.1 h0
+      exact nonempty_iff.2 ⟨γ, (mem_Vs hβO).2 (by rwa [rk_ord (hβO.mem hγ)])⟩
+    · have h1 := hba.2 X hX
+      rw [hU] at h1
+      obtain ⟨h2, h3⟩ := mem_sdiff.1 h1
+      exact fun z hz => (mem_inter.1 (((mem_csucc.1 h2).1.mem_or_subset hκ.1).resolve_left h3 z
+        hz)).1
+    · exact (leC_of_subset fun z hz => (mem_inter.1 hz).1).trans
+        ((mem_tow_some.1 (gen_mem_tow hb)).2.2 X hX).1
 
 /-- **Exercise 1.21** (`ex:1.21`). If `V = L` and `α > ω₁`, then some function `f : ω₁ → ω₁`
 satisfies `[f]_G > β` for all `β < α`, for every generic filter `G ⊆ ℚ_{<α}`. Also
