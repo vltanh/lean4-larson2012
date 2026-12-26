@@ -1,5 +1,6 @@
 module
 
+public import Larson2012.Basic.SetTheory.ElementarySubmodels
 public import Larson2012.StationaryTower.CardinalConditions
 public import Larson2012.StationaryTower.GenericEmbedding
 public import Larson2012.StationaryTower.GenericFunctions
@@ -15,10 +16,10 @@ The steps of the proofs of the statements 1.15 to 1.20 and 1.23.
   the lemma (`onLevel_iff_isCritOf`).
 * `exists_isCritOf`: if `j[δ]` is an element of the generic ultrapower and `j(δ) ≠ j[δ]`, then `j`
   has a critical point.
-* `exists_witness_fn` and `stat_of_forall` give stationary sets of elements that are closed under
-  Skolem functions.
-* `exists_le_reg` is the step of the proof of Lemma 1.17: below every condition at a `ℶ`-fixed point
-  there is an uncountable regular cardinal.
+* `stat_of_forall` and `exists_closed_small` give stationary sets of closed sets of bounded size.
+* `isReg_of_inter_mem` and `exists_le_reg` are the steps of the proof of Lemma 1.17: if `X ≺ V_θ`
+  and `X ∩ β ∈ β ∈ X`, then `β` is regular, and below every condition at a `ℶ`-fixed point there is
+  an uncountable regular cardinal.
 * `full_Vs_of_forall_not` and `exists_not_Vs_subset` are the steps of Exercise 1.18.
 * `exists_leC_Vs` gives the condition of Extra Credit 1.23.
 -/
@@ -200,66 +201,11 @@ theorem sUnion_pkEq_csucc {α : V} (h : Suits (some κ) α) :
 
 end Csucc
 
-/-! ### Stationary sets and Skolem functions -/
+/-! ### Stationary sets of small closed sets -/
 
-section Skolem
+section SmallClosed
 
 variable {M S a c f p δ κ : V}
-
-/-- The set `A` contains a witness `u` of `R(x, y, u)` for all `x, y ∈ A` for which there is one in
-`M`. -/
-def Witnessed (M A : V) (R : V → V → V → Prop) : Prop :=
-  ∀ x y, x ∈ A → y ∈ A → (∃ u, u ∈ M ∧ R x y u) → ∃ u, u ∈ A ∧ R x y u
-
-/-- **Skolem functions.** For a definable relation `R` there is a function on the finite sequences
-of elements of `M` such that a closed set contains witnesses for `R`. -/
-theorem exists_witness_fn (hM : M ≠ ∅) {R : V → V → V → Prop}
-    (hR : DP fun c : Fin 3 → V => R (c 0) (c 1) (c 2)) :
-    ∃ f, IsFunc f (FinSeq M) M ∧ ∀ A, A ⊆ M → ClosedSeq f A → Witnessed M A R := by
-  have hR' : ∀ {n : ℕ} {f g h : (Fin n → V) → V}, DT f → DT g → DT h →
-      DP fun c => R (f c) (g c) (h c) := fun hf hg hh => hR.comp₃ hf hg hh
-  obtain ⟨m, hm⟩ := nonempty_iff.1 hM
-  obtain ⟨f, hf, h1⟩ := exists_fn (R := fun s u => u ∈ M ∧
-    ((∃ u, u ∈ M ∧ R (app s ∅) (app s (succ ∅)) u) → R (app s ∅) (app s (succ ∅)) u)) (FinSeq M)
-    fun s _ => by
-      by_cases h : ∃ u, u ∈ M ∧ R (app s ∅) (app s (succ ∅)) u
-      · obtain ⟨u, hu, h'⟩ := h; exact ⟨u, hu, fun _ => h'⟩
-      · exact ⟨m, hm, fun h' => (h h').elim⟩
-  refine ⟨f, hf.isFunc fun s hs => (h1 s hs).1, fun A hA hcl x y hx hy hu => ?_⟩
-  have hs0 : IsFunc (∅ : V) ∅ A := by
-    obtain ⟨k, hk, h⟩ := mem_FinSeq.1 (empty_mem_FinSeq A)
-    have h2 := h.dom_eq
-    rw [show dom (∅ : V) = ∅ from eq_empty_iff.2 fun z hz => by
-      obtain ⟨b, hb⟩ := mem_dom.1 hz; exact notMem_empty _ hb] at h2
-    rwa [← h2] at h
-  have hs1 := isFunc_snoc hs0 hx
-  have hs2 := isFunc_snoc hs1 hy
-  have hs : snoc (snoc ∅ x) y ∈ FinSeq A :=
-    mem_FinSeq.2 ⟨_, succ_mem_omega (succ_mem_omega empty_mem_omega), hs2⟩
-  have e0 : app (snoc (snoc ∅ x) y) ∅ = x := by
-    rw [app_snoc_of_mem hs1 hy (mem_succ.2 (.inr rfl)), app_snoc_last hs0 hx]
-  have e1 : app (snoc (snoc ∅ x) y) (succ ∅) = y := app_snoc_last hs1 hy
-  have h2 := (h1 _ (FinSeq_subset hA _ hs)).2
-  rw [e0, e1] at h2
-  exact ⟨_, hcl _ hs, h2 hu⟩
-
-/-- Skolem functions for finitely many relations. -/
-theorem exists_witness_fns (hM : M ≠ ∅) : ∀ {Rs : List (V → V → V → Prop)},
-    (∀ R ∈ Rs, DP fun c : Fin 3 → V => R (c 0) (c 1) (c 2)) →
-    ∃ f, IsFunc f (FinSeq M) M ∧ ∀ A, A ⊆ M → ClosedSeq f A → ∀ R ∈ Rs, Witnessed M A R
-  | [], _ => by
-    obtain ⟨m, hm⟩ := nonempty_iff.1 hM
-    exact ⟨lam (FinSeq M) fun _ => m, (isFn_lam _).isFunc fun s hs => by rw [app_lam hs]; exact hm,
-      fun _ _ _ R hR => (List.not_mem_nil hR).elim⟩
-  | R :: Rs, h => by
-    obtain ⟨f, hf, h1⟩ := exists_witness_fn hM (h R (.head _))
-    obtain ⟨g, hg, h2⟩ := exists_witness_fns hM fun R' hR' => h R' (.tail _ hR')
-    obtain ⟨k, hk, h3⟩ := exists_closedSeq_and hf hg
-    refine ⟨k, hk, fun A hA hcl R' hR' => ?_⟩
-    obtain ⟨h4, h5⟩ := h3 A hA hcl
-    rcases List.mem_cons.1 hR' with rfl | hR'
-    · exact h1 A hA h4
-    · exact h2 A hA h5 R' hR'
 
 /-- A set `b` of subsets of `M` is stationary in `P(M)` if it has a closed element for every
 function on the finite sequences of elements of `M`. -/
@@ -324,7 +270,7 @@ theorem stat_csucc_sdiff (hκ : IsCard κ) (hω : omega ⊆ κ) :
   obtain ⟨h5, h6⟩ := h3 β (hO.1 β hβ) h4
   exact ⟨β, mem_sdiff.2 ⟨hβ, fun h7 => mem_irrefl κ (hκ.1.trans (h2 β h6) h7)⟩, h5⟩
 
-end Skolem
+end SmallClosed
 
 /-! ### The proof of Lemma 1.17 -/
 
@@ -357,70 +303,52 @@ theorem exists_leC_Vs {α : V} (h : Suits none α) (hα : ¬ IsBethFixed α) :
   exact (mem_bigU (by prove_def)).2 ⟨succ (rk z), h.lim.2.2 _ ((mem_Vs hO).1 hz),
     mem_Vs_succ_rk z⟩
 
-/-- The relations whose Skolem functions are used in the proof of Lemma 1.17. The first three give
-the closure under `0`, the successor and the predecessor. The next two choose a function that shows
-that the ordinal `x` is not regular, and the last one is the evaluation of functions. -/
-def regRels (M : V) : List (V → V → V → Prop) :=
-  [fun _ _ u => u = ∅, fun x _ u => u = succ x, fun x _ u => x = succ u,
-    fun x _ d => d ∈ x ∧ ∃ f, f ∈ M ∧ IsFunc f d x ∧ ¬ ∃ b, b ∈ x ∧ ∀ i, i ∈ d → app f i ∈ b,
-    fun x d f => IsFunc f d x ∧ ¬ ∃ b, b ∈ x ∧ ∀ i, i ∈ d → app f i ∈ b,
-    fun f i u => u = app f i]
-
-theorem dP_regRels (M : V) :
-    ∀ R ∈ regRels M, DP fun c : Fin 3 → V => R (c 0) (c 1) (c 2) := by
-  simp only [regRels, List.forall_mem_cons, List.not_mem_nil, false_imp_iff, implies_true, and_true]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> prove_def
-
-/-- If `X ∩ β ∈ β` for an element `β` of an elementary submodel `X` of `V_θ`, then `β` is regular
-and uncountable: a function in `X` from an element of `β` to `β` is bounded by `X ∩ β`. The
-hypothesis on `X` is that it contains the witnesses that the proof needs. -/
-theorem isReg_of_inter_mem (hθ : IsLim θ) (hω : omega ⊆ Vs θ) (hX : X ⊆ Vs θ) (hX0 : X ≠ ∅)
-    (h : ∀ R ∈ regRels (Vs θ), Witnessed (Vs θ) X R) (hβ : IsOrd β) (hβX : β ∈ X)
-    (hβi : X ∩ β ∈ β) : IsReg β ∧ omega ∈ β := by
-  simp only [regRels, List.forall_mem_cons, List.not_mem_nil, false_imp_iff, implies_true,
-    and_true] at h
-  obtain ⟨r1, r2, r3, r4, r5, r6⟩ := h
-  obtain ⟨x₀, hx₀⟩ := nonempty_iff.1 hX0
+/-- If `X ∩ β ∈ β` for an element `β` of `X ≺ V_θ`, then `β` is regular and uncountable. If some
+function from an element of `β` to `β` is unbounded, then `X` contains such a function `f` with its
+domain `d ∈ β`. Then `d ⊆ X`, so the values of `f` are in `X`, and `X ∩ β` is a bound of `f`. -/
+theorem isReg_of_inter_mem (hθ : IsLim θ) (hω : omega ∈ θ) (hX : IsElemSub X (Vs θ))
+    (hβ : IsOrd β) (hβX : β ∈ X) (hβi : X ∩ β ∈ β) : IsReg β ∧ omega ∈ β := by
   have ht := isTrans_Vs hθ.1
-  have hβθ := hX β hβX
-  have hsub : ∀ z, z ∈ X ∩ β ↔ z ∈ X ∧ z ∈ β := fun z => mem_inter
-  have hωX : omega ⊆ X := fun k hk => by
-    refine omega_induction (P := fun k => k ∈ X) (by prove_def) ?_ (fun k hk ih => ?_) hk
-    · obtain ⟨u, hu, rfl⟩ := r1 x₀ x₀ hx₀ hx₀ ⟨∅, hω _ empty_mem_omega, rfl⟩
-      exact hu
-    · obtain ⟨u, hu, rfl⟩ := r2 k k ih ih ⟨succ k, hω _ (succ_mem_omega hk), rfl⟩
-      exact hu
+  have hβθ := hX.1 β hβX
+  have hωX : omega ⊆ X := fun k hk => hX.Vs_omega_subset hθ hω k (ord_mem_Vs isLim_omega hk)
   have hiO : IsOrd (X ∩ β) := hβ.mem hβi
   have hωβ : omega ⊆ β := by
     refine (hβ.mem_or_subset isOrd_omega).resolve_left fun h => mem_irrefl β ?_
-    have h1 : X ∩ β = β := ext fun z => (hsub z).trans
+    have h1 : X ∩ β = β := ext fun z => mem_inter.trans
       ⟨And.right, fun hz => ⟨hωX z (isOrd_omega.trans hz h), hz⟩⟩
     rwa [h1] at hβi
   have hlim : IsLim β := by
     rcases hβ.cases with rfl | ⟨d, hd, rfl⟩ | h
     · exact (notMem_empty _ hβi).elim
-    · obtain ⟨u, hu, he⟩ := r3 _ _ hβX hβX ⟨d, ht _ hβθ d (by simp), rfl⟩
+    · obtain ⟨u, hu, he⟩ := hX.exists_mem (P := fun u => succ d = succ u) (by prove_in)
+        ⟨d, ht _ hβθ d (by simp), rfl⟩
       obtain rfl := succ_inj he
-      have h1 : d ∈ X ∩ succ d := (hsub d).2 ⟨hu, by simp⟩
+      have h1 : d ∈ X ∩ succ d := mem_inter.2 ⟨hu, by simp⟩
       rcases mem_succ.1 hβi with h2 | h2
       · exact (mem_asymm h1 h2).elim
       · exact (mem_irrefl d (by rwa [h2] at h1)).elim
     · exact h
   refine ⟨⟨hlim, fun d hd f hf => ?_⟩, isOrd_omega.mem_of_subset_of_mem hβ
-    (fun z hz => (hsub z).2 ⟨hωX z hz, hωβ z hz⟩) hβi⟩
+    (fun z hz => mem_inter.2 ⟨hωX z hz, hωβ z hz⟩) hβi⟩
   by_contra hcon
   have hdθ : d ∈ Vs θ := ht _ hβθ d hd
   have hfθ : f ∈ Vs θ := isTrans_mem_Vs hθ hf.1 (prod_mem_Vs hθ hdθ hβθ)
-  obtain ⟨d', hd', hd'β, h1⟩ := r4 β β hβX hβX ⟨d, hdθ, hd, f, hfθ, hf, hcon⟩
-  obtain ⟨f', hf', hf'1, hf'2⟩ := r5 β d' hβX hd' h1
-  refine hf'2 ⟨X ∩ β, hβi, fun i hi => ?_⟩
-  have hiX : i ∈ X := ((hsub i).1 (hiO.trans hi ((hsub d').2 ⟨hd', hd'β⟩))).1
-  have h2 := hf'1.app_mem hi
-  obtain ⟨u, hu, rfl⟩ := r6 f' i hf' hiX ⟨_, ht _ hβθ _ h2, rfl⟩
-  exact (hsub _).2 ⟨hu, h2⟩
+  -- an unbounded function in `X`
+  obtain ⟨p, hp, h1, h2, h3⟩ := hX.exists_mem (P := fun p => pfst p ∈ β ∧
+    IsFunc (psnd p) (pfst p) β ∧ ¬ ∃ b, b ∈ β ∧ ∀ i, i ∈ pfst p → app (psnd p) i ∈ b)
+    (by prove_in) ⟨opair d f, opair_mem_Vs hθ hdθ hfθ, by
+      rw [pfst_opair, psnd_opair]; exact ⟨hd, hf, hcon⟩⟩
+  have hdX : pfst p ∈ X := hX.app_mem_of_defF hθ (F := fun p => pfst p) (by prove_in) hp
+  have hfX : psnd p ∈ X := hX.app_mem_of_defF hθ (F := fun p => psnd p) (by prove_in) hp
+  refine h3 ⟨X ∩ β, hβi, fun i hi => mem_inter.2 ⟨?_, h2.app_mem hi⟩⟩
+  have hiX : i ∈ X := (mem_inter.1 (hiO.trans hi (mem_inter.2 ⟨hdX, h1⟩))).1
+  exact hX.app_mem_of_defF hθ (F := fun i => app (psnd p) i) (by prove_in) hiX
 
 /-- **The step of the proof of Lemma 1.17.** Below every condition `a` of the full tower at a
-`ℶ`-fixed point there is a condition `c` that is also below an uncountable regular cardinal `l`. -/
+`ℶ`-fixed point there is a condition `c` that is also below an uncountable regular cardinal `l`. The
+condition `b` is the set of the `X ≺ V_{γ⁺}` with `|X| < γ`, `γ ∈ X` and `X ∩ ⋃ a ∈ a`. The function
+that sends `X ∈ b` to an ordinal `β ∈ X` with `X ∩ β ∈ β` is constant on a stationary set `c`, by
+Lemma 1.4, and its values are regular (`isReg_of_inter_mem`). -/
 theorem exists_le_reg (hκ : IsBethFixed κ) (ha : a ∈ tow none κ) :
     ∃ c l, c ∈ tow none κ ∧ Pr c a ∧ l ∈ κ ∧ IsReg l ∧ omega ∈ l ∧ Pr c l := by
   have hl : IsLim κ := hκ.1.isLim (hκ.1.1.1 _ hκ.2.1)
@@ -448,24 +376,25 @@ theorem exists_le_reg (hκ : IsBethFixed κ) (ha : a ∈ tow none κ) :
   have hTM : T ⊆ Vs θ := Vs_mono hρ hθ.1 (hθ.1.1 _ (hθ.1.trans hργ hγθ))
   have hγM : γ ∈ Vs θ := ord_mem_Vs hθ hγθ
   have hM0 : Vs θ ≠ ∅ := nonempty_iff.2 ⟨γ, hγM⟩
-  obtain ⟨F, hF, hFR⟩ := exists_witness_fns hM0 (dP_regRels (Vs θ))
   -- the condition `b`
-  let b : V := sep (power (Vs θ)) fun X => ClosedSeq F X ∧ γ ∈ X ∧ X ≼ᶜ T ∧ X ∩ sUnion a ∈ a
-  have hb : ∀ X, X ∈ b ↔ X ⊆ Vs θ ∧ ClosedSeq F X ∧ γ ∈ X ∧ X ≼ᶜ T ∧ X ∩ sUnion a ∈ a :=
-    fun X => (mem_sep (by prove_def)).trans (and_congr_left fun _ => mem_power)
+  let b : V := sep (power (Vs θ)) fun X =>
+    IsElemSub X (Vs θ) ∧ SizeLt X γ ∧ γ ∈ X ∧ X ∩ sUnion a ∈ a
+  have hb : ∀ X, X ∈ b ↔ IsElemSub X (Vs θ) ∧ SizeLt X γ ∧ γ ∈ X ∧ X ∩ sUnion a ∈ a :=
+    fun X => (mem_sep (by prove_def)).trans ⟨And.right, fun h => ⟨mem_power.2 h.1.1, h⟩⟩
   obtain ⟨δ, hδ, hTδ, hδT⟩ := exists_card T
   have hωδ : omega ⊆ δ := (hδ.1.mem_or_subset isOrd_omega).resolve_left fun h =>
     isCard_omega.2 δ h ((leC_of_subset hωT).trans hTδ)
-  obtain ⟨hbU, hbst⟩ := stat_of_forall hM0 (fun X hX => ((hb X).1 hX).1) fun f hf => by
+  obtain ⟨hbU, hbst⟩ := stat_of_forall hM0 (fun X hX => ((hb X).1 hX).1.1) fun f hf => by
+    obtain ⟨F, hF, hF'⟩ := remark1_2_mem hM0
     obtain ⟨g, hg, h1⟩ := exists_closedSeq_and hF hf
     obtain ⟨X, hX, hgX, h2, h3, h4⟩ := exists_closed_small hast (Subset.trans haT hTM) hg hγM
       hδ.1 hωδ ((leC_of_subset haT).trans hTδ)
     obtain ⟨h5, h6⟩ := h1 X hX hgX
-    exact ⟨X, (hb X).2 ⟨hX, h5, h2, h4.trans hδT, h3⟩, h6⟩
+    exact ⟨X, (hb X).2 ⟨hF' X hX h5, sizeLt_csucc_iff.2 (h4.trans hδT), h2, h3⟩, h6⟩
   -- the function `X ↦ β` with `X ∩ β ∈ β`
   obtain ⟨f, hf, hf'⟩ := exists_fn (R := fun X β => β ∈ X ∧ IsOrd β ∧ β ⊆ γ ∧ X ∩ β ∈ β) b
     fun X hX => exists_gap hγO ((hb X).1 hX).2.2.1 fun h =>
-      not_csucc_leC T ((leC_of_subset h).trans ((hb X).1 hX).2.2.2.1)
+      not_csucc_leC T ((leC_of_subset h).trans (sizeLt_csucc_iff.1 ((hb X).1 hX).2.1))
   obtain ⟨l, -, hc⟩ := lemma1_4 hbst hf fun X hX => (hf' X hX).1
   have hcm : ∀ X, X ∈ sep b (fun A => app f A = l) ↔ X ∈ b ∧ app f X = l :=
     fun X => mem_sep (by prove_def)
@@ -473,19 +402,18 @@ theorem exists_le_reg (hκ : IsBethFixed κ) (ha : a ∈ tow none κ) :
   have hcst : Stat (sep b fun A => app f A = l) := by rw [Stat, hcU]; exact hc
   have hcb : sep b (fun A => app f A = l) ⊆ b := fun X hX => ((hcm X).1 hX).1
   have hcκ : sep b (fun A => app f A = l) ∈ Vs κ :=
-    isTrans_mem_Vs hl (fun X hX => mem_power.2 ((hb X).1 (hcb X hX)).1)
+    isTrans_mem_Vs hl (fun X hX => mem_power.2 ((hb X).1 (hcb X hX)).1.1)
       (power_mem_Vs hl (Vs_mem_Vs hl hθκ))
-  obtain ⟨X, hX, -⟩ := (stat_iff.1 hcst).2 F (by rw [hcU, hbU]; exact hF)
+  obtain ⟨X, hX⟩ := hcst.ne_empty
   obtain ⟨hXb, rfl⟩ := (hcm X).1 hX
-  obtain ⟨hXM, hXF, hγX, -, -⟩ := (hb X).1 hXb
+  have hXe := ((hb X).1 hXb).1
   obtain ⟨h1, h2, h3, h4⟩ := hf' X hXb
-  obtain ⟨h5, h6⟩ := isReg_of_inter_mem hθ (Subset.trans hωT hTM) hXM
-    (nonempty_iff.2 ⟨γ, hγX⟩) (hFR X hXM hXF) h2 h1 h4
+  obtain ⟨h5, h6⟩ := isReg_of_inter_mem hθ (hθ.1.trans hγs.2.1 hγθ) hXe h2 h1 h4
   refine ⟨_, _, mem_tow_none.2 ⟨hcκ, hcst⟩, ?_, h2.mem_of_subset_of_mem hl.1 h3 hγκ, h5, h6, ?_⟩
   · refine ⟨by rw [hcU, hbU]; exact Subset.trans haT hTM, fun Y hY => ?_⟩
-    exact ((hb Y).1 (hcb Y hY)).2.2.2.2
+    exact ((hb Y).1 (hcb Y hY)).2.2.2
   · have h7 : sUnion (app f X) = app f X := sUnion_eq_of_isLim h5.1
-    refine ⟨by rw [h7, hcU, hbU]; exact (isTrans_Vs hθ.1) _ (hXM _ h1), fun Y hY => ?_⟩
+    refine ⟨by rw [h7, hcU, hbU]; exact (isTrans_Vs hθ.1) _ (hXe.1 _ h1), fun Y hY => ?_⟩
     obtain ⟨hYb, hY⟩ := (hcm Y).1 hY
     rw [h7, ← hY]
     exact (hf' Y hYb).2.2.2

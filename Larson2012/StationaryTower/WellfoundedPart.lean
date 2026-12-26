@@ -213,9 +213,9 @@ theorem im_eq {X a : V} (ha : a ∈ G) (hX : X ⊆ sUnion a) :
     simp only [mem_inter]; exact ⟨fun h => ⟨h.1, h.2.1⟩, fun h => ⟨h.1, h.2, hb z h.1⟩⟩
   rw [app_lam (h3.2 Y hY), app_lam (h4.2 Y hY), h5 hXb, h5 hX]
 
-/-- For `a ∈ G` with `X ⊆ ⋃ a`, the function `Y ↦ X ∩ Y` on `a` represents `j[X]`: a function with
-values in `X ∩ Y` is constant on a condition in `G` by normality, and every element of `X` is in
-almost all `Y`. -/
+/-- Lemma 1.11(1) (`lem:1.11.1`). For `a ∈ G` with `X ⊆ ⋃ a`, the function `Y ↦ X ∩ Y` on `a`
+represents `j[X]`: a function with values in `X ∩ Y` is constant on a condition in `G` by normality,
+and every element of `X` is in almost all `Y`. -/
 theorem mem_cl_inter {X a : V} (ha : a ∈ G) (hX : X ⊆ sUnion a) {z : (uf G).Ult} :
     z ∈ cl G (lam a fun Y => X ∩ Y) ↔ ∃ x, x ∈ X ∧ z = (uf G).j x := by
   constructor
@@ -244,7 +244,8 @@ theorem mem_cl_inter {X a : V} (ha : a ∈ G) (hX : X ⊆ sUnion a) {z : (uf G).
         ⟨c, hc, h1, fun Y hY => mem_inter.2 ⟨hx, h2 Y hY⟩⟩
     fin_cases i <;> [exact .const x; exact hd]
 
-/-- **The elements of `im G X`** are the `j(x)` for `x ∈ X`. -/
+/-- **The elements of `im G X`** are the `j(x)` for `x ∈ X`. This is Lemma 1.11(1) (`lem:1.11.1`)
+for some condition `a ∈ G` with `X ⊆ ⋃ a`. -/
 theorem mem_im {X : V} (hX : X ∈ Vs α) {z : (uf G).Ult} :
     z ∈ im G X ↔ ∃ x, x ∈ X ∧ z = (uf G).j x := by
   obtain ⟨a, ha, h1⟩ := gen_exists_subset G hX
@@ -295,7 +296,8 @@ theorem isExt_im {T : V} (hT : T ∈ Vs α) (ht : IsTrans T) : IsExt (im G T) :=
   · exact j_mem_j_iff.1 ((h1 _ ((j_mem_im hT).2 (ht y hy z hz))).2 (j_mem_j_iff.2 hz))
 
 /-- The element `wf G x` is the value at `j(x)` of the collapse of `j[T]`, for every transitive set
-`T ∈ V_α` with `x ∈ T`. -/
+`T ∈ V_α` with `x ∈ T`. This is the collapse in the proof of Lemma 1.11(2) (`lem:1.11.2-collapse`),
+as a map on the elements of `j[T]`. -/
 theorem wf_eq {T x : V} (hT : T ∈ Vs α) (ht : IsTrans T) (hx : x ∈ T) :
     wf G x = col (im G T) ((uf G).j x) := by
   have h1 : tc (upair x x) ⊆ T := tc_subset ht fun z hz => by
@@ -347,7 +349,8 @@ theorem wf_subset_wf_iff {x y : V} (hx : x ∈ Vs α) (hy : y ∈ Vs α) :
     obtain ⟨w, hw, rfl⟩ := (mem_wf hx).1 hz
     exact (mem_wf hy).2 ⟨w, h1 w hw, rfl⟩
 
-/-- The map `wf G`, as an isomorphism of `V_α` with a transitive part of the ultrapower. -/
+/-- The map `wf G`, as an isomorphism of `V_α` with a transitive part of the ultrapower
+(Lemma 1.11(2), `lem:1.11.2`). -/
 noncomputable def wfEmb (G : Generic (towF o α h)) : EndEmb (setSub (Vs α)) (uf G).Ult where
   toFun x := wf G x
   mem_iff' x y := (wf_mem_wf_iff x.property y.property).trans coe_mem_coe
@@ -418,7 +421,8 @@ theorem wf_subset_of_forall_ne {β : V} (hβ : β ∈ α) {u : (uf G).Ult} (hu :
 
 /-! ### Collapses of `j[X]` -/
 
-/-- The collapse of `j[X]` at `j(x)` is the collapse of `X` at `x`. -/
+/-- The collapse of `j[X]` at `j(x)` is the collapse of `X` at `x`, for every `X ∈ V_α`. For
+transitive sets `X` this is the collapse in the proof of Lemma 1.11(2) (`lem:1.11.2-collapse`). -/
 theorem col_im {X x : V} (hX : X ∈ Vs α) (hx : x ∈ Vs α) :
     col (im G X) ((uf G).j x) = wf G (col X x) := by
   obtain ⟨T, hT, ht, hxT, -⟩ := exists_isTrans_mem h.lim hx hx
@@ -478,13 +482,15 @@ theorem isTrans_ot (X : V) : IsTrans (ot X) := fun y hy z hz => by
   obtain ⟨w, -, hw, rfl⟩ := mem_col.1 hz
   exact mem_ot.2 ⟨w, hw, rfl⟩
 
-/-- For a transitive set `T`, the transitive collapse of `j[T]` is `T`. -/
+/-- For a transitive set `T`, the transitive collapse of `j[T]` is `T` (proof of Lemma 1.11(2),
+`lem:1.11.2-collapse`). -/
 theorem ot_im_of_isTrans {T : V} (hT : T ∈ Vs α) (ht : IsTrans T) : ot (im G T) = wf G T := by
   rw [ot_im hT, ot_eq_self ht]
 
 /-! ### Representing functions -/
 
-/-- The function `Y ↦ ot(X ∩ Y)` represents the transitive collapse of `X`. -/
+/-- The function `Y ↦ ot(X ∩ Y)` represents the transitive collapse of `X` (Remark 1.12,
+`rem:1.12`). -/
 theorem wf_ot_eq_cl {X a : V} (ha : a ∈ G) (hX : X ⊆ sUnion a) :
     wf G (ot X) = cl G (lam a fun Y => ot (X ∩ Y)) := by
   have hd : DT fun c : Fin 1 → V => X ∩ c 0 := by prove_def
@@ -502,7 +508,7 @@ theorem wf_ord_eq_cl {β a : V} (ha : a ∈ G) (hβ : IsOrd β) (hβa : β ⊆ s
     rw [show β ∩ Y = Y ∩ β from ext fun z => by simp only [mem_inter, and_comm] ])
 
 /-- For `x ∈ T`, where `T` is transitive, `x` is represented by the function that maps `Y` to the
-image of `x` under the collapse of `T ∩ Y`. -/
+image of `x` under the collapse of `T ∩ Y` (Remark 1.12, `rem:1.12`). -/
 theorem wf_eq_cl_col {T x a : V} (hT : IsTrans T) (hx : x ∈ T) (ha : a ∈ G)
     (hTa : T ⊆ sUnion a) : wf G x = cl G (lam a fun Y => col (T ∩ Y) x) := by
   have hd : DT fun c : Fin 1 → V => T ∩ c 0 := by prove_def
@@ -598,7 +604,9 @@ theorem wf_omega : wf G omega = omega := by
 
 /-! ### The restrictions of the embedding -/
 
-/-- For `X ∈ V_α`, the restriction of `j` to `X` belongs to the ultrapower. -/
+/-- For `X ∈ V_α`, the restriction of `j` to `X` belongs to the ultrapower. For `X = V_β` this is
+the restriction in the proof of Lemma 1.11(4) (`lem:1.11.4-restrict`). It is the inverse of the
+collapse of `j[T]`, for a transitive set `T ∈ V_α` with `X ⊆ T`. -/
 theorem exists_j_restrict {X : V} (hX : X ∈ Vs α) :
     ∃ g : (uf G).Ult, IsFn g (wf G X) ∧ ∀ x, x ∈ X → app g (wf G x) = (uf G).j x := by
   obtain ⟨T, hT, ht, hXT, -⟩ := exists_isTrans_mem h.lim hX hX

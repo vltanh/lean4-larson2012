@@ -5,6 +5,7 @@ public import Larson2012.Wellfoundedness.ClosedSequences
 public import Larson2012.Wellfoundedness.CollapseClosure
 public import Larson2012.Wellfoundedness.DecidingAntichains
 public import Larson2012.Wellfoundedness.SizeTowerCollapse
+public import Larson2012.Wellfoundedness.StronglyCompactSemiProper
 public import Larson2012.Wellfoundedness.SupercompactMeasures
 public import Larson2012.Wellfoundedness.SupercompactSemiProper
 
@@ -286,11 +287,16 @@ theorem exercise3_15_size {l : V} (hω : omega ∈ κ) (hκ : IsCard κ)
   hs.isSemiProperFor hκ hω (fun _ h => Option.some.inj h ▸ ⟨hl, hlω, hlκ⟩) hD
 
 /-- **After Exercise 3.15** (`rem:3.15`). Exercise 3.15 holds for strongly compact cardinals as
-well. -/
+well. The paper gives no proof. In place of an embedding, the argument uses a `κ`-complete
+ultrafilter on the subsets of `V_{κ+1}` of size less than `κ`: it reflects the stationary set of the
+bad submodels to such a subset `S` (`exists_stat_badSet_subsets`), and an injection of `S` in `V_κ`
+maps the reflected set to a condition. -/
 theorem remark3_15 (hκ : IsStronglyCompact κ) :
     (∀ D, Predense (tow none κ) D → IsSemiProper κ D) ∧
     ∀ l, IsCard l → omega ⊆ l → l ∈ κ → ∀ D, PredenseIn (some l) κ D →
-      IsSemiProperFor (some l) κ D := by
-  sorry
+      IsSemiProperFor (some l) κ D :=
+  ⟨fun _ hD => hκ.isSemiProperFor (o := none) (fun _ h => by cases h)
+    ⟨hD.1, fun a ha _ => hD.2 a ha⟩, fun _ hl hω hlκ _ hD =>
+      hκ.isSemiProperFor (fun _ h => Option.some.inj h ▸ ⟨hl, hω, hlκ⟩) hD⟩
 
 end Larson2012

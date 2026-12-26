@@ -75,10 +75,10 @@ theorem exists_closedSeq_ord {f β : V} (hl : IsReg l) (hω : omega ∈ l)
 
 /-! ### Cardinals as stationary sets -/
 
-/-- **Exercise 1.14** (`ex:1.14-stat`), corrected: an infinite cardinal `λ` is a stationary subset
-of `P(⋃ λ)`, where `⋃ λ = λ`, if and only if it is regular and uncountable. The paper prints "If `λ`
-is a cardinal of uncountable cofinality, then `λ` is a stationary subset of `P(⋃ λ)`", which is
-false for singular cardinals (`exercise1_14_stat_false`).
+/-- **Exercise 1.14** (`ex:1.14-stat`). An infinite cardinal `λ` is a stationary subset of
+`P(⋃ λ)`, where `⋃ λ = λ`, if and only if it is regular and uncountable. The paper prints "If `λ` is
+a cardinal of uncountable cofinality, then `λ` is a stationary subset of `P(⋃ λ)`", which is false
+for singular cardinals (`exercise1_14_stat_false`).
 
 For regular `λ` there are closed ordinals below `λ` (`exists_closedSeq_ord`). If `h : cof λ → λ` has
 cofinal values and `cof λ < λ`, then `λ` is the only ordinal in `λ ∪ {λ}` that contains `cof λ` and
@@ -207,9 +207,9 @@ theorem exists_mem_club_not_isOrd {f μ : V} (hl : IsOrd l) (hκ : IsCard κ) (h
   refine ⟨A, h3, h4, fun h5 => h ?_⟩
   exact (leC_of_subset (h5.1 μ (h2 μ (by simp)))).trans (mem_pkEq.1 h3).2.1
 
-/-- **Exercise 1.14** (`ex:1.14-club`), corrected: for a cardinal `λ` of uncountable cofinality,
-some club of `P(λ)` is contained in `λ ∪ {λ}` if and only if `λ` contains a club of `[λ]^ω`, if and
-only if `λ = ω₁`. For `λ = ω₁` a function codes surjections of `ω` on the countable ordinals, so
+/-- **Exercise 1.14** (`ex:1.14-club`). For a cardinal `λ` of uncountable cofinality, some
+club of `P(λ)` is contained in `λ ∪ {λ}` if and only if `λ` contains a club of `[λ]^ω`, if and only
+if `λ = ω₁`. For `λ = ω₁` a function codes surjections of `ω` on the countable ordinals, so
 that its closed sets are ordinals. For `λ > ω₁` every club has a countable element that contains
 `ω₁`. -/
 theorem exercise1_14_club (hl : IsCard l) (hc : omega ∈ cof l) :
@@ -245,7 +245,9 @@ theorem exercise1_14_club (hl : IsCard l) (hc : omega ∈ cof l) :
 /-- **Exercise 1.14** (`ex:1.14-size`). For infinite cardinals `κ` and `λ`, the set `λ ∩ [λ]^κ` is
 stationary in `[λ]^κ` only if `λ = κ⁺`. For `λ = κ⁺` it is stationary. An element
 of `λ ∩ [λ]^κ` shows that `κ < λ`, and one that contains a given ordinal of `λ` shows that this
-ordinal has size at most `κ`. -/
+ordinal has size at most `κ`. For `λ = κ⁺`, each function on the finite sequences of elements of `λ`
+has a closed ordinal between `κ` and `κ⁺` (`exists_closedSeq_ord`), and this ordinal has size
+`κ`. -/
 theorem exercise1_14_size (hκ : IsCard κ) (hκω : omega ⊆ κ) (hl : IsCard l) (hlω : omega ⊆ l) :
     IsStatIn (pkEq l κ) l (l ∩ pkEq l κ) ↔ l = csucc κ := by
   rw [isStatIn_iff]
@@ -312,8 +314,8 @@ theorem sUnion_changSet {ω₁ ω₂ : V} (h1 : IsOmega1 ω₁) (h2 : ω₂ = cs
     exact notMem_empty _ (h4 ▸ hω _ empty_mem_omega)
 
 /-- **Remark 1.15** (`rem:1.15`). If Chang's Conjecture holds, then `[ω₂]^{ω₁} ∖ ω₂` is
-stationary. By Lemma 1.3 one can add `ω₁` as a value of a given function. A closed set of order
-type `ω₁` that contains `ω₁` as an element is not an ordinal. -/
+stationary. Add `ω₁` as a value to a given function on the finite sequences. A closed set of order
+type `ω₁` then contains `ω₁` as an element, so it is not an ordinal. -/
 theorem remark1_15 {ω₁ ω₂ : V} (h1 : IsOmega1 ω₁) (h2 : ω₂ = csucc ω₁)
     (hC : Stat (changSet ω₁ ω₂)) : IsStatIn (pkEq ω₂ ω₁) ω₂ (pkEq ω₂ ω₁ \ ω₂) := by
   have hω₁ := h1.isCard

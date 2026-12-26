@@ -135,7 +135,7 @@ private theorem ne_empty_of_subset (hX : X ≠ ∅) (h : X ⊆ Y) : Y ≠ ∅ :=
 such that every `A ⊆ X` that is closed under `g` is the trace on `X` of a set `B ⊆ Y` that is closed
 under `f`. The set `B` is the image of `A^{<ω}` under countably many functions, so that it injects
 into every infinite ordinal into which `A` injects. -/
-theorem exists_closedSeq_lift {f : V} (hX : X ≠ ∅) (hXY : X ⊆ Y) 
+theorem exists_closedSeq_lift {f : V} (hX : X ≠ ∅) (hXY : X ⊆ Y)
     (hf : IsFunc f (FinSeq Y) Y) : ∃ g, IsFunc g (FinSeq X) X ∧ ∀ A, A ⊆ X → ClosedSeq g A →
       ∃ B, B ⊆ Y ∧ ClosedSeq f B ∧ A ⊆ B ∧ B ∩ X = A ∧
         ∀ κ, IsOrd κ → omega ⊆ κ → A ≼ᶜ κ → B ≼ᶜ κ := by
