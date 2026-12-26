@@ -254,7 +254,8 @@ theorem dc_chang {V : Type u} [L.Structure V] [IsZFC V] : DC (Chang V) := by
   -- the first successor of `b` that is definable from `r`
   obtain ⟨F, hF⟩ : ∃ F : Chang V → Chang V → Chang V,
     F = fun r b => pick r fun y => y ∈ S ∧ opair b y ∈ R := ⟨_, rfl⟩
-  have hFd : ∀ {m : ℕ} {f g : (Fin m → Chang V) → Chang V}, DT f → DT g → DT fun c => F (f c) (g c) :=
+  have hFd : ∀ {m : ℕ} {f g : (Fin m → Chang V) → Chang V}, DT f → DT g →
+      DT fun c => F (f c) (g c) :=
     fun hf hg => by subst hF; prove_def
   have hF1 : ∀ b, b ∈ S → ∃ β, IsOrd β ∧
       ∃ r, IsFunc r omega β ∧ F r b ∈ S ∧ opair b (F r b) ∈ R := fun b hb => by

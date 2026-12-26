@@ -67,7 +67,8 @@ theorem seq {s : V} (hβ : IsOrd β) (hs : IsFunc s omega β) : InChang s :=
   ⟨β, hβ, (inL_self _).mem (mem_funcs.2 hs)⟩
 
 /-- The elements of a set that are in the Chang model belong to one of the classes `L(β^ω)`. -/
-theorem exists_bound (a : V) : ∃ β : V, IsOrd β ∧ ∀ x, x ∈ a → InChang x → InL (funcs omega β) x := by
+theorem exists_bound (a : V) :
+    ∃ β : V, IsOrd β ∧ ∀ x, x ∈ a → InChang x → InL (funcs omega β) x := by
   obtain ⟨b, hb⟩ := exists_collection
       (F := fun x β => InChang x → IsOrd β ∧ InL (funcs omega β) x) a (fun x _ => by
     by_cases h : InChang x
