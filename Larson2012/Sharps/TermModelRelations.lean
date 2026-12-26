@@ -55,6 +55,32 @@ theorem Vals.unique (h : Vals M σ t v) (h' : Vals M σ t w) : v = w :=
   finSeq_ext h.1 h'.1 (h.2.1.trans h'.2.1.symm) fun i hi =>
     (h.2.2 i (h.2.1 ▸ hi)).unique (h'.2.2 i (h.2.1 ▸ hi))
 
+/-- **The meaning of the sentence for finitely many terms.** For every assignment of the constants
+to elements of a set `M`, the sentence that `Snt` gives is true if and only if the terms define
+elements of `M` that satisfy the formula. -/
+theorem snt_iff_vals (hσ : ∀ x, x ∈ X → app σ x ∈ M) (hq : q ∈ FinSeq X)
+    (ht : t ∈ FinSeq (prod (Vs omega) (FinSeq X))) (hR : Rep C F q t)
+    (hS : Snt (dom q) d C F y) : assign σ q ∈ Sat M y ↔ ∃ v, Vals M σ t v ∧ v ∈ Sat M d := by
+  obtain ⟨hqd, hqf⟩ := mem_FinSeq_dom hq
+  have hs := assign_mem hσ hq
+  obtain ⟨h1, h2, h3⟩ := hR
+  -- the values of the terms
+  have h4 : ∀ i, i ∈ dom C → ∀ y, DefBy M (app C i) (assign (assign σ q) (app F i)) y ↔
+      DefBy M (pfst (app t i)) (assign σ (psnd (app t i))) y := fun i hi y => by
+    obtain ⟨c, s, -, hs', h5⟩ := mem_prod.1 ((mem_FinSeq_dom ht).2.app_mem (h1 ▸ hi))
+    have h6 := h3 i (h1 ▸ hi)
+    rw [h5, pfst_opair, psnd_opair, isTm_iff hs' hq h2 hi] at h6
+    obtain ⟨-, -, -, -, -, h7⟩ := h2
+    rw [h5, pfst_opair, psnd_opair, h6.1, h6.2,
+      assign_assign fun j hj => (h7 i hi).2.app_mem hj]
+  rw [hS.iff hqd h2 hs (dom_assign σ q)]
+  refine exists_congr fun v => ?_
+  unfold Vals
+  rw [← h1]
+  constructor
+  · exact fun ⟨a, b, c, e⟩ => ⟨⟨a, b, fun i hi => (h4 i hi _).1 (c i hi)⟩, e⟩
+  · exact fun ⟨⟨a, b, c⟩, e⟩ => ⟨a, b, fun i hi => (h4 i hi _).2 (c i hi), e⟩
+
 namespace IsTermMod
 
 variable (h : IsTermMod X B M σ)
@@ -66,34 +92,14 @@ theorem app_mem : ∀ x, x ∈ X → app σ x ∈ M := fun _ hx => h.func.app_me
 theorem tr_iff (hq : q ∈ FinSeq X) (ht : t ∈ FinSeq (prod (Vs omega) (FinSeq X)))
     (hR : Rep C F q t) (hd : d ∈ Vs (omega : V)) :
     Tr B d C F q ↔ ∃ v, Vals M σ t v ∧ v ∈ Sat M d := by
-  obtain ⟨hqd, hqf⟩ := mem_FinSeq_dom hq
-  have hs := assign_mem h.app_mem hq
-  have hsd := dom_assign σ q
-  obtain ⟨h1, h2, h3⟩ := hR
-  -- the values of the terms
-  have h4 : ∀ i, i ∈ dom C → ∀ y, DefBy M (app C i) (assign (assign σ q) (app F i)) y ↔
-      DefBy M (pfst (app t i)) (assign σ (psnd (app t i))) y := fun i hi y => by
-    obtain ⟨c, s, -, hs', h5⟩ := mem_prod.1 ((mem_FinSeq_dom ht).2.app_mem (h1 ▸ hi))
-    have h6 := h3 i (h1 ▸ hi)
-    rw [h5, pfst_opair, psnd_opair, isTm_iff hs' hq h2 hi] at h6
-    obtain ⟨-, -, -, -, -, h7⟩ := h2
-    rw [h5, pfst_opair, psnd_opair, h6.1, h6.2, assign_assign fun j hj => (h7 i hi).2.app_mem hj]
-  have h5 : ∀ v, (v ∈ FinSeq M ∧ dom v = dom C ∧ (∀ i, i ∈ dom C →
-      DefBy M (app C i) (assign (assign σ q) (app F i)) (app v i)) ∧ v ∈ Sat M d) ↔
-        Vals M σ t v ∧ v ∈ Sat M d := fun v => by
-    unfold Vals
-    rw [← h1]
-    constructor
-    · exact fun ⟨a, b, c, e⟩ => ⟨⟨a, b, fun i hi => (h4 i hi _).1 (c i hi)⟩, e⟩
-    · exact fun ⟨⟨a, b, c⟩, e⟩ => ⟨a, b, fun i hi => (h4 i hi _).2 (c i hi), e⟩
+  have hqd := (mem_FinSeq_dom hq).1
   constructor
   · rintro ⟨K, -, rfl, -, y, hy, h6, h7⟩
-    obtain ⟨v, h8⟩ := (h6.iff hqd h2 hs hsd).1 ((h.truth y q hy hq).1 h7)
-    exact ⟨v, (h5 v).1 h8⟩
-  · rintro ⟨v, h8⟩
-    obtain ⟨y, hy, h6⟩ := exists_snt hd hqd h2
-    exact ⟨_, omega_subset_Vs_omega _ hqd, rfl, h2, y, hy, h6,
-      (h.truth y q hy hq).2 ((h6.iff hqd h2 hs hsd).2 ⟨v, (h5 v).2 h8⟩)⟩
+    exact (snt_iff_vals h.app_mem hq ht hR h6).1 ((h.truth y q hy hq).1 h7)
+  · intro h8
+    obtain ⟨y, hy, h6⟩ := exists_snt hd hqd hR.2.1
+    exact ⟨_, omega_subset_Vs_omega _ hqd, rfl, hR.2.1, y, hy, h6,
+      (h.truth y q hy hq).2 ((snt_iff_vals h.app_mem hq ht hR h6).2 h8)⟩
 
 theorem trE_iff (hC : C ∈ Vs (omega : V)) (hF : F ∈ Vs (omega : V)) (hq : q ∈ FinSeq X)
     (ht : t ∈ FinSeq (prod (Vs omega) (FinSeq X))) (hR : Rep C F q t) (hd : d ∈ Vs (omega : V))
