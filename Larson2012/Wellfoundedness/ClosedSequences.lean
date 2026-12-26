@@ -8,11 +8,19 @@ public import SetModel.StationaryTower.OmegaClosed
 /-!
 # Sequences in the generic ultrapower from conditions that capture
 
-This module contains the part of the proof of Lemma 3.8 after the stationary set `c`: if densely
-many conditions `q` have elements `Z` that capture an element of `D_ξ` for each `ξ ∈ Z ∩ γ`
-(`CapturesAll`), for all families of predense sets `D_ξ` (`ξ < γ`), then the generic ultrapower is
-closed under sequences of length `γ` (`closedUnderSeq_of_capturesAll`). The same conditions bound
-the elements of antichains with which they are compatible (`compatible_mem_of_capturesAll`).
+This module contains the part of the proof of Lemma 3.8 after the stationary set `c`.
+
+* `CapturesAll o κ γ D a`: some condition `q ≤ a` has only elements `Z` that capture an element of
+  `D_ξ` for each `ξ ∈ Z ∩ γ`.
+* `closedUnderSeq_of_capturesAll`: if this holds for densely many `a` and all families of dense open
+  sets `D_ξ` (`ξ < γ`), then the generic ultrapower is closed under sequences of length `γ`.
+* `closedUnderSeq_of_semiProper`: Lemma 3.8 for both kinds of towers.
+* `capturesAll_of_isWoodin`, `closedUnderSeq_of_isWoodin`: the same for the towers of a Woodin
+  cardinal, by Theorem 3.10.
+* `exists_sizeLt_compatSet`: Exercise 3.12 for both kinds of towers. A condition `q` as above bounds
+  the elements of an antichain with which it is compatible (`compatible_mem_of_capturesAll`).
+* `exists_small_range`: by Exercise 3.12, the values of a sequence in `V[G]` of elements of `V`
+  belong to a small set in `V`.
 -/
 
 @[expose] public section
@@ -100,10 +108,9 @@ theorem exists_decided_values {a₀ : V} (ha₀ : a₀ ∈ G) (hcap : CapturesOp
     (hRm : ∀ b c f, R b f → Pr c b → R c f) {s : G.Ext} {r : V → V}
     (hr : ∀ ξ, ξ ∈ γ → app s (G.chkEmb ξ) = G.chkEmb (r ξ))
     (hRr : ∀ ξ, ξ ∈ γ → ∃ b, b ∈ G ∧ R b (r ξ)) :
-    ∃ l q B E, l ∈ κ ∧ q ∈ G ∧ γ ⊆ Vs l ∧ sUnion q = Vs l ∧ ∀ ξ, ξ ∈ γ → ∃ p b, p ∈ G ∧ b ∈ G ∧
-      b ∈ Vs l ∧ Pr p q ∧ Pr p b ∧ sUnion b ⊆ sUnion q ∧
-        (∀ Z, Z ∈ p → ξ ∈ Z ∧ app B (opair ξ (Z ∩ sUnion q)) = b) ∧
-          app E (opair ξ b) = r ξ ∧ R b (r ξ) := by
+    ∃ q B E, q ∈ G ∧ γ ⊆ sUnion q ∧ ∀ ξ, ξ ∈ γ → ∃ p b, p ∈ G ∧ b ∈ G ∧ Pr p q ∧ Pr p b ∧
+      sUnion b ⊆ sUnion q ∧ (∀ Z, Z ∈ p → ξ ∈ Z ∧ app B (opair ξ (Z ∩ sUnion q)) = b) ∧
+        app E (opair ξ b) = r ξ ∧ R b (r ξ) := by
   obtain ⟨Q, hQ', hG, hQm⟩ := G.exists_decides s
   have hQ : ∀ {n : ℕ} {f g h : (Fin n → V) → V},
       DT f → DT g → DT h → DP fun c => Q (f c) (g c) (h c) := fun hf hg hh => DP.comp₃ hQ' hf hg hh
@@ -129,11 +136,11 @@ theorem exists_decided_values {a₀ : V} (ha₀ : a₀ ∈ G) (hcap : CapturesOp
     · obtain ⟨h1, h2⟩ := (hD hξ b).1 hb
       exact (hD hξ c).2 ⟨hc, h2.imp (fun h2 => hWm h2 h1 hc hcb) fun h2 ⟨d, h3, h4, h5⟩ =>
         h2 ⟨d, h3, h4.trans hcb, h5⟩⟩
-  obtain ⟨q, hq, hqa, l, hlκ, hl, hγl, hql, hqc⟩ := gen_dense ha₀ (D := fun q => ∃ l, l ∈ κ ∧
+  obtain ⟨q, hq, hqa, l, hl, hγl, hql, hqc⟩ := gen_dense ha₀ (D := fun q => ∃ l,
       IsLim l ∧ γ ∈ l ∧ sUnion q = Vs l ∧ ∀ Z, Z ∈ q → ∀ ξ, ξ ∈ Z → ξ ∈ γ →
         ∃ b, b ∈ app D ξ ∧ b ∈ Z ∧ Z ∩ sUnion b ∈ b) (fun a ha haa => by
-    obtain ⟨l, q, h0, h1, h2, h3, h4, h5, h6⟩ := hcap D hD1 a ha haa
-    exact ⟨q, h3, h4, l, h0, h1, h2, h5, h6⟩) (by prove_def)
+    obtain ⟨l, q, -, h1, h2, h3, h4, h5, h6⟩ := hcap D hD1 a ha haa
+    exact ⟨q, h3, h4, l, h1, h2, h5, h6⟩) (by prove_def)
   obtain ⟨B, -, hB⟩ := exists_fn (R := fun z b => pfst z ∈ psnd z → b ∈ app D (pfst z) ∧
       b ∈ psnd z ∧ psnd z ∩ sUnion b ∈ b) (prod γ q) fun z hz => by
     obtain ⟨ξ, Z, hξ, hZ, rfl⟩ := mem_prod.1 hz
@@ -149,7 +156,7 @@ theorem exists_decided_values {a₀ : V} (ha₀ : a₀ ∈ G) (hcap : CapturesOp
     by_cases h : W (pfst z) (psnd z)
     · obtain ⟨f, hf⟩ := h; exact ⟨f, fun _ => hf⟩
     · exact ⟨∅, fun h' => (h h').elim⟩
-  refine ⟨l, q, B, E, hlκ, hq, isTrans_Vs hl.1 _ (ord_mem_Vs hl hγl), hql, fun ξ hξ => ?_⟩
+  refine ⟨q, B, E, hq, hql ▸ isTrans_Vs hl.1 _ (ord_mem_Vs hl hγl), fun ξ hξ => ?_⟩
   obtain ⟨p, b, hp, hbG, hpq, hpb, hbD, hbq, hpc⟩ :=
     exists_constant_choice hq hl hγl hql (fun ξ hξ b hb => ((hD hξ b).1 hb).1) hξ hB'
   have hWb : W ξ b := by
@@ -164,14 +171,7 @@ theorem exists_decided_values {a₀ : V} (ha₀ : a₀ ∈ G) (hcap : CapturesOp
     simpa using hE _ (opair_mem_prod.2 ⟨hξ, gen_mem_tow hbG⟩) (by simpa using hWb)
   have h4 : app E (opair ξ b) = r ξ :=
     G.chkEmb.inj (((hG ξ _).1 ⟨b, hbG, h1⟩).symm.trans (hr ξ hξ))
-  obtain ⟨Z, hZ⟩ := gen_ne_empty hp
-  have hbl : b ∈ Vs l := by
-    obtain ⟨h5, h6⟩ := hpc Z hZ
-    have h7 := (hB' _ (hpq.2 Z hZ) ξ (mem_inter.2 ⟨h5, hql ▸
-      isTrans_Vs hl.1 _ (ord_mem_Vs hl hγl) _ hξ⟩) hξ).2.1
-    rw [h6] at h7
-    exact hql ▸ (mem_inter.1 h7).2
-  exact ⟨p, b, hp, hbG, hbl, hpq, hpb, hbq, hpc, h4, h4 ▸ h2⟩
+  exact ⟨p, b, hp, hbG, hpq, hpb, hbq, hpc, h4, h4 ▸ h2⟩
 
 /-- **Lemma 3.8, from the stationary sets.** The generic ultrapower is closed under sequences of
 length `γ`, if below some `a₀ ∈ G` densely many conditions capture elements of dense open sets `D_ξ`
@@ -182,12 +182,11 @@ the order type of `Z ∩ γ`. -/
 theorem closedUnderSeq_of_capturesAll (hγ : IsOrd γ) {a₀ : V} (ha₀ : a₀ ∈ G)
     (hcap : CapturesOpen o κ γ a₀) : ClosedUnderSeq G γ := by
   intro s r hs hr hrG
-  obtain ⟨l, q, B, E, -, hq, hγq, hql, hv⟩ := exists_decided_values ha₀ hcap
+  obtain ⟨q, B, E, hq, hγq, hv⟩ := exists_decided_values ha₀ hcap
     (R := fun b f => ∃ a, IsFn f a ∧ Pr b a) (by prove_def)
     (fun _ _ _ ⟨a, h1, h2⟩ h3 => ⟨a, h1, h3.trans h2⟩) hr fun ξ hξ =>
       let ⟨a, ha, h1⟩ := hrG ξ hξ
       ⟨a, ha, a, h1, .refl a⟩
-  rw [← hql] at hγq
   let φ : V → V → V := fun ξ Z => app E (opair ξ (app B (opair ξ Z)))
   let F : V → V := fun Z => lam (ot (Z ∩ γ)) fun ζ =>
     app (φ (otInv (Z ∩ γ) ζ) Z) (Z ∩ sUnion (dom (φ (otInv (Z ∩ γ) ζ) Z)))
@@ -199,7 +198,7 @@ theorem closedUnderSeq_of_capturesAll (hγ : IsOrd γ) {a₀ : V} (ha₀ : a₀ 
         show DT fun c : Fin 1 → V => ot (c 0 ∩ γ) by prove_def⟩)
       fun Z hZ => isFn_lam _
   -- the value at `ξ`
-  obtain ⟨p, b, hp, hbG, -, hpq, hpb, hbq, hpc, h4, a, h2, h3⟩ := hv ξ hξ
+  obtain ⟨p, b, hp, hbG, hpq, hpb, hbq, hpc, h4, a, h2, h3⟩ := hv ξ hξ
   have ha : a ∈ G := by
     obtain ⟨a', ha', h5⟩ := hrG ξ hξ
     rwa [h2.dom_eq.symm.trans h5.dom_eq]
@@ -427,6 +426,49 @@ theorem capturesAll_of_isWoodin (hκ : IsWoodin κ) (hγκ : γ ∈ κ)
     ((mem_Vs hlO).2 (h2 _ (isOrd_rk a) fun z hz => mem_union.2 (.inr (mem_union.2 (.inr hz)))))
     (fun ζ hζ => (hD ζ hζ).1) fun ζ hζ => hs ζ (hlO.trans hζ hγl) (hD ζ hζ)
 
+/-- The set of the elements of `A` that are compatible with `b` in the tower `tow o δ`. -/
+noncomputable def compatSet (o : Option V) (δ A b : V) : V :=
+  sep A fun a => ∃ c, c ∈ tow o δ ∧ Pr c a ∧ Pr c b
+
+@[defn] protected theorem DT.compatSet (o : Option V) {n : ℕ} {f g h : (Fin n → V) → V}
+    (hf : DT f) (hg : DT g) (hh : DT h) : DT fun c => compatSet o (f c) (g c) (h c) := by
+  unfold Larson2012.compatSet; prove_def
+
+theorem mem_compatSet {δ A a b : V} : a ∈ compatSet o δ A b ↔
+    a ∈ A ∧ ∃ c, c ∈ tow o δ ∧ Pr c a ∧ Pr c b := mem_sep
+
+/-- **Exercise 3.13** (`ex:3.13-antichains`) and Exercise 3.12 in a common form. For fewer than `δ`
+many antichains `A_ξ`, densely many conditions of the tower for the Woodin cardinal `δ` are
+compatible with fewer than `δ` many elements of each `A_ξ`. For the size-`χ` tower there are at most
+`χ` many antichains, and the density is below `[χ]^χ`.
+
+Let `D_ξ` be the set of the elements of `A_ξ` and of the conditions incompatible with all of them.
+It is predense. By the proofs of Theorem 3.10 and Lemma 3.8 there is a condition `q`, with
+`⋃ q = V_l` and `l < δ`, whose elements capture elements of the sets `D_ξ`
+(`capturesAll_of_isWoodin`). An element of `A_ξ` that is compatible with `q` belongs to `V_l`
+(`compatible_mem_of_capturesAll`), which has size less than `δ`. -/
+theorem exists_sizeLt_compatSet {δ A : V} (hδ : IsWoodin δ) (hγ : γ ∈ δ)
+    (ho : ∀ χ, o = some χ → IsCard χ ∧ omega ⊆ χ ∧ χ ∈ δ ∧ γ ≼ᶜ χ)
+    (hA : ∀ ξ, ξ ∈ γ → IsAnti (tow o δ) (app A ξ)) {b₀ : V} (hb₀ : b₀ ∈ tow o δ)
+    (hbχ : ∀ χ, o = some χ → Pr b₀ (pkEq χ χ)) : ∃ b, b ∈ tow o δ ∧ Pr b b₀ ∧
+      ∀ ξ, ξ ∈ γ → SizeLt (compatSet o δ (app A ξ) b) δ := by
+  let D : V := lam γ fun ξ => sep (tow o δ) fun b => b ∈ app A ξ ∨
+    ∀ e, e ∈ app A ξ → ¬ ∃ d, d ∈ tow o δ ∧ Pr d b ∧ Pr d e
+  have hD : ∀ ξ, ξ ∈ γ → ∀ b, b ∈ app D ξ ↔ b ∈ tow o δ ∧ (b ∈ app A ξ ∨
+      ∀ e, e ∈ app A ξ → ¬ ∃ d, d ∈ tow o δ ∧ Pr d b ∧ Pr d e) := fun ξ hξ b => by
+    rw [show app D ξ = _ from app_lam hξ, mem_sep]
+  obtain ⟨l, q, hl, hlL, hγl, hq, hqb, hql, hqc⟩ := capturesAll_of_isWoodin hδ hγ ho (D := D)
+    (fun ξ hξ => ⟨fun b hb => ((hD ξ hξ b).1 hb).1, fun a ha _ => by
+      by_cases h : ∃ e, e ∈ app A ξ ∧ ∃ d, d ∈ tow o δ ∧ Pr d a ∧ Pr d e
+      · obtain ⟨e, he, h1⟩ := h
+        exact ⟨e, (hD ξ hξ e).2 ⟨(hA ξ hξ).1 e he, .inl he⟩, h1⟩
+      · exact ⟨a, (hD ξ hξ a).2 ⟨ha, .inr fun e he h1 => h ⟨e, he, h1⟩⟩, a, ha, .refl a,
+          .refl a⟩⟩) hb₀ hbχ
+  refine ⟨q, hq, hqb, fun ξ hξ => .mono (leC_of_subset fun e he => ?_) (hδ.1.sizeLt_Vs hl)⟩
+  obtain ⟨he, h1⟩ := mem_compatSet.1 he
+  exact compatible_mem_of_capturesAll (hδ.1.suits fun χ h => ⟨(ho χ h).1, (ho χ h).2.1,
+    (ho χ h).2.2.1⟩) hlL hγl hql hqc (fun ξ hξ b hb => (hD ξ hξ b).1 hb) hξ (hA ξ hξ) he h1
+
 /-- Theorem 3.10 for the generic filters on the towers for a Woodin cardinal `κ`. -/
 theorem exists_capturesOpen_of_isWoodin (hκ : IsWoodin κ) (hG : MeetsSize G) (hγκ : γ ∈ κ)
     (ho : ∀ χ, o = some χ → χ ∈ κ ∧ γ ≼ᶜ χ) : ∃ a₀, a₀ ∈ G ∧ CapturesOpen o κ γ a₀ := by
@@ -445,20 +487,92 @@ theorem closedUnderSeq_of_isWoodin (hκ : IsWoodin κ) (hG : MeetsSize G) (hγκ
   let ⟨_, ha₀, h1⟩ := exists_capturesOpen_of_isWoodin hκ hG hγκ ho
   closedUnderSeq_of_capturesAll (h.lim.1.mem hγκ) ha₀ h1
 
-/-- Let `κ` be a Woodin cardinal, and let `s ∈ V[G]` be a sequence of elements of `V`, of length
-`γ < κ` for the full tower and of length `γ` of size at most `χ` for the size-`χ` tower. The values
-of `s` belong to a set in `V` of size less than `κ`. -/
+/-- A set `D` of conditions contains an antichain `A` that is maximal among the antichains contained
+in `D`: every element of `D` is compatible with an element of `A`. -/
+theorem exists_isAnti_subset {D : V} (hD : D ⊆ tow o κ) : ∃ A, A ⊆ D ∧ IsAnti (tow o κ) A ∧
+    ∀ d, d ∈ D → ∃ a, a ∈ A ∧ ∃ c, c ∈ tow o κ ∧ Pr c d ∧ Pr c a := by
+  let U : V → V := fun b => sep (tow o κ) fun c => Pr c b
+  have hU : ∀ b c, c ∈ U b ↔ c ∈ tow o κ ∧ Pr c b := fun b c => mem_sep
+  have hUd : ∀ {n : ℕ} {f : (Fin n → V) → V}, DT f → DT fun c => U (f c) := fun hf => by
+    simp only [U]; prove_def
+  have hself : ∀ b, b ∈ D → b ∈ U b := fun b hb => (hU b b).2 ⟨hD b hb, .refl b⟩
+  obtain ⟨W, hW, h1, h2⟩ := exists_max_disjoint (repl D U) fun w hw => by
+    obtain ⟨b, hb, rfl⟩ := (mem_repl).1 hw
+    exact ⟨b, hself b hb⟩
+  have hA : ∀ d, d ∈ (sep D fun b => U b ∈ W) ↔ d ∈ D ∧ U d ∈ W := fun d => mem_sep
+  refine ⟨sep D fun b => U b ∈ W, fun d hd => ((hA d).1 hd).1,
+    ⟨fun d hd => hD d ((hA d).1 hd).1, fun a ha b hb hne ⟨d, hd, hda, hdb⟩ => hne ?_⟩,
+    fun d hd => ?_⟩
+  · obtain ⟨ha, haW⟩ := (hA a).1 ha
+    obtain ⟨hb, hbW⟩ := (hA b).1 hb
+    have h3 := h1 (U a) (U b) d haW hbW ((hU _ _).2 ⟨hd, hda⟩) ((hU _ _).2 ⟨hd, hdb⟩)
+    have h4 := ((hU _ _).1 (h3 ▸ hself a ha)).2
+    have h5 := ((hU _ _).1 (h3.symm ▸ hself b hb)).2
+    have h6 : sUnion a = sUnion b := Subset.antisymm h5.1 h4.1
+    refine Subset.antisymm (fun X hX => ?_) fun X hX => ?_
+    · have h7 := h4.2 X hX
+      rwa [inter_eq_left_of (h6 ▸ subset_sUnion hX)] at h7
+    · have h7 := h5.2 X hX
+      rwa [inter_eq_left_of (h6 ▸ subset_sUnion hX)] at h7
+  · obtain ⟨w, hw, c, hc, hcw⟩ := h2 (U d) (mem_repl_of_mem hd)
+    obtain ⟨a, ha, rfl⟩ := (mem_repl).1 (hW w hw)
+    obtain ⟨h3, h4⟩ := (hU _ _).1 hc
+    exact ⟨a, (hA a).2 ⟨ha, hw⟩, c, h3, h4, ((hU _ _).1 hcw).2⟩
+
+/-- **Exercise 3.13**, the bound for the values of a function. Let `κ` be a Woodin cardinal, and let
+`s ∈ V[G]` be a sequence of elements of `V`, of length `γ < κ` for the full tower and of length `γ`
+of size at most `χ` for the size-`χ` tower. The values of `s` belong to a set in `V` of size less
+than `κ`.
+
+For each `ξ < γ` let `A_ξ` be a maximal antichain of conditions that decide the value of `s(ξ)`. By
+Exercise 3.12 for these antichains, some `b ∈ G` is compatible with fewer than `κ` many elements of
+each `A_ξ`. The generic filter contains an element of `A_ξ`, which is compatible with `b`. So `s(ξ)`
+is one of the fewer than `κ` many values that these elements decide. -/
 theorem exists_small_range (hκ : IsWoodin κ) (hG : MeetsSize G) (hγκ : γ ∈ κ)
     (ho : ∀ χ, o = some χ → χ ∈ κ ∧ γ ≼ᶜ χ) {s : G.Ext} {r : V → V}
     (hr : ∀ ξ, ξ ∈ γ → app s (G.chkEmb ξ) = G.chkEmb (r ξ)) :
     ∃ T, SizeLt T κ ∧ ∀ ξ, ξ ∈ γ → r ξ ∈ T := by
-  obtain ⟨a₀, ha₀, hcap⟩ := exists_capturesOpen_of_isWoodin hκ hG hγκ ho
-  obtain ⟨l, q, B, E, hl, -, hγl, -, h1⟩ := exists_decided_values ha₀ hcap (R := fun _ f => f = f)
-    (by prove_def) (fun _ _ _ _ _ => rfl) hr fun ξ hξ => ⟨a₀, ha₀, rfl⟩
-  have h2 := hκ.1.sizeLt_Vs hl
-  refine ⟨repl (prod (Vs l) (Vs l)) (app E), (hκ.1.smallCard.2.2 _ _ h2 h2).repl hκ.1.1.1.1,
-    fun ξ hξ => ?_⟩
-  obtain ⟨p, b, -, -, hbl, -, -, -, -, h3, -⟩ := h1 ξ hξ
-  exact h3 ▸ mem_repl_of_mem (opair_mem_prod.2 ⟨hγl _ hξ, hbl⟩)
+  obtain ⟨Q, hQ', hQG, hQm⟩ := G.exists_decides s
+  have hQ : ∀ {n : ℕ} {f g h : (Fin n → V) → V},
+      DT f → DT g → DT h → DP fun c => Q (f c) (g c) (h c) := fun hf hg hh => DP.comp₃ hQ' hf hg hh
+  -- the maximal antichains of conditions that decide the values
+  obtain ⟨A, -, hA⟩ := exists_fn (R := fun ξ a => (∀ b, b ∈ a → ∃ f, Q b ξ f) ∧
+      IsAnti (tow o κ) a ∧ ∀ d, d ∈ tow o κ → (∃ f, Q d ξ f) →
+        ∃ b, b ∈ a ∧ ∃ c, c ∈ tow o κ ∧ Pr c d ∧ Pr c b) γ fun ξ _ => by
+    have hD : ∀ b, b ∈ (sep (tow o κ) fun b => ∃ f, Q b ξ f) ↔ b ∈ tow o κ ∧ ∃ f, Q b ξ f :=
+      fun b => mem_sep
+    obtain ⟨a, h1, h2, h3⟩ := exists_isAnti_subset (o := o) (κ := κ)
+      (D := sep (tow o κ) fun b => ∃ f, Q b ξ f) fun b hb => ((hD b).1 hb).1
+    exact ⟨a, fun b hb => ((hD b).1 (h1 b hb)).2, h2, fun d hd h4 => h3 d ((hD d).2 ⟨hd, h4⟩)⟩
+  -- a condition in `G` that is compatible with few elements of each antichain
+  obtain ⟨a₀, ha₀, ha₀χ⟩ := exists_mem_pr_pkEq hG fun χ h => (ho χ h).1
+  obtain ⟨b, hb, -, hbA⟩ := gen_dense ha₀ (D := fun b => ∀ ξ, ξ ∈ γ →
+      SizeLt (compatSet o κ (app A ξ) b) κ) fun q hq hqa =>
+    exists_sizeLt_compatSet hκ hγκ (fun χ h' => ⟨(h.size χ h').1, (h.size χ h').2.1, ho χ h'⟩)
+      (fun ξ hξ => (hA ξ hξ).2.1) hq fun χ h' => hqa.trans (ha₀χ χ h')
+  -- the values that they decide
+  obtain ⟨E, -, hE⟩ := exists_fn (R := fun z f => (∃ f, Q (psnd z) (pfst z) f) →
+      Q (psnd z) (pfst z) f) (prod γ (tow o κ)) fun z _ => by
+    by_cases h : ∃ f, Q (psnd z) (pfst z) f
+    · obtain ⟨f, hf⟩ := h; exact ⟨f, fun _ => hf⟩
+    · exact ⟨∅, fun h' => (h h').elim⟩
+  refine ⟨bigU γ fun ξ => repl (compatSet o κ (app A ξ) b) fun a => app E (opair ξ a),
+    hκ.1.smallCard.bigU ⟨γ, hγκ, .refl _⟩ (by prove_def) fun ξ hξ =>
+      (hbA ξ hξ).repl hκ.1.1.1.1, fun ξ hξ => (mem_bigU (by prove_def)).2 ⟨ξ, hξ, ?_⟩⟩
+  obtain ⟨h1, h2, h3⟩ := hA ξ hξ
+  -- the filter `G` contains an element of the antichain
+  obtain ⟨p, hp, hpr⟩ := (hQG ξ (r ξ)).2 (hr ξ hξ)
+  obtain ⟨q, hq, -, a, ha, hqa⟩ := gen_dense hp (D := fun q => ∃ a, a ∈ app A ξ ∧ Pr q a)
+    fun q hq hqp => by
+      obtain ⟨a, ha, c, hc, hcq, hca⟩ := h3 q hq ⟨_, hQm _ _ _ _ hpr
+        (le_towF.2 ⟨hq, gen_mem_tow hp, hqp⟩)⟩
+      exact ⟨c, hc, hcq, a, ha, hca⟩
+  have haG := gen_up hq (h2.1 a ha) hqa
+  obtain ⟨c, hc, hca, hcb⟩ := gen_dir haG hb
+  have h4 : Q a ξ (app E (opair ξ a)) := by
+    simpa using hE _ (opair_mem_prod.2 ⟨hξ, h2.1 a ha⟩) (by simpa using h1 a ha)
+  have h5 : app E (opair ξ a) = r ξ :=
+    G.chkEmb.inj (((hQG ξ _).1 ⟨a, haG, h4⟩).symm.trans (hr ξ hξ))
+  exact h5 ▸ mem_repl_of_mem (mem_compatSet.2 ⟨ha, c, gen_mem_tow hc, hca, hcb⟩)
 
 end Larson2012

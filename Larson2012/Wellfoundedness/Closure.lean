@@ -129,35 +129,6 @@ theorem corollary3_11_inacc (hδ : IsWoodin δ) {h : Suits none δ} (G : Generic
     IsInacc ((uf G).j δ) ∧ IsOrdOf G ((uf G).j δ) δ :=
   ⟨isInacc_j_iff.2 hδ.1, theorem2_5_reg hδ.isLimJonsson hδ.1.1 G⟩
 
-/-- The set of the elements of `A` that are compatible with `b` in the tower `tow o δ`. -/
-noncomputable def compatSet (o : Option V) (δ A b : V) : V :=
-  sep A fun a => ∃ c, c ∈ tow o δ ∧ Pr c a ∧ Pr c b
-
-/-- For fewer than `δ` many antichains `A_ξ`, densely many conditions of the tower for the Woodin
-cardinal `δ` are compatible with fewer than `δ` many elements of each `A_ξ`. For the size-`χ` tower
-this holds below `[χ]^χ`. -/
-theorem exists_sizeLt_compatSet {o : Option V} (hδ : IsWoodin δ) {γ A : V} (hγ : γ ∈ δ)
-    (ho : ∀ χ, o = some χ → IsCard χ ∧ omega ⊆ χ ∧ χ ∈ δ ∧ γ ≼ᶜ χ)
-    (hA : ∀ ξ, ξ ∈ γ → IsAnti (tow o δ) (app A ξ)) {b₀ : V} (hb₀ : b₀ ∈ tow o δ)
-    (hbχ : ∀ χ, o = some χ → Pr b₀ (pkEq χ χ)) : ∃ b, b ∈ tow o δ ∧ Pr b b₀ ∧
-      ∀ ξ, ξ ∈ γ → SizeLt (compatSet o δ (app A ξ) b) δ := by
-  let D : V := lam γ fun ξ => sep (tow o δ) fun b => b ∈ app A ξ ∨
-    ∀ e, e ∈ app A ξ → ¬ ∃ d, d ∈ tow o δ ∧ Pr d b ∧ Pr d e
-  have hD : ∀ ξ, ξ ∈ γ → ∀ b, b ∈ app D ξ ↔ b ∈ tow o δ ∧ (b ∈ app A ξ ∨
-      ∀ e, e ∈ app A ξ → ¬ ∃ d, d ∈ tow o δ ∧ Pr d b ∧ Pr d e) := fun ξ hξ b => by
-    rw [show app D ξ = _ from app_lam hξ, mem_sep]
-  obtain ⟨l, q, hl, hlL, hγl, hq, hqb, hql, hqc⟩ := capturesAll_of_isWoodin hδ hγ ho (D := D)
-    (fun ξ hξ => ⟨fun b hb => ((hD ξ hξ b).1 hb).1, fun a ha _ => by
-      by_cases h : ∃ e, e ∈ app A ξ ∧ ∃ d, d ∈ tow o δ ∧ Pr d a ∧ Pr d e
-      · obtain ⟨e, he, h1⟩ := h
-        exact ⟨e, (hD ξ hξ e).2 ⟨(hA ξ hξ).1 e he, .inl he⟩, h1⟩
-      · exact ⟨a, (hD ξ hξ a).2 ⟨ha, .inr fun e he h1 => h ⟨e, he, h1⟩⟩, a, ha, .refl a,
-          .refl a⟩⟩) hb₀ hbχ
-  refine ⟨q, hq, hqb, fun ξ hξ => .mono (leC_of_subset fun e he => ?_) (hδ.1.sizeLt_Vs hl)⟩
-  obtain ⟨he, h1⟩ := (mem_sep (by prove_def)).1 he
-  exact compatible_mem_of_capturesAll (hδ.1.suits fun χ h => ⟨(ho χ h).1, (ho χ h).2.1,
-    (ho χ h).2.2.1⟩) hlL hγl hql hqc (fun ξ hξ b hb => (hD ξ hξ b).1 hb) hξ (hA ξ hξ) he h1
-
 /-- **Exercise 3.12** (`ex:3.12`), corrected: if `δ` is a Woodin cardinal, `γ < δ`, and `A_ξ`
 (`ξ < γ`) are antichains in `ℙ_{<δ}`, then for densely many `b ∈ ℙ_{<δ}`, the set of the elements of
 `A_ξ` compatible with `b` has size less than `δ`, for each `ξ < γ`. The paper has `δ` many

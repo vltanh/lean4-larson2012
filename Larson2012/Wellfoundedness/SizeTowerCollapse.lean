@@ -11,7 +11,8 @@ Let `δ` be a Woodin cardinal, `χ < δ` an infinite cardinal, and `G ⊆ ℚ^χ
 contains `[χ]^χ`, with the generic embedding `j : V → M`.
 
 * `j_eq_wf_of_meetsSize`: `j(χ) = χ`.
-* `isOrdOf_j_csucc`: `j(χ⁺) = δ`, because `δ` is not the range of a function of `V[G]` on `χ`.
+* `isOrdOf_j_csucc`: `j(χ⁺) = δ`, because `δ` is not the range of a function of `V[G]` on `χ`, by
+  the version of Exercise 3.12 for `χ` many antichains.
 * `IsCollOf.hereditarily_iff`: `M` and `V[G]` have the same sets that are hereditarily of size less
   than `δ`.
 * `IsCollOf.exists_not_mem_Vs`: the levels `V_δ^M` and `V_δ^{V[G]}` are different. Indeed `V[G]` has
@@ -51,9 +52,12 @@ theorem leC_of_mem_j_csucc (hG : MeetsSize G) (hχ : χ ∈ δ) {u : (uf G).Ult}
   exact (up_j_iff (P := fun _ c => ∀ u, u ∈ c 0 → IsOrd u ∧ u ≼ᶜ c 1) (by prove_up) (uf G)
     ![csucc χ, χ]).2 (fun u hu => mem_csucc.1 hu) u hu
 
-/-- **Exercise 3.13**: `j(χ⁺) = δ`. An element `u` of `j(χ⁺)` that is not an ordinal below `δ`
-would contain all of them. Since `u` has size at most `χ` in `M`, some function of `V[G]` maps `χ`
-onto `δ`. But the values of such a function belong to a set in `V` of size less than `δ`. -/
+/-- **Exercise 3.13**: `j(χ⁺) = δ`. An element `u` of `j(χ⁺)` that is not an ordinal below `δ` would
+contain all of them. Since `u` has size at most `χ` in `M`, some function `s` of `V[G]` maps `χ`
+onto `δ`. For `ξ < χ` take a maximal antichain of conditions that decide `s(ξ)`. By the version of
+Exercise 3.12 for `χ` many antichains, some condition in `G` is compatible with fewer than `δ` many
+elements of each of them, so that the values of `s` belong to a set in `V` of size less than `δ`
+(`exists_small_range`). -/
 theorem isOrdOf_j_csucc (hδ : IsWoodin δ) (hG : MeetsSize G) (hχ : χ ∈ δ) :
     IsOrdOf G ((uf G).j (csucc χ)) δ := by
   intro u

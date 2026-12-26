@@ -809,7 +809,8 @@ theorem d0_captureBdd (φ : L.BoundedFormula Empty 3) (ψ : L.BoundedFormula Emp
       Vr c → Vr d → Vr e → D0 fun A v => RIn (f A v) ψ ![a A v, b A v, c A v, d A v, e A v] :=
     fun {n f a b c d e} hf ha hb hc hd he =>
       (D0.rIn ψ (t := ![a, b, c, d, e]) hf
-        (by simp [Fin.forall_fin_succ, ha, hb, hc, hd, he])).congr fun A v => iff_of_eq (congrArg _ (funext (by simp [Fin.forall_fin_succ])))
+        (by simp [Fin.forall_fin_succ, ha, hb, hc, hd, he])).congr fun A v =>
+          iff_of_eq (congrArg _ (funext (by simp [Fin.forall_fin_succ])))
   unfold CaptureBdd
   repeat' first
     | refine h3 ?_ ?_ ?_ ?_
