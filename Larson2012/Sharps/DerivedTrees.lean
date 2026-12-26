@@ -223,4 +223,118 @@ theorem _root_.SetModel.HullPair.firstBad_iff [Countable A]
 
 end Hull
 
+/-! ### The missed sets are not stationary -/
+
+section Missed
+
+variable {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {δ l : V}
+
+/-- The first bad tuple of a symmetric extension that belongs to `V`, as one parameter: a condition
+forces that it is the first bad tuple, and this is a property that is given by one formula. -/
+theorem exists_forced_leastBad : ∃ F : ∀ B : ZModel.{u}, B → B → B → B → Prop,
+    (UP fun B (c : Fin 4 → B) => F B (c 0) (c 1) (c 2) (c 3)) ∧
+    ∀ (V : Type u) [L.Structure V] [IsZF V] (l x t : V),
+      (∀ q, F ⟨V⟩ q l x t → q ∈ colP l) ∧ ∀ H : Generic (levyCol l),
+        LeastBad (symReals H) (H.chkEmb x) (H.chkEmb (pfst (pfst t))) (H.chkEmb (psnd (pfst t)))
+          (H.chkEmb (pfst (psnd t))) (H.chkEmb (psnd (psnd t))) ↔ ∃ q, q ∈ H ∧ F ⟨V⟩ q l x t := by
+  obtain ⟨F, hF, h⟩ := exists_forced (Φ := fun _ R x _ t =>
+    LeastBad R x (pfst (pfst t)) (psnd (pfst t)) (pfst (psnd t)) (psnd (psnd t))) (by prove_up)
+  refine ⟨fun B q l x t => F B q l x ∅ t, hF.subst (t := ![fun _ c => c 0, fun _ c => c 1,
+    fun _ c => c 2, fun _ _ => ∅, fun _ c => c 3]) fun i => by
+      fin_cases i <;> dsimp <;> prove_up, fun V _ _ l x t => ⟨(h V l x ∅ t).1, fun H => ?_⟩⟩
+  rw [← (h V l x ∅ t).2 H]
+  simp only [EndEmb.map_pfst, EndEmb.map_psnd]
+
+/-- **The sets missed by the first undetermined set are not stationary.** Let `l` be the supremum of
+the Woodin cardinals `δ_0 < δ_1 < …`, and let `(a, α, β, n)` be the first bad tuple for the real `x`
+of `V` and the reals of a symmetric extension. For a limit ordinal `ρ < l`, the set of the traces on
+`V_{ρ+1}` that are missed by the property `FirstBad` or by its negation is not stationary: otherwise
+there is a hull pair with a real at which the property has different truth values in `Y` and in a
+small extension of `X`, against `HullPair.firstBad_iff`. -/
+theorem not_isStat_missN_firstBad (hδ : ∀ n, n ∈ (omega : V) → IsWoodin (app δ n))
+    (hinc : ∀ n, n ∈ (omega : V) → app δ n ∈ app δ (succ n))
+    (hsup : ∀ ξ, ξ ∈ l ↔ ∃ n, n ∈ (omega : V) ∧ ξ ∈ app δ n) {x a α β n ρ : V} (hx : x ∈ Rl V)
+    (H : Generic (levyCol l)) (hb : LeastBad (symReals H) (H.chkEmb x) (H.chkEmb a) (H.chkEmb α)
+      (H.chkEmb β) (H.chkEmb n)) (hρ : IsLim ρ) (hρl : ρ ∈ l) {φ : L.BoundedFormula Empty 2}
+    (hφ : (∀ (A : ZModel.{u}) (y c : A), HoldsAt φ y c ↔ FirstBad A y c) ∨
+      ∀ (A : ZModel.{u}) (y c : A), HoldsAt φ y c ↔ ¬ FirstBad A y c) :
+    ¬ (IsStat (missN φ x ρ) ∧ sUnion (missN φ x ρ) = Vs (succ ρ)) := fun ⟨hst, hU⟩ => by
+  obtain ⟨F, hF, hF'⟩ := exists_forced_leastBad.{u}
+  obtain ⟨q, -, hq⟩ := ((hF' V l x (opair (opair a α) (opair β n))).2 H).1 (by
+    simpa only [pfst_opair, psnd_opair] using hb)
+  -- the first bad tuple in `V`
+  obtain ⟨γ, -, hγ⟩ := absProp_leastBad.transfer (r := x) hδ hinc hsup hx hx
+    (H.chkEmb.isOrd_iff.1 hb.1) H ⟨_, _, _, hb⟩
+  -- drop the terms below `ρ`
+  obtain ⟨k, hk, hρk⟩ := (hsup ρ).1 hρl
+  obtain ⟨δ', -, h2, h3, h4, h5⟩ := exists_shift hinc (fun n hn => (hδ n hn).1.1.1.1) hsup hk
+  have hδ' : ∀ m, m ∈ (omega : V) → IsWoodin (app δ' m) := fun m hm => by
+    obtain ⟨k, hk, h⟩ := h3 m hm; exact h ▸ hδ k hk
+  have hρδ' : ∀ m, m ∈ (omega : V) → ρ ∈ app δ' m := fun m hm => by
+    refine omega_induction (P := fun m => ρ ∈ app δ' m) (by prove_def) (h2 ▸ hρk)
+      (fun m hm ih => ?_) hm
+    exact (hδ' _ (succ_mem_omega hm)).1.1.1.1.trans ih (h4 m hm)
+  -- the missed sets form a condition
+  have hl₀ := (hδ' _ empty_mem_omega).1.1.1
+  have hb' : missN φ x ρ ∈ condQ (app δ' ∅) := by
+    refine mem_condQ.2 ⟨isTrans_mem_Vs hl₀ (fun x hx => mem_power.2 (mem_missN.1 hx).1)
+      (power_mem_Vs hl₀ (Vs_mem_Vs hl₀ (hl₀.2.2 _ (hρδ' _ empty_mem_omega)))), hst, fun x hx =>
+        (mem_missN.1 hx).2.1⟩
+  obtain ⟨A, N, _, _, _, _, _, _, i, δA, lA, b, c', P, hbP, hcP, hPb, hQ⟩ :=
+    exists_hullPair_elem (c₀ := opair (opair q x) (opair ρ (opair (opair a α) (opair β n))))
+      hδ' h4 h5 hb'
+  -- the properties of the parameters
+  let Q₀ : ∀ B : ZModel.{u}, B → B → B → B → Prop := fun B δ l b c =>
+    F B (pfst (pfst c)) l (psnd (pfst c)) (psnd (psnd c)) ∧ psnd (pfst c) ∈ Rl B ∧
+      IsLim (pfst (psnd c)) ∧ pfst (psnd c) ∈ l ∧
+      (∀ m, m ∈ (omega : B) → pfst (psnd c) ∈ app δ m) ∧
+      b = missN φ (psnd (pfst c)) (pfst (psnd c)) ∧ sUnion b = Vs (succ (pfst (psnd c)))
+  have hQ₀ : UP fun B (c : Fin 4 → B) => Q₀ B (c 0) (c 1) (c 2) (c 3) :=
+    (hF.subst (t := ![fun _ c => pfst (pfst (c 3)), fun _ c => c 1, fun _ c => psnd (pfst (c 3)),
+      fun _ c => psnd (psnd (c 3))]) fun i => by
+        fin_cases i <;> dsimp <;> prove_up).and (by prove_up)
+  have hA : Q₀ ⟨A⟩ δA lA b c' := (hQ Q₀ hQ₀).2 (by
+    simp only [Q₀, pfst_opair, psnd_opair]
+    exact ⟨hq, hx, hρ, hρl, hρδ', trivial, hU⟩)
+  let c : P.X := ⟨c', hcP⟩
+  have hX : Q₀ ⟨P.X⟩ P.δX P.lX ⟨b, hbP⟩ c :=
+    (hQ₀.map_iff (Sub.inc P.X) ![P.δX, P.lX, ⟨b, hbP⟩, c]).1 hA
+  obtain ⟨g1, g2, g3, g4, g5, -, -⟩ := hX
+  obtain ⟨-, -, -, -, -, g6, g7⟩ := hA
+  let x₁ : P.X := psnd (pfst c)
+  let ρ₁ : P.X := pfst (psnd c)
+  have hx₁ : (x₁ : A) = psnd (pfst c') :=
+    UT.map_eq (f := fun _ c => psnd (pfst (c 0))) (by prove_up) (Sub.inc P.X) ![c]
+  have hρ₁ : (ρ₁ : A) = pfst (psnd c') :=
+    UT.map_eq (f := fun _ c => pfst (psnd (c 0))) (by prove_up) (Sub.inc P.X) ![c]
+  rw [g7, g6, ← hx₁, ← hρ₁] at hPb
+  obtain ⟨z, hz, hz', ℙ, G, e, y, hP, hR, he, hy, hy', hG⟩ :=
+    P.exists_real_inExt_of_missN g3 g4 hPb
+  have hδA : ∀ n, n ∈ (omega : A) → IsWoodin (app δA n) :=
+    (hQ (fun B δ _ _ _ => ∀ n, n ∈ (omega : B) → IsWoodin (app δ n))
+      (by unfold IsWoodin; prove_up)).2 hδ'
+  have hincA : ∀ n, n ∈ (omega : A) → app δA n ∈ app δA (succ n) :=
+    (hQ (fun B δ _ _ _ => ∀ n, n ∈ (omega : B) → app δ n ∈ app δ (succ n)) (by prove_up)).2 h4
+  have hsupA : ∀ ξ, ξ ∈ lA ↔ ∃ n, n ∈ (omega : A) ∧ ξ ∈ app δA n :=
+    (hQ (fun B δ l _ _ => ∀ ξ, ξ ∈ l ↔ ∃ n, n ∈ (omega : B) ∧ ξ ∈ app δ n) (by prove_up)).2 h5
+  have hY : ∃ a α β n, LeastBad (Rl P.Y) (P.j x₁) a α β n := by
+    have hS : UP fun B (d : Fin 4 → B) => ∃ a α β n,
+        LeastBad (Rl B) (psnd (pfst (d 3))) a α β n := by prove_up
+    have h := (hS.map_iff (Sub.inc P.Y) ![P.j c, P.j c, P.j c, P.j c]).1
+      ((hQ (fun B _ _ _ c => ∃ a α β n, LeastBad (Rl B) (psnd (pfst c)) a α β n) hS).2 (by
+        simpa only [pfst_opair, psnd_opair] using ⟨γ, hγ⟩))
+    rwa [show P.j x₁ = psnd (pfst (P.j c)) from
+      UT.map_eq (f := fun _ c => psnd (pfst (c 0))) (by prove_up) P.j (![c])]
+  have hsub : ∀ k, k ∈ (omega : P.X) → Vs ρ₁ ⊆ Vs (app P.δX k) := fun k hk =>
+    Vs_mono g3.1 (P.limX hk).1 ((P.limX hk).1.1 _ (g5 k hk))
+  have key := P.firstBad_iff hδA hincA hsupA ((hF' _ _ _ _).1 _ g1)
+    (fun H₁ h => ((hF' _ _ x₁ (psnd (psnd c))).2 H₁).2 ⟨_, h, g1⟩) g2 hY
+    (fun k hk => hsub k hk _ hP) (fun k hk => hsub k hk _ hR) G e he hG hz hy
+  rcases hφ with hφ | hφ
+  · exact hz' ((hφ ⟨P.Y⟩ z (P.j x₁)).2 (key.1 ((hφ ⟨G.Ext⟩ y (G.chkEmb x₁)).1 hy')))
+  · exact (hφ ⟨G.Ext⟩ y (G.chkEmb x₁)).1 hy'
+      (key.2 (not_not.1 fun h => hz' ((hφ ⟨P.Y⟩ z (P.j x₁)).2 h)))
+
+end Missed
+
 end Larson2012
