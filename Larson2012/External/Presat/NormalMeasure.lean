@@ -29,10 +29,6 @@ universe u
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {U κ : V}
 
-/-- An ordinal is a subset of the rank-initial segment of its height. -/
-theorem ord_subset_Vs_self {α : V} (hα : IsOrd α) : α ⊆ Vs α := fun β hβ =>
-  (mem_Vs hα).2 (by rwa [rk_ord (hα.mem hβ)])
-
 namespace IsMeasOn
 
 /-- There is a function `f` on `κ` that is not bounded almost everywhere, such that every function
