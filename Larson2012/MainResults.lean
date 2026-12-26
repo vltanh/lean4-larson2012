@@ -47,6 +47,12 @@ theorem IsCollOf.exists_isUltMap {o : Option V} {α : V} {h : Suits o α} {G : G
       (fun a ha => gen_mem_tow ha) (hW.minimal.imp fun _ h => h.1) h1 hπ hf
   exact ⟨⟨_, h1, h2⟩, h2⟩
 
+/-- An isomorphism of models restricts to an isomorphism of their Chang models. -/
+def changEquiv {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U] (e : W ≃[L] U) :
+    Chang W ≃[L] Chang U :=
+  classSubEquiv e fun x => up_equiv (P := fun _ c => ∃ β, IsOrd β ∧ InL (funcs omega β) (c 0))
+    (by prove_up) e ![x]
+
 theorem main_theorem2_4 {κ : V} (hκ : IsMeasurable κ) :
     IsComplJonsson κ ∧ ∀ β, β ∈ κ → ∃ l, l ∈ κ ∧ β ∈ l ∧ IsComplJonsson l :=
   theorem2_4 hκ
@@ -183,17 +189,65 @@ theorem main_theorem6_2 [Countable V] {δ : V} (hδ : IsWoodinLim δ) :
           (∀ x y : W, x ∈ U → y ∈ x → y ∈ U) ∧
           ∀ x : V, ∃ f : W, ∀ z, z ∈ f ↔
             ∃ y : Chang V, (y : V) ∈ x ∧ z = opair (i y) ((e y : U) : W) := by
-  sorry
+  obtain ⟨ℙ, hℙ⟩ := theorem6_2 hδ
+  refine ⟨ℙ.P, ℙ.R, ℙ.isPoset, fun G hG W _ _ i hW => ?_⟩
+  obtain ⟨e, he⟩ := IsGenExt.exists_equiv (G := hG.generic) hW
+  obtain rfl : (fun x => e (hG.generic.chkEmb x)) = i := funext he
+  obtain ⟨K, i₀, e₀, h1, h2⟩ := hℙ hG.generic
+  let E : EndEmb K.Ext W := (equivEmb e).comp i₀
+  have hE : ∀ x, E (K.chkEmb x) = e (hG.generic.chkEmb x) := fun x => congrArg e (h1 x)
+  let t := E.equivRange
+  have hZ : IsZFC (classSub fun u => ∃ w, u = E w) := IsZFC.of_equiv t
+  refine ⟨K.carrier, _, hZ, fun x => t (K.chkEmb x), (changEquiv t).toElementaryEmbedding.comp e₀,
+    K.isGen, K.isGenExt.equiv_comp t, hE, ?_, fun x => ?_⟩
+  · rintro _ y ⟨w, rfl⟩ hy
+    obtain ⟨w', -, rfl⟩ := E.mem_map.1 hy
+    exact ⟨w', rfl⟩
+  · obtain ⟨f, hf⟩ := h2 x
+    refine ⟨e f, fun z => ?_⟩
+    obtain ⟨z, rfl⟩ := e.surjective z
+    rw [mem_equiv, hf]
+    refine exists_congr fun y => and_congr_right fun _ => ?_
+    have h3 := equiv_opair e (hG.generic.chkEmb y) (i₀ (e₀ y))
+    exact e.injective.eq_iff.symm.trans (iff_of_eq (congrArg (e z = ·) h3))
 
 theorem main_remark6_4 [Countable V] {δ P R : V} (hδ : IsWoodinLim δ) (hP : IsPoset P R)
     (hPδ : SizeLt P δ) {G : Set V} (hG : IsGen P R G) {W : Type u} [L.Structure W] [IsZFC W]
     {i : V → W} (hW : IsGenExt G W i) : Chang V ≅[L] Chang W := by
-  sorry
+  let ℙ : ForcingNotion V := ⟨P, R, hP⟩
+  have hG' : IsGen ℙ.P ℙ.R G := hG
+  obtain ⟨e, -⟩ := IsGenExt.exists_equiv (G := hG'.generic) hW
+  have h1 : Chang V ≅[L] Chang hG'.generic.Ext := remark6_4 (ℙ := ℙ) hδ hPδ hG'.generic
+  have h2 := (changEquiv e).toElementaryEmbedding.elementarilyEquivalent
+  exact h1.trans h2
 
 theorem main_sec7_ad [Countable V] {κ f : V} (hκ : IsMeasurable κ) (hf : IsInj f omega κ)
     (hW : ∀ n, n ∈ (omega : V) → IsWoodin (app f n)) :
     ∃ _ : IsZF (classSub (InL (Rl V))), AD (classSub (InL (Rl V))) := by
   sorry
+
+/-- The collapse of the ultrapower by the countable tower maps the element that is the real `r` of
+`V[G]` to `r`. -/
+theorem IsCollOf.map_isRealOf {δ : V} {h : Suits (some omega) δ}
+    {G : Generic (towF (some omega) δ h)} {ρ : (uf G).Ult → G.Ext} (hρ : IsCollOf G ρ) {r : G.Ext}
+    {r' : (uf G).Ult} (hr : IsRealOf G r r') : ρ r' = r := by
+  obtain ⟨h1, h2, h3⟩ := hr
+  have h4 : ρ omega = omega := hρ.emb.map_omega
+  have h5 : IsFunc (ρ r') omega omega := by
+    have := hρ.emb.isFunc_iff.2 (mem_Rl.1 h2)
+    rwa [hρ.emb_apply, hρ.emb_apply, h4] at this
+  have h6 : ∀ k, k ∈ (omega : V) → ρ ((uf G).j k) = G.chkEmb k := fun k hk => by
+    rw [j_eq_wf_of_mem_Vs_omega (ord_mem_Vs isLim_omega hk)]
+    exact hρ.map_wf (ord_mem_Vs h.lim (h.lim.1.trans hk h.omega_mem))
+  refine h5.isFn.ext (mem_Rl.1 h1).isFn fun n hn => ?_
+  have h7 := (mem_Rl.1 h1).app_mem hn
+  rw [← G.chkEmb.map_omega] at hn
+  obtain ⟨k, hk, rfl⟩ := G.chkEmb.mem_map.1 hn
+  rw [← G.chkEmb.map_omega] at h7
+  obtain ⟨m, hm, h8⟩ := G.chkEmb.mem_map.1 h7
+  have h9 := congrArg ρ ((h3 k m hk hm).1 h8)
+  rw [h6 m hm, ← hρ.emb_apply, hρ.emb.map_app, hρ.emb_apply, hρ.emb_apply, h6 k hk] at h9
+  rw [h9, h8]
 
 theorem main_theorem8_15 [Countable V] {δ : V} (hδ : IsWoodin δ) (φ ψ : L.BoundedFormula Empty 2)
     (x y : V)
@@ -207,6 +261,32 @@ theorem main_theorem8_15 [Countable V] {δ : V} (hδ : IsWoodin δ) (φ ψ : L.B
       ∀ G, IsGen (colP δ) (colR δ) G →
         ∀ (W : Type u) [L.Structure W] [IsZFC W] (i : V → W), IsGenExt G W i →
           proj (i S) (i γ) = Rl W \ proj (i T) (i γ) := by
-  sorry
+  have h := hδ.1.suits_omega
+  obtain ⟨γ, S, T, hγ, hS, hT, h1, h2⟩ := theorem8_15 hδ (h := h) φ ψ x y
+    fun G r r' hr r₀ x₀ hr₀ hx₀ => by
+      obtain ⟨-, ρ, hρ, -⟩ := exercise3_13_closed hδ hδ.1.2.1 G (meetsSize_countable G)
+      let e : G.Ext ≃[L] G.Ext := .refl L _
+      have hπ : IsUltMap G.carrier G.chkEmb fun f => ρ (cl G f) :=
+        hρ.isUltMap e (fun _ => rfl) fun _ _ => rfl
+      obtain ⟨t, ht⟩ := hρ.exists_ultM_equiv e (π := fun f => ρ (cl G f)) fun _ _ => rfl
+      obtain ⟨a, ha⟩ := G.exists_mem
+      have h3 := H G.carrier G.isGen G.Ext G.chkEmb G.isGenExt _ hπ r hr.1 (t r') (t ((uf G).j y))
+        ((ht r').trans (hρ.map_isRealOf hr))
+        ⟨a, ha, (ht _).trans (congrArg ρ (cl_const ha y)).symm⟩ r₀ x₀ hr₀ hx₀
+      refine Iff.trans ?_ h3
+      refine (realize_equiv t φ ![r', (uf G).j y]).symm.trans (iff_of_eq (congrArg _ ?_))
+      funext k; fin_cases k <;> rfl
+  refine ⟨γ, S, T, hγ, hS, hT, fun r => ?_, fun G hG W _ _ i hW => ?_⟩
+  · have h3 : DP fun c : Fin 1 → V => φ.Realize Empty.elim ![c 0, y] :=
+      (DP.of_formula φ).subst (t := fun k c => ![c 0, y] k) fun k => by
+        fin_cases k
+        · exact .var 0
+        · exact .const y
+    rw [h1, mem_sep h3]
+  · have hG' : IsGen (levyCol δ).P (levyCol δ).R G := hG
+    obtain ⟨e, he⟩ := IsGenExt.exists_equiv (G := hG'.generic) hW
+    obtain rfl : (fun x => e (hG'.generic.chkEmb x)) = i := funext he
+    exact (up_equiv (P := fun _ c => proj (c 0) (c 2) = Rl _ \ proj (c 1) (c 2)) (by prove_up) e
+      ![hG'.generic.chkEmb S, hG'.generic.chkEmb T, hG'.generic.chkEmb γ]).2 (h2 hG'.generic)
 
 end Larson2012

@@ -9,6 +9,7 @@ public import SetModel.SetTheory.LargeCardinals
 An isomorphism `e : W ≃[L] U` of models of set theory maps generic filters of `W` to generic filters
 of `U` (`isGen_equiv`), and a generic extension of `U` is also one of `W` (`IsGenExt.comp_equiv`).
 A model that is isomorphic over `V` to a generic extension of `V` is one (`IsGenExt.equiv_comp`).
+The class of the values of an end embedding is isomorphic to its domain (`EndEmb.equivRange`).
 -/
 
 @[expose] public section
@@ -75,6 +76,27 @@ theorem isGen_equiv [IsZF W] [IsZF U] (e : W ≃[L] U) {P R : W} {H : Set U} :
         exact ⟨d, (mem_equiv e).1 hd, (le_equiv e).1 h1⟩
       exact ⟨e d, (mem_equiv e).2 hd, hd'⟩
 
+/-- An isomorphism restricts to an isomorphism of a class with its image. -/
+def classSubEquiv (e : W ≃[L] U) {N : W → Prop} {N' : U → Prop} (h : ∀ x, N' (e x) ↔ N x) :
+    classSub N ≃[L] classSub N' :=
+  equivOfMem ⟨fun x => ⟨e x.1, (h x.1).2 x.2⟩, fun x => ⟨e.symm x.1, (h (e.symm x.1)).1
+      (by rw [e.apply_symm_apply]; exact x.2)⟩,
+    fun x => Subtype.ext (e.symm_apply_apply _), fun x => Subtype.ext (e.apply_symm_apply _)⟩
+    fun x y => by
+      rw [← SetModel.coe_mem_coe, ← SetModel.coe_mem_coe]
+      exact mem_equiv e
+
+@[simp] theorem coe_classSubEquiv (e : W ≃[L] U) {N : W → Prop} {N' : U → Prop}
+    (h : ∀ x, N' (e x) ↔ N x) (x : classSub N) : (classSubEquiv e h x : U) = e x := rfl
+
+/-- The range of an end embedding is a transitive class that is isomorphic to its domain. -/
+noncomputable def EndEmb.equivRange (E : EndEmb W U) : W ≃[L] classSub fun u => ∃ w, u = E w :=
+  equivOfMem (Equiv.ofBijective (fun w => ⟨E w, w, rfl⟩)
+    ⟨fun _ _ h => E.inj (congrArg Subtype.val h), fun ⟨_, w, h⟩ => ⟨w, Subtype.ext h.symm⟩⟩)
+    fun x y => by rw [← SetModel.coe_mem_coe]; exact E.mem_iff
+
+@[simp] theorem EndEmb.coe_equivRange (E : EndEmb W U) (w : W) : (E.equivRange w : U) = E w := rfl
+
 /-- A generic extension of a model is a generic extension of every isomorphic model. -/
 theorem IsGenExt.comp_equiv [IsZFC W] [IsZFC U] (e : W ≃[L] U) {H : Set U} {X : Type u}
     [L.Structure X] {k : U → X} (h : IsGenExt H X k) : IsGenExt (e ⁻¹' H) X fun x => k (e x) := by
@@ -106,14 +128,7 @@ theorem IsGenExt.equiv_comp {V : Type u} [L.Structure V] [IsZFC V] {G : Set V} {
     rw [mem_equiv, hg]
     simp only [e.injective.eq_iff]
   · obtain ⟨w, rfl⟩ := e.surjective w
-    let t : classSub N ≃[L] classSub fun x => N (e x) :=
-      equivOfMem ⟨fun x => ⟨e.symm x.1, show N (e (e.symm x.1)) by
-          rw [e.apply_symm_apply]; exact x.2⟩, fun x => ⟨e x.1, x.2⟩,
-        fun x => Subtype.ext (e.apply_symm_apply _), fun x => Subtype.ext (e.symm_apply_apply _)⟩
-        fun x y => by
-          rw [← SetModel.coe_mem_coe, ← SetModel.coe_mem_coe]
-          exact mem_equiv e.symm
     exact hmin (fun x => N (e x)) (fun x y hx hy => hN _ _ hx ((mem_equiv e).2 hy)) hV hNg
-      (IsZFC.of_equiv t) w
+      (IsZFC.of_equiv (classSubEquiv (N := fun x => N (e x)) e fun _ => Iff.rfl).symm) w
 
 end SetModel
