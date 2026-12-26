@@ -1,5 +1,6 @@
 module
 
+public import Larson2012.Basic.SetTheory.RealSegments
 public import Larson2012.External.Solovay.DenseSets
 public import Larson2012.ForcingApplications.Defs
 public import Larson2012.HomogeneousSets.Bridges
@@ -27,17 +28,6 @@ section ZF
 
 variable {V : Type u} [L.Structure V] [IsZF V]
 
-/-- Two finite initial segments of the same real are comparable. -/
-theorem subset_or_subset_of_subset {s t x : V} (hx : x ∈ Rl V) (hs : s ∈ FinSeq (omega : V))
-    (ht : t ∈ FinSeq (omega : V)) (hsx : s ⊆ x) (htx : t ⊆ x) : s ⊆ t ∨ t ⊆ s := by
-  obtain ⟨h1, -⟩ := mem_FinSeq_dom hs
-  obtain ⟨h2, -⟩ := mem_FinSeq_dom ht
-  have h3 := rst_dom_eq_of_subset hs (mem_Rl.1 hx) hsx
-  have h4 := rst_dom_eq_of_subset ht (mem_Rl.1 hx) htx
-  rcases (isOrd_of_mem_omega h1).mem_or_subset (isOrd_of_mem_omega h2) with h | h
-  · exact .inl (h3 ▸ h4 ▸ rst_mono ((isOrd_of_mem_omega h2).1 _ h))
-  · exact .inr (h3 ▸ h4 ▸ rst_mono h)
-
 /-- The set of the reals that extend a finite sequence is open. -/
 theorem isOpenR_cone {s : V} (hs : s ∈ FinSeq (omega : V)) :
     IsOpenR (sep (Rl V) fun x => s ⊆ x) := by
@@ -60,7 +50,8 @@ theorem le_colSeq_iff {X p q : V} :
 /-- The set of the reals that have no initial segment in a given dense set of finite sequences is
 nowhere dense. -/
 theorem isNwd_avoid {D : V} (hD : ∀ s, s ∈ FinSeq (omega : V) → ∃ t, t ∈ D ∧
-    t ∈ FinSeq (omega : V) ∧ s ⊆ t) : IsNwd (openR V) (sep (Rl V) fun x => ∀ t, t ∈ D → ¬ t ⊆ x) := by
+    t ∈ FinSeq (omega : V) ∧ s ⊆ t) :
+    IsNwd (openR V) (sep (Rl V) fun x => ∀ t, t ∈ D → ¬ t ⊆ x) := by
   rintro O hO ⟨x, hx⟩
   obtain ⟨hO, hO'⟩ := ((mem_sep).1 hO).2
   obtain ⟨n, hn, h1⟩ := hO' x hx
