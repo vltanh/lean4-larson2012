@@ -114,17 +114,24 @@ generic filter and `j : V → M` is the corresponding elementary embedding. Then
 closed under sequences of length less than `δ`, and `V_δ^M = V_δ^{V[G]}`. Here `M` is the image of
 the Mostowski collapse `π` of `Ult(V, G)`, which is wellfounded.
 
-The closure under sequences of length `γ` follows from the proofs of Lemma 3.8 and Theorem 3.10,
-where `λ` is taken above `γ`. By Theorem 2.5, `j(δ) = δ`, because `δ` is a limit of completely
-Jónsson cardinals. So `δ` is strongly inaccessible in `M`, and `V_α^M = V_α^{V[G]}` is proved by
-induction on `α < δ` (`IsCollOf.exists_eq_of_mem_Vs`). -/
+The closure under sequences of length `γ` follows from Lemma 3.8 and Theorem 3.10, in the forms
+`closedUnderSeq_of_semiProper` and `exists_isMeasurable_semiProper`. The second one gives a
+measurable `λ > γ`, so that `D_ξ ∩ V_λ` is semi-proper for all `ξ < γ`. By Theorem 2.5,
+`j(δ) = δ`, because `δ` is a limit of completely Jónsson cardinals. So `δ` is inaccessible in `M`,
+and `V_α^M = V_α^{V[G]}` is proved by induction on `α < δ` (`IsCollOf.exists_eq_of_mem_Vs`). -/
 theorem corollary3_11 (hδ : IsWoodin δ) {h : Suits none δ} (G : Generic (towF none δ h)) :
     (∀ γ, γ ∈ δ → ClosedUnderSeq G γ) ∧ ∃ π, IsCollOf G π ∧ π ((uf G).j δ) = G.chkEmb δ ∧
       (∀ γ, γ ∈ δ → ∀ s : G.Ext, IsFn s (G.chkEmb γ) →
         (∀ y, y ∈ ran s → ∃ u, y = π u) → ∃ u, s = π u) ∧
       ∀ x, x ∈ Vs (G.chkEmb δ) ↔ ∃ u, u ∈ Vs ((uf G).j δ) ∧ x = π u := by
   have hc : ∀ γ, γ ∈ δ → ClosedUnderSeq G γ := fun γ hγ =>
-    closedUnderSeq_of_isWoodin hδ (meetsSize_full G) hγ fun _ h => by cases h
+    closedUnderSeq_of_semiProper (h.lim.1.mem hγ) hγ (meetsSize_full G) (fun _ h => by cases h)
+      fun D hD => by
+        obtain ⟨l, h1, h2, h3, h4⟩ := exists_isMeasurable_semiProper (o := none) (D := D) hδ
+          (fun _ h => by cases h) hγ
+        exact ⟨l, h1, (fun _ h => by cases h), h3.isInacc.isBethFixed, fun ξ hξ =>
+          h4 ξ (h3.isInacc.isBethFixed.isLim.1.trans hξ h2) ⟨(hD ξ hξ).1, fun a ha _ =>
+            (hD ξ hξ).2 a ha⟩⟩
   obtain ⟨π, hπ⟩ := (hc _ h.omega_mem).exists_isCollOf
   have hj := theorem2_5_reg hδ.isLimJonsson hδ.1.1 G
   have hπj := hπ.map_isOrdOf hj
@@ -206,6 +213,22 @@ theorem theorem3_10_size (hδ : IsWoodin δ) (hχ : IsCard χ) (hω : omega ⊆ 
   exact ⟨l, h1, h2, h3, fun ξ hξ => h4 ξ hξ ⟨(hD ξ (hδO.trans hξ h1)).1, fun a ha _ =>
     (hD ξ (hδO.trans hξ h1)).2 a ha⟩⟩
 
+/-- A family of predense sets `D_ξ` (`ξ < γ`) is extended to the indices `ξ < β`, with the whole
+tower as `D_ξ` for `γ ≤ ξ < β`. -/
+theorem exists_predense_extend {o : Option V} {β γ D : V}
+    (hD : ∀ ξ, ξ ∈ γ → Predense (tow o δ) (app D ξ)) : ∃ D', ∀ ξ, ξ ∈ β →
+      Predense (tow o δ) (app D' ξ) ∧ (ξ ∈ γ → app D' ξ = app D ξ) := by
+  obtain ⟨D', -, h1⟩ := exists_fn (R := fun ξ y => (ξ ∈ γ → y = app D ξ) ∧
+    (ξ ∉ γ → y = tow o δ)) β fun ξ _ => by
+      by_cases h : ξ ∈ γ
+      · exact ⟨_, fun _ => rfl, fun h' => (h' h).elim⟩
+      · exact ⟨_, fun h' => (h h').elim, fun _ => rfl⟩
+  refine ⟨D', fun ξ hξ => ⟨?_, (h1 ξ hξ).1⟩⟩
+  by_cases h : ξ ∈ γ
+  · rw [(h1 ξ hξ).1 h]; exact hD ξ h
+  · rw [(h1 ξ hξ).2 h]
+    exact ⟨Subset.refl _, fun a ha => ⟨a, ha, a, ha, .refl a, .refl a⟩⟩
+
 /-- **Exercise 3.13** (`ex:3.13`). Theorem 3.10 for the tower `ℚ^χ_{<δ}` and predense sets `D_ξ`
 (`ξ < χ`), for an infinite cardinal `χ < δ`. It follows from `theorem3_10_size`, with the whole
 tower as `D_ξ` for `ξ ≥ χ`. -/
@@ -213,20 +236,24 @@ theorem exercise3_13 (hδ : IsWoodin δ) (hχ : IsCard χ) (hω : omega ⊆ χ) 
     (hD : ∀ ξ, ξ ∈ χ → Predense (tow (some χ) δ) (app D ξ)) :
     ∃ l, l ∈ δ ∧ χ ∈ l ∧ IsMeasurable l ∧
       ∀ ξ, ξ ∈ χ → IsSemiProperFor (some χ) l (app D ξ ∩ Vs l) := by
-  obtain ⟨D', -, h1⟩ := exists_fn (R := fun ξ y => (ξ ∈ χ → y = app D ξ) ∧
-    (ξ ∉ χ → y = tow (some χ) δ)) δ fun ξ _ => by
-      by_cases h : ξ ∈ χ
-      · exact ⟨_, fun _ => rfl, fun h' => (h' h).elim⟩
-      · exact ⟨_, fun h' => (h h').elim, fun _ => rfl⟩
-  obtain ⟨l, h2, h3, h4, h5⟩ := theorem3_10_size hδ hχ hω hχδ (D := D') fun ξ hξ => by
-    by_cases h : ξ ∈ χ
-    · rw [(h1 ξ hξ).1 h]; exact hD ξ h
-    · rw [(h1 ξ hξ).2 h]
-      exact ⟨Subset.refl _, fun a ha => ⟨a, ha, a, ha, .refl a, .refl a⟩⟩
+  obtain ⟨D', h1⟩ := exists_predense_extend (β := δ) hD
+  obtain ⟨l, h2, h3, h4, h5⟩ := theorem3_10_size hδ hχ hω hχδ (D := D') fun ξ hξ => (h1 ξ hξ).1
   have hδO : IsOrd δ := hδ.1.1.1.1
   refine ⟨l, h2, h3, h4, fun ξ hξ => ?_⟩
-  rw [← (h1 ξ (hδO.trans hξ hχδ)).1 hξ]
+  rw [← (h1 ξ (hδO.trans hξ hχδ)).2 hξ]
   exact h5 ξ (h4.1.1.trans hξ h3)
+
+/-- In Exercise 3.13, the generic ultrapower by `ℚ^χ_{<δ}` is closed under sequences of length `γ`,
+for each cardinal `γ ≤ χ`: Exercise 3.13 gives the hypothesis of Exercise 3.9. -/
+theorem closedUnderSeq_of_isWoodin_size (hδ : IsWoodin δ) (hχδ : χ ∈ δ) {h : Suits (some χ) δ}
+    (G : Generic (towF (some χ) δ h)) (hG : MeetsSize G) {γ : V} (hγ : IsCard γ) (hγχ : γ ⊆ χ) :
+    ClosedUnderSeq G γ :=
+  exercise3_9 hδ.1 hχδ hγ hγχ (fun D hD => by
+    obtain ⟨D', h1⟩ := exists_predense_extend (β := χ) hD
+    obtain ⟨l, h2, h3, h4, h5⟩ := exercise3_13 hδ (h.size χ rfl).1 (h.size χ rfl).2.1 hχδ
+      (D := D') fun ξ hξ => (h1 ξ hξ).1
+    exact ⟨l, h2, h3, h4.isInacc.isBethFixed, fun ξ hξ =>
+      (h1 ξ (hγχ ξ hξ)).2 hξ ▸ h5 ξ (hγχ ξ hξ)⟩) G hG
 
 /-- **Exercise 3.13** (`ex:3.13-closed`). It follows that the generic ultrapower by `ℚ^χ_{<δ}` is
 closed under sequences of length `χ`, that `j(χ⁺) = δ`, and that `H_δ^M = H_δ^{V[G]}`, where `H_δ`
@@ -235,8 +262,9 @@ is the set of the elements of transitive sets of size less than `δ`. The paper 
 than `δ` many elements, and at most `δ` many of them belong to `M`. The hypothesis `MeetsSize G`
 says that `[χ]^χ ∈ G`. It holds for `χ = ω`, and the paper does not state it.
 
-The equation `j(χ⁺) = δ` follows from the version of Exercise 3.12 for `χ` many antichains
-(`isOrdOf_j_csucc`), and the last claim from the closure, by induction along the relation `∈`
+The closure follows from Exercise 3.9, whose hypothesis is given by Exercise 3.13. The equation
+`j(χ⁺) = δ` follows from the version of Exercise 3.12 for `χ` many antichains (`isOrdOf_j_csucc`),
+and the last claim from the closure, by induction along the relation `∈`
 (`IsCollOf.hereditarily_iff`). -/
 theorem exercise3_13_closed (hδ : IsWoodin δ) (hχδ : χ ∈ δ) {h : Suits (some χ) δ}
     (G : Generic (towF (some χ) δ h)) (hG : MeetsSize G) :
@@ -244,12 +272,11 @@ theorem exercise3_13_closed (hδ : IsWoodin δ) (hχδ : χ ∈ δ) {h : Suits (
       (∀ s : G.Ext, IsFn s (G.chkEmb χ) → (∀ y, y ∈ ran s → ∃ u, y = π u) → ∃ u, s = π u) ∧
       ∀ x, (∃ T, IsTrans T ∧ x ∈ T ∧ SizeLt T (G.chkEmb δ)) ↔
         ∃ u, (∃ T, IsTrans T ∧ u ∈ T ∧ SizeLt T ((uf G).j (csucc χ))) ∧ x = π u := by
-  have hc : ClosedUnderSeq G χ := closedUnderSeq_of_isWoodin hδ hG hχδ fun _ h =>
-    Option.some.inj h ▸ ⟨hχδ, .refl _⟩
-  obtain ⟨π, hπ⟩ := (closedUnderSeq_of_isWoodin hδ hG h.omega_mem fun _ h' =>
-    Option.some.inj h' ▸ ⟨hχδ, leC_of_subset (h.size χ rfl).2.1⟩).exists_isCollOf
+  obtain ⟨hχ, hω, -⟩ := h.size χ rfl
+  have hc := closedUnderSeq_of_isWoodin_size hδ hχδ G hG hχ (Subset.refl _)
+  obtain ⟨π, hπ⟩ := (closedUnderSeq_of_isWoodin_size hδ hχδ G hG isCard_omega hω).exists_isCollOf
   exact ⟨hc, π, hπ, hπ.map_j_csucc hδ hG hχδ, fun s hs hv => hπ.exists_eq_of_isFn hc hχδ hs hv,
-    fun x => hπ.hereditarily_iff hδ hG hχδ⟩
+    fun x => hπ.hereditarily_iff hδ hG hχδ hc⟩
 
 /-- **Exercise 3.13** (`ex:3.13-closed`) as printed is false: `V_δ^M ≠ V_δ^{V[G]}` for every generic
 filter `G` that contains `[χ]^χ` and every transitive collapse `M` of the generic ultrapower. The

@@ -58,7 +58,7 @@ onto `δ`. For `ξ < χ` take a maximal antichain of conditions that decide `s(�
 Exercise 3.12 for `χ` many antichains, some condition in `G` is compatible with fewer than `δ` many
 elements of each of them, so that the values of `s` belong to a set in `V` of size less than `δ`
 (`exists_small_range`). -/
-theorem isOrdOf_j_csucc (hδ : IsWoodin δ) (hG : MeetsSize G) (hχ : χ ∈ δ) :
+theorem isOrdOf_j_csucc (hδ : IsWoodin δ) (hG : MeetsSize G) (hχ : χ ∈ δ) (hπ : IsCollOf G π) :
     IsOrdOf G ((uf G).j (csucc χ)) δ := by
   intro u
   refine ⟨fun hu => ?_, fun ⟨ξ, hξ, h1⟩ => h1 ▸ exercise1_13_succ G hξ⟩
@@ -69,8 +69,6 @@ theorem isOrdOf_j_csucc (hδ : IsWoodin δ) (hG : MeetsSize G) (hχ : χ ∈ δ)
   have hO := h.lim.1
   let i := G.chkEmb
   obtain ⟨huO, g, hg⟩ := leC_of_mem_j_csucc hG hχ hu
-  obtain ⟨π, hπ⟩ := (closedUnderSeq_of_isWoodin hδ hG h.omega_mem fun _ h' =>
-    Option.some.inj h' ▸ ⟨hχ, leC_of_subset (h.size χ rfl).2.1⟩).exists_isCollOf
   have h1 : i δ ⊆ π u := fun z hz => by
     obtain ⟨ξ, hξ, rfl⟩ := i.mem_map.1 hz
     have hξ' := h.lim.2.2 _ hξ
@@ -101,7 +99,7 @@ include hδ hG hχ hπ
 
 /-- `j(χ⁺) = δ` in the collapse. -/
 theorem IsCollOf.map_j_csucc : π ((uf G).j (csucc χ)) = G.chkEmb δ :=
-  hπ.map_isOrdOf (isOrdOf_j_csucc hδ hG hχ)
+  hπ.map_isOrdOf (isOrdOf_j_csucc hδ hG hχ hπ)
 
 /-- The ordinals less than `δ` have size at most `χ` in `V[G]`. -/
 theorem IsCollOf.leC_chk {x : G.Ext} (hx : SizeLt x (G.chkEmb δ)) : x ≼ᶜ G.chkEmb χ := by
@@ -112,13 +110,12 @@ theorem IsCollOf.leC_chk {x : G.Ext} (hx : SizeLt x (G.chkEmb δ)) : x ≼ᶜ G.
   exact h1.trans ⟨π g, by
     rw [← hπ.map_wf (ord_mem_Vs h.lim hχ)]; exact hπ.emb.isInj_iff.2 hg⟩
 
-/-- **Exercise 3.13**: `M` and `V[G]` have the same sets that are hereditarily of size less than
-`δ = χ⁺`, by induction along the relation `∈`. -/
-theorem IsCollOf.hereditarily_iff {x : G.Ext} :
+/-- **Exercise 3.13**: if the ultrapower is closed under sequences of length `χ`, then `M` and
+`V[G]` have the same sets that are hereditarily of size less than `δ = χ⁺`, by induction along the
+relation `∈`. -/
+theorem IsCollOf.hereditarily_iff (hc : ClosedUnderSeq G χ) {x : G.Ext} :
     (∃ T, IsTrans T ∧ x ∈ T ∧ SizeLt T (G.chkEmb δ)) ↔
       ∃ u, (∃ T, IsTrans T ∧ u ∈ T ∧ SizeLt T ((uf G).j (csucc χ))) ∧ x = π u := by
-  have hc : ClosedUnderSeq G χ := closedUnderSeq_of_isWoodin hδ hG hχ fun _ h =>
-    Option.some.inj h ▸ ⟨hχ, .refl _⟩
   let e := hπ.emb
   constructor
   · rintro ⟨T, hT, hxT, hs⟩
@@ -140,7 +137,7 @@ theorem IsCollOf.hereditarily_iff {x : G.Ext} :
     obtain ⟨t, rfl⟩ := hπ.exists_eq_of_leC hc hχ hTχ fun z hz => hπ.trans _ _ (h1 z hz)
     obtain ⟨u, rfl⟩ := hπ.trans _ _ hxT
     refine ⟨u, ⟨t, e.isTrans_iff.1 hT, (hπ.mem_iff _ _).1 hxT, wf G χ, ?_, ?_⟩, rfl⟩
-    · exact (isOrdOf_j_csucc hδ hG hχ _).2 ⟨χ, hχ, rfl⟩
+    · exact (isOrdOf_j_csucc hδ hG hχ hπ _).2 ⟨χ, hχ, rfl⟩
     · -- an injection from `T` to `χ` in `V[G]` belongs to `M`
       obtain ⟨g, hg⟩ := hTχ
       have h2 : g ≼ᶜ G.chkEmb χ := by

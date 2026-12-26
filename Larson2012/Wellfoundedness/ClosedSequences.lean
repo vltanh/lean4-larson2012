@@ -15,8 +15,7 @@ This module contains the part of the proof of Lemma 3.8 after the stationary set
 * `closedUnderSeq_of_capturesAll`: if this holds for densely many `a` and all families of dense open
   sets `D_ξ` (`ξ < γ`), then the generic ultrapower is closed under sequences of length `γ`.
 * `closedUnderSeq_of_semiProper`: Lemma 3.8 for both kinds of towers.
-* `capturesAll_of_isWoodin`, `closedUnderSeq_of_isWoodin`: the same for the towers of a Woodin
-  cardinal, by Theorem 3.10.
+* `capturesAll_of_isWoodin`: `CapturesAll` for the towers of a Woodin cardinal, by Theorem 3.10.
 * `exists_sizeLt_compatSet`: Exercise 3.12 for both kinds of towers. A condition `q` as above bounds
   the elements of an antichain with which it is compatible (`compatible_mem_of_capturesAll`).
 * `exists_small_range`: by Exercise 3.12, the values of a sequence in `V[G]` of elements of `V`
@@ -472,24 +471,6 @@ theorem exists_sizeLt_compatSet {δ A : V} (hδ : IsWoodin δ) (hγ : γ ∈ δ)
   obtain ⟨he, h1⟩ := mem_compatSet.1 he
   exact compatible_mem_of_capturesAll (hδ.1.suits fun χ h => ⟨(ho χ h).1, (ho χ h).2.1,
     (ho χ h).2.2.1⟩) hlL hγl hql hqc (fun ξ hξ b hb => (hD ξ hξ b).1 hb) hξ (hA ξ hξ) he h1
-
-/-- Theorem 3.10 for the generic filters on the towers for a Woodin cardinal `κ`. -/
-theorem exists_capturesOpen_of_isWoodin (hκ : IsWoodin κ) (hG : MeetsSize G) (hγκ : γ ∈ κ)
-    (ho : ∀ χ, o = some χ → χ ∈ κ ∧ γ ≼ᶜ χ) : ∃ a₀, a₀ ∈ G ∧ CapturesOpen o κ γ a₀ := by
-  obtain ⟨a₀, ha₀, ha₀χ⟩ := exists_mem_pr_pkEq hG fun χ h => (ho χ h).1
-  refine ⟨a₀, ha₀, fun D hD a ha haa => capturesAll_of_isWoodin hκ hγκ
-    (fun χ h' => ⟨(h.size χ h').1, (h.size χ h').2.1, ho χ h'⟩)
-      (fun ξ hξ => ⟨(hD ξ hξ).1, fun b hb _ => ?_⟩) ha fun χ h => haa.trans (ha₀χ χ h)⟩
-  obtain ⟨d, hd, hdb⟩ := (hD ξ hξ).2.1 b hb
-  exact ⟨d, hd, d, (hD ξ hξ).1 d hd, hdb, .refl d⟩
-
-/-- **Corollary 3.11 and Exercise 3.13**, the closure of the generic ultrapower: for a Woodin
-cardinal `κ` the ultrapower by the full tower `ℙ_{<κ}` is closed under sequences of length less than
-`κ`, and the ultrapower by the size-`χ` tower under sequences of length `χ`. -/
-theorem closedUnderSeq_of_isWoodin (hκ : IsWoodin κ) (hG : MeetsSize G) (hγκ : γ ∈ κ)
-    (ho : ∀ χ, o = some χ → χ ∈ κ ∧ γ ≼ᶜ χ) : ClosedUnderSeq G γ :=
-  let ⟨_, ha₀, h1⟩ := exists_capturesOpen_of_isWoodin hκ hG hγκ ho
-  closedUnderSeq_of_capturesAll (h.lim.1.mem hγκ) ha₀ h1
 
 /-- A set `D` of conditions contains an antichain `A` that is maximal among the antichains contained
 in `D`: every element of `D` is compatible with an element of `A`. -/
