@@ -11,8 +11,16 @@ public import Larson2012.HomogeneousSets.Towers
 /-!
 # Trees that project to complements after forcing with the countable tower (Woodin)
 
-Source: W. H. Woodin, *The Axiom of Determinacy, Forcing Axioms, and the Nonstationary Ideal*,
-Section 2.2; J. R. Steel, *The derived model theorem*, Theorem 4.1.
+The theorem is due to W. H. Woodin. It is Theorem 3.1 of J. R. Steel, *The derived model theorem*
+(version of May 29, 2008), for trees that project to complements in the extensions by all partial
+orders of size at most `δ`, and the proof there uses only the extensions by the countable tower. The
+argument here is not Steel's. Let `i : V → N` be the generic embedding of the countable tower, let
+`κ < δ`, and let `S` be the first tree. Steel shows that the images `i(μ)` of the `κ`-complete
+measures `μ` of `V` on the finite sequences of ordinals below `κ` form a countable set in `N`, which
+witnesses that `i(S)` is `i(κ)`-weakly homogeneous. Here a countable set of measures for `p[S]` is
+found in `V`, as in the module `BranchMeasures.lean` of SetModel. That module refers to Section 2.2
+of W. H. Woodin, *The Axiom of Determinacy, Forcing Axioms, and the Nonstationary Ideal*, and the
+book is cited here only through it.
 
 Let `δ` be a Woodin cardinal, and let `S` and `T` be trees that project to complements in the
 extensions by the countable tower. The preimages of `p[S]` for the names of reals have the property

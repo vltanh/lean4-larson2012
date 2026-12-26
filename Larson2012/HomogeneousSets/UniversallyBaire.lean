@@ -79,8 +79,8 @@ theorem theorem8_13 (hκ : IsCard κ) (hA : IsWHomSuslin κ A) : IsUBLt κ A := 
 `T` are trees on `ω × γ`, for some ordinal `γ`, such that `S` and `T` project to complements in all
 generic extensions by `ℚ_{<δ}`. Then `p[S]` is `<δ`-weakly homogeneously Suslin. The paper cites
 this result. The trees give the property of Baire for the preimages of `p[S]` under the names of
-reals for `ℚ_{<δ}`, and Woodin's capturing argument needs only these names
-(`isWHomSuslinLt_of_complProj`). -/
+reals for `ℚ_{<δ}`, and the capturing argument for a countable set of measures needs only these
+names (`isWHomSuslinLt_of_complProj`). -/
 theorem theorem8_14 (hδ : IsWoodin δ) {h : Suits (some omega) δ} {S T γ : V} (hγ : IsOrd γ)
     (hS : IsTreeOn S γ) (hT : IsTreeOn T γ) (hc : ComplProj (towF (some omega) δ h) S T γ) :
     IsWHomSuslinLt δ (proj S γ) :=
