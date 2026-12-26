@@ -15,8 +15,12 @@ built from names and for the ultrapower `(uf G).Ult`.
 
 * `main_exists_gen`, `main_exists_genExt`: the existence of generic filters and generic extensions.
 * `main_sat_code`: satisfaction inside `V` is truth in Mathlib's first-order logic.
-* `main_inL_least`: the class `L(X)` is the least transitive class model of ZF that contains the
-  ordinals and `X`.
+* `main_inL_least`, `main_chang_least`, `main_adjoin_least`: the classes `L(X)`, `L(Ord^ω)` and
+  `V[r]` are the least transitive class models of ZF that contain the ordinals and `X`, the
+  `ω`-sequences of ordinals, and `V` and `r`.
+* `main_genExt_countable`: a generic extension of a countable model is countable.
+* `main_countable_tower`: the generic ultrapower by `ℚ_{<δ}`, for a Woodin cardinal `δ`, has a
+  collapse that contains the reals of `V[G]`.
 * `main_theorem2_4`, `main_theorem3_10`, `main_corollary3_11`, `main_theorem4_5`, `main_lemma5_1`,
   `main_theorem6_2`, `main_remark6_4`, `main_theorem8_15`: the results with these numbers.
 * `main_sec7_ad`: Woodin's theorem that infinitely many Woodin cardinals below a measurable cardinal
@@ -444,29 +448,6 @@ theorem main_sec7_ad {κ f : V} (hκ : IsMeasurable κ) (hf : IsInj f omega κ)
     fun S d _ ⟨h1, h2, h3⟩ => ⟨fun i => i.elim0, (sec7_ad_of_isInj h1 h2 h3).2⟩
   exact ⟨inferInstance, h1.2⟩
 
-/-- The collapse of the ultrapower by the countable tower maps the element that is the real `r` of
-`V[G]` to `r`. -/
-theorem IsCollOf.map_isRealOf {δ : V} {h : Suits (some omega) δ}
-    {G : Generic (towF (some omega) δ h)} {ρ : (uf G).Ult → G.Ext} (hρ : IsCollOf G ρ) {r : G.Ext}
-    {r' : (uf G).Ult} (hr : IsRealOf G r r') : ρ r' = r := by
-  obtain ⟨h1, h2, h3⟩ := hr
-  have h4 : ρ omega = omega := hρ.emb.map_omega
-  have h5 : IsFunc (ρ r') omega omega := by
-    have := hρ.emb.isFunc_iff.2 (mem_Rl.1 h2)
-    rwa [hρ.emb_apply, hρ.emb_apply, h4] at this
-  have h6 : ∀ k, k ∈ (omega : V) → ρ ((uf G).j k) = G.chkEmb k := fun k hk => by
-    rw [j_eq_wf_of_mem_Vs_omega (ord_mem_Vs isLim_omega hk)]
-    exact hρ.map_wf (ord_mem_Vs h.lim (h.lim.1.trans hk h.omega_mem))
-  refine h5.isFn.ext (mem_Rl.1 h1).isFn fun n hn => ?_
-  have h7 := (mem_Rl.1 h1).app_mem hn
-  rw [← G.chkEmb.map_omega] at hn
-  obtain ⟨k, hk, rfl⟩ := G.chkEmb.mem_map.1 hn
-  rw [← G.chkEmb.map_omega] at h7
-  obtain ⟨m, hm, h8⟩ := G.chkEmb.mem_map.1 h7
-  have h9 := congrArg ρ ((h3 k m hk hm).1 h8)
-  rw [h6 m hm, ← hρ.emb_apply, hρ.emb.map_app, hρ.emb_apply, hρ.emb_apply, h6 k hk] at h9
-  rw [h9, h8]
-
 /-- **Theorem 8.15** (Woodin), the Tree Production Lemma. Suppose that `δ` is a Woodin cardinal. Let
 `φ` and `ψ` be binary formulas, let `x` and `y` be sets, and assume that for every generic filter
 `G` on `ℚ_{<δ}` and each real number `r` of `V[G]`, `M ⊨ φ(r, j(y))` if and only if
@@ -512,5 +493,91 @@ theorem main_theorem8_15 [Countable V] {δ : V} (hδ : IsWoodin δ) (φ ψ : L.B
     obtain rfl : (fun x => e (hG'.generic.chkEmb x)) = i := funext he
     exact (up_equiv (P := fun _ c => proj (c 0) (c 2) = Rl _ \ proj (c 1) (c 2)) (by prove_up) e
       ![hG'.generic.chkEmb S, hG'.generic.chkEmb T, hG'.generic.chkEmb γ]).2 (h2 hG'.generic)
+
+/-! ### Theorems about the definitions of the Challenge -/
+
+/-- A generic extension of a countable model is countable, so that generic filters over it exist. -/
+theorem main_genExt_countable {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {P R : V} {G : Set V}
+    (hP : IsPoset P R) (hG : IsGen P R G) {W : Type u} [L.Structure W] [IsZFC W] {i : V → W}
+    (hW : IsGenExt G W i) : Countable W := by
+  let ℙ : ForcingNotion V := ⟨P, R, hP⟩
+  have hG' : IsGen ℙ.P ℙ.R G := hG
+  obtain ⟨e, -⟩ := IsGenExt.exists_equiv (G := hG'.generic) hW
+  exact e.symm.injective.countable
+
+/-- The Chang model is the least transitive class that satisfies ZF and contains the ordinals and the
+sequences of ordinals of length `ω`. -/
+theorem main_chang_least {V : Type u} [L.Structure V] [IsZF V] :
+    (IsZF (Chang V) ∧ (∀ x y : V, InChang x → y ∈ x → InChang y) ∧
+      (∀ α : V, IsOrd α → InChang α) ∧ ∀ β s : V, IsOrd β → IsFunc s omega β → InChang s) ∧
+    ∀ N : V → Prop, IsZF (classSub N) → (∀ x y, N x → y ∈ x → N y) → (∀ α, IsOrd α → N α) →
+      (∀ β s : V, IsOrd β → IsFunc s omega β → N s) → ∀ x, InChang x → N x :=
+  ⟨⟨inferInstance, fun _ _ => InChang.mem, fun _ => InChang.ord, fun _ _ => InChang.seq⟩,
+    fun _ _ h1 h2 h3 _ hx => InChang.of_class h1 h2 h3 hx⟩
+
+/-- For a real `r` of `V[G]`, the model `V[r]` satisfies ZFC, and it is the least transitive class of
+`V[G]` that satisfies ZF and contains `V` and `r`. -/
+theorem main_adjoin_least {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {P R : V} {G : Set V}
+    (hP : IsPoset P R) (hG : IsGen P R G) {W : Type u} [L.Structure W] [IsZFC W] {i : V → W}
+    (hW : IsGenExt G W i) {r : W} (hr : r ∈ Rl W) :
+    (IsZFC (adjoin i r) ∧ (∀ x y, x ∈ adjoin i r → y ∈ x → y ∈ adjoin i r) ∧
+      (∀ x, i x ∈ adjoin i r) ∧ r ∈ adjoin i r) ∧
+    ∀ N : W → Prop, IsZF (classSub N) → (∀ x y, N x → y ∈ x → N y) → (∀ x, N (i x)) → N r →
+      ∀ z, z ∈ adjoin i r → N z := by
+  let ℙ : ForcingNotion V := ⟨P, R, hP⟩
+  have hG' : IsGen ℙ.P ℙ.R G := hG
+  obtain ⟨e, he⟩ := IsGenExt.exists_equiv (G := hG'.generic) hW
+  obtain rfl : (fun x => e (hG'.generic.chkEmb x)) = i := funext he
+  obtain ⟨r, rfl⟩ := e.surjective r
+  have hr' : r ∈ Rl hG'.generic.Ext :=
+    (up_equiv (P := fun _ c => c 0 ∈ Rl _) (by prove_up) e ![r]).1 hr
+  have h0 : r ⊆ hG'.generic.chkEmb (prod omega omega) := by
+    have := (mem_Rl.1 hr').1
+    rwa [hG'.generic.chkEmb.map_prod, hG'.generic.chkEmb.map_omega]
+  obtain ⟨h1, h2, h3, h4⟩ := remark8_15_model hG'.generic h0
+  have key : ∀ z, e z ∈ adjoin (fun x => e (hG'.generic.chkEmb x)) (e r) ↔
+      InAdj hG'.generic r z := fun z => by
+    refine exists_congr fun α => and_congr_right fun _ => ?_
+    have h5 := up_equiv (P := fun _ c => InL (opair (c 0) (c 1)) (c 2)) (by prove_up) e
+      ![hG'.generic.chkEmb (Vs α), r, z]
+    exact h5
+  have hZ : IsZFC (adjoin (fun x => e (hG'.generic.chkEmb x)) (e r)) :=
+    .of_equiv (classSubEquiv e fun z => key z)
+  refine ⟨⟨hZ, fun x y ⟨α, hα, h⟩ hy => ⟨α, hα, h.mem hy⟩, fun x => (key _).2 (h3 x), (key _).2 h2⟩,
+    fun N hN hT hV hr z hz => ?_⟩
+  obtain ⟨z, rfl⟩ := e.surjective z
+  have hN' : IsZF (classSub fun x => N (e x)) :=
+    .of_equiv (classSubEquiv e fun x => Iff.rfl).symm
+  exact h4 (fun x => N (e x)) (fun x y hx hy => hT _ _ hx ((mem_equiv e).2 hy)) hV hr hN' z
+    ((key z).1 hz)
+
+/-- For a Woodin cardinal `δ`, the generic ultrapower by `ℚ_{<δ}` has a collapse, and the collapse
+contains the reals of `V[G]`. -/
+theorem main_countable_tower {V : Type u} [L.Structure V] [IsZFC V] {δ : V} {G : Set V} {W : Type u}
+    [L.Structure W] [IsZFC W] {i : V → W} (hδ : IsWoodin δ)
+    (hG : IsGen (tow (some omega) δ) (towerRel (tow (some omega) δ)) G) (hW : IsGenExt G W i) :
+    (∃ π, IsUltMap G i π) ∧ ∀ π, IsUltMap G i π → ∀ r, r ∈ Rl W → r ∈ ultM G π := by
+  have hG' : IsGen (towF (some omega) δ hδ.1.suits_omega).P
+    (towF (some omega) δ hδ.1.suits_omega).R G := hG
+  have hW' : IsGenExt hG'.generic.carrier W i := hW
+  obtain ⟨-, ρ, hρ, -, h1, -⟩ := exercise3_13_closed hδ hδ.1.2.1 hG'.generic
+  obtain ⟨e, he⟩ := hW'.exists_equiv
+  obtain ⟨⟨π, hπ, -⟩, h3⟩ := hρ.exists_isUltMap hW' e he
+  refine ⟨⟨π, hπ⟩, fun π hπ r hr => ?_⟩
+  obtain ⟨t, ht⟩ := hρ.exists_ultM_equiv e (h3 π hπ)
+  obtain ⟨r, rfl⟩ := e.surjective r
+  have hr' : r ∈ Rl hG'.generic.Ext :=
+    (up_equiv (P := fun _ c => c 0 ∈ Rl _) (by prove_up) e ![r]).1 hr
+  have h4 := mem_Rl.1 hr'
+  have h5 : ∀ n, n ∈ (omega : hG'.generic.Ext) → ∃ u, n = ρ u := fun n hn => by
+    have h6 : ρ omega = omega := hρ.emb.map_omega
+    rw [← h6, ← hρ.emb_apply] at hn
+    obtain ⟨u, -, hu⟩ := hρ.emb.mem_map.1 hn
+    exact ⟨u, hu⟩
+  obtain ⟨u, rfl⟩ := h1 omega hδ.1.2.1 r (by rw [hG'.generic.chkEmb.map_omega]; exact h4.isFn)
+    fun y hy => h5 y (by
+      obtain ⟨n, hn⟩ := mem_ran.1 hy
+      exact (opair_mem_prod.1 (h4.1 _ hn)).2)
+  rw [← ht]; exact (t u).2
 
 end Larson2012

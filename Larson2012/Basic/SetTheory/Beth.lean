@@ -67,4 +67,9 @@ noncomputable def omegaAdd (α : V) : V :=
 @[defn] protected theorem DT.omegaAdd {f : (Fin n → V) → V} (hf : DT f) :
     DT fun c => omegaAdd (f c) := by unfold SetModel.omegaAdd; prove_def
 
+/-- The union of an element of `V_β` is a subset of `V_β`. -/
+theorem sUnion_subset_Vs {β d : V} (hβ : IsOrd β) (h : d ∈ Vs β) : sUnion d ⊆ Vs β := fun z hz => by
+  obtain ⟨y, hy, hz⟩ := mem_sUnion.1 hz
+  exact isTrans_Vs hβ y (isTrans_Vs hβ d h y hy) z hz
+
 end SetModel

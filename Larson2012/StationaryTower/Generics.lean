@@ -139,7 +139,7 @@ theorem Suits.lift (h : Suits o α) (ha : a ∈ tow o α) (hX : X ∈ Vs α) (ha
     | none => exact lemma1_3_2 haX h2
     | some κ =>
       obtain ⟨h4, h5, -⟩ := h.size κ rfl
-      exact (lemma1_3_3 h4 h5 ((fits_of_mem_tow ha).2 κ rfl) haX (h2.isStatIn h3)).to_power
+      exact (lemma1_3_3 h4 h5 haX (h2.isStatIn h3)).to_power
   have h5 : sUnion (liftTo o a X) = X := stat_sUnion h4
   have h6 : liftTo o a X ⊆ subs o X := fun B hB => (mem_liftTo.1 hB).1
   refine ⟨mem_tow.2 ⟨isTrans_mem_Vs h.lim (Subset.trans h6 (subs_subset o X))

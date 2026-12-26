@@ -90,7 +90,7 @@ theorem gen_regressive {a f : V} (ha : a ∈ G) (hf : ∀ X, X ∈ a → app f X
         fun X hX => app_lam hX
       have h2 := fun X hX => mem_inter.1 (hf _ (hqa.2 X hX))
       obtain ⟨z, -, h3⟩ := lemma1_4 (f := lam q fun X => app f (X ∩ sUnion a)) (mem_tow.1 hq).2.1
-        (isFn_lam _) fun X hX => by rw [hg X hX]; exact (h2 X hX).1
+        fun X hX => by rw [hg X hX]; exact (h2 X hX).1
       have hm := fun X => mem_sep (V := V) (x := X) (a := q)
         (P := fun X => app (lam q fun X => app f (X ∩ sUnion a)) X = z) (by prove_def)
       have h4 := stat_sUnion h3

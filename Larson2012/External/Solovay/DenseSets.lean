@@ -8,7 +8,7 @@ public import Larson2012.External.Solovay.Decision
 Let `U` look like an extension of `W` by `Col(ω, <κ)`, and let `ℚ` be a forcing notion of `V_κ` in
 `W`. In `U` there is a sequence of length `ω` of all dense subsets of `ℚ` that belong to `W`
 (`CollapseLike.exists_enum_dense`). A filter that meets all members of the sequence is generic
-over `W` (`CollapseLike.exists_generic`).
+over `W` (`EnumDense.exists_generic`).
 -/
 
 @[expose] public section

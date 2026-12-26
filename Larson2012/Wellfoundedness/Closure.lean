@@ -29,8 +29,8 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {κ δ χ : V}
 for every family `D_ξ` (`ξ < γ`) of predense subsets of `ℙ_{<κ}` there is a `ℶ`-fixed point `λ < κ`
 such that each `D_ξ ∩ V_λ` is semi-proper. Then `Ult(V, G)` is closed under sequences of length `γ`,
 for every generic filter `G ⊆ ℙ_{<κ}`. The paper leaves `λ < κ` implicit; its proof needs it,
-because the set `c` that it defines from `λ` has to be a condition of `ℙ_{<κ}`. The hypothesis that
-`κ` is strongly inaccessible is not used.
+because the set `c` that it defines from `λ` has to be a condition of `ℙ_{<κ}`. The statement holds
+without the assumption that `κ` is strongly inaccessible.
 
 For names `τ_ξ` (`ξ < γ`) of elements of `Ult(V, G)`, let `D_ξ` be the set of the conditions that
 decide a function representing `τ_ξ`, or that have no extension of this kind. Below a condition `a`,
@@ -48,7 +48,7 @@ The paper does not treat the limit steps of the iteration. There the union must 
 Departure from the paper: the paper finds `λ` with `a ∈ V_λ` by Exercise 3.7, which is false as
 printed (`exercise3_7_false`). Here the sets `D_ξ` are cut to the conditions of rank above that of
 `a`. Their parts in `V_λ` are semi-proper, so they are not empty by Exercise 3.3, and `a ∈ V_λ`. -/
-theorem lemma3_8 (_hκ : IsInacc κ) {γ : V} (hγ : IsCard γ) (hγκ : γ ∈ κ)
+theorem lemma3_8 {γ : V} (hγ : IsCard γ) (hγκ : γ ∈ κ)
     (hD : ∀ D, (∀ ξ, ξ ∈ γ → Predense (tow none κ) (app D ξ)) →
       ∃ l, l ∈ κ ∧ IsBethFixed l ∧ ∀ ξ, ξ ∈ γ → IsSemiProper l (app D ξ ∩ Vs l))
     {h : Suits none κ} (G : Generic (towF none κ h)) : ClosedUnderSeq G γ :=
@@ -58,13 +58,13 @@ theorem lemma3_8 (_hκ : IsInacc κ) {γ : V} (hγ : IsCard γ) (hγκ : γ ∈ 
 
 /-- **Exercise 3.9** (`ex:3.9`). Lemma 3.8 for the tower `ℚ^χ_{<κ}` and an ordinal `γ < κ`. The
 paper has `γ ≤ χ`. The proof is that of Lemma 3.8. It iterates the captures along `X ∩ γ`, for a set
-`X` of size `χ`, so that all sets in the iteration have size `χ`. The hypothesis that `κ` is
-strongly inaccessible is not used.
+`X` of size `χ`, so that all sets in the iteration have size `χ`. The statement holds without the
+paper's assumption that `κ` is strongly inaccessible.
 
 The hypothesis on the predense sets asks for `χ < λ`, because `ℚ^χ_{<λ}` is defined only for
 `χ < |V_λ| = λ` (Definition 1.6). For larger `χ` the hypothesis can be trivial: if `2^λ < χ`, then
 every set is semi-proper for `ℚ^χ_{<λ}`, because `[V_{λ+1}]^χ` is empty. -/
-theorem exercise3_9 (_hκ : IsInacc κ) {γ : V} (hγκ : γ ∈ κ)
+theorem exercise3_9 {γ : V} (hγκ : γ ∈ κ)
     (hD : ∀ D, (∀ ξ, ξ ∈ γ → Predense (tow (some χ) κ) (app D ξ)) →
       ∃ l, l ∈ κ ∧ χ ∈ l ∧ IsBethFixed l ∧
         ∀ ξ, ξ ∈ γ → IsSemiProperFor (some χ) l (app D ξ ∩ Vs l))
@@ -229,7 +229,7 @@ theorem exercise3_13 (hδ : IsWoodin δ) (hχ : IsCard χ) (hω : omega ⊆ χ) 
 for each `γ < δ`: Exercise 3.13 gives the hypothesis of Exercise 3.9. -/
 theorem closedUnderSeq_of_isWoodin_size (hδ : IsWoodin δ) (hχδ : χ ∈ δ) {h : Suits (some χ) δ}
     (G : Generic (towF (some χ) δ h)) {γ : V} (hγ : γ ∈ δ) : ClosedUnderSeq G γ :=
-  exercise3_9 hδ.1 hγ (fun D hD => by
+  exercise3_9 hγ (fun D hD => by
     obtain ⟨l, h1, h2, -, h3, h4⟩ := exercise3_13 hδ (h.size χ rfl).1 (h.size χ rfl).2.1 hχδ hγ hD
     exact ⟨l, h1, h2, h3.isInacc.isBethFixed, h4⟩) G
 

@@ -112,8 +112,8 @@ theorem sec7_limit (hd : IsWoodinSeq d) (hα : supSeq d ∈ α) {h : Suits none 
 `γ < λ`. The paper prints `Col(ω, λ)`. As in the proof of Theorem 6.2, the conditions are the
 `V`-generic filters for `Col(ω, <γ)`, `γ < λ`, that belong to some `V[G_i]`, ordered by
 extension. -/
-theorem sec7_symmetric (hd : IsWoodinSeq d) (_hα : supSeq d ∈ α) {h : Suits none α}
-    (G : Generic (towF none α h)) (_hG : ctblGenSeq d ∈ G)
+theorem sec7_symmetric (hd : IsWoodinSeq d) {h : Suits none α}
+    (G : Generic (towF none α h))
     {h' : ∀ i, i ∈ (omega : V) → Suits (some omega) (app d i)}
     {G' : ∀ i hi, Generic (towF (some omega) (app d i) (h' i hi))} {N : Type u} [L.Structure N]
     [IsZF N] {jN : V ↪ₑ[L] N} {k : ∀ i hi, (uf (G' i hi)).Ult ↪ₑ[L] N}
@@ -405,7 +405,7 @@ theorem sec8_sets {d α A : V} (hd : IsWoodinSeq d) (hα : supSeq d ∈ α)
   have h1 := IsUBLt.pre (sec8_sharp_ub hd hα h hB hu) hF
   have hl := hd.isLimWoodin
   have h0 : supSeq d ≠ ∅ := nonempty_iff.2 ⟨_, hl.omega_mem⟩
-  exact ⟨h1, (remark8_6_limit hl.isLim.1 h0 hl.woodin).1
-    ((remark8_12_limit hl.isLim.1 h0 hl.woodin).2 h1)⟩
+  exact ⟨h1, (remark8_6_limit hl.isLim.1 hl.woodin).1
+    ((remark8_12_limit hl.woodin).2 h1)⟩
 
 end Larson2012

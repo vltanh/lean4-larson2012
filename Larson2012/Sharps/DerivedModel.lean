@@ -61,7 +61,7 @@ theorem not_leastBad_of_sup [Countable V] (hδ : ∀ n, n ∈ (omega : V) → Is
   obtain ⟨ω₁, hω₁⟩ := exists_omega1 (V := V)
   obtain ⟨κ, -, hκ, hκW⟩ := hl.woodin _ hl.omega_mem
   exact h1.2.1.2.2.2 (rDet_of_isDet (theorem8_8 hω₁
-    ((remark8_6_limit hl.isLim.1 h0 hl.woodin).1 ((remark8_12_limit hl.isLim.1 h0 hl.woodin).2
+    ((remark8_6_limit hl.isLim.1 hl.woodin).1 ((remark8_12_limit hl.woodin).2
       (isUBLt_lvSet hδ hinc hsup hx hb h1)) ω₁
         (hl.isLim.1.trans (omega1_mem_of_isInacc hω₁ hκW.1) hκ) hω₁.isCard)))
 

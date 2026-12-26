@@ -187,6 +187,16 @@ noncomputable def subF : ForcingNotion V where
       have h2 := le_sub_iff.1 h2
       exact le_sub_iff.2 ⟨h1.1, h2.2.1, Subset.trans h1.2.2 h2.2.2⟩
 
+/-- The poset that gives the model `V[r]` belongs to the same `V_l` as the given poset. -/
+theorem subF_mem_Vs {l : V} (hl : IsLim l) (hP : ℙ.P ∈ Vs l) :
+    (subF ℙ τ).P ∈ Vs l ∧ (subF ℙ τ).R ∈ Vs l := by
+  have h1 : (subF ℙ τ).P ∈ Vs l :=
+    isTrans_mem_Vs hl (fun b hb => by
+      obtain ⟨-, c, rfl⟩ := mem_subP.1 hb; exact mem_power.2 btSet_subset) (power_mem_Vs hl hP)
+  exact ⟨h1, isTrans_mem_Vs hl (fun z hz => by
+    replace hz : z ∈ subR ℙ τ := hz
+    rw [subR, mem_sep] at hz; exact hz.1) (prod_mem_Vs hl h1 h1)⟩
+
 /-- **Genericity.** The elements of the subalgebra that contain a condition of `G` form a
 `V`-generic filter: a dense set `D` is met because the code of its supremum is true at the value of
 `τ`. -/

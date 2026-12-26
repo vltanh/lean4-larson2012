@@ -26,7 +26,7 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {o : Option V} {α κ l : V} {h 
 `ℙ_{<α}` and in `ℚ^{ω₁}_{<α}`. As in the paper, this is Exercise 1.13 for `β = ω₁` and `δ = ω₂`, in
 the form `j_wf_iff_onLevel` for a condition with the union `ω₂`. -/
 theorem remark1_15_forces {ω₁ ω₂ : V} (h1 : IsOmega1 ω₁) (h2 : ω₂ = csucc ω₁) (hα : ω₂ ∈ α)
-    (ho : o = none ∨ o = some ω₁) (G : Generic (towF o α h)) (hG : changSet ω₁ ω₂ ∈ G) :
+    (G : Generic (towF o α h)) (hG : changSet ω₁ ω₂ ∈ G) :
     (uf G).j ω₁ = wf G ω₂ := by
   have hω : omega ⊆ ω₁ := h1.1.1 _ ((h1.2 _).2 ⟨isOrd_omega, .refl _⟩)
   have hX : ∀ X, X ∈ changSet ω₁ ω₂ → X ⊆ ω₂ ∧ ot X = ω₁ := fun X hX => by

@@ -8,7 +8,7 @@ import Larson2012.External.Solovay.LevelMeasure
 
 A tree `T` of finite sequences of `0` and `1` has positive measure if each of its levels has a
 measure of at least `2^{-j}`, for some `j < ω`. If a tree of positive measure is contained in the
-union of two trees, then one of the two has positive measure (`exists_thick_of_subset_union`). Let
+union of two trees, then one of the two has positive measure (`thick_or_thick`). Let
 `D` be a set of trees that is dense below the trees of positive measure. Then for each `k < ω` the
 union of finitely many members of `D` has levels whose complements have a measure of at most
 `2^{-k}` (`exists_fins_full`). This is the countable chain condition of random forcing in a
