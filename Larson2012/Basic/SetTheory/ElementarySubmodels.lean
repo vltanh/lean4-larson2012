@@ -8,7 +8,8 @@ public meta import Larson2012.Basic.SetTheory.DefinableInAttr
 # Elementary submodels of the levels of the cumulative hierarchy
 
 Let `l` be a limit ordinal and `X ≺ V_l`. The usual operations of set theory are defined in `V_l` by
-the same conditions as in the universe, so `X` is closed under them.
+the same conditions as in the universe, so `X` is closed under them. An elementary submodel of any
+transitive set is closed under the functions that it contains.
 -/
 
 @[expose] public section
@@ -672,5 +673,47 @@ theorem defP_Sat (c : V) : c ∈ Vs (omega : V) → ∀ k, k ∈ (omega : V) →
   · exact (DefP.const hX False).congr fun s _ => iff_of_false (fun h => h2 _ _ h.2) id
 
 end Truth
+
+/-! ### Transitive sets -/
+
+/-- An elementary submodel of a transitive set is closed under the functions that it contains. -/
+theorem _root_.Larson2012.IsElemSub.app_mem_of_isTrans {Y g A B z : V} (hM : IsTrans M)
+    (hY : IsElemSub Y M) (hg : IsFunc g A B) (hgY : g ∈ Y) (hz : z ∈ Y) (hzA : z ∈ A) :
+    app g z ∈ Y := by
+  have h1 := hg.opair_app_mem hzA
+  have h2 := hM _ (hY.1 g hgY) _ h1
+  have h3 : app g z ∈ M := hM _ (hM _ h2 (upair z (app g z)) (by simp [opair])) _ (by simp)
+  obtain ⟨x, hx, p, -, hp, h4⟩ := hY.exists_tup (A := fun _ => True)
+    (Q := fun (v : Fin 2 → V) x => ∃ p, p ∈ M ∧ p ∈ v 0 ∧ p = opair (v 1) x) (v := ![g, z])
+    (.ex (.and (.mem 3 0) (.opair hM 3 1 2))) (fun i => by fin_cases i <;> assumption)
+    (fun _ => trivial) ⟨_, h3, _, h2, h1, rfl⟩
+  have h5 : opair z x ∈ g := h4 ▸ hp
+  exact (hg.opair_mem_iff hzA).1 h5 ▸ hx
+
+/-- An elementary submodel of a transitive set contains preimages of its elements under the
+functions that it contains. -/
+theorem _root_.Larson2012.IsElemSub.exists_app_eq {Y g A B z : V} (hM : IsTrans M)
+    (hY : IsElemSub Y M) (hg : IsFunc g A B) (hgY : g ∈ Y) (hz : app g z ∈ Y) (hzA : z ∈ A) :
+    ∃ x, x ∈ Y ∧ x ∈ A ∧ app g x = app g z := by
+  have h1 := hg.opair_app_mem hzA
+  have h2 := hM _ (hY.1 g hgY) _ h1
+  have h3 : z ∈ M := hM _ (hM _ h2 (upair z z) (by simp [opair])) _ (by simp)
+  obtain ⟨x, hx, p, -, hp, h4⟩ := hY.exists_tup (A := fun _ => True)
+    (Q := fun (v : Fin 2 → V) x => ∃ p, p ∈ M ∧ p ∈ v 0 ∧ p = opair x (v 1)) (v := ![g, app g z])
+    (.ex (.and (.mem 3 0) (.opair hM 3 2 1))) (fun i => by fin_cases i <;> assumption)
+    (fun _ => trivial) ⟨_, h3, _, h2, h1, rfl⟩
+  have h5 : opair x (app g z) ∈ g := h4 ▸ hp
+  have h6 := (opair_mem_prod.1 (hg.1 _ h5)).1
+  exact ⟨x, hx, h6, ((hg.opair_mem_iff h6).1 h5).symm⟩
+
+/-- An ordinal is contained in the level of the hierarchy with this index. -/
+theorem ord_subset_Vs {η : V} (hη : IsOrd η) : η ⊆ Vs η := fun z hz =>
+  (mem_Vs hη).2 (by rwa [rk_ord (hη.mem hz)])
+
+/-- Every set is an element of `V_θ` for some limit ordinal `θ`. -/
+theorem exists_isLim_omega_mem_Vs (x : V) : ∃ θ : V, IsLim θ ∧ omega ∈ θ ∧ x ∈ Vs θ := by
+  obtain ⟨θ, h1, h2, -⟩ := exists_add_omega (isOrd_rk (opair omega x))
+  obtain ⟨h3, h4⟩ := mem_Vs_of_opair h1 ((mem_Vs h1.1).2 h2)
+  exact ⟨_, h1, by rwa [mem_Vs h1.1, rk_ord isOrd_omega] at h3, h4⟩
 
 end SetModel

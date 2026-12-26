@@ -35,19 +35,19 @@ theorem sUnion_mem_of_isReg {k a : V} (hk : IsReg k) (ha : a ⊆ k) (h : SizeLt 
 
 /-- The step of the construction: the closure under `f` of `X` and of the ordinals
 `sup (X ∩ k) + 1` for the elements `k ∈ K` of `X`. -/
-noncomputable def supStep (f Y K X : V) : V :=
+noncomputable def supCl (f Y K X : V) : V :=
   seqHull f Y (X ∪ repl (X ∩ K) fun k => succ (sUnion (X ∩ k)))
 
-@[defn] protected theorem DT.supStep {f g h k : (Fin n → V) → V} (hf : DT f) (hg : DT g) (hh : DT h)
-    (hk : DT k) : DT fun c => supStep (f c) (g c) (h c) (k c) := by
-  unfold Larson2012.supStep; prove_def
+@[defn] protected theorem DT.supCl {f g h k : (Fin n → V) → V} (hf : DT f) (hg : DT g) (hh : DT h)
+    (hk : DT k) : DT fun c => supCl (f c) (g c) (h c) (k c) := by
+  unfold Larson2012.supCl; prove_def
 
-/-- The union of the sequence of sets with the first set `X` and the step `supStep`. -/
-noncomputable def supSeq (f Y K X n : V) : V := natRec X (fun _ X => supStep f Y K X) n
+/-- The set with the index `n` in the sequence with the first set `X` and the step `supCl`. -/
+noncomputable def supCls (f Y K X n : V) : V := natRec X (fun _ X => supCl f Y K X) n
 
-@[defn] protected theorem DT.supSeq {f g h k l : (Fin n → V) → V} (hf : DT f) (hg : DT g)
-    (hh : DT h) (hk : DT k) (hl : DT l) : DT fun c => supSeq (f c) (g c) (h c) (k c) (l c) := by
-  unfold Larson2012.supSeq; prove_def
+@[defn] protected theorem DT.supCls {f g h k l : (Fin n → V) → V} (hf : DT f) (hg : DT g)
+    (hh : DT h) (hk : DT k) (hl : DT l) : DT fun c => supCls (f c) (g c) (h c) (k c) (l c) := by
+  unfold Larson2012.supCls; prove_def
 
 /-- **Closed sets of size `l` whose suprema have cofinality `ω`.** Let `N ⊆ Y` be closed under `f`,
 let `K` be a set of regular cardinals greater than the infinite ordinal `l` such that `k ⊆ N` for
@@ -59,19 +59,19 @@ theorem exists_closedSeq_cof_omega {Y N X₀ : V} (hf : IsFunc f (FinSeq Y) Y) (
     (hKN : ∀ k, k ∈ K → k ∈ N → k ⊆ N) (h0 : X₀ ⊆ N) (h0l : X₀ ≼ᶜ l) :
     ∃ X, X₀ ⊆ X ∧ X ⊆ N ∧ ClosedSeq f X ∧ X ≼ᶜ l ∧
       ∀ k, k ∈ K → k ∈ X → sUnion (X ∩ k) ∈ k ∧ cof (sUnion (X ∩ k)) = omega := by
-  have hz : supSeq f Y K X₀ ∅ = X₀ := natRec_empty (by prove_def)
-  have hs : ∀ {n}, n ∈ (omega : V) → supSeq f Y K X₀ (succ n) = supStep f Y K (supSeq f Y K X₀ n) :=
-    fun hn => natRec_succ (H := fun _ X => supStep f Y K X) (by prove_def) hn
+  have hz : supCls f Y K X₀ ∅ = X₀ := natRec_empty (by prove_def)
+  have hs : ∀ {n}, n ∈ (omega : V) → supCls f Y K X₀ (succ n) = supCl f Y K (supCls f Y K X₀ n) :=
+    fun hn => natRec_succ (H := fun _ X => supCl f Y K X) (by prove_def) hn
   have hsup : ∀ {X k : V}, X ≼ᶜ l → k ∈ K → sUnion (X ∩ k) ∈ k := fun hX hk =>
     sUnion_mem_of_isReg (hK _ hk).1 (fun z hz => (mem_inter.1 hz).2)
       ⟨l, (hK _ hk).2, (leC_of_subset fun z hz => (mem_inter.1 hz).1).trans hX⟩
   -- the sets of the sequence
-  have h1 : ∀ n, n ∈ (omega : V) → supSeq f Y K X₀ n ⊆ N ∧ supSeq f Y K X₀ n ≼ᶜ l := fun n hn => by
-    refine omega_induction (P := fun n => supSeq f Y K X₀ n ⊆ N ∧ supSeq f Y K X₀ n ≼ᶜ l)
+  have h1 : ∀ n, n ∈ (omega : V) → supCls f Y K X₀ n ⊆ N ∧ supCls f Y K X₀ n ≼ᶜ l := fun n hn => by
+    refine omega_induction (P := fun n => supCls f Y K X₀ n ⊆ N ∧ supCls f Y K X₀ n ≼ᶜ l)
       (by prove_def) (by rw [hz]; exact ⟨h0, h0l⟩) (fun n hn ih => ?_) hn
     rw [hs hn]
-    have h2 : supSeq f Y K X₀ n ∪ repl (supSeq f Y K X₀ n ∩ K)
-        (fun k => succ (sUnion (supSeq f Y K X₀ n ∩ k))) ⊆ N := fun z hz => by
+    have h2 : supCls f Y K X₀ n ∪ repl (supCls f Y K X₀ n ∩ K)
+        (fun k => succ (sUnion (supCls f Y K X₀ n ∩ k))) ⊆ N := fun z hz => by
       rcases mem_union.1 hz with hz | hz
       · exact ih.1 z hz
       · obtain ⟨k, hk, rfl⟩ := (mem_repl (by prove_def)).1 hz
@@ -80,12 +80,12 @@ theorem exists_closedSeq_cof_omega {Y N X₀ : V} (hf : IsFunc f (FinSeq Y) Y) (
     exact ⟨seqHull_subset_of h2 hNY hN, seqHull_leC hf (Subset.trans h2 hNY) hl hω
       (union_leC_ord hl hω ih.2 ((repl_leC _).trans
         ((leC_of_subset fun z hz => (mem_inter.1 hz).1).trans ih.2)))⟩
-  have hsub : ∀ n, n ∈ (omega : V) → ClosedSeq f (supSeq f Y K X₀ (succ n)) ∧
-      supSeq f Y K X₀ n ⊆ supSeq f Y K X₀ (succ n) ∧ ∀ k, k ∈ K → k ∈ supSeq f Y K X₀ n →
-        succ (sUnion (supSeq f Y K X₀ n ∩ k)) ∈ supSeq f Y K X₀ (succ n) := fun n hn => by
+  have hsub : ∀ n, n ∈ (omega : V) → ClosedSeq f (supCls f Y K X₀ (succ n)) ∧
+      supCls f Y K X₀ n ⊆ supCls f Y K X₀ (succ n) ∧ ∀ k, k ∈ K → k ∈ supCls f Y K X₀ n →
+        succ (sUnion (supCls f Y K X₀ n ∩ k)) ∈ supCls f Y K X₀ (succ n) := fun n hn => by
     obtain ⟨h2, h3⟩ := h1 n hn
-    have h4 : supSeq f Y K X₀ n ∪ repl (supSeq f Y K X₀ n ∩ K)
-        (fun k => succ (sUnion (supSeq f Y K X₀ n ∩ k))) ⊆ supSeq f Y K X₀ (succ n) := by
+    have h4 : supCls f Y K X₀ n ∪ repl (supCls f Y K X₀ n ∩ K)
+        (fun k => succ (sUnion (supCls f Y K X₀ n ∩ k))) ⊆ supCls f Y K X₀ (succ n) := by
       rw [hs hn]
       refine subset_seqHull fun z hz => ?_
       rcases mem_union.1 hz with hz | hz
@@ -97,17 +97,17 @@ theorem exists_closedSeq_cof_omega {Y N X₀ : V} (hf : IsFunc f (FinSeq Y) Y) (
       fun k hk hkX => h4 _ (mem_union.2 (.inr ((mem_repl (by prove_def)).2
         ⟨k, mem_inter.2 ⟨hkX, hk⟩, rfl⟩)))⟩
   have hmono : ∀ i j, j ∈ (omega : V) → i ∈ j →
-      supSeq f Y K X₀ i ⊆ supSeq f Y K X₀ j := fun i j hj =>
-    omega_induction (P := fun j => i ∈ j → supSeq f Y K X₀ i ⊆ supSeq f Y K X₀ j) (by prove_def)
+      supCls f Y K X₀ i ⊆ supCls f Y K X₀ j := fun i j hj =>
+    omega_induction (P := fun j => i ∈ j → supCls f Y K X₀ i ⊆ supCls f Y K X₀ j) (by prove_def)
       (fun h => (notMem_empty _ h).elim) (fun j hj ih h => by
         rcases mem_succ.1 h with h | rfl
         · exact Subset.trans (ih h) (hsub j hj).2.1
         · exact (hsub i hj).2.1) hj
-  have hmem : ∀ {z}, z ∈ bigU omega (supSeq f Y K X₀) ↔
-      ∃ n, n ∈ (omega : V) ∧ z ∈ supSeq f Y K X₀ n := fun {z} => mem_bigU (by prove_def)
-  have hXl : bigU omega (supSeq f Y K X₀) ≼ᶜ l :=
+  have hmem : ∀ {z}, z ∈ bigU omega (supCls f Y K X₀) ↔
+      ∃ n, n ∈ (omega : V) ∧ z ∈ supCls f Y K X₀ n := fun {z} => mem_bigU (by prove_def)
+  have hXl : bigU omega (supCls f Y K X₀) ≼ᶜ l :=
     bigU_leC_ord hl hω (leC_of_subset hω) (by prove_def) fun n hn => (h1 n hn).2
-  refine ⟨bigU omega (supSeq f Y K X₀), fun z hz' => hmem.2 ⟨∅, empty_mem_omega, by rwa [hz]⟩,
+  refine ⟨bigU omega (supCls f Y K X₀), fun z hz' => hmem.2 ⟨∅, empty_mem_omega, by rwa [hz]⟩,
     fun z hz => ?_, fun t ht => ?_, hXl, fun k hk hkX => ⟨hsup hXl hk, ?_⟩⟩
   · obtain ⟨n, hn, hz⟩ := hmem.1 hz
     exact (h1 n hn).1 z hz
@@ -117,11 +117,11 @@ theorem exists_closedSeq_cof_omega {Y N X₀ : V} (hf : IsFunc f (FinSeq Y) Y) (
   obtain ⟨n₀, hn₀, hkn⟩ := hmem.1 hkX
   have hkO := (hK k hk).1.1.1
   have hσO := hkO.mem (hsup hXl hk)
-  have h2 : ∀ n, n ∈ (omega : V) → sUnion (supSeq f Y K X₀ n ∩ k) ∈
-      sUnion (bigU omega (supSeq f Y K X₀) ∩ k) := fun n hn => by
+  have h2 : ∀ n, n ∈ (omega : V) → sUnion (supCls f Y K X₀ n ∩ k) ∈
+      sUnion (bigU omega (supCls f Y K X₀) ∩ k) := fun n hn => by
     -- a later set that contains `k`
-    obtain ⟨m, hm, hkm, h3⟩ : ∃ m, m ∈ (omega : V) ∧ k ∈ supSeq f Y K X₀ m ∧
-        supSeq f Y K X₀ n ⊆ supSeq f Y K X₀ m := by
+    obtain ⟨m, hm, hkm, h3⟩ : ∃ m, m ∈ (omega : V) ∧ k ∈ supCls f Y K X₀ m ∧
+        supCls f Y K X₀ n ⊆ supCls f Y K X₀ m := by
       rcases (isOrd_of_mem_omega hn).trichotomy (isOrd_of_mem_omega hn₀) with h | rfl | h
       · exact ⟨n₀, hn₀, hkn, hmono _ _ hn₀ h⟩
       · exact ⟨n, hn, hkn, Subset.refl _⟩
@@ -132,13 +132,13 @@ theorem exists_closedSeq_cof_omega {Y N X₀ : V} (hf : IsFunc f (FinSeq Y) Y) (
         fun z hz => ?_⟩
     obtain ⟨x, hx, hz⟩ := mem_sUnion.1 hz
     exact mem_sUnion.2 ⟨x, mem_inter.2 ⟨h3 x (mem_inter.1 hx).1, (mem_inter.1 hx).2⟩, hz⟩
-  have h3 : ∀ β, β ∈ sUnion (bigU omega (supSeq f Y K X₀) ∩ k) →
-      ∃ n, n ∈ (omega : V) ∧ β ∈ sUnion (supSeq f Y K X₀ n ∩ k) := fun β hβ => by
+  have h3 : ∀ β, β ∈ sUnion (bigU omega (supCls f Y K X₀) ∩ k) →
+      ∃ n, n ∈ (omega : V) ∧ β ∈ sUnion (supCls f Y K X₀ n ∩ k) := fun β hβ => by
     obtain ⟨x, hx, hβ⟩ := mem_sUnion.1 hβ
     obtain ⟨hx, hxk⟩ := mem_inter.1 hx
     obtain ⟨n, hn, hx⟩ := hmem.1 hx
     exact ⟨n, hn, mem_sUnion.2 ⟨x, mem_inter.2 ⟨hx, hxk⟩, hβ⟩⟩
-  have hσl : IsLim (sUnion (bigU omega (supSeq f Y K X₀) ∩ k)) :=
+  have hσl : IsLim (sUnion (bigU omega (supCls f Y K X₀) ∩ k)) :=
     ⟨hσO, ⟨_, h2 ∅ empty_mem_omega⟩, fun β hβ => by
       obtain ⟨n, hn, h4⟩ := h3 β hβ
       have h5 := hσO.mem (h2 n hn)
@@ -147,7 +147,7 @@ theorem exists_closedSeq_cof_omega {Y N X₀ : V} (hf : IsFunc f (FinSeq Y) Y) (
         · exact h5.trans hz h4
         · exact h4) (h2 n hn)⟩
   refine Subset.antisymm (cof_subset_of_cofinal
-    (f := lam omega fun n => sUnion (supSeq f Y K X₀ n ∩ k)) isOrd_omega
+    (f := lam omega fun n => sUnion (supCls f Y K X₀ n ∩ k)) isOrd_omega
     ((isFn_lam _).isFunc fun n hn => by rw [app_lam hn]; exact h2 n hn) fun β hβ => ?_)
     (omega_subset_cof hσl)
   obtain ⟨n, hn, h4⟩ := h3 β hβ
@@ -272,7 +272,7 @@ theorem exists_sup_separation (hl : IsCard l) (hω : omega ⊆ l)
     · rw [app_lam hk, ← (hS k hk).2 fun h => mem_irrefl m (h ▸ hkm)]
       exact h7 k ((mem_sep).2 ⟨mem_succ.2 (.inl hkm), hk⟩) hkX
 
-/-- **An antichain of the size-`l` tower.** The conditions `[l]^l` has pairwise incompatible
+/-- **An antichain of the size-`l` tower.** The condition `[l]^l` has pairwise incompatible
 extensions `a_m`, for the regular cardinals `m > l` below `α`, with `⋃ a_m = m + 1`: the condition
 `a_m` consists of sets `X` with `sup (X ∩ m) ∈ T m` and `sup (X ∩ k) ∈ S k` for the regular
 `k ∈ X ∩ m` greater than `l`, where the sets `S k` and `T k` are those of `exists_sup_separation`.

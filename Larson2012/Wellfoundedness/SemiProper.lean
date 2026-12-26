@@ -3,6 +3,7 @@ module
 public import Larson2012.Basic.SetTheory.ElementarySubmodels
 public import Larson2012.CompletelyJonsson.Antichains
 public import Larson2012.Wellfoundedness.SupremaAntichain
+public import Larson2012.Wellfoundedness.SupremaConditions
 public meta import Larson2012.Basic.SetTheory.DefinableInAttr
 
 /-!
@@ -57,14 +58,150 @@ theorem remark3_1_size {γ X : V} (hD : D ⊆ tow (some γ) κ) (hX : X ∈ sp �
       simp only [mem_inter]
       exact ⟨fun hz => ⟨hYY z hz.1, hz.2⟩, fun hz => ⟨hY z (by simp [hz.1, hz.2]), hz.2⟩⟩]
 
+/-- Let `g` be a function from `V_β` onto the limit ordinal `α > β`, and let `ρ` be the rank
+function on `V_α`. If `X ⊆ Y` are elementary submodels of `V_{α+1}` with `β, g, ρ ∈ X` and `Y ∩ V_α`
+end-extends `X ∩ V_α`, then `Y ∩ V_α = X ∩ V_α`: the elements of `Y ∩ α` are the values of `g` at
+the elements of `Y ∩ V_β = X ∩ V_β`, so that the ranks of the elements of `Y ∩ V_α` are in `X`. -/
+theorem EndExtends.inter_eq_of_surj (hα : IsLim α) {X Y g ρ β : V} (hX : IsElemSub X (Vs (succ α)))
+    (hY : IsElemSub Y (Vs (succ α))) (hXY : X ⊆ Y) (h : EndExtends (Y ∩ Vs α) (X ∩ Vs α))
+    (hβ : β ∈ α) (hβX : β ∈ X) (hg : IsFunc g (Vs β) α) (hgX : g ∈ X)
+    (hgs : ∀ ξ, ξ ∈ α → ∃ z, z ∈ Vs β ∧ app g z = ξ) (hρ : IsFunc ρ (Vs α) α) (hρX : ρ ∈ X)
+    (hρr : ∀ z, z ∈ Vs α → app ρ z = rk z) : Y ∩ Vs α = X ∩ Vs α := by
+  have hαO := hα.1
+  have hβO := hαO.mem hβ
+  have hT : IsTrans (Vs (succ α)) := isTrans_Vs hαO.succ
+  have h1 : ∀ {z ξ}, z ∈ Y → z ∈ Vs α → ξ ∈ X → ξ ∈ α → rk z ⊆ ξ →
+      z ∈ X := fun hz hzα hξ hξα hr => by
+    have h2 := rk_mem (mem_inter.2 ⟨hξ, ord_subset_Vs hαO _ hξα⟩)
+    rw [rk_ord (hαO.mem hξα)] at h2
+    have h3 := mem_inter.2 ⟨mem_inter.2 ⟨hz, hzα⟩, (mem_Vs (isOrd_rk (X ∩ Vs α))).2
+      ((isOrd_rk _).mem_of_subset_of_mem (isOrd_rk _) hr h2)⟩
+    rw [← h.2] at h3
+    exact (mem_inter.1 h3).1
+  refine Subset.antisymm (fun z hz => ?_) h.1
+  obtain ⟨hz, hzα⟩ := mem_inter.1 hz
+  have h2 := hY.app_mem_of_isTrans hT hρ (hXY _ hρX) hz hzα
+  have h3 := hρ.app_mem hzα
+  obtain ⟨u, hu, h4⟩ := hgs _ h3
+  obtain ⟨x, hx, hxβ, h5⟩ := hY.exists_app_eq hT hg (hXY _ hgX) (by rwa [h4]) hu
+  have h6 := h1 hx (Vs_mono hβO hαO (hαO.1 _ hβ) x hxβ) hβX hβ (hβO.1 _ ((mem_Vs hβO).1 hxβ))
+  have h7 := hX.app_mem_of_isTrans hT hg hgX h6 hxβ
+  rw [h5, h4] at h7
+  exact mem_inter.2 ⟨h1 hz hzα h7 h3 (by rw [hρr z hzα]; exact Subset.refl _), hzα⟩
+
+/-- If the limit ordinal `α > ω` is not a `ℶ`-fixed point, then `V_β` can be mapped onto `α` for
+some `β < α`. -/
+theorem exists_surj_Vs (hα : IsLim α) (hω : omega ∈ α) (h : ¬ IsBethFixed α) :
+    ∃ β, β ∈ α ∧ ∃ g, IsFunc g (Vs β) α ∧ ∀ ξ, ξ ∈ α → ∃ z, z ∈ Vs β ∧ app g z = ξ := by
+  obtain ⟨β, hβ, hle⟩ : ∃ β, β ∈ α ∧ α ≼ᶜ Vs β := by
+    by_contra hcon
+    push Not at hcon
+    refine h ⟨⟨hα.1, fun γ hγ h1 => hcon γ hγ (h1.trans (leC_of_subset
+      (ord_subset_Vs (hα.1.mem hγ))))⟩, hω, ?_⟩
+    have h1 : Vs α ⊆ bigU α Vs := fun z hz => by
+      obtain ⟨β, hβ, hz⟩ := mem_Vs'.1 hz
+      exact (mem_bigU (by prove_def)).2 ⟨succ β, hα.2.2 β hβ, by
+        rw [Vs_succ (hα.1.mem hβ)]; exact mem_power.2 hz⟩
+    exact (leC_of_subset h1).trans (bigU_leC_ord hα.1 (hα.1.1 _ hω) (.refl _) (by prove_def)
+      fun β hβ => (leC_total _ _).resolve_right (hcon β hβ))
+  obtain ⟨i, hi, hinj⟩ := hle
+  have h0 := empty_mem_lim hα
+  obtain ⟨g, hg, h1⟩ := exists_fn (R := fun z ξ => ξ ∈ α ∧ ∀ ζ, ζ ∈ α → app i ζ = z → ξ = ζ) (Vs β)
+    fun z _ => by
+      by_cases h1 : ∃ ζ, ζ ∈ α ∧ app i ζ = z
+      · obtain ⟨ζ, hζ, rfl⟩ := h1
+        exact ⟨ζ, hζ, fun ζ' hζ' h2 => hinj _ _ hζ hζ' h2.symm⟩
+      · exact ⟨∅, h0, fun ζ hζ h2 => (h1 ⟨ζ, hζ, h2⟩).elim⟩
+  exact ⟨β, hβ, g, hg.isFunc fun z hz => (h1 z hz).1, fun ξ hξ =>
+    ⟨_, hi.app_mem hξ, (h1 _ (hi.app_mem hξ)).2 ξ hξ rfl⟩⟩
+
+/-- If the limit ordinal `α > ω` is not a `ℶ`-fixed point, then some predense subset of `ℙ_{<α}` is
+not semi-proper.
+
+Such a set is `supSet`, for stationary sets `S (|V_η|⁺)`. For some `β < α` there is a function from
+`V_β` onto `α`, and so every `Y ≺ V_{α+1}` that end-extends `X` below `V_α`, for `X` with the
+suitable parameters, has the same trace on `V_α` as `X`. So `Y` can capture only an element of
+`supSet` that `X` captures. By the theorem of Foreman and Magidor there are countable sets `X` that
+capture none, because their suprema are in stationary sets disjoint from the sets `S (|V_η|⁺)`. -/
+theorem exists_predense_not_isSemiProper (h : Suits none α) (hα : ¬ IsBethFixed α) :
+    ∃ D, Predense (tow none α) D ∧ ¬ IsSemiProper α D := by
+  have hαO := h.lim.1
+  obtain ⟨I, hI⟩ := exists_isIdx hαO
+  -- disjoint stationary sets
+  obtain ⟨S, -, hS⟩ := exists_fn (R := fun k S => IsReg k → omega ∈ k →
+    S ⊆ (sep k fun β => cof β = omega) ∧ StatO k S ∧
+      StatO k (sep k fun β => cof β = omega ∧ β ∉ S)) (repl α fun η => csucc (Vs η)) fun k _ => by
+        by_cases hk : IsReg k ∧ omega ∈ k
+        · obtain ⟨S, hS⟩ := exists_statO_split (hk.1.smallCard hk.2) isReg_omega hk.2
+          exact ⟨S, fun _ _ => hS⟩
+        · exact ⟨∅, fun h1 h2 => (hk ⟨h1, h2⟩).elim⟩
+  obtain ⟨T, -, hT⟩ := exists_fn (R := fun k T => T = sep k fun β => cof β = omega ∧ β ∉ app S k)
+    (repl α fun η => csucc (Vs η)) fun k _ => ⟨_, rfl⟩
+  have hreg : ∀ η, η ∈ α → omega ⊆ η → csucc (Vs η) ∈ (repl α fun η => csucc (Vs η)) ∧
+      IsReg (csucc (Vs η)) ∧ omega ∈ csucc (Vs η) := fun η hη hω => by
+    have h1 : omega ≼ᶜ Vs η := leC_of_subset (Subset.trans hω (ord_subset_Vs (hαO.mem hη)))
+    exact ⟨(mem_repl (by prove_def)).2 ⟨η, hη, rfl⟩, isReg_csucc h1,
+      mem_csucc.2 ⟨isOrd_omega, h1⟩⟩
+  refine ⟨_, predense_supSet h hI (S := S) fun η hη hω => ?_, fun ⟨c, ⟨f, hf, hc⟩, hcs⟩ => ?_⟩
+  · obtain ⟨h1, h2, h3⟩ := hreg η hη hω
+    obtain ⟨h4, h5, -⟩ := hS _ h1 h2 h3
+    exact ⟨h5, fun δ hδ => ((mem_sep).1 (h4 δ hδ)).2⟩
+  -- the parameters of the elementary submodels
+  obtain ⟨β, hβ, g, hg, hgs⟩ := exists_surj_Vs h.lim h.omega_mem hα
+  have hρ : IsFunc (lam (Vs α) rk) (Vs α) α := (isFn_lam _).isFunc fun z hz => by
+    rw [app_lam hz]; exact (mem_Vs hαO).1 hz
+  have hαV := ord_subset_Vs hαO
+  have hpr : ∀ {A F : V}, A ⊆ Vs α → IsFunc F A α → F ∈ Vs (succ α) := fun hA hF =>
+    mem_Vs_succ_of_subset hαO fun p hp => by
+      obtain ⟨x, y, hx, hy, rfl⟩ := mem_prod.1 (hF.1 p hp)
+      exact opair_mem_Vs h.lim (hA x hx) (hαV y hy)
+  have hsub : Vs α ⊆ Vs (succ α) := Vs_subset_succ hαO
+  obtain ⟨f₁, hf₁, h1⟩ := exists_closedSeq_mem (hsub _ (hαV β hβ))
+  obtain ⟨f₂, hf₂, h2⟩ := exists_closedSeq_mem (hpr (Vs_mono (hαO.mem hβ) hαO (hαO.1 _ hβ)) hg)
+  obtain ⟨f₃, hf₃, h3⟩ := exists_closedSeq_mem (hpr (Subset.refl _) hρ)
+  obtain ⟨f₄, hf₄, h4⟩ := exists_closedSeq_and hf hf₁
+  obtain ⟨f₅, hf₅, h5⟩ := exists_closedSeq_and hf₂ hf₃
+  obtain ⟨f₆, hf₆, h6⟩ := exists_closedSeq_and hf₄ hf₅
+  obtain ⟨X, hXU, hXf, hXω, hXT⟩ := exists_closedSeq_forall_idxIn h.lim hI hsub (T := T)
+    (fun η hη hω => by
+      obtain ⟨h7, h8, h9⟩ := hreg η hη hω
+      rw [hT _ h7]
+      exact ⟨(hS _ h7 h8 h9).2.2, fun δ hδ => ⟨((mem_sep).1 hδ).1, ((mem_sep).1 hδ).2.1⟩⟩) hf₆
+  obtain ⟨h7, h8⟩ := h6 X hXU hXf
+  obtain ⟨h9, h10⟩ := h4 X hXU h7
+  obtain ⟨h11, h12⟩ := h5 X hXU h8
+  obtain ⟨-, hXE, -, Y, hY, hXY, hYX, d, hd, -, hYd⟩ := mem_sp.1 (hcs X ((hc X).2
+    ⟨mem_Pk.2 ⟨hXU, omega, h.omega_mem, hXω⟩, h9⟩))
+  have h13 := hYX.inter_eq_of_surj h.lim hXE hY hXY hβ (h1 X h10) hg (h2 X h11) hgs hρ (h3 X h12)
+    fun z hz => app_lam hz
+  obtain ⟨hdt, η, hη, hω, hηd, hdS⟩ := mem_supSet.1 hd
+  have hdα := sUnion_subset_Vs hαO (mem_tow_none.1 hdt).1
+  -- the set `X` has the same trace on `⋃ d`
+  have h14 : Y ∩ sUnion d = X ∩ sUnion d := ext fun z => by
+    rw [mem_inter, mem_inter]
+    refine and_congr_left fun hz => ?_
+    have h15 : z ∈ Y ∩ Vs α ↔ z ∈ X ∩ Vs α := by rw [h13]
+    simpa [hdα z hz] using h15
+  rw [h14] at hYd
+  obtain ⟨h15, h16⟩ := hdS _ hYd
+  have h17 : idxIn I η (X ∩ sUnion d) = idxIn I η X := ext fun ξ => by
+    rw [mem_idxIn, mem_idxIn, mem_inter]
+    exact and_congr_right fun hξ => and_iff_left (hηd _ ((hI η hη hω).1.app_mem hξ))
+  have h18 := hXT η hη hω (mem_inter.1 h15).1
+  rw [h17] at h16
+  rw [hT _ (hreg η hη hω).1, mem_sep] at h18
+  exact h18.2.2 h16
+
 /-- **Exercise 3.2** (`ex:3.2`). If `α > ω` is a limit ordinal that is not a `ℶ`-fixed point, and
 `ℙ_{<α}` contains an antichain not contained in `ℙ_{<β}` for any `β < α`, then some predense subset
 of `ℙ_{<α}` is not semi-proper. The paper defines semi-proper sets only for `ℶ`-fixed points; here
-the same definition is used for the limit ordinal `α`. -/
+the same definition is used for the limit ordinal `α`.
+
+The proof is `exists_predense_not_isSemiProper`, which does not use the antichain. -/
 theorem exercise3_2 (h : Suits none α) (hα : ¬ IsBethFixed α)
-    (hA : ∃ A, IsAnti (tow none α) A ∧ ∀ β, β ∈ α → ¬ A ⊆ Vs β) :
-    ∃ D, Predense (tow none α) D ∧ ¬ IsSemiProper α D := by
-  sorry
+    (_hA : ∃ A, IsAnti (tow none α) A ∧ ∀ β, β ∈ α → ¬ A ⊆ Vs β) :
+    ∃ D, Predense (tow none α) D ∧ ¬ IsSemiProper α D :=
+  exists_predense_not_isSemiProper h hα
 
 /-- A set in `V_κ` has size less than `κ`, if `κ` is a `ℶ`-fixed point. -/
 theorem IsBethFixed.sizeLt_of_mem (hκ : IsBethFixed κ) {x : V} (hx : x ∈ Vs κ) : SizeLt x κ := by
