@@ -4,6 +4,7 @@ public import Larson2012.Basic.SetTheory.StationaryOrdinals
 public import Larson2012.ForcingApplications.Factors
 public import Larson2012.ForcingApplications.IterationExtensions
 public import Larson2012.Wellfoundedness.CollapseMap
+public import Larson2012.External.Presat.IteratedHull
 public import SetModel.Reflection.CompareTrees
 public import SetModel.Suslin.TreeTypes
 
@@ -12,6 +13,14 @@ public import SetModel.Suslin.TreeTypes
 
 Theories are sets of codes of sentences, in the coding of `SetModel.SetTheory.Satisfaction`: the
 sentence with the code `c` is true in `(M, ∈)` if and only if `∅ ∈ Sat M c`.
+
+* `theorem4_5`: a theory that holds in some `V_α` of an extension by `ℙ` holds in some `V_β` of a
+  further extension of each extension by `ℚ`. The step in the generic ultrapower is
+  `forces_modelsTh_image`.
+* `cofPts`, `example4_6`, `example4_6_extension`: the condition that changes the cofinality of a
+  regular cardinal `λ` to `γ`.
+* `realColl`, `example4_7`, `example4_7_extension`: the condition that adds a real from which `V_κ`
+  is constructible, for a measurable cardinal `κ`.
 -/
 
 @[expose] public section
@@ -145,6 +154,12 @@ end
 partial orders in `V_δ`, and `ℙ` forces that `V_α ⊨ T`, for some theory `T`. Then there is a
 `ℚ`-name `τ` for a partial order such that in the `ℚ ∗ τ`-extension there is an ordinal `β` with
 `V_β ⊨ T`.
+
+The application that the paper names before the theorem is the case where there is exactly one huge
+cardinal (or extendible cardinal, or cardinal `κ` that is `2^κ`-supercompact) and `ℚ` makes it
+countable. Take the trivial partial order for `ℙ`, and for `T` the one sentence that there is such a
+cardinal. If `V_α ⊨ T` for some `α < δ`, then in a further extension of the `ℚ`-extension some `V_β`
+has such a cardinal.
 
 Departure from the paper: Remark 4.3 needs an infinite partial order, and it is applied to `ℚ × ω`,
 which has a dense embedding in `ℚ`. An extension by `ℚ ∗ τ₀` is an extension `V[G]` by `ℙ_{<δ}`
@@ -364,12 +379,75 @@ transitive collapse of `X` is constructible from a real. The paper prints "`ot(X
 noncomputable def realColl (κ : V) : V :=
   sep (power (Vs κ)) fun X => IsElemSub X (Vs κ) ∧ ot (X ∩ κ) = κ ∧ ∃ r, r ∈ Rl V ∧ InL r (ot X)
 
+@[defnu] protected theorem UP.isComplUF {n : ℕ} {f g k : ∀ A : ZModel.{u}, (Fin n → A) → A}
+    (hf : UT f) (hg : UT g) (hk : UT k) :
+    UP fun A c => IsComplUF (f A c) (g A c) (k A c) := by simp only [isComplUF_iff]; prove_up
+
+@[defnu] protected theorem UP.isMeasurable {n : ℕ} {f : ∀ A : ZModel.{u}, (Fin n → A) → A}
+    (hf : UT f) : UP fun A c => IsMeasurable (f A c) := by unfold IsMeasurable; prove_up
+
+theorem mem_realColl {κ X : V} : X ∈ realColl κ ↔ X ⊆ Vs κ ∧ IsElemSub X (Vs κ) ∧
+    ot (X ∩ κ) = κ ∧ ∃ r, r ∈ Rl V ∧ InL r (ot X) := by
+  rw [realColl, mem_sep, mem_power]
+
 /-- **Example 4.7** (`ex:4.7`). If `κ` is a measurable cardinal, then the set `a` of the `X ≺ V_κ`
 such that `ot(X ∩ κ) = κ` and the transitive collapse of `X` is constructible from a real is
-stationary. -/
+stationary.
+
+As in the paper, a countable elementary submodel `Y` is extended `κ` times by the hull of a seed
+(`hullChain`), and the transitive collapses are the iteration of length `κ` of the collapse `M` of
+`Y`. That the last collapse belongs to `L[M]` is proved with the terms for the elements of the
+iterate and the indiscernibility of the seeds (`IsExtendable.exists_real_inL_col`). -/
 theorem example4_7 {κ : V} (hκ : IsMeasurable κ) :
     IsStatIn (power (Vs κ)) (Vs κ) (realColl κ) := by
-  sorry
+  obtain ⟨U, hU⟩ := isMeasurable_iff.1 hκ
+  have hV : Vs κ ≠ ∅ := nonempty_iff.2 ⟨_, ord_mem_Vs hU.isLim (empty_mem_lim hU.isLim)⟩
+  refine isStatIn_iff.2 ⟨hV, fun X hX => ((mem_sep).1 hX).1, fun f hf => ?_⟩
+  obtain ⟨f₁, hf₁, h1⟩ := remark1_2_mem hV
+  obtain ⟨f₂, hf₂, h2⟩ := exists_closedSeq_and hf hf₁
+  obtain ⟨A, hA, h3, h4, h5⟩ := exists_closedSeq_inL hκ hf₂
+  obtain ⟨h6, h7⟩ := h2 A hA h3
+  exact ⟨A, (mem_sep).2 ⟨mem_power.2 hA, h1 A hA h7, h4, h5⟩, mem_power.2 hA, h6⟩
+
+section
+
+variable {κ δ : V} {h : Suits none δ} {G : Generic (towF none δ h)} (hκ : IsMeasurable κ)
+  (hκδ : κ ∈ δ) (hG : realColl κ ∈ G)
+include hκ hκδ hG
+
+/-- For `a ∈ G`, the set `j[V_κ]` belongs to `j(a)`, by Lemma 1.11(3). -/
+theorem im_mem_j_realColl : im G (Vs κ) ∈ (uf G).j (realColl κ) := by
+  have h1 := stat_sUnion (example4_7 hκ)
+  have h2 : realColl κ ∈ tow none δ := mem_tow_none.2
+    ⟨isTrans_mem_Vs h.lim (fun _ hX => mem_power.2 (mem_realColl.1 hX).1) (power_mem_Vs h.lim
+      (Vs_mem_Vs h.lim hκδ)), by unfold Stat; rw [h1]; exact example4_7 hκ⟩
+  have h3 := (lemma1_11_3 G h2).1 hG
+  rwa [h1] at h3
+
+/-- In the ultrapower, `ot(j[κ]) = j(κ)`, and the transitive collapse `V_κ` of `j[V_κ]` is
+constructible from a real. -/
+theorem j_eq_wf_of_realColl :
+    (uf G).j κ = wf G κ ∧ ∃ r, r ∈ Rl (uf G).Ult ∧ InL r (wf G (Vs κ)) := by
+  have hκo := hκ.1.1
+  have hV := Vs_mem_Vs h.lim hκδ
+  have h1 := (up_j_iff (P := fun A c => ∀ X, X ∈ c 0 → ot (X ∩ c 1) = c 1 ∧
+    ∃ r, r ∈ Rl A ∧ ∃ α, IsOrd α ∧ ot X ∈ Lv r α) (by prove_up) (uf G) ![realColl κ, κ]).2
+    (fun X hX => (mem_realColl.1 hX).2.2) _ (im_mem_j_realColl hκ hκδ hG)
+  rw [ot_im_of_isTrans hV (isTrans_Vs hκo)] at h1
+  refine ⟨?_, h1.2⟩
+  have hκV := ord_mem_Vs h.lim hκδ
+  have hκL := hκ.isInacc.1.1
+  have h2 : ot (im G (Vs κ) ∩ (uf G).j κ) = (uf G).j κ := h1.1
+  rw [← ot_im_of_isTrans hκV hκo.1, ← h2]
+  refine congrArg ot (ext fun z => ?_)
+  rw [mem_inter, mem_im hV, mem_im hκV]
+  constructor
+  · rintro ⟨⟨x, -, rfl⟩, hx⟩
+    exact ⟨x, j_mem_j_iff.1 hx, rfl⟩
+  · rintro ⟨x, hx, rfl⟩
+    exact ⟨⟨x, ord_mem_Vs hκL hx, rfl⟩, j_mem_j_iff.2 hx⟩
+
+end
 
 /-- **Example 4.7** (`ex:4.7-extension`). If `δ > κ` is a Woodin cardinal, then forcing with
 `ℙ_{<δ}` below `a` adds a real from which `V_κ` is constructible. The associated embedding maps `κ`
@@ -378,6 +456,18 @@ theorem example4_7_extension {κ δ : V} (hκ : IsMeasurable κ) (hδ : IsWoodin
     {h : Suits none δ} (G : Generic (towF none δ h)) (hG : realColl κ ∈ G) :
     (∃ r, r ∈ Rl G.Ext ∧ InL r (G.chkEmb (Vs κ))) ∧ (uf G).j κ = wf G κ ∧
       IsMeasurable (wf G κ) ∧ IsMeasurable (G.chkEmb κ) := by
-  sorry
+  obtain ⟨h1, r, hr, α, hα, hrα⟩ := j_eq_wf_of_realColl hκ hκδ hG
+  obtain ⟨-, π, hπ, h2, -, h3⟩ := corollary3_11 hδ G
+  have h4 : IsMeasurable (wf G κ) := h1 ▸ (up_j_iff (P := fun _ c => IsMeasurable (c 0))
+    (by prove_up) (uf G) ![κ]).2 hκ
+  have hL : IsLim (G.chkEmb δ) := G.chkEmb.isLim_iff.2 h.lim
+  have h5 : hπ.emb (wf G κ) = G.chkEmb κ := hπ.map_wf (ord_mem_Vs h.lim hκδ)
+  have h6 : hπ.emb (wf G (Vs κ)) = G.chkEmb (Vs κ) := hπ.map_wf (Vs_mem_Vs h.lim hκδ)
+  refine ⟨⟨hπ.emb r, hπ.emb.mem_Rl_iff.2 hr, hπ.emb α, hπ.emb.isOrd_iff.2 hα, ?_⟩, h1, h4, ?_⟩
+  · rw [← h6, ← hπ.emb.map_Lv]; exact hπ.emb.mem_iff.2 hrα
+  · rw [← h5]
+    refine hπ.emb.map_isMeasurable h4 hL (h5 ▸ G.chkEmb.mem_iff.2 hκδ) fun x hx => ?_
+    obtain ⟨u, -, hu⟩ := (h3 x).1 hx
+    exact ⟨u, hu⟩
 
 end Larson2012
