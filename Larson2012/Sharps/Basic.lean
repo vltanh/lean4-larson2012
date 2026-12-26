@@ -3,6 +3,7 @@ module
 public import Larson2012.Sharps.Defs
 public import Larson2012.Sharps.Definability
 public import Larson2012.Sharps.Height
+public import Larson2012.Sharps.Stretching
 
 /-!
 # The basic facts on `A^#` (Section 7)
@@ -72,7 +73,10 @@ exactly the elements of `A`. That they satisfy ZF (`IsZFs.isZF`) is part of the 
 theorem sec7_models (hB : IsSharp A B) {β I : V} (h : IsEM A B β I) [IsZF (setSub (Lv A β))] :
     (∀ z : setSub (Lv A β), InL (Rl (setSub (Lv A β))) z) ∧
       ∀ z : setSub (Lv A β), z ∈ Rl (setSub (Lv A β)) ↔ z.val ∈ A := by
-  sorry
+  refine ⟨fun z => ?_, hB.1.mem_Rl_iff h.isOrd h.isZF⟩
+  have h1 := h.isZF.inL h.isOrd (self_mem_Lv A β) z
+  rwa [show (⟨A, self_mem_Lv A β⟩ : setSub (Lv A β)) = Rl (setSub (Lv A β)) from
+    Subtype.ext (hB.1.coe_Rl h.isOrd h.isZF).symm] at h1
 
 /-- **Section 7** (`sec7:measure`), the first fact. If `U` is a normal uniform measure on a cardinal
 `κ`, then there is a set `X ∈ U` such that for each `N < ω` any two increasing `N`-tuples from `X`
@@ -106,10 +110,13 @@ there are transitive models `Γ(B, α)` for all countable ordinals `α`.
 The paper states this with a `Δ_0` formula `φ` that says of `(A, {B}, ∈)` that `B` is a complete
 and consistent theory of the right kind, so that the structure `Γ(B, α)` is defined, and requires
 that `Γ(B, α)` is wellfounded for all countable ordinals `α`. Here these conditions on `B` are part
-of the existence of a transitive model `Γ(B, α)`. -/
+of the existence of a transitive model `Γ(B, α)`.
+
+The model `Γ(B, α)` is the direct limit of the models for the countable subsets of `α`
+(`exists_isEM_of_countable`). -/
 theorem sec7_countable (hA : IsRealsOf A) (hB : B ⊆ sentences A) :
-    IsSharp A B ↔ ∀ α, IsOrd α → α ≼ᶜ omega → ∃ β I, IsEM A B β I ∧ ot I = α := by
-  sorry
+    IsSharp A B ↔ ∀ α, IsOrd α → α ≼ᶜ omega → ∃ β I, IsEM A B β I ∧ ot I = α :=
+  (and_iff_right hA).trans (isEMTheory_iff_countable (dc_of_choice V) hA.isBase hB)
 
 /-- **Section 7** (`sec7:height`), the third fact. For all cardinals `κ > |A|`, the ordinal height
 of `Γ(A^#, κ)` is `κ`, and `κ` is an indiscernible of `Γ(A^#, α)` for all `α > κ`. That the

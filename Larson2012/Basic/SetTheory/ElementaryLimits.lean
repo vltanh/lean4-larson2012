@@ -256,8 +256,8 @@ theorem exists_collapse (hDC : DC V) : ∃ c : V,
       have c1 := h.cor D _ hD hF hU.1
       have c2 := h.cor E _ hE hF hU.2
       have h5 := (h.lt_iff hE hD hF hU.2 hU.1 hb' hy').1 h3
-      have h6 := ih _ hau _ a' b' hF (c1.snd_mem ha') (c2.snd_mem hb') (hinv D _ a a' hD hF hU.1 ha')
-        (h4.trans (hinv E _ b b' hE hF hU.2 hb'))
+      have h6 := ih _ hau _ a' b' hF (c1.snd_mem ha') (c2.snd_mem hb')
+        (hinv D _ a a' hD hF hU.1 ha') (h4.trans (hinv E _ b b' hE hF hU.2 hb'))
       exact (c1.mem_iff ha' hy').2 (h6 ▸ h5)
     exact fun D x y hD hx hy h1 h2 => Subset.antisymm (key D x y hD hx hy h1 h2)
       (key D y x hD hy hx h2 h1)

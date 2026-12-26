@@ -373,4 +373,55 @@ theorem Cor.eq_sets_of_total (h : Cor M M' ρ) (hM : IsTrans M) (hM' : IsTrans M
   · obtain ⟨z, hz⟩ := h2 x hx
     exact h3 z x hz ▸ h.fst_mem hz
 
+/-! ### Lifts of sequences -/
+
+/-- A finite sequence of elements of the domain of `ρ` is the first side of a sequence of pairs. -/
+theorem exists_fsq_eq (h : ∀ a, a ∈ σ → ∃ b, opair a b ∈ ρ) (hs : s ∈ FinSeq σ) :
+    ∃ q, q ∈ FinSeq ρ ∧ fsq q = s := by
+  obtain ⟨hd, hs⟩ := mem_FinSeq_dom hs
+  obtain ⟨g, -, hg⟩ := exists_fn_of_mem_omega (R := fun i z => opair (app s i) z ∈ ρ) hd
+    fun i hi => h _ (hs.app_mem hi)
+  obtain ⟨q, hq⟩ : ∃ q, q = lam (dom s) fun i => opair (app s i) (app g i) := ⟨_, rfl⟩
+  have h1 : dom q = dom s := hq ▸ (isFn_lam _).dom_eq
+  have h2 : ∀ i, i ∈ dom s → app q i = opair (app s i) (app g i) := fun i hi => hq ▸ app_lam hi
+  refine ⟨q, mem_FinSeq_of_isFunc hd ((hq ▸ isFn_lam _ : IsFn q (dom s)).isFunc fun i hi => ?_),
+    (h1 ▸ isFn_fsq q).ext hs.isFn fun i hi => ?_⟩
+  · rw [h2 i hi]; exact hg i hi
+  · rw [app_fsq_of_mem (h1.symm ▸ hi), h2 i hi, pfst_opair]
+
+/-- Corresponding elements are defined by the same formula from corresponding parameters. -/
+theorem Cor.defBy_snd (h : Cor M M' ρ) (hd : d ∈ Vs (omega : V)) (hq : q ∈ FinSeq ρ)
+    (hx : DefBy M d (fsq q) x) (hxx : opair x x' ∈ ρ) : DefBy M' d (snq q) x' := by
+  obtain ⟨z, hz, -⟩ := h.exists_image hd hq hx
+  have h1 := (h.2 d hd _ (snoc_mem_FinSeq hq hxx)).1 (by
+    rw [fsq_snoc_pair h.1 hq hxx]; exact (hx.2 x hx.1).2 rfl)
+  rw [snq_snoc_pair h.1 hq hxx] at h1
+  rwa [(hz.2 x' (h.snd_mem hxx)).1 h1]
+
+/-- An elementary correspondence that extends `ρ` agrees with the definable closure of `ρ`. -/
+theorem Cor.eq_of_corCl {τ x'' : V} (h : Cor M M' τ) (hρ : ρ ⊆ τ)
+    (h1 : opair x x' ∈ SetModel.corCl M M' ρ) (h2 : opair x x'' ∈ τ) : x'' = x' := by
+  obtain ⟨d, q, hd, hq, h3, h4⟩ := opair_mem_corCl.1 h1
+  exact (h.defBy_snd hd (FinSeq_mono hρ _ hq) h3 h2).unique h4
+
+/-- The definable closure of the converse of `ρ`. -/
+theorem corCl_swap (hσ : σ ⊆ prod M' M) (h : ∀ y y', opair y' y ∈ σ → opair y y' ∈ ρ)
+    (hx : opair x' x ∈ corCl M' M σ) : opair x x' ∈ corCl M M' ρ := by
+  obtain ⟨d, q, hd, hq, h1, h2⟩ := opair_mem_corCl.1 hx
+  obtain ⟨hdq, hq⟩ := mem_FinSeq_dom hq
+  obtain ⟨r, hr⟩ : ∃ r, r = lam (dom q) fun i => opair (psnd (app q i)) (pfst (app q i)) :=
+    ⟨_, rfl⟩
+  have h3 : dom r = dom q := hr ▸ (isFn_lam _).dom_eq
+  have h4 : ∀ i, i ∈ dom q → app r i = opair (psnd (app q i)) (pfst (app q i)) :=
+    fun i hi => hr ▸ app_lam hi
+  have h5 : fsq r = snq q := (h3 ▸ isFn_fsq r).ext (isFn_snq q) fun i hi => by
+    rw [app_fsq_of_mem (h3.symm ▸ hi), h4 i hi, pfst_opair, app_snq_of_mem hi]
+  have h6 : snq r = fsq q := (h3 ▸ isFn_snq r).ext (isFn_fsq q) fun i hi => by
+    rw [app_snq_of_mem (h3.symm ▸ hi), h4 i hi, psnd_opair, app_fsq_of_mem hi]
+  refine opair_mem_corCl.2 ⟨d, r, hd, mem_FinSeq_of_isFunc hdq
+    ((hr ▸ isFn_lam _ : IsFn r (dom q)).isFunc fun i hi => ?_), h5 ▸ h2, h6 ▸ h1⟩
+  obtain ⟨a, b, -, -, h7⟩ := mem_prod.1 (hσ _ (hq.app_mem hi))
+  rw [h4 i hi, h7, pfst_opair, psnd_opair]
+  exact h _ _ (h7 ▸ hq.app_mem hi)
+
 end SetModel

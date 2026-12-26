@@ -451,6 +451,47 @@ theorem isZFs_of_local (hN : IsTrans N) (hω : omega ∈ N) (h : LocZF N) : IsZF
       rw [mem_sep] at h7
       exact ⟨hM.1 _ hb _ hy.1, hy.1, h7⟩
 
+/-- The hereditarily finite sets belong to every transitive model of ZF. -/
+theorem IsZFs.Vs_omega_mem (hN : IsZFs N) : Vs omega ∈ N := by
+  have := hN.isZF
+  have h1 := (Vs omega : setSub N).2
+  rwa [show ((Vs omega : setSub N) : V) = Vs omega from (setEmb hN.1).map_Vs_omega] at h1
+
+theorem IsZFs.Vs_omega_subset (hN : IsZFs N) : Vs omega ⊆ N := hN.1 _ hN.Vs_omega_mem
+
+theorem IsZFs.omega_mem (hN : IsZFs N) : omega ∈ N := by
+  have := hN.isZF
+  have h1 := (omega : setSub N).2
+  rwa [show ((omega : setSub N) : V) = omega from (setEmb hN.1).map_omega] at h1
+
+/-- An elementary correspondence between transitive sets relates `ω` only to `ω`. -/
+theorem Cor.eq_omega (h : Cor M M' ρ) (hM : IsTrans M) (hM' : IsTrans M')
+    (hx : opair omega x' ∈ ρ) : x' = omega := by
+  obtain ⟨φ, hφ, h1⟩ := D0.isOmega (n := 1) (f := fun _ c => c 0) ⟨0, fun _ _ => rfl⟩
+  have h2 := h.rIn_iff φ (c := ![omega]) (c' := ![x']) fun i => by fin_cases i; exact hx
+  rw [rIn_iff_of_delta0 hM hφ fun i => by fin_cases i; exact h.fst_mem hx,
+    rIn_iff_of_delta0 hM' hφ fun i => by fin_cases i; exact h.snd_mem hx, ← h1 ⟨V⟩, ← h1 ⟨V⟩] at h2
+  exact h2.1 rfl
+
+/-- Corresponding elements of transitive sets are ordinals at the same time. -/
+theorem Cor.isOrd_iff (h : Cor M M' ρ) (hM : IsTrans M) (hM' : IsTrans M')
+    (hx : opair x x' ∈ ρ) : IsOrd x ↔ IsOrd x' := by
+  obtain ⟨φ, hφ, h1⟩ : D0 fun A (c : Fin 1 → A) => IsOrd (c 0) :=
+    .and (.isTrans ⟨0, fun _ _ => rfl⟩) (.ball ⟨0, fun _ _ => rfl⟩ (.isTrans ⟨_, fun _ _ => rfl⟩))
+  have h2 := h.rIn_iff φ (c := ![x]) (c' := ![x']) fun i => by fin_cases i; exact hx
+  rwa [rIn_iff_of_delta0 hM hφ fun i => by fin_cases i; exact h.fst_mem hx,
+    rIn_iff_of_delta0 hM' hφ fun i => by fin_cases i; exact h.snd_mem hx, ← h1 ⟨V⟩, ← h1 ⟨V⟩] at h2
+
+/-- The ordinals of a level `L_β(X)` that is a model of ZF are the elements of `β`. -/
+theorem IsZFs.mem_of_isOrd {X β ξ : V} (hβ : IsOrd β) (h : IsZFs (Lv X β)) (hξ : IsOrd ξ)
+    (h1 : ξ ∈ Lv X β) : ξ ∈ β := by
+  by_contra h2
+  have := h.isZF
+  have h3 := (Lv (⟨X, self_mem_Lv X β⟩ : setSub (Lv X β)) ⟨ξ, h1⟩).2
+  rw [show ((Lv (⟨X, self_mem_Lv X β⟩ : setSub (Lv X β)) ⟨ξ, h1⟩ : setSub (Lv X β)) : V) = Lv X ξ
+    from (setEmb h.1).map_Lv _ _] at h3
+  exact mem_irrefl _ (Lv_mono ((hξ.not_mem_iff hβ).1 h2) _ h3)
+
 /-- **Condensation, the last step.** A transitive model of ZF that satisfies `V = L(X)` is a level
 `L_β(X)`, where `β` is the set of its ordinals: the levels of `L(X)` are absolute. -/
 theorem eq_Lv_of_forall_inL {X : V} (hN : IsZFs N) [IsZF (setSub N)] (hX : X ∈ N)
