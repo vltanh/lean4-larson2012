@@ -86,12 +86,17 @@ theorem isStatIn_traceSet_leC (hα : IsOrd α) {a S : V} (ha : a ∈ tow none α
 /-- **Remark 2.2** (`rem:2.2-le`). For every ordinal `α` and `a ∈ ℙ_{<α}` with `⋃ a` infinite, the
 set of the `X ⊆ V_α` with `X ∩ ⋃ a ∈ a` and `|X ∩ α| ≤ |⋃ a|` is stationary. The paper prints `V_κ`
 and `κ` for `V_α` and `α`. For a finite set `⋃ a` the statement is false
-(`remark2_2_le_false_of_finite`). -/
+(`remark2_2_le_false_of_finite`).
+
+The argument (`isStatIn_traceSet_leC`): since `a` is stationary, some elementary submodel `X` that
+contains a given parameter satisfies `X ∩ ⋃ a ∈ a`. The Skolem hull `Y ⊆ X` of the parameter and
+the trace `X ∩ ⋃ a` has the same trace on `⋃ a` as `X`, and its size is at most `|⋃ a|`. -/
 theorem remark2_2_le (hα : IsOrd α) {a : V} (ha : a ∈ tow none α) (hω : omega ≼ᶜ sUnion a) :
     IsStatIn (power (Vs α)) (Vs α) (traceSet α a fun Y => Y ≼ᶜ sUnion a) :=
   isStatIn_traceSet_leC hα ha hω (.refl _)
 
-/-- **Remark 2.2** (`rem:2.2-le`) for all conditions, with the bound `|⋃ a| + ℵ_0`. -/
+/-- **Remark 2.2** (`rem:2.2-le`) for all conditions, with the bound `|⋃ a| + ℵ_0`. The argument is
+that of `remark2_2_le`. -/
 theorem remark2_2_le_omega (hα : IsOrd α) {a : V} (ha : a ∈ tow none α) :
     IsStatIn (power (Vs α)) (Vs α) (traceSet α a fun Y => Y ≼ᶜ sUnion a ∪ omega) :=
   isStatIn_traceSet_leC hα ha (leC_of_subset fun _ hz => mem_union.2 (.inr hz))
@@ -134,7 +139,12 @@ theorem exists_subset_eqC {Z : V} (hl : IsOrd l) (h : l ≼ᶜ Z) : ∃ S, S ⊆
 /-- **Remark 2.2** (`rem:2.2-eq`). If `κ` is completely Jónsson, then for every infinite cardinal
 `λ` with `|⋃ a| ≤ λ ≤ κ`, the set of the `X ⊆ V_κ` with `X ∩ ⋃ a ∈ a` and `|X ∩ κ| = λ` is
 stationary. The paper states this for any cardinal `λ`. For finite `λ` it is false, for example for
-`a = {{0}}` and `λ = 1` (`remark2_2_eq_false_of_finite`). -/
+`a = {{0}}` and `λ = 1` (`remark2_2_eq_false_of_finite`).
+
+Since `κ` is completely Jónsson, some elementary submodel `X` that contains a given parameter
+satisfies `X ∩ ⋃ a ∈ a` and `|X ∩ κ| = κ`. Let `S ⊆ X ∩ κ` be a set of size `λ`. The Skolem hull
+`Y ⊆ X` of the parameter and `(X ∩ ⋃ a) ∪ S` has the same trace on `⋃ a` as `X`, and
+`|Y ∩ κ| = λ`. -/
 theorem remark2_2_eq (hκ : IsComplJonsson κ) {a : V} (ha : a ∈ tow none κ) (hl : IsCard l)
     (hω : omega ⊆ l) (hal : sUnion a ≼ᶜ l) (hlκ : l ⊆ κ) :
     IsStatIn (power (Vs κ)) (Vs κ) (traceSet κ a fun Y => Y ≼ᶜ l ∧ l ≼ᶜ Y) := by
@@ -456,7 +466,9 @@ theorem IsMeasOn.ae_isComplJonsson {U : V} (hU : IsMeasOn U κ) (hN : IsNormalOn
     exact mem_inter.2 ⟨h12 ▸ hXcl t h11, h8.app_mem h10⟩
 
 /-- **Theorem 2.4** (`thm:2.4`). Measurable cardinals are completely Jónsson, and are limits of
-completely Jónsson cardinals. -/
+completely Jónsson cardinals. The first part is `isComplJonsson_of_isMeasurable`, by end-extensions
+of elementary submodels. For the second part, almost all ordinals below `κ` are completely Jónsson
+cardinals for a normal ultrafilter on `κ` (`IsMeasOn.ae_isComplJonsson`). -/
 theorem theorem2_4 (hκ : IsMeasurable κ) :
     IsComplJonsson κ ∧ ∀ β, β ∈ κ → ∃ l, l ∈ κ ∧ β ∈ l ∧ IsComplJonsson l := by
   refine ⟨isComplJonsson_of_isMeasurable hκ, fun β hβ => ?_⟩

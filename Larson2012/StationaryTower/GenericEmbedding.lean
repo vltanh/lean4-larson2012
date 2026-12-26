@@ -32,7 +32,10 @@ theorem lemma1_11_1_im (G : Generic (towF o α h)) {X : V} (hX : X ∈ Vs α) (z
   mem_im hX
 
 /-- **Lemma 1.11(2)** (`lem:1.11.2`). The wellfounded part of `Ult(V, G)` contains `V_α`: the map
-`wf G` is an isomorphism of `V_α` with a transitive part of `Ult(V, G)`. -/
+`wf G` is an isomorphism of `V_α` with a transitive part of `Ult(V, G)`. The argument is that the
+transitive collapse of `j[T]` is `T` for each transitive set `T ∈ V_α` (`lem:1.11.2-collapse`): the
+collapse of `j[T]` maps `j(x)` to `wf G x` for `x ∈ T` (`wf_eq`), and any two elements of `V_α`
+belong to such a set `T`. -/
 theorem lemma1_11_2 (G : Generic (towF o α h)) :
     ∃ e : EndEmb (setSub (Vs α)) (uf G).Ult, ∀ x, e x = wf G x :=
   ⟨wfEmb G, wfEmb_apply⟩
@@ -173,7 +176,8 @@ theorem up_j_wf_iff {G : Generic (towF o α h)} {P : ∀ A : ZModel.{u}, (Fin 2 
       ![β, ot (X ∩ δ)] := fun X => funext fun i => by fin_cases i <;> rfl
   simpa only [e1, e2] using h1
 
-/-- The three equivalences of Exercise 1.13 for a condition `a ∈ G` with `δ ⊆ ⋃ a`. -/
+/-- The three equivalences of Exercise 1.13 (`ex:1.13`) for a condition `a ∈ G` with `δ ⊆ ⋃ a`, by
+Łoś's theorem (`up_j_wf_iff`). -/
 theorem j_wf_iff_onLevel {G : Generic (towF o α h)} {a β δ : V} (ha : a ∈ G) (hδ : IsOrd δ)
     (hδa : δ ⊆ sUnion a) :
     ((uf G).j β ⊆ wf G δ ↔ OnLevel G (sUnion a) (sep a fun X => β ⊆ ot (X ∩ δ))) ∧
