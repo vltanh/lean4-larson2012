@@ -30,14 +30,14 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {o : Option V} {α κ : V} {h : 
 
 /-- **Definition 1.6** (`def:1.6-ult`). The relations `∈` and `=` of `Ult(V, G)`: for functions `f`
 and `g` with domains `a, b ∈ G`, `[f]_G R [g]_G` if and only if the set of the `X ⊆ ⋃ a ∪ ⋃ b` with
-`X ∩ ⋃ a ∈ a`, `X ∩ ⋃ b ∈ b` and `f(X ∩ ⋃ a) R g(X ∩ ⋃ b)` belongs to `G`. Every element of the
-ultrapower is represented by such a function. -/
+`X ∩ ⋃ a ∈ a`, `X ∩ ⋃ b ∈ b` and `f(X ∩ ⋃ a) R g(X ∩ ⋃ b)` belongs to `G`, as a stationary subset of
+`P(⋃ a ∪ ⋃ b)`. Every element of the ultrapower is represented by such a function. -/
 theorem definition1_6_ult (G : Generic (towF o α h)) :
     (∀ f g a b, a ∈ G → b ∈ G → IsFn f a → IsFn g b →
-      (cl G f ∈ cl G g ↔ sep (meet a b) (fun X =>
-        app f (X ∩ sUnion a) ∈ app g (X ∩ sUnion b)) ∈ G) ∧
-      (cl G f = cl G g ↔ sep (meet a b) (fun X =>
-        app f (X ∩ sUnion a) = app g (X ∩ sUnion b)) ∈ G)) ∧
+      (cl G f ∈ cl G g ↔ OnLevel G (sUnion a ∪ sUnion b) (sep (meet a b) fun X =>
+        app f (X ∩ sUnion a) ∈ app g (X ∩ sUnion b))) ∧
+      (cl G f = cl G g ↔ OnLevel G (sUnion a ∪ sUnion b) (sep (meet a b) fun X =>
+        app f (X ∩ sUnion a) = app g (X ∩ sUnion b)))) ∧
     ∀ u : (uf G).Ult, ∃ a f, a ∈ G ∧ IsFn f a ∧ u = cl G f := by
   sorry
 

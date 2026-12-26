@@ -53,8 +53,8 @@ theorem lemma1_16_full {h : Suits none α} (G : Generic (towF none α h)) (hl : 
   exact Crit.isCritOf_iff_image_mem _ hl.1 (lemma1_11_1_im G hV)
 
 /-- **Lemma 1.16** (`lem:1.16`), second part: for a cardinal `λ ≤ κ⁺ < α` and a generic filter
-`G ⊆ ℚ^κ_{<α}`, the set of the `X ∈ [κ⁺]^κ` with `X ∩ λ ∈ λ` belongs to `G` if and only if `λ` is the
-critical point of the generic embedding. For an uncountable `κ` the hypothesis `[κ⁺]^κ ∈ G` is
+`G ⊆ ℚ^κ_{<α}`, the set of the `X ∈ [κ⁺]^κ` with `X ∩ λ ∈ λ` belongs to `G`, as a stationary subset of
+`[κ⁺]^κ`, if and only if `λ` is the critical point of the generic embedding. For an uncountable `κ` the hypothesis `[κ⁺]^κ ∈ G` is
 needed. It follows from `MeetsSize G`, and it holds for all `G` if `κ = ω`. -/
 theorem lemma1_16_size_infinite {h : Suits (some κ) α} (G : Generic (towF (some κ) α h))
     (hG : pkEq (csucc κ) κ ∈ G) (hl : IsCard l) (hω : omega ⊆ l) (hlκ : l ⊆ csucc κ)
@@ -106,7 +106,7 @@ theorem lemma1_16_size_infinite {h : Suits (some κ) α} (G : Generic (towF (som
 
 theorem lemma1_16_size {h : Suits (some κ) α} (G : Generic (towF (some κ) α h))
     (hG : pkEq (csucc κ) κ ∈ G) (hl : IsCard l) (hlκ : l ⊆ csucc κ) (hα : csucc κ ∈ α) :
-    sep (pkEq (csucc κ) κ) (fun X => X ∩ l ∈ l) ∈ G ↔ IsCritOf (uf G).j l := by
+    OnLevel G (csucc κ) (sep (pkEq (csucc κ) κ) fun X => X ∩ l ∈ l) ↔ IsCritOf (uf G).j l := by
   sorry
 
 /-- **Lemma 1.17** (`lem:1.17`). If `κ` is a `ℶ`-fixed point and `G ⊆ ℙ_{<κ}` is a generic filter,
@@ -124,12 +124,13 @@ theorem exercise1_18 {h : Suits none α} (G : Generic (towF none α h)) :
   sorry
 
 /-- **Exercise 1.19** (`ex:1.19`). For a generic filter `G ⊆ ℚ^κ_{<α}`, with `κ⁺ < α`, there is an
-ordinal `λ ≤ κ⁺` such that the set of the `X ∈ [κ⁺]^κ` with `X ∩ λ ∈ λ` belongs to `G`. For an
-uncountable `κ` the hypothesis `[κ⁺]^κ ∈ G` is needed, as in Lemma 1.16: it follows from the
+ordinal `λ ≤ κ⁺` such that the set of the `X ∈ [κ⁺]^κ` with `X ∩ λ ∈ λ` belongs to `G`, as a stationary
+subset of `[κ⁺]^κ`. For an uncountable `κ` the hypothesis `[κ⁺]^κ ∈ G` is needed, as in Lemma 1.16: it follows from the
 conclusion. -/
 theorem exercise1_19 {h : Suits (some κ) α} (G : Generic (towF (some κ) α h))
     (hG : pkEq (csucc κ) κ ∈ G) (hα : csucc κ ∈ α) :
-    ∃ l, IsOrd l ∧ l ⊆ csucc κ ∧ sep (pkEq (csucc κ) κ) (fun X => X ∩ l ∈ l) ∈ G := by
+    ∃ l, IsOrd l ∧ l ⊆ csucc κ ∧
+      OnLevel G (csucc κ) (sep (pkEq (csucc κ) κ) fun X => X ∩ l ∈ l) := by
   sorry
 
 /-- **Exercise 1.20** (`ex:1.20`). Forcing with `ℚ^κ_{<α}` below the condition `κ⁺ ∖ κ` adds
