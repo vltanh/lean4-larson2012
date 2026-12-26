@@ -1,5 +1,6 @@
 module
 
+public import Larson2012.Basic.Forcing.UniformEvaluation
 public import Larson2012.ForcingApplications.QuotientNames
 public import Larson2012.StationaryTower.GenericEmbedding
 public import SetModel.Reflection.WoodinModelTrees
@@ -12,7 +13,8 @@ the elements and the subsets of `ℙ`. For each countable `Y ⊆ X` with `p₀ �
 `F(Y)` on `ℙ ∩ Y` that contains `p₀` and meets the sets `D ∈ Y` that are dense in `Y`. For a generic
 filter `G ⊆ ℚ_{<α}`, the set of the `p` with `j(p) ∈ [F]_G` is a `V`-generic filter on `ℙ` that
 contains `p₀` (`IsFiltFn.exists_generic`), and it belongs to `Ult(V, G)`. It has the name
-`filtN ℙ α X p₀ F` (`IsFiltFn.exists_name`).
+`filtN ℙ α X p₀ F` (`IsFiltFn.exists_name`). The value of a name `t ∈ X` for this filter, computed
+in `Ult(V, G)`, is represented by the function `valFn ℙ X p₀ F t` of `V`.
 -/
 
 @[expose] public section
@@ -106,6 +108,31 @@ theorem onLevel_cntAt (hX : X ∈ Vs α) (hω : omega ≼ᶜ X) (h0 : p₀ ∈ X
   have h3 := gen_fine h1 (x := p₀) (h2.symm ▸ h0)
   rwa [h2] at h3
 
+/-- The image of `F(Y) ∩ Y` under the transitive collapse of `X ∩ Y`. The function
+`Y ↦ filtCol ℙ X F Y` represents the generic filter as a subset of the wellfounded part. -/
+noncomputable def filtCol (ℙ : ForcingNotion V) (X F Y : V) : V :=
+  repl (app F Y ∩ (ℙ.P ∩ Y)) (col (X ∩ Y))
+
+@[defn] protected theorem DT.filtCol {n : ℕ} {f g k : (Fin n → V) → V} (hf : DT f) (hg : DT g)
+    (hk : DT k) : DT fun c => filtCol ℙ (f c) (g c) (k c) := by
+  unfold Larson2012.filtCol; prove_def
+
+/-- The function that maps `Y` to the value of the image of the name `t` under the transitive
+collapse of `X ∩ Y`, for the image of the filter `F(Y)`. -/
+noncomputable def valFn (ℙ : ForcingNotion V) (X p₀ F t : V) : V :=
+  lam (cntAt X p₀) fun Y => ev (filtCol ℙ X F Y) (col (X ∩ Y) t)
+
+@[defn] protected theorem DT.valFn {n : ℕ} {f g k l : (Fin n → V) → V} (hf : DT f) (hg : DT g)
+    (hk : DT k) (hl : DT l) : DT fun c => valFn ℙ (f c) (g c) (k c) (l c) := by
+  unfold Larson2012.valFn; prove_def
+
+/-- A function on a condition `a ∈ G` represents the same element as `Y ↦ F(Y)`. -/
+theorem cl_lam_app {o : Option V} {h : Suits o α} {G : Generic (towF o α h)} {a F : V} (ha : a ∈ G)
+    (hF : IsFn F a) : cl G F = cl G (lam a (app F)) := by
+  rw [cl_eq_iff_sep ha hF (isFn_lam _)]
+  refine (gen_mono ha (fun Y hY => (mem_sep).2 ⟨hY, (app_lam hY).symm⟩) fun Y hY => ?_)
+  exact gen_subset ha _ ((mem_sep).1 hY).1
+
 /-- The function `F` that maps each `Y` to a filter on `ℙ ∩ Y` that meets the sets `D ∈ Y` that are
 dense in `Y` represents a set whose inverse image under `j` is a `V`-generic filter. -/
 theorem IsFiltFn.exists_generic {F : V} (hF : IsFiltFn ℙ X p₀ F) (hX : X ∈ Vs α)
@@ -113,13 +140,10 @@ theorem IsFiltFn.exists_generic {F : V} (hF : IsFiltFn ℙ X p₀ F) (hX : X ∈
     (G : Generic (towF (some omega) α h)) : ∃ k : Generic ℙ, p₀ ∈ k ∧
       ∀ p, p ∈ k ↔ p ∈ ℙ.P ∧ (uf G).j p ∈ cl G F := by
   obtain ⟨ha, hU⟩ := onLevel_cntAt hX hω (hPX _ h0) G
-  have hlam : cl G F = cl G (lam (cntAt X p₀) (app F)) := by
-    rw [cl_eq_iff_sep ha hF.1 (isFn_lam _)]
-    refine (gen_mono ha (fun Y hY => (mem_sep).2 ⟨hY, (app_lam hY).symm⟩) fun Y hY => ?_)
-    exact gen_subset ha _ ((mem_sep).1 hY).1
   have h2 : FiltAt (cl G F) ((uf G).j ℙ.P) ((uf G).j ℙ.R) (im G X)
       ((uf G).j p₀) := by
-    rw [hlam, im_eq ha (fun x hx => by rwa [hU]), ← cl_const ha, ← cl_const ha, ← cl_const ha]
+    rw [cl_lam_app ha hF.1, im_eq ha (fun x hx => by rwa [hU]), ← cl_const ha,
+      ← cl_const ha, ← cl_const ha]
     refine up_lam_of UP.filtAt ha (F := ![app F, fun _ => ℙ.P, fun _ => ℙ.R, fun Y => X ∩ Y,
       fun _ => p₀]) ?_ fun Y hY => ?_
     · exact Fin.cases (by simp; prove_def) (Fin.cases (.const _) (Fin.cases (.const _)
@@ -154,11 +178,13 @@ theorem IsFiltFn.exists_generic {F : V} (hF : IsFiltFn ℙ X p₀ F) (hX : X ∈
 
 /-- **A name for a generic filter that belongs to the ultrapower.** For every condition `p₀`, the
 name `filtN ℙ α X p₀ F` is a `ℚ_{<α}`-name `σ` for a `V`-generic filter on `ℙ` that contains `p₀`,
-and `σ_G` belongs to `Ult(V, G)`, as a subset of the wellfounded part. -/
+and `σ_G` belongs to `Ult(V, G)`, as a subset `u` of the wellfounded part. The value of a name
+`t ∈ X` for the filter `u` is represented by `valFn ℙ X p₀ F t`. -/
 theorem IsFiltFn.exists_name [Countable V] {F : V} (hF : IsFiltFn ℙ X p₀ F) (hX : X ∈ Vs α)
     (ht : IsTrans X) (hω : omega ≼ᶜ X) (hP : power ℙ.P ⊆ X) (hPX : ℙ.P ⊆ X) (h0 : p₀ ∈ ℙ.P) :
     ∃ hσ : NamesGen (towF (some omega) α h) ℙ (filtN ℙ α X p₀ F), (∀ G, p₀ ∈ hσ.gen G) ∧
-      ∀ G, ∃ u : (uf G).Ult, ∀ p, p ∈ Vs α → (wf G p ∈ u ↔ p ∈ hσ.gen G) := by
+      ∀ G, ∃ u : (uf G).Ult, (∀ p, p ∈ Vs α → (wf G p ∈ u ↔ p ∈ hσ.gen G)) ∧
+        ∀ t, t ∈ X → ev u (wf G t) = cl G (valFn ℙ X p₀ F t) := by
   have h1 := hF.exists_generic (h := h) hX hω hP hPX h0
   have h2 : ∀ (G : Generic (towF (some omega) α h)) p, p ∈ ℙ.P →
       (G.chkEmb p ∈ G.val (filtN ℙ α X p₀ F) ↔ (uf G).j p ∈ cl G F) := fun G p hp => by
@@ -190,8 +216,8 @@ theorem IsFiltFn.exists_name [Countable V] {F : V} (hF : IsFiltFn ℙ X p₀ F) 
     ⟨fun hp => ⟨(hσ.gen G).mem_P hp, (h2 G p ((hσ.gen G).mem_P hp)).1 (hσ.mem_gen.1 hp)⟩,
       fun hp => hσ.mem_gen.2 ((h2 G p hp.1).2 hp.2)⟩
   have hPα : ℙ.P ∈ Vs α := isTrans_mem_Vs h.lim hPX hX
-  refine ⟨hσ, fun G => ?_, fun G => ⟨repl (cl G F ∩ im G ℙ.P) (col (im G X)),
-    fun p hp => ?_⟩⟩
+  refine ⟨hσ, fun G => ?_, fun G =>
+    ⟨repl (cl G F ∩ im G ℙ.P) (col (im G X)), fun p hp => ?_, fun t ht' => ?_⟩⟩
   · obtain ⟨k, hk0, hk⟩ := h1 G
     exact (h4 G p₀).2 ((hk p₀).1 hk0)
   · rw [mem_repl, h4]
@@ -202,5 +228,17 @@ theorem IsFiltFn.exists_name [Countable V] {F : V} (hF : IsFiltFn ℙ X p₀ F) 
       exact h5 ▸ ⟨hq, (mem_inter.1 hz).1⟩
     · rintro ⟨hq, h5⟩
       exact ⟨_, mem_inter.2 ⟨h5, (j_mem_im hPα).2 hq⟩, wf_eq hX ht (hPX _ hq)⟩
+
+  · obtain ⟨ha, hU⟩ := onLevel_cntAt hX hω (hPX _ h0) G
+    have hXa : X ⊆ sUnion (cntAt X p₀) := fun x hx => by rwa [hU]
+    rw [wf_eq_cl_col ht ht' ha hXa, cl_lam_app ha hF.1, im_eq ha hXa,
+      im_eq ha (Subset.trans hPX hXa)]
+    have h5 := ut_lam (t := fun _ (c : Fin 3 → _) => repl (c 0 ∩ c 1) (col (c 2))) (by prove_up) ha
+      (F := ![app F, fun Y => ℙ.P ∩ Y, fun Y => X ∩ Y]) (Fin.cases (by simp; prove_def)
+        (Fin.cases (by simp; prove_def) (Fin.cases (by simp; prove_def) nofun)))
+    have h6 := ut_lam (t := fun _ (c : Fin 2 → _) => ev (c 0) (c 1)) (by prove_up) ha
+      (F := ![filtCol ℙ X F, fun Y => col (X ∩ Y) t]) (Fin.cases (by simp; prove_def)
+        (Fin.cases (by simp; prove_def) nofun))
+    exact (congrArg (fun u => ev u _) h5).trans h6
 
 end Larson2012
