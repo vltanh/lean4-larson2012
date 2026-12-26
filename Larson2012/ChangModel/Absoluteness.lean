@@ -1,6 +1,6 @@
 module
 
-public import Larson2012.ChangModel.Defs
+public import Larson2012.ChangModel.Definability
 
 /-!
 # Absoluteness for the Chang model (Section 6)
@@ -17,8 +17,7 @@ universe u
 variable {V : Type u} [L.Structure V] [IsZFC V]
 
 /-- The Chang model (Section 6, first paragraph, `sec6:zf`) is a model of ZF. -/
-instance chang_isZF : IsZF (Chang V) := by
-  sorry
+instance chang_isZF : IsZF (Chang V) := isZF_chang
 
 /-- The Chang model (Section 6, first paragraph, `sec6:closure`) is the constructible closure of the
 class of the countable sequences of ordinals: it is transitive, contains all ordinals and all
@@ -28,12 +27,12 @@ theorem chang_least :
     (∀ x y : V, InChang x → y ∈ x → InChang y) ∧ (∀ β : V, IsOrd β → InChang β) ∧
     (∀ β s : V, IsOrd β → IsFunc s omega β → InChang s) ∧
     ∀ M : V → Prop, (∀ x y, M x → y ∈ x → M y) → (∀ β, IsOrd β → M β) →
-      (∀ β s, IsOrd β → IsFunc s omega β → M s) → IsZF (classSub M) → ∀ x, InChang x → M x := by
-  sorry
+      (∀ β s, IsOrd β → IsFunc s omega β → M s) → IsZF (classSub M) → ∀ x, InChang x → M x :=
+  ⟨fun _ _ hx hy => hx.mem hy, fun _ => .ord, fun _ _ => .seq,
+    fun _ hM hO hs _ _ hx => hx.of_class hM hO hs⟩
 
 /-- The Chang model (Section 6, first paragraph, `sec6:dc`) is a model of DC. -/
-theorem chang_dc : DC (Chang V) := by
-  sorry
+theorem chang_dc : DC (Chang V) := dc_chang
 
 /-- **Theorem 6.1** (`thm:6.1`, Solovay). If `κ` is a strongly inaccessible cardinal, then after
 forcing with `Col(ω, <κ)` every set of reals in the Chang model is Lebesgue measurable and has the
