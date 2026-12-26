@@ -1,6 +1,7 @@
 module
 
 public import Larson2012.Sharps.Defs
+public import Larson2012.Sharps.Definability
 
 /-!
 # The basic facts on `A^#` (Section 7)
@@ -19,13 +20,31 @@ universe u
 /-! ### Definability in `L(ℝ)` -/
 
 /-- **Section 7** (`sec7:definable`). In `L(ℝ)` every set is definable from a finite set of reals
-and ordinals. The finite set of reals is given as a finite sequence. -/
+and ordinals. The finite set of reals is given as a finite sequence. The proof is by induction on
+the levels of `L(ℝ)`: an element of the next level is defined from a formula, the level and finitely
+many sets that are definable from reals and ordinals, and one real codes finitely many reals. -/
 theorem sec7_definable {V : Type u} [L.Structure V] [IsZF V] (z : classSub (InL (Rl V))) :
     ∃ r, r ∈ FinSeq (Rl (classSub (InL (Rl V)))) ∧ IsOD r z := by
-  sorry
+  have key : ∀ (P : V → Prop) [IsZF (classSub P)], P = InL (opair ∅ (Rl V)) →
+      ∀ z : classSub P, ∃ r, r ∈ FinSeq (Rl (classSub P)) ∧ IsOD r z := by
+    rintro _ _ rfl z
+    obtain ⟨r, hr, h⟩ := InL.isODR (fun _ h => (notMem_empty _ h).elim) z
+    have h0 : InL.set (∅ : V) = ∅ := (InL.emb (opair ∅ (Rl V))).inj (by
+      rw [EndEmb.map_empty]; rfl)
+    refine ⟨snoc ∅ r, snoc_mem_FinSeq (empty_mem_FinSeq _) hr, IsOD.trans ?_ h⟩
+    have h1 : app (snoc ∅ r) ∅ = r :=
+      app_snoc_last (M := Rl _) ⟨fun _ h => (notMem_empty _ h).elim,
+        fun _ h => (notMem_empty _ h).elim⟩ hr
+    have h2 : IsOD (snoc ∅ r) r := by
+      conv => arg 2; rw [← h1]
+      exact .app (.self _) .empty
+    exact .opair (by rw [h0]; exact .empty) h2
+  exact key _ inL_rl_eq_pair z
 
 /-- **Section 7** (`sec7:od`). For each fixed finite set of reals `a`, the class of the sets that
-are ordinal definable from `a` has a definable wellordering, given by one formula for all `a`. -/
+are ordinal definable from `a` has a definable wellordering, given by one formula for all `a`. By
+reflection each such set is defined in some `V_α` by a formula with a number `n` from `a` and an
+ordinal `β`, and the triples `(α, β, n)` are ordered lexicographically. -/
 theorem sec7_od : ∃ φ : L.BoundedFormula Empty 3,
     ∀ {V : Type u} [L.Structure V] [IsZF V] (a : V),
       (∀ x : V, IsOD a x → ¬ φ.Realize Empty.elim ![a, x, x]) ∧
@@ -33,7 +52,14 @@ theorem sec7_od : ∃ φ : L.BoundedFormula Empty 3,
         φ.Realize Empty.elim ![a, y, z] → φ.Realize Empty.elim ![a, x, z]) ∧
       ∀ S : V, (∃ x, x ∈ S ∧ IsOD a x) → ∃ x, x ∈ S ∧ IsOD a x ∧
         ∀ y, y ∈ S → IsOD a y → y ≠ x → φ.Realize Empty.elim ![a, x, y] := by
-  sorry
+  obtain ⟨φ, hφ⟩ := up_oDLt.{u}
+  refine ⟨φ, fun {V} _ _ a => ?_⟩
+  have h : ∀ x y : V, φ.Realize Empty.elim ![a, x, y] ↔ ODLt a x y := fun x y =>
+    (hφ ⟨V⟩ ![a, x, y]).symm
+  simp only [h]
+  refine ⟨fun _ _ => ODLt.irrefl, fun _ _ _ _ _ _ => ODLt.trans, fun S hS => ?_⟩
+  obtain ⟨x, hx, h1, h2⟩ := exists_oDLt_least hS
+  exact ⟨x, hx, h1, fun y hy _ => h2 y hy⟩
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {A B B' : V}
 
