@@ -191,7 +191,8 @@ theorem closedSeq_inter {f T : V} (hf : IsFunc f (FinSeq T) T) (hfX : f ∈ X) :
     ClosedSeq f (X ∩ T) := fun s hs => by
   have h1 : X ∩ T ⊆ X := fun z hz => (mem_inter.1 hz).1
   have h2 : X ∩ T ⊆ T := fun z hz => (mem_inter.1 hz).2
-  exact mem_inter.2 ⟨hX.app_mem hl hB hfX (hX.FinSeq_subset hl hB _ (SetModel.FinSeq_subset h1 s hs)),
+  exact mem_inter.2 ⟨hX.app_mem hl hB hfX
+    (hX.FinSeq_subset hl hB _ (SetModel.FinSeq_subset h1 s hs)),
     hf.app_mem (SetModel.FinSeq_subset h2 s hs)⟩
 
 /-- An elementary submodel of `V_l` contains `V_β` for each of its ordinals `β`. -/
