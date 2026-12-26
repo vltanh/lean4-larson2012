@@ -20,7 +20,8 @@ sentence with the code `c` is true in `(M, ∈)` if and only if `∅ ∈ Sat M c
 * `cofPts`, `example4_6`, `example4_6_extension`: the condition that changes the cofinality of a
   regular cardinal `λ` to `γ`.
 * `realColl`, `example4_7`, `example4_7_extension`: the condition that adds a real from which `V_κ`
-  is constructible, for a measurable cardinal `κ`.
+  is constructible, for a measurable cardinal `κ`. The step with the iterated hulls of a countable
+  elementary submodel is `example4_7_iteration`.
 -/
 
 @[expose] public section
@@ -390,14 +391,54 @@ theorem mem_realColl {κ X : V} : X ∈ realColl κ ↔ X ⊆ Vs κ ∧ IsElemSu
     ot (X ∩ κ) = κ ∧ ∃ r, r ∈ Rl V ∧ InL r (ot X) := by
   rw [realColl, mem_sep, mem_power]
 
+/-- **Example 4.7** (`ex:4.7-iteration`). Let `U` be a `κ`-complete nonprincipal ultrafilter on the
+measurable cardinal `κ`, let `λ > κ` be a regular cardinal, and let `Y ≺ V_λ` be countable with
+`U ∈ Y`. There is a chain `⟨Y_α : α ≤ κ⟩` of elementary submodels of `V_λ` such that `Y_0 = Y`, each
+`Y_{α+1}` has the form `Y_α[γ] = {f(γ) | f : κ → V_λ, f ∈ Y_α}` for some `γ ∈ ⋂ (Y_α ∩ U)`, and
+`Y_α` is the union of the earlier sets for limit ordinals `α`. The order type of `Y_κ ∩ κ` is `κ`.
+If `M_α` is the transitive collapse of `Y_α` and `M` that of `Y`, then `M_α ∈ L[M]` for all
+`α ≤ κ`.
+
+The chain is `hullChain`, and `Y` is an elementary submodel of a structure `(V_λ, ∈, g, c)` with a
+choice function `g` and a constant `c`. The elements of `Y_α` are `f(γ_{η_1}, …, γ_{η_n})` for the
+functions `f ∈ Y` on the finite sequences of elements of `κ` and the chosen `γ_η`, `η < α`. The
+membership relation between two such elements is decided by the image of the iterated measures `U^m`
+in `M`, so that it is in `L[M]`, as a relation between the pairs of the image of `f` in `M` and the
+sequence `⟨η_1, …, η_n⟩`. The model `L[M]` contains the collapse `M_α` of this relation
+(`IsExtendable.inL_clp_hullChain`). The paper has a normal ultrafilter `U`, which is not needed, and
+writes "`M` is the transitive collapse of `X`" for that of `Y`. -/
+theorem example4_7_iteration {l g c κ U Y : V} (hl : IsReg l) (hB : IsAlg (Vs l) g c)
+    (hU : IsMeasOn U κ) (hY : IsElem (Vs l) g c Y) (hYc : Y ≼ᶜ omega) (hUY : U ∈ Y) :
+    let Yc : V → V := hullChain l g c Y κ U
+    Yc ∅ = Y ∧
+    (∀ α, α ∈ κ → ∃ γ, γ ∈ κ ∧ (∀ A, A ∈ Yc α → A ∈ U → γ ∈ A) ∧
+      Yc (succ α) = repl (sep (Yc α) fun f => IsFunc f κ (Vs l)) fun f => app f γ) ∧
+    (∀ α, α ∈ succ κ → IsLim α → Yc α = bigU α Yc) ∧
+    (∀ α, α ∈ succ κ → IsElemSub (Yc α) (Vs l) ∧ InL (clp Y) (clp (Yc α))) ∧
+    ot (Yc κ ∩ κ) = κ := by
+  have h : IsExtendable l g c κ U Y :=
+    ⟨hl.1, hB, hY, hU, hUY, omega, hU.omega_mem, hYc⟩
+  have hκ := hU.card.1
+  refine ⟨hullChain_empty, fun α hα => ?_, fun α _ hα => ext fun z => ?_, fun α hα => ?_,
+    h.ot_hullChain⟩
+  · have h1 := h.hullChain_of_mem hα
+    refine ⟨_, h1.isSeed.1, h1.isSeed.2, ?_⟩
+    rw [h.hullChain_succ hα]
+    exact h1.isSeed.hullAt_eq hl.1 hB h1.elem hU hl (hU.mem_of_mem hl.1 hB h1.elem h1.mem)
+  · rw [mem_hullChain_lim hα, mem_bigU (by prove_def)]
+  · have h1 : IsOrd α := hκ.succ.mem hα
+    have h2 : α ⊆ κ := (h1.mem_succ_iff hκ).1 hα
+    exact ⟨(h.isElem_hullChain h2 h1).isElemSub hl.1 hB, h.inL_clp_hullChain hl h2 h1⟩
+
 /-- **Example 4.7** (`ex:4.7`). If `κ` is a measurable cardinal, then the set `a` of the `X ≺ V_κ`
 such that `ot(X ∩ κ) = κ` and the transitive collapse of `X` is constructible from a real is
 stationary.
 
-As in the paper, a countable elementary submodel `Y` is extended `κ` times by the hull of a seed
-(`hullChain`), and the transitive collapses are the iteration of length `κ` of the collapse `M` of
-`Y`. That the last collapse belongs to `L[M]` is proved with the terms for the elements of the
-iterate and the indiscernibility of the seeds (`IsExtendable.exists_real_inL_col`). -/
+As in the paper, a countable elementary submodel `Y` of some `V_λ`, which contains a given function
+`F` on the finite sequences of elements of `V_κ`, is extended `κ` times by the hull of an element of
+`⋂ (Y_α ∩ U)`. The set `Y_κ ∩ V_κ` is closed under `F`, and its transitive collapse is an element of
+the transitive collapse of `Y_κ`, which belongs to `L[M]` for the transitive collapse `M` of `Y`
+(`example4_7_iteration`). Since `M` is countable, it is constructible from a real. -/
 theorem example4_7 {κ : V} (hκ : IsMeasurable κ) :
     IsStatIn (power (Vs κ)) (Vs κ) (realColl κ) := by
   obtain ⟨U, hU⟩ := isMeasurable_iff.1 hκ

@@ -12,13 +12,15 @@ public import Larson2012.Basic.SetTheory.FiniteSequences
 # Collapses in `L(X)`
 
 Let `v` be a map of a set `S` onto a set `Y`. If `S` and the relation `v(a) ∈ v(b)` on `S` belong to
-`L(X)`, then the values of the transitive collapse of `Y` belong to `L(X)`, because `L(X)` can form
-the collapse of the relation (`inL_col`). Each subset of `V_ω` belongs to `L(r)` for some real `r`
-(`exists_real_inL`), because `L(∅)` contains an injection of `V_ω` into `ω`.
+`L(X)`, then the transitive collapse of `Y` belongs to `L(X)`, because `L(X)` can form the collapse
+of the relation (`inL_clp`). Each subset of `V_ω` belongs to `L(r)` for some real `r`
+(`exists_real_inL`), because `L(∅)` contains an injection of `V_ω` into `ω`. So the transitive
+collapse of a countable set belongs to `L(r)` for some real `r` (`exists_real_inL_clp`).
 
-A relation `C` on the pairs of a natural number and a finite sequence of natural numbers codes a
-relation `OrderRel κ C` on the pairs of a natural number and a finite sequence of elements of the
-ordinal `κ`, and `L(X)` contains the coded relation if it contains `C` (`inL_orderRel`).
+A set `C` of the triples `⟨k, ⟨⟨f, p⟩, ⟨g, q⟩⟩⟩`, where `p` and `q` are finite sequences of elements
+of the natural number `k`, codes a relation `OrderRel ξ C` on the pairs `⟨f, s⟩` of an element of a
+set `S` and a finite sequence of elements of the ordinal `ξ`, and `L(X)` contains the coded relation
+if it contains `S` and `C` (`inL_orderRel`).
 -/
 
 @[expose] public section
@@ -36,11 +38,10 @@ section ZF
 variable [IsZF V] {X : V}
 
 /-- The transitive collapse of `Y` can be computed in `L(X)` from a presentation of `(Y, ∈)`. -/
-theorem inL_col {S E Y : V} {v : V → V} (hS : InL X S) (hE : InL X E)
+theorem inL_clp {S E Y : V} {v : V → V} (hS : InL X S) (hE : InL X E)
     (hv : ∀ a, a ∈ S → v a ∈ Y) (hv' : ∀ y, y ∈ Y → ∃ a, a ∈ S ∧ v a = y)
     (h : ∀ a b, a ∈ S → b ∈ S → (v a ∈ v b ↔ opair a b ∈ E))
-    (hvd : DT fun c : Fin 1 → V => v (c 0) := by prove_def) {y : V} (hy : y ∈ Y) :
-    InL X (col Y y) := by
+    (hvd : DT fun c : Fin 1 → V => v (c 0) := by prove_def) : InL X (clp Y) := by
   let e := InL.emb X
   let S' : classSub (InL X) := ⟨S, hS⟩
   let E' : classSub (InL X) := ⟨E, hE⟩
@@ -75,18 +76,28 @@ theorem inL_col {S E Y : V} {v : V → V} (hS : InL X S) (hE : InL X E)
       obtain ⟨b, hb, rfl⟩ := hSe hb'
       exact ⟨_, (hc a ha _).2 ⟨b, hb, (hR hb ha).2 (hay ▸ hw), rfl⟩,
         (ih _ hw _ hb' rfl).symm.trans (e.map_app c b).symm⟩
-  obtain ⟨a', ha', rfl⟩ := hv' y hy
-  obtain ⟨a, ha, rfl⟩ := hSe ha'
-  exact key _ _ ha' rfl ▸ (e.map_app c a).symm ▸ (app c a).property
+  have h1 : e (repl S' (app c)) = clp Y := by
+    rw [e.map_repl (F' := app (c : V)) fun a _ => e.map_app c a]
+    refine ext fun z => ?_
+    rw [mem_repl, mem_clp]
+    constructor
+    · rintro ⟨a, ha, rfl⟩
+      exact ⟨v a, hv a ha, key _ a ha rfl⟩
+    · rintro ⟨y, hy, rfl⟩
+      obtain ⟨a, ha, rfl⟩ := hv' y hy
+      exact ⟨a, ha, (key _ a ha rfl).symm⟩
+  exact h1 ▸ (repl S' (app c)).property
 
 /-! ### Relations coded by a relation on finite sequences of natural numbers -/
 
-/-- The relation on the pairs of a natural number and a finite sequence of elements of `κ` that is
-coded by the relation `C` on the pairs of a natural number and a finite sequence of natural numbers:
-the sequences are the compositions of an increasing sequence with sequences related by `C`. -/
-def OrderRel (κ C a b : V) : Prop :=
-  ∃ k, k ∈ (omega : V) ∧ ∃ u, u ∈ FinSeq κ ∧ (IsInc u k κ ∧ ∃ p, p ∈ FinSeq k ∧ ∃ q, q ∈ FinSeq k ∧
-    (psnd a = cmp u p ∧ psnd b = cmp u q ∧ opair (opair (pfst a) p) (opair (pfst b) q) ∈ C))
+/-- The relation on the pairs `⟨f, s⟩` of a set `f` and a finite sequence `s` of elements of `ξ`
+that is coded by the set `C` of triples `⟨k, ⟨⟨f, p⟩, ⟨g, q⟩⟩⟩`, where `p` and `q` are finite
+sequences of elements of the natural number `k`: the pairs `⟨f, u ∘ p⟩` and `⟨g, u ∘ q⟩` are related
+for the increasing sequences `u` of length `k`. -/
+def OrderRel (ξ C a b : V) : Prop :=
+  ∃ k, k ∈ (omega : V) ∧ ∃ u, u ∈ FinSeq ξ ∧ (IsInc u k ξ ∧ ∃ p, p ∈ FinSeq k ∧ ∃ q, q ∈ FinSeq k ∧
+    (psnd a = cmp u p ∧ psnd b = cmp u q ∧
+      opair k (opair (opair (pfst a) p) (opair (pfst b) q)) ∈ C))
 
 @[defn] protected theorem DP.orderRel {f g h k : (Fin n → V) → V} (hf : DT f) (hg : DT g)
     (hh : DT h) (hk : DT k) : DP fun c => OrderRel (f c) (g c) (h c) (k c) := by
@@ -114,23 +125,24 @@ theorem EndEmb.orderRel_iff {W : Type*} [L.Structure W] [IsZF W] (e : EndEmb W V
   refine exists_congr fun q => and_congr_right fun _ => ?_
   simp only [← e.map_pfst, ← e.map_psnd, ← e.map_cmp, ← e.map_opair, e.eq_iff, e.mem_iff]
 
-/-- The relation coded by an element of `L(r)` belongs to `L(r)`. -/
-theorem inL_orderRel {κ C r : V} (hκ : IsOrd κ) (hC : InL r C) :
-    InL r (sep (prod (prod omega (FinSeq κ)) (prod omega (FinSeq κ)))
-      fun w => OrderRel κ C (pfst w) (psnd w)) := by
-  let e := InL.emb r
-  let κ' : classSub (InL r) := ⟨κ, InL.ord r hκ⟩
-  let C' : classSub (InL r) := ⟨C, hC⟩
-  have h1 : e (sep (prod (prod omega (FinSeq κ')) (prod omega (FinSeq κ')))
-      fun w => OrderRel κ' C' (pfst w) (psnd w)) =
-      sep (prod (prod omega (FinSeq κ)) (prod omega (FinSeq κ)))
-        fun w => OrderRel κ C (pfst w) (psnd w) := by
-    rw [e.map_sep (P' := fun w => OrderRel κ C (pfst w) (psnd w)) fun w _ => ?_]
-    · simp only [e.map_prod, e.map_omega, e.map_FinSeq]; rfl
+/-- The relation coded by an element of `L(X)` belongs to `L(X)`. -/
+theorem inL_orderRel {S ξ C : V} (hS : InL X S) (hξ : IsOrd ξ) (hC : InL X C) :
+    InL X (sep (prod (prod S (FinSeq ξ)) (prod S (FinSeq ξ)))
+      fun w => OrderRel ξ C (pfst w) (psnd w)) := by
+  let e := InL.emb X
+  let S' : classSub (InL X) := ⟨S, hS⟩
+  let ξ' : classSub (InL X) := ⟨ξ, InL.ord X hξ⟩
+  let C' : classSub (InL X) := ⟨C, hC⟩
+  have h1 : e (sep (prod (prod S' (FinSeq ξ')) (prod S' (FinSeq ξ')))
+      fun w => OrderRel ξ' C' (pfst w) (psnd w)) =
+      sep (prod (prod S (FinSeq ξ)) (prod S (FinSeq ξ)))
+        fun w => OrderRel ξ C (pfst w) (psnd w) := by
+    rw [e.map_sep (P' := fun w => OrderRel ξ C (pfst w) (psnd w)) fun w _ => ?_]
+    · simp only [e.map_prod, e.map_FinSeq]; rfl
     · rw [← e.map_pfst, ← e.map_psnd]
-      exact e.orderRel_iff (κ := κ') (C := C')
-  exact h1 ▸ (sep (prod (prod omega (FinSeq κ')) (prod omega (FinSeq κ')))
-    fun w => OrderRel κ' C' (pfst w) (psnd w)).property
+      exact e.orderRel_iff (κ := ξ') (C := C')
+  exact h1 ▸ (sep (prod (prod S' (FinSeq ξ')) (prod S' (FinSeq ξ')))
+    fun w => OrderRel ξ' C' (pfst w) (psnd w)).property
 
 end ZF
 
@@ -173,6 +185,28 @@ theorem exists_real_inL {C : V} (hC : C ⊆ Vs omega) : ∃ r, r ∈ Rl V ∧ In
           exact ⟨fun h => (hr x h.1).1 h.2, fun h => ⟨hC x h, (hr x (hC x h)).2 h⟩⟩
       · rw [← e.eq_iff, e.map_app, e.map_app, e.map_succ, e.map_empty]; rfl
     exact h1 ▸ (sep (Vs omega) fun x => app (InL.base r) (app g' x) = succ ∅).property
+
+/-- The transitive collapse of a countable set is constructible from a real: the real codes the
+membership relation between the terms of an enumeration of the set. -/
+theorem exists_real_inL_clp {Y : V} (hY : Y ≼ᶜ omega) : ∃ r, r ∈ Rl V ∧ InL r (clp Y) := by
+  by_cases h0 : ∃ y, y ∈ Y
+  · obtain ⟨y₀, hy₀⟩ := h0
+    obtain ⟨e, -, he, he'⟩ := exists_enum_omega y₀ hY
+    have heY : ∀ i, i ∈ (omega : V) → app e i ∈ Y := fun i hi =>
+      (he i hi).elim id fun h => h ▸ hy₀
+    have hω : ∀ i, i ∈ (omega : V) → i ∈ Vs (omega : V) := fun i => ord_mem_Vs isLim_omega
+    obtain ⟨r, hr, h⟩ := exists_real_inL (C := sep (prod omega omega) fun w =>
+        app e (pfst w) ∈ app e (psnd w)) fun w hw => by
+      obtain ⟨i, j, hi, hj, rfl⟩ := mem_prod.1 ((mem_sep).1 hw).1
+      exact opair_mem_Vs isLim_omega (hω i hi) (hω j hj)
+    refine ⟨r, hr, inL_clp (v := app e) (InL.ord r isOrd_omega) h heY he' fun i j hi hj => ?_⟩
+    rw [mem_sep, opair_mem_prod, pfst_opair, psnd_opair, and_iff_right ⟨hi, hj⟩]
+  · obtain ⟨r, hr, -⟩ := exists_real_inL (V := V) (C := ∅) fun z hz => (notMem_empty z hz).elim
+    refine ⟨r, hr, ?_⟩
+    rw [show clp Y = ∅ from eq_empty_iff.2 fun z hz => by
+      obtain ⟨y, hy, -⟩ := mem_clp.1 hz
+      exact h0 ⟨y, hy⟩]
+    exact InL.ord r isOrd_empty
 
 end ZFC
 
