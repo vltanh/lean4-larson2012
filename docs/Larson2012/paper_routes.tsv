@@ -25,6 +25,8 @@ lem:1.8	lemma	0
 rem:1.9	remark	0	
 rem:1.9-maps	remark	0	
 rem:1.9-limit	remark	0	
+# "These G_X are not necessarily V-generic."
+rem:1.9-generic	remark	0	
 rem:1.10	remark	0	
 rem:1.10-principal	remark	0	
 lem:1.11.1	lemma	1	lem:1.4
@@ -147,8 +149,11 @@ ex:5.3-false	exercise	0
 rem:5.4	remark	0	
 
 # Section 6. Absoluteness for the Chang model
-# "It is a model of ZF + DC."
+# The claims about the Chang model in the first paragraph of the section.
+sec6:zf	text	0	
+sec6:closure	text	0	
 sec6:dc	text	0	
+sec6:choice	text	0	
 thm:6.1	theorem	0	
 thm:6.2	theorem	1	lem:5.1,rem:4.1
 ex:6.3	exercise	1	
