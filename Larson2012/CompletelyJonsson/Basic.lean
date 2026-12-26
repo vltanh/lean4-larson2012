@@ -2,6 +2,7 @@ module
 
 public import Larson2012.StationaryTower.CriticalPoints
 public import Larson2012.CompletelyJonsson.ElementaryTraces
+public import Larson2012.CompletelyJonsson.LocalFormula
 public import Larson2012.External.Presat.NormalMeasure
 
 /-!
@@ -191,11 +192,18 @@ theorem remark2_2_eq_false_of_finite (hκ : IsComplJonsson κ) :
 
 /-- **Remark 2.2** (`rem:2.2-local`). The statement "`κ` is completely Jónsson" is computed in
 `V_{κ+1}`: some formula, the same for all models and all ordinals `κ`, is true of `κ` in `V_{κ+1}`
-if and only if `κ` is completely Jónsson. -/
+if and only if `κ` is completely Jónsson. The argument writes the definition with quantifiers over
+subsets of `V_κ` (`exists_jonssonFormula`). -/
 theorem remark2_2_local : ∃ φ : L.BoundedFormula Empty 1,
     ∀ (V : Type u) [L.Structure V] [IsZFC V] (κ : V) (x : setSub (Vs (succ κ))), IsOrd κ →
       x.val = κ → (IsComplJonsson κ ↔ φ.Realize default ![x]) := by
-  sorry
+  obtain ⟨φ, hφ⟩ := exists_jonssonFormula.{u}
+  refine ⟨φ, fun V _ _ κ x hκ hx => ?_⟩
+  rw [← hφ V (succ κ) κ hκ.succ hκ (by simp), Subsingleton.elim (default : Empty → _) Empty.elim,
+    ← rIn_iff]
+  refine iff_of_eq (congrArg _ (funext fun i => ?_))
+  fin_cases i
+  exact hx.symm
 
 /-- The defining property of completely Jónsson cardinals without the inaccessibility: for all
 `a ∈ ℙ_{<κ}`, the set of the `X ⊆ V_κ` with `X ∩ ⋃ a ∈ a` and `|X ∩ κ| = κ` is stationary. -/
