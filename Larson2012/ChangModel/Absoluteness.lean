@@ -3,6 +3,7 @@ module
 public import Larson2012.ChangModel.ForcedComparison
 public import Larson2012.ChangModel.McAloon
 public import Larson2012.ChangModel.SmallForcing
+public import Larson2012.ChangModel.SymmetricReals
 public import Larson2012.External.Solovay.Baire
 public import Larson2012.External.Solovay.Definition
 public import Larson2012.External.Solovay.Measure
@@ -209,13 +210,21 @@ theorem remark6_4 {δ : V} (hδ : IsWoodinLim δ) {ℙ : ForcingNotion V} (hP : 
   · have h1 := relP_chang_iff_of_surjective hΦ E hE ![]
     rwa [show (fun i => E (![] i)) = ![] from Subsingleton.elim _ _, Iff.comm] at h1
 
+omit [Countable V] in
 /-- **Exercise 6.5** (`ex:6.5`). Suppose that `⟨δ_α : α ≤ ω⟩` is an increasing sequence of Woodin
 cardinals, and let `λ` be the supremum of the `δ_i`, `i < ω`. Then the `L(ℝ)` of `V` is elementarily
 equivalent to `L(ℝ*)`, where `ℝ*` is the set of the symmetric reals of a generic filter for
-`Col(ω, <λ)`. This holds for every generic filter, because the collapse is homogeneous. -/
+`Col(ω, <λ)`. This holds for every generic filter, because the argument gives a filter that contains
+a given condition.
+
+The proof is that of the hint of the paper. Let `G` be a generic filter on `ℚ_{<δ_ω}` that contains
+the condition of Exercise 5.3. The direct limit `N` of the ultrapowers by the `G ∩ ℚ_{<δ_i}` embeds
+in `Ult(V, G)`, so that it is wellfounded, and the reals of `N` are the symmetric reals of a filter
+on `Col(ω, <λ)` that is built from the chain of the `G ∩ ℚ_{<δ_i}`. -/
 theorem exercise6_5 {d δ : V} (hd : IsWoodinSeq d) (hδ : IsWoodin δ) (hdδ : supSeq d ∈ δ)
     (H : Generic (levyCol (supSeq d))) : ∃ R : H.Ext, IsSymReals H R ∧
-      (classSub (InL (Rl V)) ≅[L] classSub (InL R)) := by
-  sorry
+      (classSub (InL (Rl V)) ≅[L] classSub (InL R)) :=
+  ⟨symReals H, isSymReals_symReals hd.isLim_supSeq.1.1 H,
+    inL_elementarilyEquivalent_symReals hd hδ hdδ H⟩
 
 end Larson2012
