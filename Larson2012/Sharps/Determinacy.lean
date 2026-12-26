@@ -1,6 +1,7 @@
 module
 
 public import Larson2012.Sharps.Absoluteness
+public import Larson2012.Sharps.DerivedModel
 
 /-!
 # Determinacy in `L(ℝ)` and in the derived model (Section 7, first paragraph, and Section 8, last
@@ -16,14 +17,6 @@ namespace Larson2012
 universe u
 
 variable {V : Type u} [L.Structure V] [IsZFC V] [Countable V]
-
-omit [Countable V] in
-/-- The first uncountable cardinal is below every inaccessible cardinal. -/
-theorem omega1_mem_of_isInacc {ω₁ δ : V} (h1 : IsOmega1 ω₁) (hδ : IsInacc δ) : ω₁ ∈ δ := by
-  obtain ⟨α, hα, h2⟩ := hδ.2.2 omega hδ.2.1
-  by_contra h
-  have h3 : δ ⊆ ω₁ := (h1.1.not_mem_iff hδ.1.1.1).1 h
-  exact not_power_leC (omega : V) (h2.trans ((h1.2 α).1 (h3 _ hα)).2)
 
 omit [Countable V] in
 /-- Sets of reals of `L(ℝ)` that are determined in `V` are determined in `L(ℝ)`, because strategies

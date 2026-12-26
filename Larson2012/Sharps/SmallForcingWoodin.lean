@@ -12,7 +12,7 @@ A cardinal `δ` with the strong embeddings of a Woodin cardinal is a Woodin card
 (`isWoodin_of_hasStrongEmb`): the extenders of the embeddings have ultrapowers that are given in
 `V_δ`. Since strong embeddings lift to small generic extensions, a Woodin cardinal `δ` remains a
 Woodin cardinal in the extension by a poset in `V_δ` (`isWoodin_chk`), and a limit `l` of Woodin
-cardinals (`IsWoodinLim`) remains one in the extension by a poset in `V_l` (`IsWoodinLim.chk`).
+cardinals (`IsLimWoodin`) remains one in the extension by a poset in `V_l` (`IsLimWoodin.chk`).
 -/
 
 @[expose] public section
@@ -58,21 +58,21 @@ theorem isWoodin_chk {ℙ : ForcingNotion V} (G : Generic ℙ) {δ : V} (hδ : I
   isWoodin_of_hasStrongEmb (G.hasStrongEmb_chk hδ.hasStrongEmb hP hR)
 
 /-- The ordinal `l` is a limit of Woodin cardinals. -/
-structure IsWoodinLim (l : V) : Prop where
+structure IsLimWoodin (l : V) : Prop where
   isLim : IsLim l
   woodin : ∀ α, α ∈ l → ∃ δ, α ∈ δ ∧ δ ∈ l ∧ IsWoodin δ
 
 /-- The supremum of an increasing sequence of Woodin cardinals is a limit of Woodin cardinals. -/
-theorem isWoodinLim_of_sup {δ l : V} (hδ : ∀ n, n ∈ (omega : V) → IsWoodin (app δ n))
+theorem isLimWoodin_of_sup {δ l : V} (hδ : ∀ n, n ∈ (omega : V) → IsWoodin (app δ n))
     (hinc : ∀ n, n ∈ (omega : V) → app δ n ∈ app δ (succ n))
-    (hsup : ∀ ξ, ξ ∈ l ↔ ∃ n, n ∈ (omega : V) ∧ ξ ∈ app δ n) : IsWoodinLim l where
+    (hsup : ∀ ξ, ξ ∈ l ↔ ∃ n, n ∈ (omega : V) ∧ ξ ∈ app δ n) : IsLimWoodin l where
   isLim := isLim_of_sup (fun n hn => (hδ n hn).1.1.1) hinc hsup
   woodin α hα := let ⟨n, hn, h⟩ := (hsup α).1 hα
     ⟨app δ n, h, (hsup _).2 ⟨_, succ_mem_omega hn, hinc n hn⟩, hδ n hn⟩
 
-namespace IsWoodinLim
+namespace IsLimWoodin
 
-variable {l : V} (h : IsWoodinLim l)
+variable {l : V} (h : IsLimWoodin l)
 
 include h
 
@@ -100,7 +100,7 @@ theorem exists_mem_Vs {α x : V} (hα : α ∈ l) (hx : x ∈ Vs l) :
 
 /-- **A limit `l` of Woodin cardinals remains one in the extension by a poset in `V_l`.** -/
 theorem chk {ℙ : ForcingNotion V} (G : Generic ℙ) (hP : ℙ.P ∈ Vs l) (hR : ℙ.R ∈ Vs l) :
-    IsWoodinLim (G.chkEmb l) := by
+    IsLimWoodin (G.chkEmb l) := by
   refine ⟨G.chkEmb.isLim_iff.2 h.isLim, fun α hα => ?_⟩
   obtain ⟨α, hα', rfl⟩ := G.chkEmb.mem_map.1 hα
   obtain ⟨δ, h1, h2, h3, h4⟩ := h.exists_mem_Vs hα' (opair_mem_Vs h.isLim hP hR)
@@ -109,6 +109,6 @@ theorem chk {ℙ : ForcingNotion V} (G : Generic ℙ) (hP : ℙ.P ∈ Vs l) (hR 
   exact ⟨_, G.chkEmb.mem_iff.2 h1, G.chkEmb.mem_iff.2 h2,
     isWoodin_chk G h3 (hT _ h5 _ (by simp)) (hT _ h5 _ (by simp))⟩
 
-end IsWoodinLim
+end IsLimWoodin
 
 end Larson2012

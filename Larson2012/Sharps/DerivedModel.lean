@@ -59,7 +59,7 @@ theorem not_leastBad_of_sup [Countable V] (hδ : ∀ n, n ∈ (omega : V) → Is
     (hsup : ∀ ξ, ξ ∈ l ↔ ∃ n, n ∈ (omega : V) ∧ ξ ∈ app δ n) {x a α β n : V} (hx : x ∈ Rl V)
     (H : Generic (levyCol l)) : ¬ LeastBad (symReals H) (H.chkEmb x) (H.chkEmb a) (H.chkEmb α)
       (H.chkEmb β) (H.chkEmb n) := fun hb => by
-  have hl := isWoodinLim_of_sup hδ hinc hsup
+  have hl := isLimWoodin_of_sup hδ hinc hsup
   obtain ⟨φ, hφ⟩ := exists_holdsAt UP.firstBad.{u}
   obtain ⟨S₁, S₀, γ, hS⟩ := exists_isCompl_holdsAt_sup (φ := φ) (c := x) hl.isLim
     (fun ξ hξ => let ⟨ρ, h1, h2, h3⟩ := hl.woodin ξ hξ; ⟨ρ, h2, h3.1.1.1, h1⟩)
