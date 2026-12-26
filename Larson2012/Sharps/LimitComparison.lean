@@ -56,10 +56,10 @@ variable {V N U : Type u} [L.Structure V] [L.Structure N] [L.Structure U] [IsZFC
   [IsZF U]
 
 /-- A real of a level `V_{j(Θ)}` of `N` is the same real as in `N`. -/
-theorem SameReal.level {i : V → U} {j : V ↪ₑ[L] N} {a : V} (ha : IsTrans a) (hω : omega ∈ a)
+theorem SameReal.level {a : V} {i : V → U} {i' : setSub a → U} (hi : ∀ x, i' x = i x) {j : V ↪ₑ[L] N} (ha : IsTrans a) (hω : omega ∈ a)
     [IsZFC (setSub a)] [IsZF (setSub (j a))] {j' : setSub a ↪ₑ[L] setSub (j a)}
     (hj' : ∀ x, (j' x : N) = j x) {r : U} {r' : setSub (j a)} :
-    SameReal (fun x : setSub a => i x) j' r r' ↔ SameReal i j r (r' : N) := by
+    SameReal i' j' r r' ↔ SameReal i j r (r' : N) := by
   have hT : IsTrans (j a) :=
     (UP.map_iff (P := fun _ c => IsTrans (c 0)) (by prove_up) j ![a]).2 ha
   let ε := setEmb ha
@@ -71,11 +71,123 @@ theorem SameReal.level {i : V → U} {j : V ↪ₑ[L] N} {a : V} (ha : IsTrans a
     exact ⟨fun h => (ε'.map_app r' (j' k)).symm.trans (congrArg Subtype.val h),
       fun h => Subtype.ext ((ε'.map_app r' (j' k)).trans h)⟩
   have hωa : ∀ k, k ∈ (omega : V) → k ∈ a := fun k hk => ha _ hω k hk
+  obtain rfl : i' = fun x : setSub a => i x := funext hi
   refine and_congr_right fun _ => and_congr ε'.mem_Rl_iff.symm ⟨fun h k m hk hm => ?_,
     fun h k m hk hm => ?_⟩
   · have h3 := h ⟨k, hωa k hk⟩ ⟨m, hωa m hm⟩ ((h1 _).2 hk) ((h1 _).2 hm)
     exact h3.trans (h2 _ _)
   · exact (h k m ((h1 _).1 hk) ((h1 _).1 hm)).trans (h2 k m).symm
+
+/-- **Comparison of the sharps.** -/
+theorem sharps_of_level {W : Type u} [L.Structure W] [IsZFC W] {j : V ↪ₑ[L] N} {Θ : V}
+    (hΘl : IsLim Θ) (hωΘ : omega ∈ Θ) [IsZFC (setSub (Vs Θ))] [IsZFC (setSub (j (Vs Θ)))]
+    {i : EndEmb V U} {iW : EndEmb V W} {e : EndEmb W U} (he : ∀ x, e (iW x) = i x)
+    {σ : EndEmb (setSub (j (Vs Θ))) U}
+    (hσ : ∀ x, x ∈ Vs (omega : V) → ∀ hx, σ ⟨j x, hx⟩ = i x) {R : W}
+    (h1 : ∀ r, r ∈ e R → ∃ r', SameReal i j r r')
+    (h2 : ∀ r', r' ∈ Rl N → ∃ r, r ∈ e R ∧ SameReal i j r r')
+    (hseq : ∀ n, n ∈ (omega : V) → ∀ hn, ∃ t κ t' κ', IsInaccSeq t (iW n) κ ∧
+      IsInaccSeq t' ⟨j n, hn⟩ κ' ∧ σ t' = e t ∧ σ κ' = e κ)
+    {B₀ : V} (hB₀ : IsSharp (Rl V) B₀) : IsRealsOf R ∧ ∀ B, IsSharp R B →
+      (∀ z, z ∈ sentences (Rl V) → (iW z ∈ B ↔ z ∈ B₀)) ∧
+      ∀ u, IsEnumHF u → ∀ r r', SameReal i j (e r) r' →
+        (r ∈ codeSet (iW u) B ↔ r' ∈ codeSet (j u) (j B₀)) := by
+  have hT := isTrans_Vs hΘl.1
+  have hTN : IsTrans (j (Vs Θ)) :=
+    (UP.map_iff (P := fun _ c => IsTrans (c 0)) (by prove_up) j ![Vs Θ]).2 hT
+  have hfull := full_setEmb_Vs hΘl
+  have hωV : omega ∈ Vs Θ := ord_mem_Vs hΘl hωΘ
+  obtain ⟨jΘ, hjΘ⟩ := exists_restrict_emb j (Vs Θ)
+  obtain ⟨ε, hε⟩ : ∃ ε, ε = setEmb hT := ⟨_, rfl⟩
+  obtain ⟨ε', hε'⟩ : ∃ ε', ε' = setEmb hTN := ⟨_, rfl⟩
+  have hεx : ∀ x, ε x = x := fun x => by rw [hε]; rfl
+  have hεx' : ∀ x, ε' x = x := fun x => by rw [hε']; rfl
+  obtain ⟨iΘ, hiΘ⟩ : ∃ iΘ : EndEmb (setSub (Vs Θ)) U, ∀ x, iΘ x = i x :=
+    ⟨i.comp ε, fun x => congrArg i (hεx x)⟩
+  -- the reals
+  have hRl : ((Rl (setSub (Vs Θ)) : setSub (Vs Θ)) : V) = Rl V := hfull.map_Rl
+  have hσ' : ∀ x, x ∈ Vs (omega : setSub (Vs Θ)) → σ (jΘ x) = iΘ x := fun x hx => by
+    have h3 : j (x : V) ∈ j (Vs Θ) := hjΘ x ▸ (jΘ x).property
+    rw [← ε.mem_iff, ε.map_Vs_omega, hεx] at hx
+    rw [hiΘ, ← hσ x hx h3]
+    exact congrArg σ (Subtype.ext (hjΘ x))
+  have hRN : Rl N ⊆ j (Vs Θ) := (UP.map_iff (P := fun A c => Rl A ⊆ c 0) (by prove_up) j
+    ![Vs Θ]).2 fun x hx => hT _ (hRl ▸ (Rl (setSub (Vs Θ))).property) x hx
+  have hR : σ (Rl (setSub (j (Vs Θ)))) = e R := by
+    refine map_Rl_eq_of_sameReal (i := iΘ) hσ' (fun r hr => ?_) fun r' hr' => ?_
+    · obtain ⟨r', h3⟩ := h1 r hr
+      exact ⟨⟨r', hRN _ h3.2.1⟩, (SameReal.level hiΘ hT hωV hjΘ).2 h3⟩
+    · obtain ⟨r, hr, h3⟩ := h2 r' (hεx' r' ▸ ε'.mem_Rl_iff.2 hr')
+      exact ⟨r, hr, (SameReal.level hiΘ hT hωV hjΘ).2 h3⟩
+  -- the sharp of the reals of `V` belongs to `V_Θ`
+  have hs : sentences (Rl V) ∈ Vs Θ := by
+    have h3 := (sentences (Rl (setSub (Vs Θ)))).property
+    rw [← hεx, ε.map_sentences, hεx, hRl] at h3
+    exact h3
+  have hBV : B₀ ∈ Vs Θ := isTrans_mem_Vs hΘl hB₀.2.1 hs
+  let b : setSub (Vs Θ) := ⟨B₀, hBV⟩
+  have hb : b ⊆ sentences (Rl (setSub (Vs Θ))) ∧
+      ∀ κ, IsInacc κ → ∃ I, IsEM (Rl (setSub (Vs Θ))) b κ I ∧ ot I = κ := by
+    refine ⟨?_, fun κ hκ => ?_⟩
+    · rw [← ε.subset_iff, ε.map_sentences, hεx, hεx, hRl]
+      exact hB₀.2.1
+    · obtain ⟨I, h3, h4⟩ := IsEMTheory.exists_isEM_inacc hB₀.2 (Subset.refl _)
+        (hfull.isInacc_iff.2 hκ)
+      have h5 : I ∈ Vs Θ := isTrans_mem_Vs hΘl h3.subset κ.property
+      refine ⟨⟨I, h5⟩, ε.isEM_iff.1 ?_, ε.inj ?_⟩
+      · rw [hεx, hεx, hεx, hεx, hRl]; exact h3
+      · rw [ε.map_ot, hεx, hεx]; exact h4
+  have hb' : jΘ b ⊆ sentences (Rl (setSub (j (Vs Θ)))) ∧
+      ∀ κ, IsInacc κ → ∃ I, IsEM (Rl (setSub (j (Vs Θ)))) (jΘ b) κ I ∧ ot I = κ :=
+    (UP.map_iff (P := fun A c => c 0 ⊆ sentences (Rl A) ∧
+      ∀ κ, IsInacc κ → ∃ I, IsEM (Rl A) (c 0) κ I ∧ ot I = κ) (by unfold IsInacc; prove_up) jΘ
+        ![b]).2 hb
+  -- `R` is the set of the reals of `L(R)`
+  have hRR : R ⊆ Rl W := e.subset_iff.1 fun r hr => by
+    rw [← hR] at hr
+    obtain ⟨r', hr', rfl⟩ := σ.mem_map.1 hr
+    obtain ⟨x, hx⟩ := e.exists_eq' _ _ (hR ▸ σ.mem_iff.2 hr')
+    rw [hx]
+    exact e.mem_iff.2 (e.mem_Rl_iff.1 (hx ▸ σ.mem_Rl_iff.2 hr'))
+  have hjm : ∀ x, x ∈ Vs Θ → j x ∈ j (Vs Θ) := fun x hx =>
+    (UP.map_iff (P := fun _ c => c 0 ∈ c 1) (by prove_up) j ![x, Vs Θ]).2 hx
+  have hωΘ' : ∀ n, n ∈ (omega : V) → n ∈ Vs Θ := fun n hn => hT _ hωV n hn
+  have hRr : IsRealsOf R := by
+    refine ⟨hRR, fun r hr hLr => ?_⟩
+    obtain ⟨t, κ, t', κ', h3, h4, -, h5⟩ :=
+      hseq ∅ empty_mem_omega (hjm _ (hωΘ' _ empty_mem_omega))
+    have h6 := h3.1.mem_Lv_of_inL (h3.1.mem_Vs_of_subset_Rl hRR) (isTrans_Vs h3.1.1.1.1 _
+      (h3.1.mem_Vs_of_subset_Rl (Subset.refl _)) _ hr) hLr
+    rw [← e.mem_iff, e.map_Lv, ← h5, ← hR, ← σ.map_Lv] at h6
+    obtain ⟨r', -, h7⟩ := σ.mem_map.1 h6
+    rw [← e.mem_iff, ← hR, h7, σ.mem_iff]
+    exact σ.mem_Rl_iff.1 (h7 ▸ e.mem_Rl_iff.2 hr)
+  refine ⟨hRr, fun B hB => ?_⟩
+  have hBB : e B = σ (jΘ b) := by
+    refine e.image_eq_of_isInaccSeq σ hRR (Subset.refl _) hR.symm hB.2.1 hb'.1
+      (fun κ hκ => IsEMTheory.exists_isEM_inacc hB.2 hRR hκ) hb'.2 fun u hu => ?_
+    rw [← i.map_omega] at hu
+    obtain ⟨n, hn, rfl⟩ := i.mem_map.1 hu
+    have h3 := hjm n (hωΘ' n hn)
+    obtain ⟨t, κ, t', κ', h4, h5, h6, h7⟩ := hseq n hn h3
+    exact ⟨t, iW n, κ, t', _, κ', he n, hσ n (ord_mem_Vs isLim_omega hn) h3, h6.symm, h7.symm, h4,
+      h5⟩
+  have hbm : ∀ (x : setSub (Vs Θ)), jΘ x ∈ jΘ b ↔ (x : V) ∈ B₀ := fun x =>
+    (UP.map_iff (P := fun _ c => c 0 ∈ c 1) (by prove_up) jΘ ![x, b]).trans
+      (SetModel.coe_mem_coe (x := x) (y := b)).symm
+  refine ⟨fun z hz => ?_, fun u hu r r' hr => ?_⟩
+  · let z' : setSub (Vs Θ) := ⟨z, hT _ hs z hz⟩
+    have hz' : z' ∈ sentences (Rl (setSub (Vs Θ))) := by
+      rw [← ε.mem_iff, ε.map_sentences, hεx, hεx, hRl]; exact hz
+    rw [← e.mem_iff, he, hBB, ← hbm z', ← σ.mem_iff, map_sentence_eq hσ' hz', hiΘ]
+  · have huV : u ∈ Vs Θ := isTrans_mem_Vs hΘl hu.1.1
+      (prod_mem_Vs hΘl hωV (Vs_mem_Vs hΘl hωΘ))
+    let u' : setSub (Vs Θ) := ⟨u, huV⟩
+    have hu' : IsEnumHF u' := ε.isEnumHF_of_map (by rwa [hεx])
+    have h3 : r' ∈ j (Vs Θ) := hRN _ hr.2.1
+    rw [codeSet_iff_of_sameReal (i := iΘ) hσ' hBB hu' (u' := iW u) ((he u).trans (hiΘ u').symm)
+      ((SameReal.level hiΘ hT hωV hjΘ (r' := ⟨r', h3⟩)).2 hr), ← ε'.mem_codeSet_iff, hεx', hεx',
+      hεx', hjΘ, hjΘ]
 
 namespace IsLimModel
 
