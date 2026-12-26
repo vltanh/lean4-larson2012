@@ -370,22 +370,23 @@ theorem exercise3_3 (hκ : IsBethFixed κ) (hD : D ⊆ tow none κ) (hs : IsSemi
   exact exists_pr_of_mem_sp h hD (hcD X ((hc X).2 ⟨mem_Pk.2 ⟨Subset.trans hXB hBV, μ, hμ, hXμ⟩,
     hXf⟩)) he (hX e (by simp)) (by rwa [h4])
 
-/-- **Exercise 3.3** (`ex:3.3-size`) for the size-`γ` tower, with the same proof as `exercise3_3`.
-The conclusion `PredenseIn` says that `D` is predense below the condition `[γ]^γ`. -/
-theorem exercise3_3_size {γ : V} (h : Suits (some γ) κ) (hD : D ⊆ tow (some γ) κ)
-    (hs : IsSemiProperFor (some γ) κ D) :
-    PredenseIn (some γ) κ D := by
-  refine ⟨hD, fun e he h0 => ?_⟩
-  obtain ⟨c, ⟨f, hf, hc⟩, hcD⟩ := hs
+/-- Let `c` be a club of `[V_{κ+1}]^γ`, and let `e` be a condition of the size-`γ` tower. If the
+elements `X` of `c` with `X ∩ ⋃ e ∈ e` belong to `sp(D)`, then `e` is compatible with an element of
+`D`. -/
+theorem exists_pr_of_isClubIn {γ c e : V} (h : Suits (some γ) κ) (hD : D ⊆ tow (some γ) κ)
+    (hc : IsClubIn (pkEq (Vs (succ κ)) γ) (Vs (succ κ)) c) (he : e ∈ tow (some γ) κ)
+    (hce : ∀ X, X ∈ c → X ∩ sUnion e ∈ e → X ∈ sp κ D) :
+    ∃ d, d ∈ D ∧ ∃ c, c ∈ tow (some γ) κ ∧ Pr c e ∧ Pr c d := by
+  obtain ⟨f, hf, hc⟩ := hc
   obtain ⟨B, hB, h1, heB, hBf⟩ := exists_closed_trace h he hf
-  obtain ⟨h2, h3⟩ := h0 γ rfl
-  have h4 := h.sUnion_subs (X := γ) ⟨nonempty_iff.2 ⟨∅, (h.size γ rfl).2.1 _ empty_mem_omega⟩,
-    fun γ' h' => by cases h'; exact leC_of_subset (Subset.refl _)⟩
-  change sUnion (pkEq γ γ) = γ at h4
-  rw [h4] at h2 h3
-  have h5 := h3 _ h1
-  rw [inter_inter_of h2] at h5
-  exact exists_pr_of_mem_sp h hD (hcD B ((hc B).2 ⟨hB, hBf⟩) (mem_pkEq.1 h5).2.2) he heB h1
+  exact exists_pr_of_mem_sp h hD (hce B ((hc B).2 ⟨hB, hBf⟩) h1) he heB h1
+
+/-- **Exercise 3.3** (`ex:3.3-size`) for the size-`γ` tower, with the same proof as `exercise3_3`.
+-/
+theorem exercise3_3_size {γ : V} (h : Suits (some γ) κ) (hD : D ⊆ tow (some γ) κ)
+    (hs : IsSemiProperFor (some γ) κ D) : Predense (tow (some γ) κ) D :=
+  let ⟨_, hc, hcD⟩ := hs
+  ⟨hD, fun _ he => exists_pr_of_isClubIn h hD hc he fun X hX _ => hcD X hX⟩
 
 /-- **Exercise 3.4**, for both kinds of towers: if the set of the `Z ∈ S` that capture no element of
 `D ⊆ V_β` is not stationary in `P(V_{β+1})`, then almost all sets `X ⊆ V_{κ+1}` whose trace on
@@ -458,10 +459,20 @@ theorem exercise3_4 (hκ : IsBethFixed κ) (hD : Predense (tow none κ) D) (hDκ
   obtain ⟨h5, h6, -⟩ := h1 X (mem_Pk.1 h3).1 h4
   exact mem_sp.2 ⟨mem_Pk.1 h3, h5, h6, X, h2 X hX⟩
 
-/-- **Exercise 3.4** (`ex:3.4-size`) for the size-`γ` tower, with the same proof as `exercise3_4`.
-The set `D` is only assumed to be predense below the condition `[γ]^γ`. -/
+/-- **Exercise 3.4** (`ex:3.4-size`) for the size-`γ` tower, with the same proof as `exercise3_4`,
+for the sets `X` with `|X ∩ γ| = γ`: almost all `X ∈ [V_{κ+1}]^γ` with `|X ∩ γ| = γ` belong to
+`sp(D)`. It is enough that `D` is predense below the condition `[γ]^γ`, that is, each condition
+below `[γ]^γ` is compatible with an element of `D`.
+
+The conclusion is restricted to these `X`, because the elements of the conditions in `D` have size
+`γ`. If `D ⊆ V_β` and `β ∈ X`, then an extension `Y` of `X` as in Definition 3.1 has the same trace
+on `V_β` as `X`, so that it captures no element of `D` if `|X ∩ V_β| < γ`. For `γ = ω` the
+condition `|X ∩ γ| = γ` holds on a club, so it changes nothing. -/
 theorem exercise3_4_size {γ : V} (h : Suits (some γ) κ) (hγ : γ ∈ κ)
-    (hD : PredenseIn (some γ) κ D) (hDκ : D ∈ Vs κ) : IsSemiProperFor (some γ) κ D := by
+    (hD : ∀ a, a ∈ tow (some γ) κ → Pr a (pkEq γ γ) →
+      ∃ b, b ∈ D ∧ ∃ d, d ∈ tow (some γ) κ ∧ Pr d a ∧ Pr d b) (hDκ : D ∈ Vs κ) :
+    ∃ c, IsClubIn (pkEq (Vs (succ κ)) γ) (Vs (succ κ)) c ∧
+      ∀ X, X ∈ c → γ ≼ᶜ X ∩ γ → X ∈ sp κ D := by
   have hκL := h.lim
   obtain ⟨hγC, hγω, -⟩ := h.size γ rfl
   -- a level `β ≥ γ` that contains the elements of `D`
@@ -485,17 +496,16 @@ theorem exercise3_4_size {γ : V} (h : Suits (some γ) κ) (hγ : γ ∈ κ)
       have := missSet_subset _ _ Z hZ
       simp only [S] at this
       rwa [mem_sep] at this
-    obtain ⟨d, hd, c, hc, h6, h7⟩ := hD.2 _ (mem_tow.2 ⟨isTrans_mem_Vs hκL
+    obtain ⟨d, hd, c, hc, h6, h7⟩ := hD _ (mem_tow.2 ⟨isTrans_mem_Vs hκL
       (Subset.trans (missSet_subset _ _) hS) (power_mem_Vs hκL hYκ), h3, fun Z hZ => by
-        rw [h4]; exact (h5 Z hZ).1⟩) fun γ' h' => by
-          cases h'
+        rw [h4]; exact (h5 Z hZ).1⟩) (by
           have h8 := h.sUnion_subs (X := γ) ⟨nonempty_iff.2 ⟨∅, hγω _ empty_mem_omega⟩,
             fun γ' h' => by cases h'; exact leC_of_subset (Subset.refl _)⟩
           change sUnion (pkEq γ γ) = γ at h8
           refine ⟨by rw [h8, h4]; exact hγY, fun Z hZ => ?_⟩
           rw [h8]
           exact mem_pkEq.2 ⟨fun z hz => (mem_inter.1 hz).2, (leC_of_subset fun z hz =>
-            (mem_inter.1 hz).2).trans (leC_of_subset (Subset.refl _)), (h5 Z hZ).2⟩
+            (mem_inter.1 hz).2).trans (leC_of_subset (Subset.refl _)), (h5 Z hZ).2⟩)
     exact not_pr_missSet h2 hd (Vs_subset_succ hβO d (hDβ d hd))
       (Subset.trans (sUnion_subset_Vs hβO (hDβ d hd)) (Vs_subset_succ hβO))
         (mem_tow.1 hc).2.1 h6 h7
@@ -1020,13 +1030,13 @@ theorem predense_tagSet (h : Suits o α) {C A : V} (hC : IsClubOrd C α) :
       definition1_5_order.1 _, definition1_5_order.1 _⟩
 
 /-- Let the antichain `A` contain elements of `V_κ` with arbitrarily large unions, for a limit
-ordinal `κ < α`. If the part of `tagSet` in `V_κ` is predense in the tower of height `κ`, then
-`κ ∈ C`. -/
-theorem mem_club_of_predenseIn_tagSet (h : Suits o α) {C A : V} (hC : IsClubOrd C α)
+ordinal `κ < α`. If each element of `A` in `V_κ` is compatible with an element of the part of
+`tagSet` in `V_κ`, in the tower of height `κ`, then `κ ∈ C`. -/
+theorem mem_club_of_tagSet (h : Suits o α) {C A : V} (hC : IsClubOrd C α)
     (hA : IsAnti (tow o α) A) (hκ : IsLim κ) (hκα : κ ∈ α)
-    (h1 : ∀ ξ, ξ ∈ κ → ∃ a, a ∈ A ∧ a ∈ Vs κ ∧ (∀ γ, o = some γ → Pr a (pkEq γ γ)) ∧
-      ¬ sUnion a ⊆ Vs ξ)
-    (hp : PredenseIn o κ (tagSet o α C A ∩ Vs κ)) : κ ∈ C := by
+    (h1 : ∀ ξ, ξ ∈ κ → ∃ a, a ∈ A ∧ a ∈ Vs κ ∧ ¬ sUnion a ⊆ Vs ξ)
+    (hp : ∀ a, a ∈ A → a ∈ tow o κ → ∃ b, b ∈ tagSet o α C A ∩ Vs κ ∧
+      ∃ d, d ∈ tow o κ ∧ Pr d a ∧ Pr d b) : κ ∈ C := by
   by_contra hκC
   obtain ⟨ξ, hξ, h2⟩ : ∃ ξ, ξ ∈ κ ∧ ∀ γ, γ ∈ C → γ ∈ κ → γ ⊆ ξ := by
     by_contra hcon
@@ -1035,10 +1045,10 @@ theorem mem_club_of_predenseIn_tagSet (h : Suits o α) {C A : V} (hC : IsClubOrd
     obtain ⟨γ, hγ, hγκ, h2⟩ := hcon ξ hξ
     exact ⟨γ, hγ, hγκ, ((hκ.1.mem hξ).mem_or_subset (hκ.1.mem hγκ)).elim
       ((hκ.1.mem hγκ).1 ξ) fun h => (h2 h).elim⟩
-  obtain ⟨a, ha, haκ, h3, h4⟩ := h1 ξ hξ
+  obtain ⟨a, ha, haκ, h4⟩ := h1 ξ hξ
   have hsub : ∀ {d}, d ∈ tow o κ → d ∈ tow o α := fun hd =>
     mem_tow.2 ⟨isTrans_Vs h.lim.1 _ (Vs_mem_Vs h.lim hκα) _ (mem_tow.1 hd).1, (mem_tow.1 hd).2⟩
-  obtain ⟨b, hb, d, hd, h5, h6⟩ := hp.2 a (mem_tow.2 ⟨haκ, (mem_tow.1 (hA.1 a ha)).2⟩) h3
+  obtain ⟨b, hb, d, hd, h5, h6⟩ := hp a ha (mem_tow.2 ⟨haκ, (mem_tow.1 (hA.1 a ha)).2⟩)
   obtain ⟨hb, hbκ⟩ := mem_inter.1 hb
   rcases ((mem_sep).1 hb).2 with ⟨a', ha', γ, hγ, h7, h8⟩ | h7
   · have h9 : a = a' := by
@@ -1118,8 +1128,7 @@ theorem exercise3_7 (h : Suits none α) {C : V} (hC : IsClubOrd C α) :
     obtain ⟨h1, h2⟩ := mem_inter.1 hd
     exact mem_tow_none.2 ⟨h2, (mem_tow_none.1 ((mem_sep).1 h1).1).2⟩
   have hp := exercise3_3 hκ hD hs
-  refine mem_club_of_predenseIn_tagSet h hC hAnti hκL hκα (fun ξ hξ => ?_)
-    ⟨hD, fun a ha _ => hp.2 a ha⟩
+  refine mem_club_of_tagSet h hC hAnti hκL hκα (fun ξ hξ => ?_) fun a _ ha => hp.2 a ha
   -- the successor cardinal of `ω ∪ ξ`
   have hξO := hκL.1.mem hξ
   have hx : (omega : V) ∪ ξ ∈ Vs κ :=
@@ -1129,7 +1138,7 @@ theorem exercise3_7 (h : Suits none α) {C : V} (hC : IsClubOrd C α) :
   have h3 := hκ.csucc_mem hx
   have h4 : csucc ((omega : V) ∪ ξ) ∈ A := (hA _).2 ⟨h.lim.1.trans h3 hκα, isReg_csucc h1,
     mem_csucc.2 ⟨isOrd_omega, h1⟩⟩
-  refine ⟨_, h4, ord_mem_Vs hκL h3, fun _ h' => (by cases h'), fun h5 => ?_⟩
+  refine ⟨_, h4, ord_mem_Vs hκL h3, fun h5 => ?_⟩
   rw [hU _ h4] at h5
   have h6 := h5 ξ (mem_csucc.2 ⟨hξO, h2⟩)
   rw [mem_Vs hξO, rk_ord hξO] at h6
@@ -1137,16 +1146,18 @@ theorem exercise3_7 (h : Suits none α) {C : V} (hC : IsClubOrd C α) :
 
 /-- **Corrected form of Exercise 3.7** (`ex:3.7-size`) for the size-`l` tower. For a club `C` in the
 limit ordinal `α`, some predense `D` has the property that `κ ∈ C` for every `ℶ`-fixed point `κ`
-with `l < κ < α` such that the part of `D` in `V_κ` is semi-proper.
+with `l < κ < α` such that the part of `D` in `V_κ` is semi-proper. It is enough that almost all
+`X ∈ [V_{κ+1}]^l` with `|X ∩ l| = l` belong to `sp(D ∩ V_κ)`.
 
 The set `D` is the set `tagSet` for the antichain of `exists_isAnti_size`, which has an element with
 the union `m + 1` for each regular `m` with `l < m < α`. For `l = ω` the elements of this antichain
 are stationary by the theorem of Foreman and Magidor on mutual stationarity. -/
 theorem exercise3_7_size {l : V} (h : Suits (some l) α) {C : V} (hC : IsClubOrd C α) :
     ∃ D, Predense (tow (some l) α) D ∧ ∀ κ, IsBethFixed κ → l ∈ κ → κ ∈ α →
-      IsSemiProperFor (some l) κ (D ∩ Vs κ) → κ ∈ C := by
+      (∃ c, IsClubIn (pkEq (Vs (succ κ)) l) (Vs (succ κ)) c ∧
+        ∀ X, X ∈ c → l ≼ᶜ X ∩ l → X ∈ sp κ (D ∩ Vs κ)) → κ ∈ C := by
   obtain ⟨A, hA, hAl, hAm⟩ := exists_isAnti_size h
-  refine ⟨_, predense_tagSet h hC (A := A), fun κ hκ hlκ hκα hs => ?_⟩
+  refine ⟨_, predense_tagSet h hC (A := A), fun κ hκ hlκ hκα ⟨c, hc, hcD⟩ => ?_⟩
   obtain ⟨hl, hω, -⟩ := h.size l rfl
   have hκL := hκ.isLim
   have hlO := hl.1
@@ -1157,8 +1168,16 @@ theorem exercise3_7_size {l : V} (h : Suits (some l) α) {C : V} (hC : IsClubOrd
   have hD : tagSet (some l) α C A ∩ Vs κ ⊆ tow (some l) κ := fun d hd => by
     obtain ⟨h1, h2⟩ := mem_inter.1 hd
     exact mem_tow.2 ⟨h2, (mem_tow.1 ((mem_sep).1 h1).1).2⟩
-  refine mem_club_of_predenseIn_tagSet h hC hA hκL hκα (fun ξ hξ => ?_)
-    (exercise3_3_size hκs hD hs)
+  refine mem_club_of_tagSet h hC hA hκL hκα (fun ξ hξ => ?_) fun a ha haκ =>
+    exists_pr_of_isClubIn hκs hD hc haκ fun X hX hXa => hcD X hX ?_
+  swap
+  · -- the trace on `l` of a set with the trace on `⋃ a` of an element of `a ≤ [l]^l`
+    have h1 := (hAl a ha).2 _ hXa
+    have h2 := hκs.sUnion_subs (X := l) ⟨nonempty_iff.2 ⟨∅, hω _ empty_mem_omega⟩,
+      fun γ' h' => by cases h'; exact .refl _⟩
+    change sUnion (pkEq l l) = l at h2
+    rw [h2, inter_inter_of (h2 ▸ (hAl a ha).1)] at h1
+    exact (mem_pkEq.1 h1).2.2
   -- the successor cardinal of `l ∪ ξ`
   have hξO := hκL.1.mem hξ
   have hm := hκ.csucc_mem (union_mem_Vs hκL (ord_mem_Vs hκL hlκ) (ord_mem_Vs hκL hξ))
@@ -1166,7 +1185,7 @@ theorem exercise3_7_size {l : V} (h : Suits (some l) α) {C : V} (hC : IsClubOrd
   have h2 : ξ ≼ᶜ l ∪ ξ := leC_of_subset fun z hz => mem_union.2 (.inr hz)
   obtain ⟨a, ha, hU⟩ := hAm _ (isReg_csucc ((leC_of_subset hω).trans h1))
     (mem_csucc.2 ⟨hlO, h1⟩) (h.lim.1.trans hm hκα)
-  refine ⟨a, ha, ?_, fun γ hγ => by cases hγ; exact hAl a ha, fun h5 => ?_⟩
+  refine ⟨a, ha, ?_, fun h5 => ?_⟩
   · exact isTrans_mem_Vs hκL (fun x hx => mem_power.2 (subset_sUnion hx))
       (power_mem_Vs hκL (hU ▸ ord_mem_Vs hκL (hκL.2.2 _ hm)))
   · rw [hU] at h5

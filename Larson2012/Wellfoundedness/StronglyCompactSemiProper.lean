@@ -12,9 +12,9 @@ Let `κ` be strongly compact, and let `D` be a predense subset of the tower on `
 proves that `D` is semi-proper (`IsStronglyCompact.isSemiProperFor`), which is the remark after
 Exercise 3.15.
 
-Suppose that the set `a` of the bad elementary submodels of `V_{κ+1}` is stationary. A `κ`-complete
-ultrafilter on the subsets of `V_{κ+1}` of size less than `κ` gives such a set `S`, with
-`S ∩ V_κ = V_β` for some `β < κ`, for which the elements of `a` that are subsets of `S` form a
+Suppose that the set `a` of the bad elementary submodels of `V_{κ+1}` is stationary. A fine
+`κ`-complete ultrafilter on the subsets of `V_{κ+1}` of size less than `κ` gives such a set `S`,
+with `S ∩ V_κ = V_β` for some `β < κ`, for which the elements of `a` that are subsets of `S` form a
 stationary set `a_S` of subsets of `S` (`exists_stat_badSet_subsets`). Otherwise choose for each `S`
 a function `F_S` on its finite sequences without a closed set in `a_S`. The value of a composition
 of `F_S` at a sequence of elements of `V_{κ+1}`, if it belongs to a fixed `V_ρ` with `ρ < κ`, does
@@ -22,9 +22,9 @@ not depend on `S`, for almost all `S`. So there is `X ∈ a` that contains these
 almost all `S ⊇ X` the closure `X'` of `X` under `F_S` has the same elements in `V_ρ` as `X`, where
 `ρ` is the rank of `X ∩ V_κ`. The set `X'` is bad because `X` is bad: a contradiction.
 
-An injection of `S` in `V_κ` maps `a_S` to a condition. It is compatible with some `b ∈ D`, and this
-gives a set `Y ≺ V_{κ+1}` that captures `b` with `Y ∩ S ∈ a_S`. Since `S ∩ V_κ` is an initial
-segment, `Y` end-extends `Y ∩ S` below `κ`, so that `Y ∩ S` is not bad.
+An injection of `S` in an ordinal less than `κ` maps `a_S` to a condition. It is compatible with
+some `b ∈ D`, and this gives a set `Y ≺ V_{κ+1}` that captures `b` with `Y ∩ S ∈ a_S`. Since
+`S ∩ V_κ` is an initial segment, `Y` end-extends `Y ∩ S` below `κ`, so that `Y ∩ S` is not bad.
 -/
 
 @[expose] public section
@@ -224,7 +224,7 @@ theorem exists_stat_badSet_subsets {I U : V} (hκ : IsInacc κ) (hU : IsComplUF 
       rw [app_lam hs]; exact (hf _ (opair_mem_prod.2 ⟨hs, hk⟩)).1
   -- a bad submodel `X` that contains these values
   obtain ⟨X, hX, -, hXG⟩ := (isStatIn_iff.1 ha).2.2 G hG
-  obtain ⟨hXo, hXκ, hXe, hDX, hXt, hXs⟩ := mem_badSet.1 hX
+  obtain ⟨hXo, hXκ, hXe, hDX, hXs⟩ := mem_badSet.1 hX
   have hXW := hXe.1
   have hXf : ∀ s, s ∈ FinSeq X → ∀ k, k ∈ (omega : V) → app f (opair s k) ∈ X :=
     fun s hs k hk => by
@@ -257,7 +257,7 @@ theorem exists_stat_badSet_subsets {I U : V} (hκ : IsInacc κ) (hU : IsComplUF 
   have hHS : seqHull (app r S) S X ⊆ S := seqHull_subset
   have hHc := closedSeq_seqHull (S := X) h5
   refine h7 (seqHull (app r S) S X) (mem_badSet.2 ⟨?_, hS.sizeLt_seqHull h5 hXS hXκ,
-    hgE _ (Subset.trans hHS (hI S hSI).1) (h6 _ hHS hHc), hXX D hDX, ?_, fun h8 =>
+    hgE _ (Subset.trans hHS (hI S hSI).1) (h6 _ hHS hHc), hXX D hDX, fun h8 =>
       hXs (mem_sp_of_subset hXκ hXe hDX hXX (fun z hz hzρ => ?_) h8)⟩) hHS hHc
   · cases o with
     | none => exact mem_power.2 (Subset.trans hHS (hI S hSI).1)
@@ -265,11 +265,6 @@ theorem exists_stat_badSet_subsets {I U : V} (hκ : IsInacc κ) (hU : IsComplUF 
       obtain ⟨-, h8, h9⟩ := mem_pkEq.1 hXo
       exact mem_pkEq.2 ⟨Subset.trans hHS (hI S hSI).1,
         seqHull_leC h5 hXS (ho γ rfl).1.1 (ho γ rfl).2 h8, h9.trans (leC_of_subset hXX)⟩
-  · cases o with
-    | none => trivial
-    | some γ =>
-      exact LeC.trans hXt (leC_of_subset fun z hz =>
-        mem_inter.2 ⟨hXX z (mem_inter.1 hz).1, (mem_inter.1 hz).2⟩)
   · obtain ⟨s, hs, h9⟩ := exists_mem_seqHull_ran h5 hXS hz
     have hsS := FinSeq_subset hXS s hs
     have h10 := he (opair S s) (opair_mem_prod.2 ⟨hSI, FinSeq_subset hXW s hs⟩)
@@ -281,35 +276,6 @@ theorem exists_stat_badSet_subsets {I U : V} (hκ : IsInacc κ) (hU : IsComplUF 
 
 /-! ### The remark after Exercise 3.15
 -/
-
-/-- A set of size less than `κ` has an injection in `V_κ` that is the identity on a given transitive
-element of `V_κ`. -/
-theorem exists_inj_Vs_fixing {S T : V} (hκ : IsLim κ) (hSκ : SizeLt S κ) (hT : IsTrans T)
-    (hTκ : T ∈ Vs κ) : ∃ e, (∀ z, z ∈ S → app e z ∈ Vs κ) ∧
-      (∀ z, z ∈ S → ∀ z', z' ∈ S → app e z = app e z' → z = z') ∧
-      ∀ z, z ∈ S → z ∈ T → app e z = z := by
-  obtain ⟨α, hα, i, hi, hinj⟩ := hSκ
-  have hne : ∀ y, opair T y ∉ T := fun y h => by
-    have h1 : upair T T ∈ T := hT _ h _ (by simp [opair])
-    exact mem_irrefl T (hT _ h1 _ (by simp))
-  obtain ⟨e, -, he⟩ := exists_fn (R := fun z y => (z ∈ T → y = z) ∧
-      (z ∉ T → y = opair T (app i z))) S fun z _ => by
-    by_cases h : z ∈ T
-    · exact ⟨z, fun _ => rfl, fun h' => (h' h).elim⟩
-    · exact ⟨_, fun h' => (h h').elim, fun _ => rfl⟩
-  refine ⟨e, fun z hz => ?_, fun z hz z' hz' h => ?_, fun z hz hzT => (he z hz).1 hzT⟩
-  · by_cases h : z ∈ T
-    · rw [(he z hz).1 h]; exact isTrans_Vs hκ.1 _ hTκ z h
-    · rw [(he z hz).2 h]
-      exact opair_mem_Vs hκ hTκ (ord_mem_Vs hκ (hκ.1.trans (hi.app_mem hz) hα))
-  · by_cases h1 : z ∈ T <;> by_cases h2 : z' ∈ T
-    · rwa [(he z hz).1 h1, (he z' hz').1 h2] at h
-    · rw [(he z hz).1 h1, (he z' hz').2 h2] at h
-      exact (hne _ (h ▸ h1)).elim
-    · rw [(he z hz).2 h1, (he z' hz').1 h2] at h
-      exact (hne _ (h ▸ h2)).elim
-    · rw [(he z hz).2 h1, (he z' hz').2 h2] at h
-      exact hinj z z' hz hz' (opair_inj.1 h).2
 
 /-- If `Y` is closed under a function `e` on `S` and under a right inverse of it, then the trace of
 `Y` on `e[S]` is the image of its trace on `S`. -/
@@ -326,7 +292,7 @@ theorem inter_repl_app {S Y e e' : V}
 
 /-- **After Exercise 3.15**, for both kinds of towers. -/
 theorem IsStronglyCompact.isSemiProperFor (hκ : IsStronglyCompact κ)
-    (ho : ∀ γ, o = some γ → IsCard γ ∧ omega ⊆ γ ∧ γ ∈ κ) (hD : PredenseIn o κ D) :
+    (ho : ∀ γ, o = some γ → IsCard γ ∧ omega ⊆ γ ∧ γ ∈ κ) (hD : Predense (tow o κ) D) :
     IsSemiProperFor o κ D := by
   by_contra hcon
   have hκi := hκ.isMeasurable.isInacc
@@ -337,15 +303,10 @@ theorem IsStronglyCompact.isSemiProperFor (hκ : IsStronglyCompact κ)
   obtain ⟨ha, haU⟩ := stat_badSet (fun z hz => (mem_tow.1 (hD.1 z hz)).1) hγκ hcon
   rw [Stat, haU] at ha
   obtain ⟨g, hg, hgE⟩ := remark1_2_mem (isStatIn_iff.1 ha).1
-  obtain ⟨γ₀, hγ₀, hγ₁⟩ : ∃ γ₀, γ₀ ∈ κ ∧ ∀ γ, o = some γ → γ = γ₀ := by
-    cases o with
-    | none => exact ⟨∅, empty_mem_lim hl, fun γ h => by cases h⟩
-    | some γ => exact ⟨γ, hγκ γ rfl, fun γ' h => (Option.some.inj h).symm⟩
-  have hγV : γ₀ ⊆ Vs κ := fun z hz => ord_mem_Vs hl (hl.1.trans hz hγ₀)
   -- the ultrafilter
-  let I : V := sep (power (Vs (succ κ))) fun S => SizeLt S κ ∧ ClosedSeq g S ∧ γ₀ ⊆ S ∧
+  let I : V := sep (power (Vs (succ κ))) fun S => SizeLt S κ ∧ ClosedSeq g S ∧
     ∃ β, β ∈ κ ∧ S ∩ Vs κ = Vs β
-  have hI : ∀ S, S ∈ I ↔ S ⊆ Vs (succ κ) ∧ SizeLt S κ ∧ ClosedSeq g S ∧ γ₀ ⊆ S ∧
+  have hI : ∀ S, S ∈ I ↔ S ⊆ Vs (succ κ) ∧ SizeLt S κ ∧ ClosedSeq g S ∧
       ∃ β, β ∈ κ ∧ S ∩ Vs κ = Vs β := fun S => by rw [mem_sep (by prove_def), mem_power]
   obtain ⟨U, hEU, hU⟩ : ∃ U, repl (Vs (succ κ)) (fun z => sep I fun S => z ∈ S) ⊆ U ∧
       IsComplUF U κ I := by
@@ -354,26 +315,26 @@ theorem IsStronglyCompact.isSemiProperFor (hκ : IsStronglyCompact κ)
       exact fun S hS => ((mem_sep (by prove_def)).1 hS).1
     · obtain ⟨r, -, hr⟩ := exists_fn (R := fun A z => z ∈ Vs (succ κ) ∧ A = sep I fun S => z ∈ S) E
         fun A hA => (mem_repl (by prove_def)).1 (hE A hA)
-      obtain ⟨S, h1, h2, h3, h4, h5⟩ := exists_closed_inter_eq_Vs (t := repl E (app r) ∪ γ₀) hκi hg
+      obtain ⟨S, h1, h2, h3, h4, h5⟩ := exists_closed_inter_eq_Vs (t := repl E (app r)) hκi hg
         (fun z hz => by
-          rcases mem_union.1 hz with hz | hz
-          · obtain ⟨A, hA, rfl⟩ := (mem_repl (by prove_def)).1 hz
-            exact (hr A hA).1
-          · exact hWW z (hγV z hz))
-        (hS.union (SmallCard.repl (by prove_def) hEκ) ⟨γ₀, hγ₀, .refl _⟩)
-      have h6 := (hI S).2 ⟨h1, h2, h3, fun z hz => h4 z (mem_union.2 (.inr hz)), h5⟩
+          obtain ⟨A, hA, rfl⟩ := (mem_repl (by prove_def)).1 hz
+          exact (hr A hA).1)
+        (SmallCard.repl (by prove_def) hEκ)
+      have h6 := (hI S).2 ⟨h1, h2, h3, h5⟩
       refine ⟨S, h6, fun A hA => ?_⟩
       rw [(hr A hA).2]
-      exact (mem_sep (by prove_def)).2 ⟨h6, h4 _ (mem_union.2 (.inl
-        (mem_repl_of_mem hA (by prove_def))))⟩
+      exact (mem_sep (by prove_def)).2 ⟨h6, h4 _
+        (mem_repl_of_mem hA (by prove_def))⟩
   -- the set `S` and the injection
   obtain ⟨S, hSI, hSa⟩ := exists_stat_badSet_subsets hκi hU
     (fun S hS => ⟨((hI S).1 hS).1, ((hI S).1 hS).2.2.1⟩)
     (fun z hz => hEU _ (mem_repl_of_mem hz (by prove_def))) hgE
     (fun γ hγ => ⟨(ho γ hγ).1, (ho γ hγ).2.1⟩) ha
-  obtain ⟨hSW, hSκ, hSg, hγS, β, hβ, hSβ⟩ := (hI S).1 hSI
+  obtain ⟨hSW, hSκ, hSg, β, hβ, hSβ⟩ := (hI S).1 hSI
   have hS0 : S ≠ ∅ := nonempty_iff.2 ⟨_, app_empty_mem hSg⟩
-  obtain ⟨e, he, hinj, hid⟩ := exists_inj_Vs_fixing hl hSκ (hl.1.mem hγ₀).1 (ord_mem_Vs hl hγ₀)
+  obtain ⟨α, hα, e, heα, hinj⟩ := id hSκ
+  have he : ∀ z, z ∈ S → app e z ∈ Vs κ := fun z hz =>
+    ord_mem_Vs hl (hl.1.trans (heα.app_mem hz) hα)
   obtain ⟨e', -, he'⟩ := exists_fn (R := fun y x => x ∈ S ∧ app e x = y) (repl S (app e))
     fun y hy => ((mem_repl (by prove_def)).1 hy).imp fun x hx => ⟨hx.1, hx.2.symm⟩
   let S' : V := repl S (app e)
@@ -416,7 +377,7 @@ theorem IsStronglyCompact.isSemiProperFor (hκ : IsStronglyCompact κ)
   obtain ⟨hcs, hcU⟩ := hcS.stat
   have hsize : ∀ {X}, X ⊆ S → X ≼ᶜ repl X (app e) := fun hX =>
     leC_of (F := app e) (fun z hz => mem_repl_of_mem hz (by prove_def)) fun z z' hz hz' h =>
-      hinj z (hX z hz) z' (hX z' hz') h
+      hinj z z' (hX z hz) (hX z' hz') h
   have hcT : c ∈ tow o κ := by
     refine mem_tow.2 ⟨isTrans_mem_Vs hl hcS.2.1 (power_mem_Vs hl hS'κ), hcs, fun x hx => ?_⟩
     have hx' := hcS.2.1 x hx
@@ -428,17 +389,7 @@ theorem IsStronglyCompact.isSemiProperFor (hκ : IsStronglyCompact κ)
       obtain ⟨-, h1, h2⟩ := mem_pkEq.1 (mem_badSet.1 hX).1
       exact mem_pkEq.2 ⟨mem_power.1 hx', (repl_leC X (by prove_def)).trans h1,
         h2.trans (hsize hXS)⟩
-  obtain ⟨b, hb, d, hd, hdc, hdb⟩ := hD.2 c hcT fun γ hγ => by
-    obtain rfl := hγ₁ γ hγ
-    subst hγ
-    have h1 : ∀ {X z}, X ⊆ S → z ∈ X → z ∈ γ → z ∈ repl X (app e) := fun {X z} hX hz hzγ => by
-      rw [← hid z (hX z hz) hzγ]; exact mem_repl_of_mem hz (by prove_def)
-    rw [Pr, sUnion_pkEq_self, hcU]
-    refine ⟨fun z hz => h1 (Subset.refl _) (hγS z hz) hz, fun x hx => ?_⟩
-    obtain ⟨X, hX, hXS, rfl⟩ := (hc x).1 hx
-    exact mem_pkEq.2 ⟨fun z hz => (mem_inter.1 hz).2, leC_of_subset fun z hz => (mem_inter.1 hz).2,
-      LeC.trans (mem_badSet.1 hX).2.2.2.2.1 (leC_of_subset fun z hz => mem_inter.2
-        ⟨h1 hXS (mem_inter.1 hz).1 (mem_inter.1 hz).2, (mem_inter.1 hz).2⟩)⟩
+  obtain ⟨b, hb, d, hd, hdc, hdb⟩ := hD.2 c hcT
   -- a set `Y` that captures `b`
   have hbV := (mem_tow.1 (hD.1 b hb)).1
   have hW0 := (isStatIn_iff.1 ha).1
@@ -465,10 +416,10 @@ theorem IsStronglyCompact.isSemiProperFor (hκ : IsStronglyCompact κ)
       fun {A B z} hA hB h hz => by
         obtain ⟨z', hz', h16⟩ := (mem_repl (by prove_def)).1
           (h ▸ mem_repl_of_mem (F := app e) hz (by prove_def))
-        rwa [hinj z (hA z hz) z' (hB z' hz') h16]
+        rwa [hinj z z' (hA z hz) (hB z' hz') h16]
     have h16 : Y ∩ S ⊆ S := fun z hz => (mem_inter.1 hz).2
     exact ext fun z => ⟨h15 h16 hXS hYX, h15 hXS h16 hYX.symm⟩
-  obtain ⟨-, hXκ, hXe, hDX, -, hXs⟩ := mem_badSet.1 hX
+  obtain ⟨-, hXκ, hXe, hDX, hXs⟩ := mem_badSet.1 hX
   refine hXs (mem_sp.2 ⟨⟨hXe.1, hXκ⟩, hXe, hDX, Y, hgE Y hY h7, fun z hz =>
     (mem_inter.1 (hXY.symm ▸ hz)).1, endExtends_inter_Vs (fun z hz =>
       (mem_inter.1 (hXY.symm ▸ hz)).1) fun z hz _ hzρ => ?_, b, hb, h1 Y h9, h14⟩)

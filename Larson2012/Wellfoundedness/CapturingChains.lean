@@ -13,8 +13,9 @@ The proof of Lemma 3.8 extends an elementary submodel `X` of `V_θ` successively
 
 * `IsElemSub.bigU_chain`: the union of a chain of elementary submodels is an elementary submodel.
 * `captureChain`: the chain, for a given choice of the extensions.
-* `exists_captures_all`: the union of the chain captures an element of `D_ζ` for each `ζ ∈ X ∩ γ`,
-  if the sizes of the sets are bounded by a regular cardinal `ρ > γ`.
+* `exists_captures_all`: the union of the chain captures an element of `D_ζ` for each `ζ ∈ S`, if
+  the sizes of `S` and of the sets in the chain are bounded by a regular cardinal `ρ`. For Lemma
+  3.8, `S` is `X ∩ γ`.
 -/
 
 @[expose] public section
@@ -159,56 +160,58 @@ theorem IsElemSub.exists_leC {X M S τ : V} (hX : IsElemSub X M) (hS : S ⊆ X) 
   exact ⟨Y, (h1 Y h3 h4).trans hX, h2, h3, h5⟩
 
 /-- **The chain in the proof of Lemma 3.8.** Let `X₀` be an elementary submodel of `V_θ` of size
-less than the regular cardinal `ρ`, and let `γ < ρ`. Suppose that for each `ζ ∈ X₀ ∩ γ`, each stage
-`X` can be extended to capture an element of `D_ζ ⊆ V_l`, by a set of size less than `ρ`. Then some
-stage captures an element of `D_ζ` for all `ζ ∈ X₀ ∩ γ`. -/
-theorem exists_captures_all {θ l ρ γ X₀ D : V} (hl : IsOrd l) (hρ : SmallCard ρ) (hγ : γ ∈ ρ)
-    (hX₀ : IsElemSub X₀ (Vs θ)) (hs : SizeLt X₀ ρ) (hD : ∀ ζ, ζ ∈ γ → app D ζ ⊆ Vs l)
-    (hstep : ∀ ζ, ζ ∈ X₀ → ζ ∈ γ → ∀ X, IsStage θ l ρ X₀ X →
+less than the regular cardinal `ρ`, and let `S` be a set of size less than `ρ`. Suppose that for
+each `ζ ∈ S`, each stage `X` can be extended to capture an element of `D_ζ ⊆ V_l`, by a set of size
+less than `ρ`. Then some stage captures an element of `D_ζ` for all `ζ ∈ S`. The steps of the chain
+are indexed by an ordinal `γ < ρ` that enumerates `S`. -/
+theorem exists_captures_all {θ l ρ S X₀ D : V} (hl : IsOrd l) (hρ : SmallCard ρ)
+    (hS₀ : SizeLt S ρ) (hX₀ : IsElemSub X₀ (Vs θ)) (hs : SizeLt X₀ ρ)
+    (hD : ∀ ζ, ζ ∈ S → app D ζ ⊆ Vs l)
+    (hstep : ∀ ζ, ζ ∈ S → ∀ X, IsStage θ l ρ X₀ X →
       ∃ Y, CapturesBy l (Vs θ) (app D ζ) X Y ∧ SizeLt Y ρ) :
-    ∃ Y, IsStage θ l ρ X₀ Y ∧
-      ∀ ζ, ζ ∈ X₀ → ζ ∈ γ → ∃ d, d ∈ app D ζ ∧ d ∈ Y ∧ Y ∩ sUnion d ∈ d := by
+    ∃ Y, IsStage θ l ρ X₀ Y ∧ ∀ ζ, ζ ∈ S → ∃ d, d ∈ app D ζ ∧ d ∈ Y ∧ Y ∩ sUnion d ∈ d := by
+  by_cases hS0 : S = ∅
+  · exact ⟨X₀, ⟨hX₀, Subset.refl _, hs, .refl _⟩, fun ζ hζ => (notMem_empty ζ (hS0 ▸ hζ)).elim⟩
+  obtain ⟨γ, hγ, hSγ⟩ := hS₀
+  obtain ⟨e, he, heS⟩ := exists_onto_of_leC hS0 (Subset.refl S) hSγ
   have hγO := hρ.isOrd.mem hγ
   -- the choice of the extensions
   obtain ⟨g, -, hg⟩ := exists_fn (R := fun p Y => IsStage θ l ρ X₀ (psnd p) →
     IsStage θ l ρ X₀ Y ∧ psnd p ⊆ Y ∧ EndExtends (Y ∩ Vs l) (psnd p ∩ Vs l) ∧
-      (pfst p ∈ X₀ → ∃ d, d ∈ app D (pfst p) ∧ d ∈ Y ∧ Y ∩ sUnion d ∈ d))
+      ∃ d, d ∈ app D (app e (pfst p)) ∧ d ∈ Y ∧ Y ∩ sUnion d ∈ d)
     (prod γ (power (Vs θ))) fun p hp => by
       obtain ⟨ζ, X, hζ, -, rfl⟩ := mem_prod.1 hp
       simp only [pfst_opair, psnd_opair]
       by_cases h1 : IsStage θ l ρ X₀ X
-      · by_cases h2 : ζ ∈ X₀
-        · obtain ⟨Y, ⟨h3, h4, h5, h6⟩, h7⟩ := hstep ζ h2 hζ X h1
-          exact ⟨Y, fun _ => ⟨⟨h3, Subset.trans h1.2.1 h4, h7, h5.trans h1.2.2.2⟩, h4, h5,
-            fun _ => h6⟩⟩
-        · exact ⟨X, fun _ => ⟨h1, Subset.refl X, .refl _, fun h => (h2 h).elim⟩⟩
+      · obtain ⟨Y, ⟨h3, h4, h5, h6⟩, h7⟩ := hstep _ (he ζ hζ) X h1
+        exact ⟨Y, fun _ => ⟨⟨h3, Subset.trans h1.2.1 h4, h7, h5.trans h1.2.2.2⟩, h4, h5, h6⟩⟩
       · exact ⟨X, fun h => (h1 h).elim⟩
   let C := captureChain g X₀
-  let S : V → V := fun ζ => app g (opair ζ (C ζ))
-  have hSd : DT fun c : Fin 1 → V => S (c 0) := by prove_def
-  have hC : ∀ {ξ z}, z ∈ C ξ ↔ z ∈ X₀ ∨ ∃ ζ, ζ ∈ ξ ∧ z ∈ S ζ := mem_captureChain
+  let T : V → V := fun ζ => app g (opair ζ (C ζ))
+  have hSd : DT fun c : Fin 1 → V => T (c 0) := by prove_def
+  have hC : ∀ {ξ z}, z ∈ C ξ ↔ z ∈ X₀ ∨ ∃ ζ, ζ ∈ ξ ∧ z ∈ T ζ := mem_captureChain
   have hS : ∀ ζ, ζ ∈ γ → IsStage θ l ρ X₀ (C ζ) →
-      IsStage θ l ρ X₀ (S ζ) ∧ C ζ ⊆ S ζ ∧ EndExtends (S ζ ∩ Vs l) (C ζ ∩ Vs l) ∧
-      (ζ ∈ X₀ → ∃ d, d ∈ app D ζ ∧ d ∈ S ζ ∧ S ζ ∩ sUnion d ∈ d) := fun ζ hζ h => by
+      IsStage θ l ρ X₀ (T ζ) ∧ C ζ ⊆ T ζ ∧ EndExtends (T ζ ∩ Vs l) (C ζ ∩ Vs l) ∧
+      (∃ d, d ∈ app D (app e ζ) ∧ d ∈ T ζ ∧ T ζ ∩ sUnion d ∈ d) := fun ζ hζ h => by
     have h1 := hg (opair ζ (C ζ)) (opair_mem_prod.2 ⟨hζ, mem_power.2 h.1.1⟩)
     simp only [pfst_opair, psnd_opair] at h1
     exact h1 h
-  have hSC : ∀ {ζ ξ}, ζ ∈ ξ → S ζ ⊆ C ξ := fun h _ hz => hC.2 (.inr ⟨_, h, hz⟩)
+  have hSC : ∀ {ζ ξ}, ζ ∈ ξ → T ζ ⊆ C ξ := fun h _ hz => hC.2 (.inr ⟨_, h, hz⟩)
   -- the stages of the chain
   have key : ∀ ξ, IsOrd ξ → ξ ⊆ γ → IsStage θ l ρ X₀ (C ξ) ∧
-      ∀ η, η ∈ ξ → EndExtends (C ξ ∩ Vs l) (S η ∩ Vs l) := fun ξ hξ => by
+      ∀ η, η ∈ ξ → EndExtends (C ξ ∩ Vs l) (T η ∩ Vs l) := fun ξ hξ => by
     refine IsOrd.induction (P := fun ξ => ξ ⊆ γ → IsStage θ l ρ X₀ (C ξ) ∧
-      ∀ η, η ∈ ξ → EndExtends (C ξ ∩ Vs l) (S η ∩ Vs l)) (fun ξ hξ ih hξγ => ?_) hξ
+      ∀ η, η ∈ ξ → EndExtends (C ξ ∩ Vs l) (T η ∩ Vs l)) (fun ξ hξ ih hξγ => ?_) hξ
       (by prove_def)
     have h1 : ∀ ζ, ζ ∈ ξ → IsStage θ l ρ X₀ (C ζ) ∧
-        ∀ η, η ∈ ζ → EndExtends (C ζ ∩ Vs l) (S η ∩ Vs l) :=
+        ∀ η, η ∈ ζ → EndExtends (C ζ ∩ Vs l) (T η ∩ Vs l) :=
       fun ζ hζ => ih ζ hζ (Subset.trans (hξ.1 ζ hζ) hξγ)
     have h2 := fun ζ hζ => hS ζ (hξγ ζ hζ) (h1 ζ hζ).1
-    -- the sets `S ζ` form a chain of end-extensions
-    have h3 : ∀ η ζ, η ∈ ζ → ζ ∈ ξ → S η ⊆ S ζ ∧ EndExtends (S ζ ∩ Vs l) (S η ∩ Vs l) :=
+    -- the sets `T ζ` form a chain of end-extensions
+    have h3 : ∀ η ζ, η ∈ ζ → ζ ∈ ξ → T η ⊆ T ζ ∧ EndExtends (T ζ ∩ Vs l) (T η ∩ Vs l) :=
       fun η ζ hη hζ => ⟨Subset.trans (hSC hη) (h2 ζ hζ).2.1,
         (h2 ζ hζ).2.2.1.trans ((h1 ζ hζ).2 η hη)⟩
-    have h4 : ∀ η, η ∈ ξ → EndExtends (C ξ ∩ Vs l) (S η ∩ Vs l) := fun η hη => by
+    have h4 : ∀ η, η ∈ ξ → EndExtends (C ξ ∩ Vs l) (T η ∩ Vs l) := fun η hη => by
       refine endExtends_iff.2 ⟨fun z hz => mem_inter.2 ⟨hSC hη z (mem_inter.1 hz).1,
         (mem_inter.1 hz).2⟩, fun z hz hr => ?_⟩
       obtain ⟨hz, hzl⟩ := mem_inter.1 hz
@@ -224,7 +227,7 @@ theorem exists_captures_all {θ l ρ γ X₀ D : V} (hl : IsOrd l) (hρ : SmallC
         notMem_empty ζ (h0 ▸ hζ), .inl⟩
       exact ⟨⟨h6 ▸ hX₀, h5, h6 ▸ hs, h6 ▸ .refl _⟩, h4⟩
     · obtain ⟨η₀, hη₀⟩ := nonempty_iff.1 h0
-      have h6 : C ξ = bigU ξ S := ext fun z => by
+      have h6 : C ξ = bigU ξ T := ext fun z => by
         rw [hC, mem_bigU hSd]
         exact ⟨fun h => h.elim (fun h => ⟨η₀, hη₀, (h2 η₀ hη₀).1.2.1 z h⟩) id, .inr⟩
       refine ⟨⟨?_, h5, ?_, (h4 η₀ hη₀).trans (h2 η₀ hη₀).1.2.2.2⟩, h4⟩
@@ -238,11 +241,12 @@ theorem exists_captures_all {θ l ρ γ X₀ D : V} (hl : IsOrd l) (hρ : SmallC
         exact hρ.bigU ⟨ξ, ((hξ.subset_iff hγO).1 hξγ).elim (hρ.isOrd.trans · hγ) (· ▸ hγ), .refl _⟩
           hSd fun i hi => (h2 i hi).1.2.2.1
   obtain ⟨h1, h2⟩ := key γ hγO (Subset.refl γ)
-  refine ⟨C γ, h1, fun ζ hζ hζγ => ?_⟩
+  refine ⟨C γ, h1, fun ζ hζ => ?_⟩
+  obtain ⟨ζ, hζγ, rfl⟩ := heS ζ hζ
   have h3 := (key ζ (hγO.mem hζγ) (hγO.1 ζ hζγ)).1
-  obtain ⟨d, hd, hdS, hSd'⟩ := (hS ζ hζγ h3).2.2.2 hζ
+  obtain ⟨d, hd, hdS, hSd'⟩ := (hS ζ hζγ h3).2.2.2
   refine ⟨d, hd, hSC hζγ d hdS, ?_⟩
-  rwa [EndExtends.inter_sUnion_eq hl (h2 ζ hζγ) hdS (hD ζ hζγ d hd)]
+  rwa [EndExtends.inter_sUnion_eq hl (h2 ζ hζγ) hdS (hD _ (he ζ hζγ) d hd)]
 
 section Submodel
 
@@ -309,31 +313,24 @@ theorem SmallCard.exists_leC {ρ S : V} (hρ : SmallCard ρ) (h : SizeLt S ρ) :
   refine ⟨τ ∪ omega, hρ.isOrd.union_mem hτ hρ.2.1, (hρ.isOrd.mem hτ).union isOrd_omega,
     fun z hz => mem_union.2 (.inr hz), h1.trans (leC_of_subset fun z hz => mem_union.2 (.inl hz))⟩
 
-theorem FullTrace.mono {o : Option V} {X Y : V} (h : FullTrace o X) (hXY : X ⊆ Y) :
-    FullTrace o Y := by
-  cases o with
-  | none => trivial
-  | some γ => exact h.trans (leC_of_subset fun z hz =>
-      mem_inter.2 ⟨hXY z (mem_inter.1 hz).1, (mem_inter.1 hz).2⟩)
-
 /-- A semi-proper set `E` has a function whose closed sets belong to `sp(E)`, if they have the size
-and the trace that Definition 3.1 asks for. -/
+that Definition 3.1 asks for. -/
 theorem IsSemiProperFor.exists_fun {o : Option V} {l E : V} (h : IsSemiProperFor o l E) :
     ∃ f, IsFunc f (FinSeq (Vs (succ l))) (Vs (succ l)) ∧ ∀ Z, Z ∈ subs o (Vs (succ l)) →
-      SizeLt Z l → FullTrace o Z → ClosedSeq f Z → Z ∈ sp l E := by
+      SizeLt Z l → ClosedSeq f Z → Z ∈ sp l E := by
   cases o with
   | none =>
     obtain ⟨c, ⟨f, hf, h1⟩, h2⟩ := h
-    exact ⟨f, hf, fun Z hZ hs _ hcl => h2 Z ((h1 Z).2 ⟨mem_Pk.2 ⟨mem_power.1 hZ, hs⟩, hcl⟩)⟩
+    exact ⟨f, hf, fun Z hZ hs hcl => h2 Z ((h1 Z).2 ⟨mem_Pk.2 ⟨mem_power.1 hZ, hs⟩, hcl⟩)⟩
   | some γ =>
     obtain ⟨c, ⟨f, hf, h1⟩, h2⟩ := h
-    exact ⟨f, hf, fun Z hZ _ hZγ hcl => h2 Z ((h1 Z).2 ⟨hZ, hcl⟩) hZγ⟩
+    exact ⟨f, hf, fun Z hZ _ hcl => h2 Z ((h1 Z).2 ⟨hZ, hcl⟩)⟩
 
 /-- **Lemma 3.5** (`lem:3.5`), from left to right, in the form used for Lemma 3.8. Let `E` be a set
 of conditions that is semi-proper for either kind of tower, and let `X ≺ V_θ` have size less than
 `l`, for a regular `θ > l`. If `X` contains `l` and a function whose closed sets belong to `sp(E)`,
 then `X` can be extended to capture an element `d` of `E`. For the size-`χ` tower, `X ∩ V_{l+1}` has
-size `χ`, and so has `X ∩ χ`.
+size `χ`.
 
 The set of values in the proof of Lemma 3.5 is such an extension (`lemma3_5_values`). By the
 Löwenheim-Skolem theorem it contains one whose size is bounded by those of `X` and of the trace on
@@ -341,13 +338,13 @@ Löwenheim-Skolem theorem it contains one whose size is bounded by those of `X` 
 theorem exists_capturesBy_sizeLt {o : Option V} {l θ E f X ρ : V} (hl : IsBethFixed l)
     (hθ : IsReg θ) (hlθ : l ∈ θ) (hE : E ⊆ tow none l) (hX : IsElemSub X (Vs θ)) (hlX : l ∈ X)
     (hf : IsFunc f (FinSeq (Vs (succ l))) (Vs (succ l))) (hfX : f ∈ X)
-    (hsp : ∀ Z, Z ∈ subs o (Vs (succ l)) → SizeLt Z l → FullTrace o Z → ClosedSeq f Z →
-      Z ∈ sp l E) (hXo : X ∩ Vs (succ l) ∈ subs o (Vs (succ l)))
-    (hXl : SizeLt X l) (hXt : FullTrace o (X ∩ Vs (succ l))) (hρ : SmallCard ρ) (hXρ : SizeLt X ρ)
+    (hsp : ∀ Z, Z ∈ subs o (Vs (succ l)) → SizeLt Z l → ClosedSeq f Z → Z ∈ sp l E)
+    (hXo : X ∩ Vs (succ l) ∈ subs o (Vs (succ l))) (hXl : SizeLt X l) (hρ : SmallCard ρ)
+    (hXρ : SizeLt X ρ)
     (h : ∀ Y d, CapturesBy l (Vs θ) E X Y → d ∈ E → Y ∩ sUnion d ∈ d → SizeLt (Y ∩ sUnion d) ρ) :
     ∃ Y, CapturesBy l (Vs θ) E X Y ∧ SizeLt Y ρ := by
   have hωθ : omega ∈ θ := hθ.1.1.trans hl.2.1 hlθ
-  have h1 := hsp _ hXo (SizeLt.mono (leC_of_subset fun z hz => (mem_inter.1 hz).1) hXl) hXt
+  have h1 := hsp _ hXo (SizeLt.mono (leC_of_subset fun z hz => (mem_inter.1 hz).1) hXl)
     (hX.closedSeq_inter hθ.1 hωθ hf hfX)
   obtain ⟨-, -, -, W, hW⟩ := mem_sp.1 h1
   have h2 := lemma3_5_values hl hE (.inl hθ) hlθ hX hlX hW
@@ -410,20 +407,19 @@ theorem IsElemSub.of_opair_mem {θ X x y : V} (hθ : IsLim θ) (hX : IsElemSub X
 size-`χ` tower it is `χ⁺`. For the full tower it is `λ`, if `λ` is regular; if `λ` is singular, then
 the sizes of the traces on `V_λ` of the end-extensions of `X` have a common bound. -/
 theorem exists_stage_bound {o : Option V} {l θ γ D X η π : V} (hl : IsBethFixed l)
-    (hθ : IsLim θ) (ho : ∀ χ, o = some χ → IsCard χ ∧ omega ⊆ χ ∧ χ ∈ l ∧ γ ≼ᶜ χ ∧ X ≼ᶜ χ)
-    (hγ : γ ∈ l) (hD : ∀ ζ, ζ ∈ γ → app D ζ ⊆ tow o l) (hX : IsElemSub X (Vs θ))
+    (hθ : IsLim θ) (ho : ∀ χ, o = some χ → IsCard χ ∧ omega ⊆ χ ∧ χ ∈ l ∧ X ≼ᶜ χ)
+    (hD : ∀ ζ, ζ ∈ γ → app D ζ ⊆ tow o l) (hX : IsElemSub X (Vs θ))
     (hs : SizeLt X l) (hπ : IsFunc π η l) (hc : ∀ β, β ∈ l → ∃ ξ, ξ ∈ η ∧ β ⊆ app π ξ)
     (hη : IsReg l ∨ η ∈ l) (hπX : π ∈ X) (hηX : η ∈ X) :
-    ∃ ρ, SmallCard ρ ∧ γ ∈ ρ ∧ SizeLt X ρ ∧ (∀ Z, SizeLt Z ρ → SizeLt Z l) ∧
+    ∃ ρ, SmallCard ρ ∧ SizeLt X ρ ∧ (∀ Z, SizeLt Z ρ → SizeLt Z l) ∧
       (∀ χ, o = some χ → ∀ Z, SizeLt Z ρ → Z ≼ᶜ χ) ∧
       ∀ ζ, ζ ∈ γ → ∀ Y, IsElemSub Y (Vs θ) → X ⊆ Y → EndExtends (Y ∩ Vs l) (X ∩ Vs l) →
         ∀ d, d ∈ app D ζ → Y ∩ sUnion d ∈ d → SizeLt (Y ∩ sUnion d) ρ := by
   have hlO := hl.isLim.1
-  have hγO := hlO.mem hγ
   cases o with
   | some χ =>
-    obtain ⟨h1, h2, h3, h4, h5⟩ := ho χ rfl
-    refine ⟨csucc χ, smallCard_csucc (leC_of_subset h2), mem_csucc.2 ⟨hγO, h4⟩,
+    obtain ⟨h1, h2, h3, h5⟩ := ho χ rfl
+    refine ⟨csucc χ, smallCard_csucc (leC_of_subset h2),
       sizeLt_csucc_iff.2 h5, fun Z hZ => ⟨χ, h3, sizeLt_csucc_iff.1 hZ⟩, fun χ' h Z hZ => ?_,
       fun ζ hζ Y _ _ _ d hd hY => sizeLt_csucc_iff.2 ?_⟩
     · exact Option.some.inj h ▸ sizeLt_csucc_iff.1 hZ
@@ -434,16 +430,15 @@ theorem exists_stage_bound {o : Option V} {l θ γ D X η π : V} (hl : IsBethFi
         have h1 := sUnion_mem_Vs hl.isLim (mem_tow_none.1 (hD ζ hζ d hd)).1
         exact ⟨isTrans_Vs hlO _ h1, hl.sizeLt_of_mem h1⟩
     by_cases hr : IsReg l
-    · exact ⟨l, hr.smallCard hl.2.1, hγ, hs, fun _ h => h, (fun _ h => by cases h),
+    · exact ⟨l, hr.smallCard hl.2.1, hs, fun _ h => h, (fun _ h => by cases h),
         fun ζ hζ Y _ _ _ d hd _ => .mono (leC_of_subset fun z hz => (mem_inter.1 hz).2)
           (hdl ζ hζ d hd).2⟩
     · obtain ⟨τ, hτ, h1⟩ := hX.exists_bound_of_singular hθ hl hs hπ hc (hη.resolve_left hr) hπX hηX
       obtain ⟨σ, hσ, h2⟩ := hs
-      let κ := (τ ∪ σ) ∪ (γ ∪ omega)
-      have hκ : κ ∈ l := hlO.union_mem (hlO.union_mem hτ hσ) (hlO.union_mem hγ hl.2.1)
-      have hωκ : omega ⊆ κ := fun z hz => mem_union.2 (.inr (mem_union.2 (.inr hz)))
-      refine ⟨csucc κ, smallCard_csucc (leC_of_subset hωκ), mem_csucc.2 ⟨hγO, leC_of_subset
-        fun z hz => mem_union.2 (.inr (mem_union.2 (.inl hz)))⟩, sizeLt_csucc_iff.2 (h2.trans
+      let κ := (τ ∪ σ) ∪ omega
+      have hκ : κ ∈ l := hlO.union_mem (hlO.union_mem hτ hσ) hl.2.1
+      have hωκ : omega ⊆ κ := fun z hz => mem_union.2 (.inr hz)
+      refine ⟨csucc κ, smallCard_csucc (leC_of_subset hωκ), sizeLt_csucc_iff.2 (h2.trans
           (leC_of_subset fun z hz => mem_union.2 (.inl (mem_union.2 (.inr hz))))),
         fun Z hZ => ⟨κ, hκ, sizeLt_csucc_iff.1 hZ⟩, (fun _ h => by cases h),
         fun ζ hζ Y hY hXY hYl d hd _ => sizeLt_csucc_iff.2 ?_⟩
@@ -465,42 +460,23 @@ theorem exists_bound_of_mem_tow {o : Option V} {l a : V} (hl : IsBethFixed l)
     exact (leC_of_subset fun z hz => mem_sUnion.2 ⟨A, hA, hz⟩).trans (h1.trans
       (leC_of_subset fun z hz => mem_union.2 (.inl hz)))
 
-/-- A set with the trace on `⋃ a` of an element of `a ≤ [χ]^χ` has `χ` elements in `χ`. -/
-theorem fullTrace_of_pr {o : Option V} {a X : V} (ho : ∀ χ, o = some χ → Pr a (pkEq χ χ))
-    (hX : X ∩ sUnion a ∈ a) : FullTrace o X := by
-  cases o with
-  | none => trivial
-  | some χ =>
-    have h1 := ((ho χ rfl).2 _ hX)
-    rw [sUnion_pkEq_self] at h1
-    exact (mem_pkEq.1 h1).2.2.trans (leC_of_subset fun z hz => mem_inter.2
-      ⟨(mem_inter.1 (mem_inter.1 hz).1).1, (mem_inter.1 hz).2⟩)
-
-theorem FullTrace.inter {o : Option V} {X T : V} (h : FullTrace o X)
-    (hT : ∀ χ, o = some χ → χ ⊆ T) : FullTrace o (X ∩ T) := by
-  cases o with
-  | none => trivial
-  | some χ => exact LeC.trans h (leC_of_subset fun z hz => mem_inter.2 ⟨mem_inter.2
-      ⟨(mem_inter.1 hz).1, hT χ rfl z (mem_inter.1 hz).2⟩, (mem_inter.1 hz).2⟩)
-
-/-- A set `X` of the right size belongs to `subs o T` with its trace on `T`. -/
-theorem FullTrace.inter_mem_subs {o : Option V} {X T : V} (h : FullTrace o X)
-    (hT : ∀ χ, o = some χ → X ≼ᶜ χ ∧ χ ⊆ T) : X ∩ T ∈ subs o T := by
+/-- If `X` has at most the size `χ`, in the case of the size-`χ` tower, and the trace of `X` on `T`
+contains an element of `subs o U`, then this trace belongs to `subs o T`. -/
+theorem inter_mem_subs_of_subset {o : Option V} {A U X T : V} (hA : A ∈ subs o U) (hAX : A ⊆ X ∩ T)
+    (hX : ∀ χ, o = some χ → X ≼ᶜ χ) : X ∩ T ∈ subs o T := by
   cases o with
   | none => exact mem_power.2 fun z hz => (mem_inter.1 hz).2
-  | some χ =>
-    obtain ⟨h1, h2⟩ := hT χ rfl
-    exact mem_pkEq.2 ⟨fun z hz => (mem_inter.1 hz).2, (leC_of_subset fun z hz =>
-      (mem_inter.1 hz).1).trans h1, LeC.trans h (leC_of_subset fun z hz => mem_inter.2
-        ⟨(mem_inter.1 hz).1, h2 z (mem_inter.1 hz).2⟩)⟩
+  | some χ => exact mem_pkEq.2 ⟨fun z hz => (mem_inter.1 hz).2, (leC_of_subset fun z hz =>
+      (mem_inter.1 hz).1).trans (hX χ rfl), (mem_pkEq.1 hA).2.2.trans (leC_of_subset hAX)⟩
 
 /-- **The stationary set in the proof of Lemma 3.8.** Let `l` be a `ℶ`-fixed point and `γ < l`, let
 `D_ζ` (`ζ < γ`) be semi-proper sets of conditions in `V_l`, and let `a ∈ V_l` be a condition. The
 set of the `Z ⊆ V_l` with `Z ∩ ⋃ a ∈ a` that capture an element of `D_ζ` for each `ζ ∈ Z ∩ γ` is
-stationary. For the size-`χ` tower, `γ` has size at most `χ`, and `a` is a condition below `[χ]^χ`.
+stationary. The chain in the proof has a step for each `ζ ∈ X ∩ γ`, for a first elementary submodel
+`X` with `X ∩ ⋃ a ∈ a`. For the size-`χ` tower, `X` has size `χ`, and so do all sets of the chain.
 -/
 theorem stat_captureSet {o : Option V} {l γ a D : V} (hl : IsBethFixed l) (hγ : γ ∈ l)
-    (ho : ∀ χ, o = some χ → IsCard χ ∧ omega ⊆ χ ∧ χ ∈ l ∧ γ ≼ᶜ χ ∧ Pr a (pkEq χ χ))
+    (ho : ∀ χ, o = some χ → IsCard χ ∧ omega ⊆ χ ∧ χ ∈ l)
     (ha : a ∈ tow o l) (hD : ∀ ζ, ζ ∈ γ → app D ζ ⊆ tow o l)
     (hs : ∀ ζ, ζ ∈ γ → IsSemiProperFor o l (app D ζ)) :
     Stat (captureSet o l γ a D) ∧ sUnion (captureSet o l γ a D) = Vs l := by
@@ -515,8 +491,8 @@ theorem stat_captureSet {o : Option V} {l γ a D : V} (hl : IsBethFixed l) (hγ 
     exact ⟨Z, hZ, hsub Z hZ, h1⟩
   intro F hF
   obtain ⟨f, -, hf⟩ := exists_fn (R := fun ζ f => IsFunc f (FinSeq (Vs (succ l))) (Vs (succ l)) ∧
-    ∀ Z, Z ∈ subs o (Vs (succ l)) → SizeLt Z l → FullTrace o Z → ClosedSeq f Z →
-      Z ∈ sp l (app D ζ)) γ (fun ζ hζ => (hs ζ hζ).exists_fun)
+    ∀ Z, Z ∈ subs o (Vs (succ l)) → SizeLt Z l → ClosedSeq f Z → Z ∈ sp l (app D ζ)) γ
+      (fun ζ hζ => (hs ζ hζ).exists_fun)
   obtain ⟨η, π, hη, hπ, hc⟩ : ∃ η π, (IsReg l ∨ η ∈ l) ∧ IsFunc π η l ∧
       ∀ β, β ∈ l → ∃ ξ, ξ ∈ η ∧ β ⊆ app π ξ := by
     obtain ⟨π, h1, h2⟩ := exists_cofinal hlO
@@ -534,7 +510,7 @@ theorem stat_captureSet {o : Option V} {l γ a D : V} (hl : IsBethFixed l) (hγ 
     ((isOrd_rk p).mem_of_subset_of_mem hθL.1 (fun z hz => mem_union.2 (.inr hz)) hpθ)
   have hVl : Vs l ⊆ Vs θ := Vs_mono hlO hθL.1 (hθL.1.1 _ hlθ)
   obtain ⟨τ, hτ, hωτ, hτa, hτχ⟩ := exists_bound_of_mem_tow hl
-    (fun χ h => ⟨(ho χ h).2.1, (ho χ h).2.2.1⟩) ha
+    (fun χ h => (ho χ h).2) ha
   have haU : sUnion a ⊆ Vs l := isTrans_Vs hlO _ (sUnion_mem_Vs hl.isLim hal)
   obtain ⟨X, hX, hpX, hXa, hXτ⟩ :=
     hast.exists_isElemSub (Subset.trans haU hVl) hpθ (hlO.mem hτ) hωτ hτa
@@ -544,25 +520,26 @@ theorem stat_captureSet {o : Option V} {l γ a D : V} (hl : IsBethFixed l) (hγ 
   obtain ⟨hFX, hfX⟩ := hX.of_opair_mem hθL h3
   obtain ⟨hlX, haX⟩ := hX.of_opair_mem hθL h5
   obtain ⟨hηX, hπX⟩ := hX.of_opair_mem hθL h6
-  obtain ⟨ρ, hρ, hγρ, hXρ, hρl, hρχ, hρd⟩ := exists_stage_bound hl hθL
-    (fun χ h => ⟨(ho χ h).1, (ho χ h).2.1, (ho χ h).2.2.1, (ho χ h).2.2.2.1, hτχ χ h ▸ hXτ⟩)
-    hγ hD hX ⟨τ, hτ, hXτ⟩ hπ hc hη hπX hηX
-  have hXt : FullTrace o X := fullTrace_of_pr (fun χ h => (ho χ h).2.2.2.2) hXa
+  obtain ⟨ρ, hρ, hXρ, hρl, hρχ, hρd⟩ := exists_stage_bound hl hθL
+    (fun χ h => ⟨(ho χ h).1, (ho χ h).2.1, (ho χ h).2.2, hτχ χ h ▸ hXτ⟩) hD hX ⟨τ, hτ, hXτ⟩ hπ hc hη
+    hπX hηX
   have htl : tow o l ⊆ tow none l := fun d hd => mem_tow_none.2
     ⟨(mem_tow.1 hd).1, (mem_tow.1 hd).2.1⟩
-  have hχT : ∀ χ, o = some χ → χ ⊆ Vs (succ l) := fun χ h z hz => mem_Vs_succ_of_subset hlO
-    (isTrans_Vs hlO _ (ord_mem_Vs hl.isLim (hlO.trans hz (ho χ h).2.2.1)))
-  obtain ⟨Y, ⟨hYE, hXY, hYρ, hYX⟩, hYD⟩ := exists_captures_all hlO hρ hγρ hX hXρ
-    (fun ζ hζ d hd => (mem_tow.1 (hD ζ hζ d hd)).1) fun ζ hζX hζ W ⟨hWE, hXW, hWρ, hWX⟩ => by
-      have hWt := hXt.mono hXW
+  -- the traces of the extensions of `X` have the right size
+  have htr : ∀ {W T}, X ⊆ W → Vs l ⊆ T → SizeLt W ρ → W ∩ T ∈ subs o T := fun hXW hT hW =>
+    inter_mem_subs_of_subset (has _ hXa) (fun z hz => mem_inter.2 ⟨hXW z (mem_inter.1 hz).1,
+      hT z (haU z (mem_inter.1 hz).2)⟩) fun χ h => hρχ χ h _ hW
+  obtain ⟨Y, ⟨hYE, hXY, hYρ, hYX⟩, hYD⟩ := exists_captures_all (S := X ∩ γ) hlO hρ
+    (.mono (leC_of_subset fun z hz => (mem_inter.1 hz).1) hXρ) hX hXρ
+    (fun ζ hζ d hd => (mem_tow.1 (hD ζ (mem_inter.1 hζ).2 d hd)).1)
+    fun ζ hζ W ⟨hWE, hXW, hWρ, hWX⟩ => by
+      obtain ⟨hζX, hζ⟩ := mem_inter.1 hζ
       have hfW := hXW _ hfX
-      have hWs := hWt.inter_mem_subs fun χ h => ⟨hρχ χ h W hWρ, hχT χ h⟩
       refine exists_capturesBy_sizeLt hl hθ.1 hlθ (Subset.trans (hD ζ hζ) htl) hWE (hXW _ hlX)
         (hf ζ hζ).1
         (hWE.app_mem_of_defF hθL (F := fun z => app f z) (by prove_in) (hXW _ hζX)) (hf ζ hζ).2
-        hWs (hρl _ hWρ) ?_ hρ hWρ fun Y d hY hd hYd => ?_
-      · exact hWt.inter fun χ h => hχT χ h
-      · exact hρd ζ hζ Y hY.1 (Subset.trans hXW hY.2.1) (hY.2.2.1.trans hWX) d hd hYd
+        (htr hXW (Vs_subset_succ hlO) hWρ) (hρl _ hWρ) hρ hWρ fun Y d hY hd hYd => ?_
+      exact hρd ζ hζ Y hY.1 (Subset.trans hXW hY.2.1) (hY.2.2.1.trans hWX) d hd hYd
   have hdl : ∀ ζ, ζ ∈ γ → ∀ d, d ∈ app D ζ → d ∈ Vs l ∧ (Y ∩ Vs l) ∩ sUnion d = Y ∩ sUnion d :=
     fun ζ hζ d hd => by
       have h1 := (mem_tow.1 (hD ζ hζ d hd)).1
@@ -570,9 +547,7 @@ theorem stat_captureSet {o : Option V} {l γ a D : V} (hl : IsBethFixed l) (hγ 
       exact ⟨h1, ext fun z => ⟨fun hz => mem_inter.2 ⟨(mem_inter.1 (mem_inter.1 hz).1).1,
         (mem_inter.1 hz).2⟩, fun hz => mem_inter.2 ⟨mem_inter.2 ⟨(mem_inter.1 hz).1,
           h2 z (mem_inter.1 hz).2⟩, (mem_inter.1 hz).2⟩⟩⟩
-  refine ⟨Y ∩ Vs l, mem_captureSet.2 ⟨(hXt.mono hXY).inter_mem_subs fun χ h =>
-    ⟨hρχ χ h Y hYρ, isTrans_Vs hlO _ (ord_mem_Vs hl.isLim (ho χ h).2.2.1)⟩, ?_,
-      fun ζ hζY hζ => ?_⟩, ?_⟩
+  refine ⟨Y ∩ Vs l, mem_captureSet.2 ⟨htr hXY (Subset.refl _) hYρ, ?_, fun ζ hζY hζ => ?_⟩, ?_⟩
   · have h1 := EndExtends.inter_sUnion_eq hlO hYX haX hal
     rw [show (Y ∩ Vs l) ∩ sUnion a = X ∩ sUnion a from h1 ▸ ext fun z => ⟨fun hz => mem_inter.2
       ⟨(mem_inter.1 (mem_inter.1 hz).1).1, (mem_inter.1 hz).2⟩, fun hz => mem_inter.2
@@ -580,7 +555,7 @@ theorem stat_captureSet {o : Option V} {l γ a D : V} (hl : IsBethFixed l) (hγ 
     exact hXa
   · have h1 := inter_eq_of_endExtends hlO hYX hXY hγX (ord_mem_Vs hl.isLim hγ)
     have h2 : ζ ∈ X ∩ γ := h1 ▸ mem_inter.2 ⟨(mem_inter.1 hζY).1, hζ⟩
-    obtain ⟨d, hd, hdY, hdd⟩ := hYD ζ (mem_inter.1 h2).1 hζ
+    obtain ⟨d, hd, hdY, hdd⟩ := hYD ζ h2
     obtain ⟨h3, h4⟩ := hdl ζ hζ d hd
     exact ⟨d, hd, mem_inter.2 ⟨hdY, h3⟩, h4 ▸ hdd⟩
   · exact hYE.closedSeq_inter hθL hθ.2.1 hF (hXY _ hFX)

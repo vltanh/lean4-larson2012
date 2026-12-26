@@ -30,27 +30,14 @@ section Defs
 
 variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ}
 
-/-- The set `X` has the trace on `γ` that Definition 3.1 asks for in the size-`γ` tower:
-`|X ∩ γ| = γ`, or no condition for the full tower. -/
-def FullTrace : Option V → V → Prop
-  | none, _ => True
-  | some γ, X => γ ≼ᶜ X ∩ γ
-
-@[defn] protected theorem DP.fullTrace (o : Option V) {f : (Fin n → V) → V} (hf : DT f) :
-    DP fun c => FullTrace o (f c) := by
-  cases o with
-  | none => exact (by prove_def : DP fun c : Fin n → V => f c = f c).congr fun _ =>
-      iff_of_true trivial rfl
-  | some γ => change DP fun c => γ ≼ᶜ f c ∩ γ; prove_def
-
 /-- The set of the elementary submodels `X` of `V_{κ+1}` of size less than `κ` with `D ∈ X` that do
-not belong to `sp(D)`. For the size-`γ` tower, only the `X` with `|X| = |X ∩ γ| = γ` are taken. -/
+not belong to `sp(D)`. For the size-`γ` tower, only the `X` of size `γ` are taken. -/
 noncomputable def badSet (o : Option V) (κ D : V) : V :=
   sep (subs o (Vs (succ κ))) fun X => SizeLt X κ ∧ IsElemSub X (Vs (succ κ)) ∧ D ∈ X ∧
-    FullTrace o X ∧ X ∉ sp κ D
+    X ∉ sp κ D
 
 theorem mem_badSet {o : Option V} {κ D X : V} : X ∈ badSet o κ D ↔ X ∈ subs o (Vs (succ κ)) ∧
-    SizeLt X κ ∧ IsElemSub X (Vs (succ κ)) ∧ D ∈ X ∧ FullTrace o X ∧ X ∉ sp κ D := by
+    SizeLt X κ ∧ IsElemSub X (Vs (succ κ)) ∧ D ∈ X ∧ X ∉ sp κ D := by
   rw [badSet, mem_sep (by prove_def)]
 
 /-- The set `D` is not semi-proper at the limit ordinal `κ`, which is greater than the size `γ` in
@@ -92,7 +79,7 @@ theorem isSemiProper_iff {κ D : V} : IsSemiProper κ D ↔
 /-- Definition 3.1 in terms of functions, for the size-`γ` tower. -/
 theorem isSemiProperFor_some_iff {γ κ D : V} : IsSemiProperFor (some γ) κ D ↔
     ∃ f, IsFunc f (FinSeq (Vs (succ κ))) (Vs (succ κ)) ∧
-      ∀ X, X ∈ pkEq (Vs (succ κ)) γ → ClosedSeq f X → γ ≼ᶜ X ∩ γ → X ∈ sp κ D := by
+      ∀ X, X ∈ pkEq (Vs (succ κ)) γ → ClosedSeq f X → X ∈ sp κ D := by
   constructor
   · rintro ⟨c, ⟨f, hf, h1⟩, h2⟩
     exact ⟨f, hf, fun X hX hc => h2 X ((h1 X).2 ⟨hX, hc⟩)⟩
@@ -168,21 +155,13 @@ theorem map_sp {κ D : W} (hκ : IsOrd κ) : e (sp κ D) = sp (e κ) (e D) := by
     exact ⟨X, (key X).1 hu, rfl⟩
   · rintro ⟨X, hX, rfl⟩; exact (key X).2 hX
 
-theorem fullTrace_map_iff {o : Option W} {X : W} :
-    FullTrace (o.map e) (e X) ↔ FullTrace o X := by
-  cases o with
-  | none => exact Iff.rfl
-  | some γ =>
-    change e γ ≼ᶜ e X ∩ e γ ↔ γ ≼ᶜ X ∩ γ
-    rw [← e.map_inter, he.leC_iff]
-
 theorem map_badSet {o : Option W} {κ D : W} (hκ : IsOrd κ) :
     e (badSet o κ D) = badSet (o.map e) (e κ) (e D) := by
   rw [badSet, e.map_sep (P' := fun X => SizeLt X (e κ) ∧ IsElemSub X (Vs (succ (e κ))) ∧ e D ∈ X ∧
-    FullTrace (o.map e) X ∧ X ∉ sp (e κ) (e D)) (fun X _ => ?_) (by prove_def) (by prove_def),
+    X ∉ sp (e κ) (e D)) (fun X _ => ?_) (by prove_def) (by prove_def),
     map_subs_of_full he, he.map_Vs hκ.succ, e.map_succ, badSet]
   rw [← e.map_succ, ← he.map_Vs hκ.succ, he.sizeLt_iff, isElemSub_map_iff, e.mem_iff,
-    fullTrace_map_iff he, ← map_sp he hκ, e.mem_iff]
+    ← map_sp he hκ, e.mem_iff]
 
 theorem isSemiProperFor_map_iff {o : Option W} {κ D : W} (hκ : IsOrd κ) :
     IsSemiProperFor (o.map e) (e κ) (e D) ↔ IsSemiProperFor o κ D := by
@@ -206,12 +185,11 @@ theorem isSemiProperFor_map_iff {o : Option W} {κ D : W} (hκ : IsOrd κ) :
     constructor
     · rintro ⟨f, hf, h2⟩
       obtain ⟨f, hf', rfl⟩ := he.exists_func hf
-      exact ⟨f, hf', fun X hX hc ht => e.mem_iff.1 (h2 (e X) (e.mem_iff.2 hX)
-        ((closedSeq_map_iff e).2 hc) (by rwa [← e.map_inter, he.leC_iff]))⟩
+      exact ⟨f, hf', fun X hX hc =>
+        e.mem_iff.1 (h2 (e X) (e.mem_iff.2 hX) ((closedSeq_map_iff e).2 hc))⟩
     · rintro ⟨f, hf, h2⟩
-      exact ⟨e f, e.isFunc_iff.2 hf, e.forall_mem.2 fun X hX hc ht =>
-        e.mem_iff.2 (h2 X hX ((closedSeq_map_iff e).1 hc) (by
-          rwa [← e.map_inter, he.leC_iff] at ht))⟩
+      exact ⟨e f, e.isFunc_iff.2 hf, e.forall_mem.2 fun X hX hc =>
+        e.mem_iff.2 (h2 X hX ((closedSeq_map_iff e).1 hc))⟩
 
 theorem badAt_map_iff {o : Option W} {κ D : W} :
     BadAt (o.map e) (e κ) (e D) ↔ BadAt o κ D := by
@@ -248,7 +226,7 @@ theorem up_badAt (o : Option V) : UP.{u} fun _ (c : Fin 3 → _) =>
   | some γ =>
     refine UP.congr (P := fun _ (c : Fin 3 → _) => IsLim (c 0) ∧ c 2 ∈ c 0 ∧
       ¬ ∃ d, IsClubIn (pkEq (Vs (succ (c 0))) (c 2)) (Vs (succ (c 0))) d ∧
-        ∀ X, X ∈ d → c 2 ≼ᶜ X ∩ c 2 → X ∈ sp (c 0) (c 1)) ?_ ?_
+        d ⊆ sp (c 0) (c 1)) ?_ ?_
     · unfold IsClubIn pkEq sp CapturesBy EndExtends IsElemSub ClosedSeq; prove_up
     · intro A c; simp [BadAt, IsSemiProperFor]
 
@@ -261,14 +239,14 @@ theorem up_belowBad (o : Option V) : UP.{u} fun _ (c : Fin 5 → _) =>
       Pr (c 4) (sep (power (Vs (succ (c 0)))) fun X => SizeLt X (c 0) ∧
         IsElemSub X (Vs (succ (c 0))) ∧ c 1 ∈ X ∧ X ∉ sp (c 0) (c 1)) ∧ Pr (c 4) (c 3)) ?_ ?_
     · unfold Stat IsStatIn IsClubIn sp CapturesBy EndExtends IsElemSub ClosedSeq Pr; prove_up
-    · intro A c; simp [BelowBad, badSet, subs, FullTrace]
+    · intro A c; simp [BelowBad, badSet, subs]
   | some γ =>
     refine UP.congr (P := fun _ (c : Fin 5 → _) => Stat (c 4) ∧ c 4 ⊆ pkEq (sUnion (c 4)) (c 2) ∧
       Pr (c 4) (sep (pkEq (Vs (succ (c 0))) (c 2)) fun X => SizeLt X (c 0) ∧
-        IsElemSub X (Vs (succ (c 0))) ∧ c 1 ∈ X ∧ c 2 ≼ᶜ X ∩ c 2 ∧ X ∉ sp (c 0) (c 1)) ∧
+        IsElemSub X (Vs (succ (c 0))) ∧ c 1 ∈ X ∧ X ∉ sp (c 0) (c 1)) ∧
           Pr (c 4) (c 3)) ?_ ?_
     · unfold Stat IsStatIn IsClubIn pkEq sp CapturesBy EndExtends IsElemSub ClosedSeq Pr; prove_up
-    · intro A c; simp [BelowBad, badSet, subs, FullTrace]
+    · intro A c; simp [BelowBad, badSet, subs]
 
 variable [L.Structure V] [IsZFC V]
 

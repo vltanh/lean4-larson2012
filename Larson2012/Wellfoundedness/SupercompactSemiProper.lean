@@ -44,14 +44,13 @@ def HasTrace (B d : V) : Prop :=
 theorem hasTrace_iff {B d : V} : HasTrace B d ↔ B ∩ sUnion d ∈ d := exists_eq_inter_sUnion
 
 /-- The set `a`, with the union `U`, is stationary for the functions that belong to `W`, and its
-elements have the size that the size-`γ` tower asks for, if `γ` is not empty. -/
+elements have the size `γ`, if `γ` is not empty. -/
 def IsCondIn (W w γ a U : V) : Prop :=
   (∀ A, A ∈ a → ∀ z, z ∈ A → z ∈ U) ∧ (∀ z, z ∈ U → ∃ A, A ∈ a ∧ z ∈ A) ∧
     (∃ A, A ∈ a ∧ ∃ z, z ∈ A ∧ z ∈ U) ∧
     (∀ f, f ∈ W → (∀ t, t ∈ W → (∃ k, k ∈ w ∧ IsFunc t k U) → ∃ y, y ∈ U ∧ y = app f t) →
       ∃ A, A ∈ a ∧ ∀ t, t ∈ W → (∃ k, k ∈ w ∧ IsFunc t k A) → ∃ y, y ∈ A ∧ y = app f t) ∧
-    ∀ z, z ∈ γ → z ∈ U ∧ ∀ X, X ∈ a → InjIn W X γ ∧
-      ∃ Z, Z ∈ W ∧ (∀ z, z ∈ Z → z ∈ X) ∧ (∀ z, z ∈ Z → z ∈ γ) ∧ InjIn W γ Z
+    ∀ z, z ∈ γ → ∀ X, X ∈ a → InjIn W X γ ∧ InjIn W γ X
 
 /-- For each condition `a ∈ W₀` there is `b ∈ D` such that, for every partial function `h ∈ H`, some
 `B ∈ P` that contains `b` and is closed under `g` and `h` has traces in `a` and in `b`. -/
@@ -80,8 +79,8 @@ theorem InjIn.leC (h : InjIn W X Y) : X ≼ᶜ Y := by
     h2 x hx x' hx' _ (h3 x hx).1 (h3 x hx).2 (h ▸ (h3 x' hx').2)
 
 /-- The statement `HasTraces` holds for a set `D` that is predense in a tower on `V_κ`. -/
-theorem hasTraces_of_predenseIn (hκ : IsInacc κ)
-    (ho : ∀ γ, o = some γ → IsCard γ ∧ omega ⊆ γ ∧ γ ∈ κ) (hD : PredenseIn o κ D)
+theorem hasTraces_of_predense (hκ : IsInacc κ)
+    (ho : ∀ γ, o = some γ → IsCard γ ∧ omega ⊆ γ ∧ γ ∈ κ) (hD : Predense (tow o κ) D)
     (hg : IsFunc g (FinSeq (Vs (succ κ))) (Vs (succ κ))) :
     HasTraces (Vs κ) (Vs (succ κ)) (FinSeq (Vs (succ κ))) g
       (power (prod (Vs (succ κ)) (Vs (succ κ)))) (power (Vs (succ κ))) omega D (o.getD ∅) := by
@@ -101,26 +100,14 @@ theorem hasTraces_of_predenseIn (hκ : IsInacc κ)
     obtain ⟨y, hy, rfl⟩ := h5 t (isTrans_Vs hl.1 _ hQ t (FinSeq_subset (h1 A hA) t ht))
       (mem_FinSeq.1 ht)
     exact hy
-  -- the set `a` is a condition below `[γ]^γ`
-  have hsize : ∀ γ, o = some γ → γ ⊆ sUnion a ∧ ∀ X, X ∈ a → X ≼ᶜ γ ∧ γ ≼ᶜ X ∩ γ :=
-    fun γ hγ => by
-      subst hγ
-      obtain ⟨hγc, hγω, hγκ⟩ := ho γ rfl
-      refine ⟨fun z hz => (h4 z hz).1, fun X hX => ?_⟩
-      obtain ⟨h5, Z, -, h6, h7, h8⟩ := (h4 ∅ (hγω _ empty_mem_omega)).2 X hX
-      exact ⟨h5.leC, h8.leC.trans (leC_of_subset fun z hz => mem_inter.2 ⟨h6 z hz, h7 z hz⟩)⟩
   have haT : a ∈ tow o κ := by
     refine mem_tow.2 ⟨ha, hSa, fun X hX => ?_⟩
     cases o with
     | none => exact mem_power.2 (subset_sUnion hX)
     | some γ =>
-      obtain ⟨h5, h6⟩ := (hsize γ rfl).2 X hX
-      exact mem_pkEq.2 ⟨subset_sUnion hX, h5, h6.trans (leC_of_subset fun z hz =>
-        (mem_inter.1 hz).1)⟩
-  obtain ⟨b, hb, d, hd, hda, hdb⟩ := hD.2 a haT fun γ hγ => by
-    rw [Pr, sUnion_pkEq_self]
-    refine ⟨(hsize γ hγ).1, fun X hX => mem_pkEq.2 ⟨fun z hz => (mem_inter.1 hz).2,
-      leC_of_subset fun z hz => (mem_inter.1 hz).2, ((hsize γ hγ).2 X hX).2⟩⟩
+      obtain ⟨h5, h6⟩ := h4 ∅ ((ho γ rfl).2.1 _ empty_mem_omega) X hX
+      exact mem_pkEq.2 ⟨subset_sUnion hX, h5.leC, h6.leC⟩
+  obtain ⟨b, hb, d, hd, hda, hdb⟩ := hD.2 a haT
   refine ⟨b, hb, fun h hh hfun => ?_⟩
   -- a function on `V_{κ+1}` that extends `h`
   have hW0 : Vs (succ κ) ≠ ∅ := nonempty_iff.2 ⟨a, hWV a ha⟩
@@ -145,7 +132,8 @@ theorem hasTraces_of_predenseIn (hκ : IsInacc κ)
   · rw [← inter_inter_of hdb.1]; exact hdb.2 _ hBd
   · rw [(h5 x (hB x hx)).2 y hy hxy]; exact h6 B hB h13 x hx (hB x hx)
 
-/-- A set of nonempty subsets of `V_{κ+1}` of size less than `κ` has size at most `2^κ`. -/
+/-- A set of nonempty subsets of `V_{κ+1}`, each of size less than `κ`, has size at most
+`|V_{κ+1}|`. -/
 theorem leC_Vs_succ_of_small (hκ : IsLim κ)
     (ha : ∀ X, X ∈ a → X ⊆ Vs (succ κ) ∧ SizeLt X κ ∧ ∃ x, x ∈ X) : a ≼ᶜ Vs (succ κ) := by
   let S : V → V → V := fun R ξ => sep (Vs κ) fun z => opair ξ z ∈ R
@@ -287,16 +275,47 @@ theorem _root_.SetModel.StrongEmb.injIn_of_leC (hX : X ⊆ app j (Vs κ)) (hY : 
 
 end Embedding
 
-/-- **Exercise 3.15**, for both kinds of towers. -/
+/-- An `l`-supercompact ordinal is measurable. -/
+theorem IsSupercompactFor.isMeasurable (hs : IsSupercompactFor κ l) (hκ : IsOrd κ)
+    (hl : IsOrd l) : IsMeasurable κ := by
+  obtain ⟨θ, hθ, hκθ, hlθ, hωθ⟩ : ∃ θ, IsReg θ ∧ κ ∈ θ ∧ l ∈ θ ∧ omega ∈ θ :=
+    ⟨_, isReg_csucc (x := omega ∪ (κ ∪ l)) (leC_of_subset fun z hz => mem_union.2 (.inl hz)),
+      mem_csucc.2 ⟨hκ, leC_of_subset fun z hz => mem_union.2 (.inr (mem_union.2 (.inl hz)))⟩,
+      mem_csucc.2 ⟨hl, leC_of_subset fun z hz => mem_union.2 (.inr (mem_union.2 (.inr hz)))⟩,
+      mem_csucc.2 ⟨isOrd_omega, leC_of_subset fun z hz => mem_union.2 (.inl hz)⟩⟩
+  obtain ⟨N, j, hN, hj, hc, -, -⟩ := hs θ hθ hκθ hlθ
+  have hL := hθ.1
+  have hM := isTrans_Vs hL.1
+  have hκM := ord_mem_Vs hL hκθ
+  have := isZT_Vs hL hωθ
+  have hlim := hj.setEmb.isLim_crit hM hN hκ hκM hc
+  have h0 : Vs (∅ : V) = ∅ := eq_empty_iff.2 fun z hz => by
+    obtain ⟨β, hβ, -⟩ := mem_Vs'.1 hz
+    exact notMem_empty _ hβ
+  have h : StrongEmb ∅ κ ∅ θ N j := by
+    refine ⟨hθ.smallCard hωθ, hκθ, hlim.1, hlim.2, hN, hj.setEmb, hc, ?_, ?_, ?_⟩
+    · have h1 := hc.1 ∅ (empty_mem_lim hlim.1)
+      rw [← h1, hj.setEmb.mem_iff (ord_mem_Vs hL (empty_mem_lim hL)) hκM]
+      exact empty_mem_lim hlim.1
+    · rw [h0]; exact fun z hz => (notMem_empty z hz).elim
+    · rw [h0]
+      exact ext fun z => ⟨fun hz => (notMem_empty z (mem_inter.1 hz).2).elim, fun hz =>
+        (notMem_empty z (mem_inter.1 hz).2).elim⟩
+  exact h.isMeasurable
+
+/-- **Exercise 3.15**, for both kinds of towers. The proof is that of the hint. The elementary
+submodel `X` of `V_η^M` is replaced by its trace on `j(V_{κ+1})`, a set that is closed under `j` on
+`V_{κ+1}` and under the image of a Skolem function of `V_{κ+1}`. The set `a` contains only the
+`X ≺ V_{κ+1}` with `D ∈ X`. -/
 theorem IsSupercompactFor.isSemiProperFor (hs : IsSupercompactFor κ (card (power κ)))
-    (hκ : IsCard κ) (hω : omega ∈ κ)
-    (ho : ∀ γ, o = some γ → IsCard γ ∧ omega ⊆ γ ∧ γ ∈ κ) (hD : PredenseIn o κ D) :
-    IsSemiProperFor o κ D := by
+    (hκ : IsCard κ) (ho : ∀ γ, o = some γ → IsCard γ ∧ omega ⊆ γ ∧ γ ∈ κ)
+    (hD : Predense (tow o κ) D) : IsSemiProperFor o κ D := by
   by_contra hcon
   have hκO := hκ.1
   -- the embedding
   let l : V := card (power κ)
   have hlO : IsOrd l := (isCard_card _).1
+  have hω : omega ∈ κ := (hs.isMeasurable hκO hlO).2.1
   obtain ⟨θ, hθ, hκθ, hlθ⟩ : ∃ θ, IsReg θ ∧ κ ∈ θ ∧ l ∈ θ :=
     ⟨_, isReg_csucc (x := κ ∪ l) (leC_of_subset fun z hz => mem_union.2 (.inl (hκO.trans hz hω))),
       mem_csucc.2 ⟨hκO, leC_of_subset fun z hz => mem_union.2 (.inl hz)⟩,
@@ -370,16 +389,13 @@ theorem IsSupercompactFor.isSemiProperFor (hs : IsSupercompactFor κ (card (powe
       rw [h5] at hz ⊢
       have hγV : γ ⊆ Vs κ := fun x hx => ord_mem_Vs h.lim (hκO.trans hx (hγκ γ hoγ))
       have hγl : γ ≼ᶜ l := (leC_of_subset hγV).trans h2
-      refine ⟨hWW _ (hγV z hz), fun X hX => ?_⟩
+      intro X hX
       have hXj := Subset.trans (haW X hX) hj₁
-      obtain ⟨h6, -, -, -, h7, -⟩ := mem_badSet.1 hX
+      have h6 := (mem_badSet.1 hX).1
       subst hoγ
-      have h8 : X ∩ γ ⊆ γ := fun z hz => (mem_inter.1 hz).2
       have hγj := Subset.trans hγV hj₀
-      have h9 := Subset.trans h8 hγj
       exact ⟨h.injIn_of_leC hl hf hXj hγj ((leC_of_subset (haW X hX)).trans h1)
-        (mem_pkEq.1 h6).2.1, X ∩ γ, h.mem_app_Vs_of_leC hl hf h9 ((leC_of_subset h8).trans hγl),
-        fun z hz => (mem_inter.1 hz).1, h8, h.injIn_of_leC hl hf hγj h9 hγl h7⟩
+        (mem_pkEq.1 h6).2.1, h.injIn_of_leC hl hf hγj hXj hγl (mem_pkEq.1 h6).2.2⟩
   -- the statement `HasTraces` in `N`
   obtain ⟨g, hg, hgE⟩ := remark1_2_mem (M := Vs (succ κ)) (nonempty_iff.2 ⟨_, hWW ∅
     (ord_mem_Vs h.lim (empty_mem_lim h.lim))⟩)
@@ -391,7 +407,7 @@ theorem IsSupercompactFor.isSemiProperFor (hs : IsSupercompactFor κ (card (powe
     ![Vs κ, Vs (succ κ), FinSeq (Vs (succ κ)), g, power (prod (Vs (succ κ)) (Vs (succ κ))),
       power (Vs (succ κ)), omega, D, o.getD ∅] (by simp [Fin.forall_fin_succ, hW₀, hWθ, hQ, hgθ,
         power_mem_Vs hμ hPθ, power_mem_Vs hμ hWθ, hωθ, h.mem_of_subset hD₀,
-        h.mem_of_mem hγW])).2 (hasTraces_of_predenseIn h.isInacc ho hD hg)
+        h.mem_of_mem hγW])).2 (hasTraces_of_predense h.isInacc ho hD hg)
   change HasTraces (app j (Vs κ)) (app j (Vs (succ κ))) (app j (FinSeq (Vs (succ κ)))) (app j g)
     (app j (power (prod (Vs (succ κ)) (Vs (succ κ))))) (app j (power (Vs (succ κ))))
     (app j omega) (app j D) (app j (o.getD ∅)) at key
@@ -418,7 +434,7 @@ theorem IsSupercompactFor.isSemiProperFor (hs : IsSupercompactFor κ (card (powe
       ((repl_leC (Vs (succ κ)) (by prove_def)).trans h1))) h6)
     fun x _ y _ y' _ h8 h9 => (h7.1 h8).2.trans (h7.1 h9).2.symm
   rw [hasTrace_iff, haU] at hBa
-  obtain ⟨-, hXκ, hXe, hDX, -, hX⟩ := mem_badSet.1 hBa
+  obtain ⟨-, hXκ, hXe, hDX, hX⟩ := mem_badSet.1 hBa
   refine hX (h.mem_sp hD₀ hg hgE hXκ hXe hDX (h.trans _ (h.app_mem (power_mem_Vs hμ hWθ)) _ hB)
     (h.subset_of_mem_power hWθ hB) (fun t ht htB => ?_) (fun x hx => ?_)
     (fun y hy hyV => mem_inter.2 ⟨hy, hWW y hyV⟩) ⟨b, hb, hbB, hasTrace_iff.1 hBb⟩)

@@ -209,15 +209,15 @@ theorem stat_badSet {o : Option V} {κ D : V} (hD : D ⊆ Vs κ)
       obtain ⟨h7, h8⟩ := mem_Pk.1 h5
       obtain ⟨h9, h10, h11⟩ := h4 X h7 h6
       by_contra h12
-      exact hcon ⟨X, mem_badSet.2 ⟨mem_power.2 h7, h8, h10, h11, trivial, h12⟩, h9⟩
+      exact hcon ⟨X, mem_badSet.2 ⟨mem_power.2 h7, h8, h10, h11, h12⟩, h9⟩
     | some γ =>
       by_contra hcon
-      refine h ⟨_, isClubIn_clubOf hf₂, fun X hX hXγ => ?_⟩
+      refine h ⟨_, isClubIn_clubOf hf₂, fun X hX => ?_⟩
       obtain ⟨h5, h6⟩ := mem_clubOf.1 hX
       obtain ⟨h7, h8, -⟩ := mem_pkEq.1 h5
       obtain ⟨h9, h10, h11⟩ := h4 X h7 h6
       by_contra h12
-      exact hcon ⟨X, mem_badSet.2 ⟨h5, ⟨γ, ho γ rfl, h8⟩, h10, h11, hXγ, h12⟩, h9⟩
+      exact hcon ⟨X, mem_badSet.2 ⟨h5, ⟨γ, ho γ rfl, h8⟩, h10, h11, h12⟩, h9⟩
   have h2 : badSet o κ D ⊆ power (Vs (succ κ)) := fun X hX =>
     subs_subset o _ X (mem_badSet.1 hX).1
   have h3 : IsStatIn (power (Vs (succ κ))) (Vs (succ κ)) (badSet o κ D) :=
@@ -226,22 +226,6 @@ theorem stat_badSet {o : Option V} {κ D : V} (hD : D ⊆ Vs κ)
       exact ⟨X, hX, h2 X hX, hcl⟩⟩
   have h4 := stat_sUnion h3
   exact ⟨by rw [Stat, h4]; exact h3, h4⟩
-
-theorem sUnion_pkEq_self (γ : V) : sUnion (pkEq γ γ) = γ :=
-  Subset.antisymm (fun _ hz => by
-    obtain ⟨A, hA, hz⟩ := mem_sUnion.1 hz
-    exact (mem_pkEq.1 hA).1 _ hz) fun _ hz =>
-    mem_sUnion.2 ⟨γ, mem_pkEq.2 ⟨Subset.refl _, .refl _, .refl _⟩, hz⟩
-
-/-- For the size-`γ` tower, the stationary set of the elementary submodels that are not in `sp(D)`
-lies below `[γ]^γ`. -/
-theorem badSet_pr {κ D γ : V} (hκ : IsLim κ) (hγ : γ ∈ κ)
-    (h : sUnion (badSet (some γ) κ D) = Vs (succ κ)) : Pr (badSet (some γ) κ D) (pkEq γ γ) := by
-  rw [Pr, h, sUnion_pkEq_self]
-  refine ⟨fun ξ hξ => ?_, fun X hX => mem_pkEq.2 ⟨fun z hz => (mem_inter.1 hz).2,
-    leC_of_subset fun z hz => (mem_inter.1 hz).2, (mem_badSet.1 hX).2.2.2.2.1⟩⟩
-  exact Vs_mono hκ.1 hκ.1.succ (fun z hz => mem_succ.2 (.inl hz)) ξ
-    (ord_mem_Vs hκ (hκ.1.trans hξ hγ))
 
 /-- A stationary set `d` has an element that is the trace on `⋃ d` of a subset of `U ⊇ ⋃ d` that is
 closed under a given function. -/
@@ -725,7 +709,7 @@ proof of Theorem 3.10: the set of the counterexamples at `α` is stationary (`st
 condition, and `δ` is a regular limit of inaccessible cardinals. -/
 theorem exists_isCaptureFun {δ D : V} {o : Option V} (hδ : IsWoodin δ)
     (ho : ∀ γ, o = some γ → IsCard γ ∧ omega ⊆ γ ∧ γ ∈ δ)
-    (hD : ∀ ξ, ξ ∈ δ → PredenseIn o δ (app D ξ)) : ∃ f, IsCaptureFun o δ D f := by
+    (hD : ∀ ξ, ξ ∈ δ → Predense (tow o δ) (app D ξ)) : ∃ f, IsCaptureFun o δ D f := by
   have hδl : IsLim δ := hδ.1.1.1
   have hδO := hδl.1
   obtain ⟨γ₀, hγ₀, hγ⟩ : ∃ γ₀, γ₀ ∈ δ ∧ ∀ γ, o = some γ → γ = γ₀ := by
@@ -735,7 +719,7 @@ theorem exists_isCaptureFun {δ D : V} {o : Option V} (hδ : IsWoodin δ)
   -- the elements `b` and `d` for one `α` and one `ξ < α`
   have h1 : ∀ α, α ∈ δ → ∀ ξ, ξ ∈ α → BadAt o α (app D ξ ∩ Vs α) → ∃ b, b ∈ Vs δ ∧
       b ∈ app D ξ ∧ ∃ d, d ∈ Vs δ ∧ BelowBad o α (app D ξ ∩ Vs α) b d := by
-    rintro α hα ξ hξ ⟨hαl, hγα, hcon⟩
+    rintro α hα ξ hξ ⟨-, hγα, hcon⟩
     obtain ⟨ha, haU⟩ := stat_badSet (fun z hz => (mem_inter.1 hz).2) hγα hcon
     have haδ : badSet o α (app D ξ ∩ Vs α) ∈ tow o δ := by
       refine mem_tow.2 ⟨isTrans_mem_Vs hδl (y := power (Vs (succ α))) (fun X hX =>
@@ -743,8 +727,7 @@ theorem exists_isCaptureFun {δ D : V} {o : Option V} (hδ : IsWoodin δ)
         (power_mem_Vs hδl (Vs_mem_Vs hδl (hδl.2.2 _ hα))), ha, fun X hX => ?_⟩
       rw [haU]; exact (mem_badSet.1 hX).1
     obtain ⟨hDt, hDp⟩ := hD ξ (hδO.trans hξ hα)
-    obtain ⟨b, hb, d, hd, hda, hdb⟩ := hDp _ haδ fun γ hγ => by
-      subst hγ; exact badSet_pr hαl (hγα _ rfl) haU
+    obtain ⟨b, hb, d, hd, hda, hdb⟩ := hDp _ haδ
     obtain ⟨hdδ, hdS, hds⟩ := mem_tow.1 hd
     exact ⟨b, (mem_tow.1 (hDt b hb)).1, hb, d, hdδ, hdS, hds, hda, hdb⟩
   -- an inaccessible cardinal above their ranks for all `ξ < α`
@@ -830,7 +813,7 @@ counterexamples at `λ`. By the agreement `b ∈ D_ξ`, and `a` and `b` are comp
 contradiction is `StrongEmb.exists_mem_sp`. -/
 theorem exists_isMeasurable_semiProper_of_predense {δ α D : V} {o : Option V} (hδ : IsWoodin δ)
     (ho : ∀ γ, o = some γ → IsCard γ ∧ omega ⊆ γ ∧ γ ∈ δ) (hα : α ∈ δ)
-    (hD : ∀ ξ, ξ ∈ δ → PredenseIn o δ (app D ξ)) :
+    (hD : ∀ ξ, ξ ∈ δ → Predense (tow o δ) (app D ξ)) :
     ∃ l, l ∈ δ ∧ α ∈ l ∧ IsMeasurable l ∧
       ∀ ξ, ξ ∈ l → IsSemiProperFor o l (app D ξ ∩ Vs l) := by
   have hδl : IsLim δ := hδ.1.1.1
@@ -938,7 +921,7 @@ theorem exists_isMeasurable_semiProper_of_predense {δ α D : V} {o : Option V} 
     (mem_inter.1 (hjD.symm ▸ mem_inter.2 ⟨hbD, hbl⟩)).1 (fun X hX => by
       obtain ⟨-, h1, h2, h3, -⟩ := mem_badSet.1 hX
       exact ⟨h1, h2, h3⟩) hdS hda hdb
-  exact (mem_badSet.1 hX).2.2.2.2.2 hX'
+  exact (mem_badSet.1 hX).2.2.2.2 hX'
 
 /-- **The embedding argument of Theorem 3.10** (`thm:3.10`), for both kinds of towers. For a Woodin
 cardinal `δ` and `α < δ` there is a measurable cardinal `λ` with `α < λ < δ`, such that `D_ξ ∩ V_λ`
@@ -948,31 +931,22 @@ given `γ`. The terms `D_ξ` that are not predense are replaced by the whole tow
 theorem exists_isMeasurable_semiProper {δ α D : V} {o : Option V} (hδ : IsWoodin δ)
     (ho : ∀ γ, o = some γ → IsCard γ ∧ omega ⊆ γ ∧ γ ∈ δ) (hα : α ∈ δ) :
     ∃ l, l ∈ δ ∧ α ∈ l ∧ IsMeasurable l ∧
-      ∀ ξ, ξ ∈ l → PredenseIn o δ (app D ξ) → IsSemiProperFor o l (app D ξ ∩ Vs l) := by
-  obtain ⟨K, hK⟩ : ∃ K, ∀ ξ, ξ ∈ K ↔ ξ ∈ δ ∧ PredenseIn o δ (app D ξ) := by
-    cases o with
-    | none =>
-      exact ⟨sep δ fun ξ => app D ξ ⊆ tow none δ ∧ ∀ a, a ∈ tow none δ → ∃ b, b ∈ app D ξ ∧
-        ∃ d, d ∈ tow none δ ∧ Pr d a ∧ Pr d b, fun ξ => by
-          rw [mem_sep (by prove_def)]; simp [PredenseIn]⟩
-    | some γ =>
-      exact ⟨sep δ fun ξ => app D ξ ⊆ tow (some γ) δ ∧ ∀ a, a ∈ tow (some γ) δ →
-        Pr a (pkEq γ γ) → ∃ b, b ∈ app D ξ ∧ ∃ d, d ∈ tow (some γ) δ ∧ Pr d a ∧ Pr d b, fun ξ => by
-          rw [mem_sep (by prove_def)]; simp [PredenseIn]⟩
-  obtain ⟨D', -, h1⟩ := exists_fn (R := fun ξ y => (ξ ∈ K → y = app D ξ) ∧
-    (ξ ∉ K → y = tow o δ)) δ fun ξ _ => by
-      by_cases h : ξ ∈ K
+      ∀ ξ, ξ ∈ l → Predense (tow o δ) (app D ξ) → IsSemiProperFor o l (app D ξ ∩ Vs l) := by
+  obtain ⟨D', -, h1⟩ := exists_fn (R := fun ξ y =>
+    (Predense (tow o δ) (app D ξ) → y = app D ξ) ∧
+      (¬ Predense (tow o δ) (app D ξ) → y = tow o δ)) δ fun ξ _ => by
+      by_cases h : Predense (tow o δ) (app D ξ)
       · exact ⟨_, fun _ => rfl, fun h' => (h' h).elim⟩
       · exact ⟨_, fun h' => (h h').elim, fun _ => rfl⟩
   obtain ⟨l, h2, h3, h4, h5⟩ := exists_isMeasurable_semiProper_of_predense hδ ho hα (D := D')
     fun ξ hξ => by
-      by_cases h : ξ ∈ K
-      · rw [(h1 ξ hξ).1 h]; exact ((hK ξ).1 h).2
+      by_cases h : Predense (tow o δ) (app D ξ)
+      · rw [(h1 ξ hξ).1 h]; exact h
       · rw [(h1 ξ hξ).2 h]
-        exact ⟨Subset.refl _, fun a ha _ => ⟨a, ha, a, ha, .refl a, .refl a⟩⟩
+        exact ⟨Subset.refl _, fun a ha => ⟨a, ha, a, ha, .refl a, .refl a⟩⟩
   refine ⟨l, h2, h3, h4, fun ξ hξ h => ?_⟩
   have hξδ := hδ.1.1.1.1.trans hξ h2
-  exact (h1 ξ hξδ).1 ((hK ξ).2 ⟨hξδ, h⟩) ▸ h5 ξ hξ
+  exact (h1 ξ hξδ).1 h ▸ h5 ξ hξ
 
 end ZFC
 
