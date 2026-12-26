@@ -1,6 +1,7 @@
 module
 
 public import Larson2012.ForcingApplications.QuotientNames
+public import Larson2012.StationaryTower.GenericEmbedding
 public import SetModel.Reflection.WoodinModelTrees
 public import SetModel.StationaryTower.ImageOfTrees
 
@@ -485,15 +486,102 @@ theorem remark4_3 {ℙ ℚ : ForcingNotion V} (hP : omega ≼ᶜ ℙ.P)
   exact ⟨A', Q', fun g => by rw [(h g).2.1, (h g).2.2]; exact (hK g).1.isPoset_cba, roF ℚ, _, _,
     isDenseEmb_iter hσ.names hK (fun g => (h g).2.1) (fun g => (h g).2.2) _, hQ⟩
 
+omit [Countable V] in
+/-- If almost all elements of `c ∈ G` have a countable trace on `X ⊆ ⋃ c`, then `X` is countable in
+`V[G]`. For an injection `e(A)` of `A ∩ X` in `ω`, for each `A ∈ c`, the function `A ↦ e(A)(x)` is
+constant on an element of `G`, and different `x ∈ X` have different constants. -/
+theorem gen_countable {o : Option V} {α X c : V} {h : Suits o α} {G : Generic (towF o α h)}
+    (hc : c ∈ G) (hX : X ⊆ sUnion c) (hω : ∀ A, A ∈ c → A ∩ X ≼ᶜ omega) :
+    G.chkEmb X ≼ᶜ omega := by
+  -- `e` maps each element `A` of `c` to an injection of `A ∩ X` in `ω`
+  obtain ⟨e, -, he⟩ := exists_fn (R := fun A f => IsInj f (A ∩ X) omega) c hω
+  let F : V := lam (prod X omega) fun z => sep c fun A =>
+    pfst z ∈ A ∧ app (app e A) (pfst z) = psnd z
+  have hF : ∀ {x n : V}, x ∈ X → n ∈ (omega : V) → app F (opair x n) =
+      sep c fun A => x ∈ A ∧ app (app e A) x = n := fun hx hn => by
+    refine (app_lam (opair_mem_prod.2 ⟨hx, hn⟩)).trans ?_
+    simp only [pfst_opair, psnd_opair]
+  have h1 : ∀ x, x ∈ X → ∃ n, n ∈ (omega : V) ∧ OnLevel G (sUnion c) (app F (opair x n)) :=
+      fun x hx => by
+    obtain ⟨hd, h2⟩ := gen_fine hc (hX x hx)
+    have h3 : cl G (lam (sep c fun A => x ∈ A) fun A => app (app e A) x) ∈ (uf G).j omega := by
+      rw [← cl_const hd]
+      exact up_lam_of (P := fun _ (c : Fin 2 → _) => c 0 ∈ c 1) (by prove_up) hd
+        (F := ![fun A => app (app e A) x, fun _ => omega])
+        (Fin.cases (by simp; prove_def) (Fin.cases (.const _) nofun)) fun A hA =>
+          (he A ((mem_sep).1 hA).1).1.app_mem (mem_inter.2 ⟨((mem_sep).1 hA).2, hx⟩)
+    rw [← im_omega, mem_im (ord_mem_Vs h.lim h.omega_mem)] at h3
+    obtain ⟨n, hn, h3⟩ := h3
+    refine ⟨n, hn, ?_⟩
+    rw [← cl_const hd] at h3
+    have h4 : OnLevel G (sUnion (sep c fun A => x ∈ A))
+        (sep (sep c fun A => x ∈ A) fun A => app (app e A) x = n) :=
+      (up_lam_iff (P := fun _ (c : Fin 2 → _) => c 0 = c 1) (by prove_up) hd
+        (F := ![fun A => app (app e A) x, fun _ => n])
+        (Fin.cases (by simp; prove_def) (Fin.cases (.const _) nofun))).1 h3
+    rw [hF hx hn]
+    rw [h2] at h4
+    convert h4 using 1
+    refine SetModel.ext fun A => ?_
+    rw [mem_sep, mem_sep, mem_sep, and_assoc]
+  have h3 : ∀ {y n : V}, (app (G.chkEmb F) (opair (G.chkEmb y) (G.chkEmb n)) ∈ G.gen ∧
+      sUnion (app (G.chkEmb F) (opair (G.chkEmb y) (G.chkEmb n))) = G.chkEmb (sUnion c)) ↔
+      OnLevel G (sUnion c) (app F (opair y n)) := by
+    intro y n
+    rw [← G.chkEmb.map_opair, ← G.chkEmb.map_app, ← G.chkEmb.map_sUnion, G.chkEmb.eq_iff]
+    exact and_congr_left fun _ => G.chk_mem_gen
+  -- the number `n` is mapped to the `x ∈ X` with `F(x, n) ∈ G`
+  refine leC_of_surj_ord isOrd_omega (F := fun n => sUnion (sep (G.chkEmb X) fun x =>
+    app (G.chkEmb F) (opair x n) ∈ G.gen ∧
+      sUnion (app (G.chkEmb F) (opair x n)) = G.chkEmb (sUnion c))) fun b hb => ?_
+  obtain ⟨x, hx, rfl⟩ := G.chkEmb.mem_map.1 hb
+  obtain ⟨n, hn, h2⟩ := h1 x hx
+  refine ⟨G.chkEmb n, by rw [← G.chkEmb.map_omega]; exact G.chkEmb.mem_iff.2 hn, ?_⟩
+  refine SetModel.ext fun z => ⟨fun hz => ?_, fun hz => mem_sUnion.2 ⟨_, (mem_sep).2
+    ⟨hb, h3.2 h2⟩, hz⟩⟩
+  obtain ⟨y', hy', hz⟩ := mem_sUnion.1 hz
+  obtain ⟨hy', h4⟩ := (mem_sep).1 hy'
+  obtain ⟨y, hy, rfl⟩ := G.chkEmb.mem_map.1 hy'
+  -- two elements of `X` with the same number are equal, by the injectivity of `e(A)`
+  obtain ⟨A, h5, h6⟩ := h2.exists_mem (h3.1 h4)
+  rw [hF hx hn, mem_sep] at h5
+  rw [hF hy hn, mem_sep] at h6
+  rwa [(he A h5.1).2 x y (mem_inter.2 ⟨h5.2.1, hx⟩) (mem_inter.2 ⟨h6.2.1, hy⟩)
+    (h5.2.2.trans h6.2.2.symm)]
+
+omit [Countable V] in
+theorem suits_countable {α : V} (hl : IsLim α) (hω : omega ∈ α) : Suits (some omega) α := by
+  refine ⟨hl, hω, fun κ hκ => ?_⟩
+  obtain rfl := Option.some.inj hκ
+  refine ⟨isReg_omega.isCard, Subset.refl _, fun h => ?_⟩
+  exact not_power_leC omega ((leC_of_subset fun x hx => (isTrans_Vs hl.1) _ (power_mem_Vs hl
+    (ord_mem_Vs hl hω)) x hx).trans h)
+
+omit [Countable V] in
 /-- **Remark 4.3** (`rem:4.3-tower`). If `P ∈ V_α` for a limit ordinal `α > ω`, then forcing with
 `ℚ_{<α}` makes `P(P)^V` countable, and so does forcing with `ℙ_{<α}` below the condition
-`[P(P)]^{ℵ_0}`. -/
+`[P(P)]^{ℵ_0}`.
+
+Departure from the paper: the paper refers to Exercise 1.20 or to the last part of Exercise 1.13.
+The first needs `ω₁ < α`, and the second gives only that the ordinals below `α` are countable in
+`Ult(V, G)`, while `|P(P)|` can be greater than `α`. The proof here is the argument of Exercise 1.20
+for the set `P(P)`: almost all elements of a condition in `G` have a countable trace on it. -/
 theorem remark4_3_tower {α P : V} (hP : P ∈ Vs α) :
     (∀ (h : Suits (some omega) α) (G : Generic (towF (some omega) α h)),
       G.chkEmb (power P) ≼ᶜ omega) ∧
     (omega ≼ᶜ power P → ∀ (h : Suits none α), pkEq (power P) omega ∈ tow none α ∧
       ∀ G : Generic (towF none α h), pkEq (power P) omega ∈ G → G.chkEmb (power P) ≼ᶜ omega) := by
-  sorry
+  refine ⟨fun h G => ?_, fun hω h => ?_⟩
+  · obtain ⟨a, ha, h1⟩ := gen_exists_subset G (power_mem_Vs h.lim hP)
+    exact gen_countable ha h1 fun A hA =>
+      (leC_of_subset fun x hx => (mem_inter.1 hx).1).trans (mem_pkEq.1 (gen_subset ha A hA)).2.1
+  · have h' := suits_countable h.lim h.omega_mem
+    have hF : Fits (some omega) (power P) := ⟨nonempty_iff.2 ⟨P, mem_power.2 (Subset.refl P)⟩,
+      fun κ hκ => Option.some.inj hκ ▸ hω⟩
+    have h1 : sUnion (pkEq (power P) omega) = power P := h'.sUnion_subs hF
+    have h2 := mem_tow.1 (h'.subs_mem hF (power_mem_Vs h.lim hP))
+    refine ⟨mem_tow_none.2 ⟨h2.1, h2.2.1⟩, fun G hG => gen_countable hG (h1.symm ▸ Subset.refl _)
+      fun A hA => (leC_of_subset fun x hx => (mem_inter.1 hx).1).trans (mem_pkEq.1 hA).2.1⟩
 
 /-- **Exercise 4.4** (`ex:4.4`). Assume `V = L`. Every set `x` that is generic over `V` exists, in a
 forcing extension of `V[H]`, in a class-sized model of `V = L` that is wellfounded up to any given
