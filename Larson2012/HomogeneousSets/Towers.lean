@@ -5,8 +5,8 @@ public import Larson2012.HomogeneousSets.TowerUltrapower
 /-!
 # The ultrapower of a tower of measures (Section 8, 8.1 to 8.4)
 
-* `definition8_1_zero`, `definition8_1_ultrapowers`: the measure `μ_0`, the ultrapowers `Ult(V, μ_i)`
-  and their limit `Ult(V, μ̄)`, with the embeddings between them.
+* `definition8_1_zero`, `definition8_1_ultrapowers`: the measure `μ_0`, the ultrapowers
+  `Ult(V, μ_i)` and their limit `Ult(V, μ̄)`, with the embeddings between them.
 * `CtblComplete.exists_thread`: threads through the sets that are given by a definable property.
 * `exercise8_3`, `lemma8_4`: `Ult(V, μ̄)` is wellfounded if and only if the tower is countably
   complete.

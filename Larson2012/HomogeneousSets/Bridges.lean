@@ -44,11 +44,18 @@ theorem sep_iff_congr {P Q : V → Prop} (h : ∀ s, s ∈ S → (P s ↔ Q s))
   rw [mem_sep hP, mem_sep hQ]; exact and_congr_right (h s)
 
 /-- A function is not changed by the restriction to a set that contains its domain. -/
-theorem isFunc_rst_eq_self {d k : V} (hs : IsFunc s d M) (h : d ⊆ k) : rst s k = s := ext fun p => by
+theorem isFunc_rst_eq_self {d k : V} (hs : IsFunc s d M) (h : d ⊆ k) :
+    rst s k = s := ext fun p => by
   rw [mem_rst_iff]
   refine and_iff_left_of_imp fun hp => ?_
   obtain ⟨a, b, ha, -, rfl⟩ := mem_prod.1 (hs.1 p hp)
   exact ⟨a, h a ha, b, rfl⟩
+
+theorem finSeq_rst_mem {k : V} (hs : s ∈ FinSeq M) (hk : k ∈ (omega : V)) : rst s k ∈ FinSeq M := by
+  obtain ⟨h1, h2⟩ := mem_FinSeq_dom hs
+  rcases (isOrd_of_mem_omega hk).mem_or_subset (isOrd_of_mem_omega h1) with h | h
+  · exact mem_FinSeq.2 ⟨k, hk, h2.rst ((isOrd_of_mem_omega h1).1 k h)⟩
+  · rwa [isFunc_rst_eq_self h2 h]
 
 /-- The intersection of every family of elements of `U` that is indexed by `I` belongs to `U`. -/
 def InterClosed (S U I : V) : Prop :=

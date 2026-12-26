@@ -2,6 +2,7 @@ module
 
 public import Larson2012.External.Martin.CoanalyticSets
 public import Larson2012.External.Martin.HomogeneousGames
+public import Larson2012.External.MartinSteel.Complements
 
 /-!
 # Homogeneously Suslin sets and determinacy (Section 8, 8.5 to 8.9)
@@ -34,8 +35,8 @@ theorem theorem8_8 {ω₁ : V} (h1 : IsOmega1 ω₁) (hA : IsHomSuslin ω₁ A) 
 theorem would give the determinacy of `Π¹_2` sets from one Woodin cardinal and a measurable cardinal
 below it. -/
 theorem theorem8_9 (hδ : IsWoodin δ) (hA : IsWHomSuslin (csucc δ) A) :
-    IsHomSuslinLt δ (Rl V \ A) := by
-  sorry
+    IsHomSuslinLt δ (Rl V \ A) :=
+  hA.isHomSuslinLt_compl hδ
 
 /-- **Before Theorem 8.7** (`rem:8.6-projective`). If there are `m` Woodin cardinals below a
 measurable cardinal, then all `Π¹_{m+1}` sets are determined. -/
