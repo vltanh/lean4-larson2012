@@ -2,6 +2,7 @@ module
 
 public import Larson2012.HomogeneousSets.Determinacy
 public import Larson2012.HomogeneousSets.ComplementingTrees
+public import Larson2012.HomogeneousSets.FlipSets
 public import Larson2012.External.MartinSolovay.WeaklyHomogeneous
 public import Larson2012.External.Woodin.WeaklyHomogeneous
 public import Larson2012.Factoring.Factoring
@@ -28,9 +29,8 @@ Baire does not change if "by partial orders of cardinality at most `κ`" is repl
 gives that each extension by `ℙ` is contained in an extension by `Col(ω, κ)` (`extIn_colSeq`), and
 that two trees project to complements is absolute between them.
 
-The paper has any cardinal `κ`. For a finite `κ ≥ 2` the statement is false. A partial order with at
-most `κ` elements adds nothing, so that every set of reals is `κ`-universally Baire. But `Col(ω, κ)`
-adds a Cohen real, so that the second condition implies the property of Baire. -/
+The paper has any cardinal `κ`. For a finite `κ ≥ 2` the statement is false
+(`remark8_12_false_of_finite`). -/
 theorem remark8_12 (hκ : IsCard κ) (hω : omega ⊆ κ) : IsUBIn κ A ↔
     ∃ γ S T, IsOrd γ ∧ IsTreeOn S γ ∧ IsTreeOn T γ ∧ A = proj S γ ∧
       ComplProj (colSeq κ) S T γ :=
@@ -38,6 +38,26 @@ theorem remark8_12 (hκ : IsCard κ) (hω : omega ⊆ κ) : IsUBIn κ A ↔
     ⟨γ, S, T, hγ, hS, hT, hA, h _ (FinSeq_leC_ord hκ.1 hω)⟩,
   fun ⟨γ, S, T, hγ, hS, hT, hA, h⟩ =>
     ⟨γ, S, T, hγ, hS, hT, hA, fun _ hP => h.of_extIn hγ hS hT (extIn_colSeq hκ.1 hP)⟩⟩
+
+/-- **Remark 8.12** (`rem:8.12`) is false for every finite cardinal `κ ≥ 2`. A partial order with at
+most `κ` elements adds nothing, so that every set of reals is `κ`-universally Baire
+(`complProj_of_finite`). But `Col(ω, κ)` is forcing equivalent to `Col(ω, ω)`, so that trees for
+`Col(ω, κ)` give the property of Baire, and a set without it is `κ`-universally Baire and has no
+such trees (`not_complProj_of_flip`). -/
+theorem remark8_12_false_of_finite (hκ : κ ∈ (omega : V)) (h1 : succ ∅ ∈ κ) : ∃ A, IsUBIn κ A ∧
+    ¬ ∃ γ S T, IsOrd γ ∧ IsTreeOn S γ ∧ IsTreeOn T γ ∧ A = proj S γ ∧
+      ComplProj (colSeq κ) S T γ := by
+  obtain ⟨A, hA, hflip⟩ := exists_flip_set (V := V)
+  obtain ⟨γ, S, T, hγ, hS, hT, h2, h3⟩ := exists_trees_of_subset hA
+  refine ⟨A, ⟨γ, S, T, hγ, hS, hT, h2, fun ℙ hP => complProj_of_finite hκ hP hγ hS hT h3⟩, ?_⟩
+  rintro ⟨γ, S, T, hγ, hS, hT, rfl, hc⟩
+  have h0 : ∅ ∈ κ := (isOrd_of_mem_omega hκ).trans (mem_succ.2 (.inr rfl)) h1
+  have h01 : (∅ : V) ≠ succ ∅ := (succ_ne_empty ∅).symm
+  have h4 : ForcEquiv (colSeq omega) (colSeq κ) := forcEquiv_of_countable
+    (atomless_colSeq empty_mem_omega (succ_mem_omega empty_mem_omega) h01)
+    (atomless_colSeq h0 h1 h01) (FinSeq_leC (.refl _))
+    (FinSeq_leC (leC_of_subset (mem_omega_subset hκ)))
+  exact not_complProj_of_flip hS hT hflip (hc.of_extIn hγ hS hT h4.extIn)
 
 /-- **Theorem 8.13** (`thm:8.13`, Martin and Solovay). If `κ` is a cardinal and `A ⊆ ω^ω` is
 `κ`-weakly homogeneously Suslin, then `A` is `<κ`-universally Baire. The paper cites this result.
