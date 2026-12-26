@@ -337,6 +337,72 @@ theorem exists_eq_snoc {t l : V} (ht : t ∈ FinSeq N) (hd : dom t = succ l) :
     rw [dom_snoc hs ha] at hd
     exact succ_inj hd
 
+/-- A transitive set that satisfies the axiom of pairing is closed under pairs. -/
+theorem upair_mem_of_realize {y : V} (hN : IsTrans N)
+    (h : ∀ c : Fin 2 → setSub N, pairF.Realize Empty.elim c) (hx : x ∈ N) (hy : y ∈ N) :
+    upair x y ∈ N := by
+  obtain ⟨b, hb⟩ := (realize_pairF ![(⟨x, hx⟩ : setSub N), ⟨y, hy⟩]).1 (h _)
+  rw [show upair x y = b from ext fun z => ?_]
+  · exact b.2
+  · rw [mem_upair]
+    refine ⟨?_, fun hz => ?_⟩
+    · rintro (rfl | rfl)
+      exacts [SetModel.coe_mem_coe.2 ((hb ⟨_, hx⟩).2 (.inl rfl)),
+        SetModel.coe_mem_coe.2 ((hb ⟨_, hy⟩).2 (.inr rfl))]
+    · exact ((hb ⟨z, hN _ b.2 _ hz⟩).1 (SetModel.coe_mem_coe.1 hz)).imp (congrArg Subtype.val)
+        (congrArg Subtype.val)
+
+/-- A transitive set that satisfies the axiom of union is closed under unions. -/
+theorem sUnion_mem_of_realize (hN : IsTrans N)
+    (h : ∀ c : Fin 1 → setSub N, unionF.Realize Empty.elim c) (hx : x ∈ N) : sUnion x ∈ N := by
+  obtain ⟨b, hb⟩ := (realize_unionF ![(⟨x, hx⟩ : setSub N)]).1 (h _)
+  rw [show sUnion x = b from ext fun z => ?_]
+  · exact b.2
+  · rw [mem_sUnion]
+    refine ⟨fun ⟨w, h2, h3⟩ => ?_, fun hz => ?_⟩
+    · have hw := hN _ hx w h2
+      exact SetModel.coe_mem_coe.2 ((hb ⟨z, hN _ hw z h3⟩).2
+        ⟨⟨w, hw⟩, SetModel.coe_mem_coe.1 h2, SetModel.coe_mem_coe.1 h3⟩)
+    · obtain ⟨w, h2, h3⟩ := (hb ⟨z, hN _ b.2 _ hz⟩).1 (SetModel.coe_mem_coe.1 hz)
+      exact ⟨w, SetModel.coe_mem_coe.2 h2, SetModel.coe_mem_coe.2 h3⟩
+
+/-- A transitive set that satisfies the power set axiom contains the set of its elements that are
+subsets of a given element. -/
+theorem sep_subset_mem_of_realize (hN : IsTrans N)
+    (h : ∀ c : Fin 1 → setSub N, powerF.Realize Empty.elim c) (hx : x ∈ N) :
+    sep N (fun y => y ⊆ x) ∈ N := by
+  obtain ⟨b, hb⟩ := (realize_powerF ![(⟨x, hx⟩ : setSub N)]).1 (h _)
+  rw [show sep N (fun y => y ⊆ x) = b from ext fun z => ?_]
+  · exact b.2
+  · rw [mem_sep]
+    refine ⟨fun h2 => SetModel.coe_mem_coe.2 ((hb ⟨z, h2.1⟩).2 fun w hw =>
+      SetModel.coe_mem_coe.1 (h2.2 w (SetModel.coe_mem_coe.2 hw))), fun hz => ?_⟩
+    have hzN := hN _ b.2 _ hz
+    exact ⟨hzN, fun w hw => SetModel.coe_mem_coe.2 ((hb ⟨z, hzN⟩).1
+      (SetModel.coe_mem_coe.1 hz) ⟨w, hN _ hzN w hw⟩ (SetModel.coe_mem_coe.1 hw))⟩
+
+theorem IsZFs.realize_pairF (h : IsZFs M) (c : Fin 2 → setSub M) :
+    pairF.Realize Empty.elim c := (SetModel.realize_pairF c).2 ⟨⟨_, h.2.2.1 _ _ (c 0).2 (c 1).2⟩,
+  fun z => by rw [← SetModel.coe_mem_coe, Subtype.ext_iff, Subtype.ext_iff]; exact mem_upair⟩
+
+theorem IsZFs.realize_unionF (h : IsZFs M) (c : Fin 1 → setSub M) :
+    unionF.Realize Empty.elim c := (SetModel.realize_unionF c).2 ⟨⟨_, h.2.2.2.1 _ (c 0).2⟩,
+  fun z => by
+    rw [← SetModel.coe_mem_coe]
+    exact mem_sUnion.trans ⟨fun ⟨w, h2, h3⟩ => ⟨⟨w, h.1 _ (c 0).2 w h2⟩,
+      SetModel.coe_mem_coe.1 h2, SetModel.coe_mem_coe.1 h3⟩,
+      fun ⟨w, h2, h3⟩ => ⟨w, SetModel.coe_mem_coe.2 h2, SetModel.coe_mem_coe.2 h3⟩⟩⟩
+
+theorem IsZFs.realize_powerF (h : IsZFs M) (c : Fin 1 → setSub M) :
+    powerF.Realize Empty.elim c := (SetModel.realize_powerF c).2 ⟨⟨_, h.2.2.2.2.1 _ (c 0).2⟩,
+  fun z => by
+    rw [← SetModel.coe_mem_coe]
+    change (z : V) ∈ sep M (fun y => y ⊆ c 0) ↔ _
+    rw [mem_sep]
+    exact ⟨fun h2 w hw => SetModel.coe_mem_coe.1 (h2.2 w (SetModel.coe_mem_coe.2 hw)),
+      fun h2 => ⟨z.2, fun w hw =>
+        SetModel.coe_mem_coe.2 (h2 ⟨w, h.1 _ z.2 w hw⟩ (SetModel.coe_mem_coe.1 hw))⟩⟩⟩
+
 /-- **A transitive set that is locally elementarily equivalent to models of ZF is a model of ZF.**
 -/
 theorem isZFs_of_local (hN : IsTrans N) (hω : omega ∈ N) (h : LocZF N) : IsZFs N := by
@@ -350,52 +416,9 @@ theorem isZFs_of_local (hN : IsTrans N) (hω : omega ∈ N) (h : LocZF N) : IsZF
       rw [mem_sep]; tauto⟩
   refine ⟨hN, ⟨omega, hω, empty_mem_omega, fun x => succ_mem_omega⟩, fun x y hx hy => ?_,
     fun x hx => ?_, fun x hx => ?_, fun D hDN => ⟨fun a ha => ?_, fun a ha h1 => ?_⟩⟩
-  · -- pairs
-    obtain ⟨b, hb⟩ := (realize_pairF ![(⟨x, hx⟩ : setSub N), ⟨y, hy⟩]).1 (h.realize pairF
-      (fun M hM c => (realize_pairF c).2 ⟨⟨_, hM.2.2.1 _ _ (c 0).2 (c 1).2⟩, fun z => by
-        rw [← SetModel.coe_mem_coe, Subtype.ext_iff, Subtype.ext_iff]; exact mem_upair⟩) _)
-    rw [show upair x y = b from ext fun z => ?_]
-    · exact b.2
-    · rw [mem_upair]
-      refine ⟨?_, fun hz => ?_⟩
-      · rintro (rfl | rfl)
-        exacts [SetModel.coe_mem_coe.2 ((hb ⟨_, hx⟩).2 (.inl rfl)),
-          SetModel.coe_mem_coe.2 ((hb ⟨_, hy⟩).2 (.inr rfl))]
-      · exact ((hb ⟨z, hN _ b.2 _ hz⟩).1 (SetModel.coe_mem_coe.1 hz)).imp (congrArg Subtype.val)
-          (congrArg Subtype.val)
-  · -- unions
-    obtain ⟨b, hb⟩ := (realize_unionF ![(⟨x, hx⟩ : setSub N)]).1 (h.realize unionF
-      (fun M hM c => (realize_unionF c).2 ⟨⟨_, hM.2.2.2.1 _ (c 0).2⟩, fun z => by
-        rw [← SetModel.coe_mem_coe]
-        exact mem_sUnion.trans ⟨fun ⟨w, h2, h3⟩ => ⟨⟨w, hM.1 _ (c 0).2 w h2⟩,
-          SetModel.coe_mem_coe.1 h2, SetModel.coe_mem_coe.1 h3⟩,
-          fun ⟨w, h2, h3⟩ => ⟨w, SetModel.coe_mem_coe.2 h2, SetModel.coe_mem_coe.2 h3⟩⟩⟩) _)
-    rw [show sUnion x = b from ext fun z => ?_]
-    · exact b.2
-    · rw [mem_sUnion]
-      refine ⟨fun ⟨w, h2, h3⟩ => ?_, fun hz => ?_⟩
-      · have hw := hN _ hx w h2
-        exact SetModel.coe_mem_coe.2 ((hb ⟨z, hN _ hw z h3⟩).2
-          ⟨⟨w, hw⟩, SetModel.coe_mem_coe.1 h2, SetModel.coe_mem_coe.1 h3⟩)
-      · obtain ⟨w, h2, h3⟩ := (hb ⟨z, hN _ b.2 _ hz⟩).1 (SetModel.coe_mem_coe.1 hz)
-        exact ⟨w, SetModel.coe_mem_coe.2 h2, SetModel.coe_mem_coe.2 h3⟩
-  · -- power sets
-    obtain ⟨b, hb⟩ := (realize_powerF ![(⟨x, hx⟩ : setSub N)]).1 (h.realize powerF
-      (fun M hM c => (realize_powerF c).2 ⟨⟨_, hM.2.2.2.2.1 _ (c 0).2⟩, fun z => by
-        rw [← SetModel.coe_mem_coe]
-        change (z : V) ∈ sep M (fun y => y ⊆ c 0) ↔ _
-        rw [mem_sep]
-        exact ⟨fun h2 w hw => SetModel.coe_mem_coe.1 (h2.2 w (SetModel.coe_mem_coe.2 hw)),
-          fun h2 => ⟨z.2, fun w hw =>
-            SetModel.coe_mem_coe.2 (h2 ⟨w, hM.1 _ z.2 w hw⟩ (SetModel.coe_mem_coe.1 hw))⟩⟩⟩) _)
-    rw [show sep N (fun y => y ⊆ x) = b from ext fun z => ?_]
-    · exact b.2
-    · rw [mem_sep]
-      refine ⟨fun h2 => SetModel.coe_mem_coe.2 ((hb ⟨z, h2.1⟩).2 fun w hw =>
-        SetModel.coe_mem_coe.1 (h2.2 w (SetModel.coe_mem_coe.2 hw))), fun hz => ?_⟩
-      have hzN := hN _ b.2 _ hz
-      exact ⟨hzN, fun w hw => SetModel.coe_mem_coe.2 ((hb ⟨z, hzN⟩).1
-        (SetModel.coe_mem_coe.1 hz) ⟨w, hN _ hzN w hw⟩ (SetModel.coe_mem_coe.1 hw))⟩
+  · exact upair_mem_of_realize hN (h.realize pairF fun M hM => hM.realize_pairF) hx hy
+  · exact sUnion_mem_of_realize hN (h.realize unionF fun M hM => hM.realize_unionF) hx
+  · exact sep_subset_mem_of_realize hN (h.realize powerF fun M hM => hM.realize_powerF) hx
   · -- separation
     obtain ⟨c, s, hc, hs, h1⟩ := hS hDN
     have hl := (mem_FinSeq_dom hs).1
