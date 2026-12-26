@@ -6,6 +6,10 @@ public import SetModel.Forcing.SmallForcing
 
 /-!
 # Cardinals as conditions, and the beth function (Section 1, 1.14, 1.15 and before 1.17)
+
+An infinite cardinal is a stationary subset of its power set if and only if it is regular and
+uncountable (`exercise1_14_stat_iff`). The first statement of Exercise 1.14 asks only for
+uncountable cofinality, and is false for singular cardinals (`exercise1_14_stat_false`).
 -/
 
 @[expose] public section
@@ -71,9 +75,14 @@ theorem exists_closedSeq_ord {f β : V} (hl : IsReg l) (hω : omega ∈ l)
 
 /-! ### Cardinals as stationary sets -/
 
-/-- **Exercise 1.14** (`ex:1.14-stat`), corrected: an infinite cardinal `λ` is a stationary subset of
-`P(⋃ λ)` if and only if it is regular and uncountable. If `h : cof λ → λ` has cofinal values and
-`cof λ < λ`, then `λ` is the only ordinal that contains `cof λ` and is closed under `h`. -/
+/-- **Exercise 1.14** (`ex:1.14-stat`), corrected: an infinite cardinal `λ` is a stationary subset
+of `P(⋃ λ)`, where `⋃ λ = λ`, if and only if it is regular and uncountable. The paper prints "If `λ`
+is a cardinal of uncountable cofinality, then `λ` is a stationary subset of `P(⋃ λ)`", which is
+false for singular cardinals (`exercise1_14_stat_false`).
+
+For regular `λ` there are closed ordinals below `λ` (`exists_closedSeq_ord`). If `h : cof λ → λ` has
+cofinal values and `cof λ < λ`, then `λ` is the only ordinal in `λ ∪ {λ}` that contains `cof λ` and
+is closed under `h`. -/
 theorem exercise1_14_stat_iff (hl : IsCard l) (hω : omega ⊆ l) :
     Stat l ↔ IsReg l ∧ omega ∈ l := by
   classical
@@ -151,40 +160,182 @@ theorem exercise1_14_stat_false : ∃ l : V, IsCard l ∧ omega ∈ cof l ∧ ¬
     rw [h4] at h5
     exact mem_irrefl _ (h5 _ h2)
 
-/-- **Exercise 1.14** (`ex:1.14-stat`). A cardinal `λ` of uncountable cofinality is a stationary
-subset of `P(⋃ λ)`, and `⋃ λ = λ`. -/
-theorem exercise1_14_stat (hl : IsCard l) (hc : omega ∈ cof l) : sUnion l = l ∧ Stat l := by
-  sorry
-
 /-- **Exercise 1.14** (`ex:1.14-club`), for club sets. The paper says that `λ` is club only if
-`λ = ω₁`. With Definition 1.1 the set `λ` is never club in `P(λ)`, because `λ` itself is closed under
-every function and is not an element of `λ`. -/
+`λ = ω₁`. With Definition 1.1 the set `λ` is never club in `P(λ)`, because `λ` itself is closed
+under every function and is not an element of `λ`. -/
 theorem exercise1_14_not_club (hl : IsCard l) (hc : omega ∈ cof l) : ¬ Club l := by
-  sorry
+  rintro ⟨f, hf, h⟩
+  rw [sUnion_eq_of_isLim (isLim_of_cof hl.1 hc)] at hf h
+  exact mem_irrefl l ((h l).2 ⟨mem_power.2 (Subset.refl l), closedSeq_self hf⟩)
+
+/-- Some function on the finite sequences of elements of `ω₁` has only closed sets that are
+ordinals: it codes surjections of `ω` on the nonempty elements of `ω₁`. -/
+theorem exists_closedSeq_isOrd (hl : IsOmega1 l) :
+    ∃ f, IsFunc f (FinSeq l) l ∧ ∀ A, A ⊆ l → ClosedSeq f A → IsOrd A := by
+  classical
+  have hω : omega ∈ l := (hl.2 _).2 ⟨isOrd_omega, .refl _⟩
+  have hωl := hl.1.1 _ hω
+  have h0 := hωl _ empty_mem_omega
+  obtain ⟨g, -, hg⟩ := exists_fn (R := fun β e => ∀ γ, γ ∈ β → ∃ k, k ∈ (omega : V) ∧ app e k = γ)
+    l fun β hβ => by
+      obtain ⟨e, -, -, h1⟩ := exists_enum_omega ∅ ((hl.2 β).1 hβ).2
+      exact ⟨e, h1⟩
+  obtain ⟨f₁, hf₁, h1⟩ := exists_closedSeq_omega hωl
+  obtain ⟨f₂, hf₂, h2⟩ := exists_closedSeq_op (nonempty_iff.2 ⟨_, h0⟩)
+    (H := fun β k => if app (app g β) k ∈ l then app (app g β) k else β) fun β k hβ _ => by
+      split_ifs with h
+      exacts [h, hβ]
+  obtain ⟨f, hf, h3⟩ := exists_closedSeq_and hf₁ hf₂
+  refine ⟨f, hf, fun A hA hcl => ?_⟩
+  obtain ⟨h4, h5⟩ := h3 A hA hcl
+  refine ⟨fun β hβ γ hγ => ?_, fun β hβ => (hl.1.mem (hA β hβ)).1⟩
+  obtain ⟨k, hk, rfl⟩ := hg β (hA β hβ) γ hγ
+  have h6 := h2 A hA h5 β k hβ (h1 A hA h4 k hk)
+  rwa [ite_eq_left (hl.1.trans hγ (hA β hβ))] at h6
+
+/-- If an ordinal `l` has an element `μ` that does not inject into the infinite cardinal `κ`, then
+every club of `[l]^κ` has an element that is not an ordinal. -/
+theorem exists_mem_club_not_isOrd {f μ : V} (hl : IsOrd l) (hκ : IsCard κ) (hκω : omega ⊆ κ)
+    (hμ : μ ∈ l) (h : ¬ μ ≼ᶜ κ) (hf : IsFunc f (FinSeq l) l) :
+    ∃ A, A ∈ pkEq l κ ∧ ClosedSeq f A ∧ ¬ IsOrd A := by
+  have h1 : κ ⊆ μ := ((hl.mem hμ).mem_or_subset hκ.1).resolve_left fun h' =>
+    h (leC_of_subset (hκ.1.1 μ h'))
+  obtain ⟨A, h2, h3, h4⟩ := exists_closedSeq_pkEq hf (A := upair μ μ) (κ := κ) (fun z hz => by
+      rw [mem_upair, or_self] at hz; exact hz ▸ hμ) hκ.1 hκω
+    ((fins_leC_omega (singleton_mem_fins hμ)).trans (leC_of_subset hκω))
+    (leC_of_subset (Subset.trans h1 (hl.1 μ hμ)))
+  refine ⟨A, h3, h4, fun h5 => h ?_⟩
+  exact (leC_of_subset (h5.1 μ (h2 μ (by simp)))).trans (mem_pkEq.1 h3).2.1
 
 /-- **Exercise 1.14** (`ex:1.14-club`), corrected: for a cardinal `λ` of uncountable cofinality,
 some club of `P(λ)` is contained in `λ ∪ {λ}` if and only if `λ` contains a club of `[λ]^ω`, if and
-only if `λ = ω₁`. -/
+only if `λ = ω₁`. For `λ = ω₁` a function codes surjections of `ω` on the countable ordinals, so
+that its closed sets are ordinals. For `λ > ω₁` every club has a countable element that contains
+`ω₁`. -/
 theorem exercise1_14_club (hl : IsCard l) (hc : omega ∈ cof l) :
     ((∃ c, IsClubIn (power l) l c ∧ c ⊆ succ l) ↔ IsOmega1 l) ∧
     ((∃ c, IsClubIn (pkEq l omega) l c ∧ c ⊆ l) ↔ IsOmega1 l) := by
-  sorry
+  have hω := omega_mem_of_cof hl.1 hc
+  -- `ω₁ ∈ λ` if `λ ≠ ω₁`
+  have key : ¬ IsOmega1 l → csucc omega ∈ l := fun h =>
+    ((isOrd_csucc _).subset_iff hl.1).1 (hl.csucc_subset hω) |>.resolve_right fun h' =>
+      h (isOmega1_iff.2 h'.symm)
+  have hn : ∀ {f}, ¬ IsOmega1 l → IsFunc f (FinSeq l) l →
+      ∃ A, A ∈ pkEq l omega ∧ ClosedSeq f A ∧ ¬ IsOrd A := fun h hf =>
+    exists_mem_club_not_isOrd hl.1 isCard_omega (Subset.refl _) (key h) (not_csucc_leC _) hf
+  refine ⟨⟨fun ⟨c, ⟨f, hf, h1⟩, h2⟩ => ?_, fun h => ?_⟩,
+    ⟨fun ⟨c, ⟨f, hf, h1⟩, h2⟩ => ?_, fun h => ?_⟩⟩
+  · by_contra h
+    obtain ⟨A, h3, h4, h5⟩ := hn h hf
+    exact h5 (hl.1.succ.mem (h2 A ((h1 A).2 ⟨mem_power.2 (mem_pkEq.1 h3).1, h4⟩)))
+  · obtain ⟨f, hf, h1⟩ := exists_closedSeq_isOrd h
+    refine ⟨_, isClubIn_clubOf hf, fun A hA => ?_⟩
+    obtain ⟨h2, h3⟩ := mem_clubOf.1 hA
+    have h2 := mem_power.1 h2
+    exact ((h1 A h2 h3).mem_succ_iff hl.1).2 h2
+  · by_contra h
+    obtain ⟨A, h3, h4, h5⟩ := hn h hf
+    exact h5 (hl.1.mem (h2 A ((h1 A).2 ⟨h3, h4⟩)))
+  · obtain ⟨f, hf, h1⟩ := exists_closedSeq_isOrd h
+    refine ⟨_, isClubIn_clubOf hf, fun A hA => ?_⟩
+    obtain ⟨h2, h3⟩ := mem_clubOf.1 hA
+    obtain ⟨h2, h4, -⟩ := mem_pkEq.1 h2
+    exact (h.2 A).2 ⟨h1 A h2 h3, h4⟩
 
 /-- **Exercise 1.14** (`ex:1.14-size`). For infinite cardinals `κ` and `λ`, the set `λ ∩ [λ]^κ` is
-stationary in `[λ]^κ` only if `λ = κ⁺`. For `λ = κ⁺` it is stationary. -/
+stationary in `[λ]^κ` only if `λ = κ⁺`. For `λ = κ⁺` it is stationary. An element
+of `λ ∩ [λ]^κ` shows that `κ < λ`, and one that contains a given ordinal of `λ` shows that this
+ordinal has size at most `κ`. -/
 theorem exercise1_14_size (hκ : IsCard κ) (hκω : omega ⊆ κ) (hl : IsCard l) (hlω : omega ⊆ l) :
     IsStatIn (pkEq l κ) l (l ∩ pkEq l κ) ↔ l = csucc κ := by
-  sorry
+  rw [isStatIn_iff]
+  constructor
+  · rintro ⟨-, -, h⟩
+    obtain ⟨f₀, hf₀, -⟩ := exists_closedSeq_omega hlω
+    obtain ⟨A₀, hA₀, -⟩ := h f₀ hf₀
+    obtain ⟨h1, h2⟩ := mem_inter.1 hA₀
+    -- `κ < λ`, since an element of `λ` has size `κ`
+    have h3 : κ ∈ l := (hκ.1.mem_or_subset hl.1).resolve_right fun h3 =>
+      hκ.2 A₀ (h3 A₀ h1) (mem_pkEq.1 h2).2.2
+    by_contra hne
+    have h4 : csucc κ ∈ l := (((isOrd_csucc κ).subset_iff hl.1).1
+      (hl.csucc_subset h3)).resolve_right fun h' => hne h'.symm
+    obtain ⟨f, hf, h5⟩ := exists_closedSeq_const h4
+    obtain ⟨A, hA, h6, hcl⟩ := h f hf
+    exact not_csucc_leC κ ((leC_of_subset ((hl.1.mem (mem_inter.1 hA).1).1 _ (h5 A hcl))).trans
+      (mem_pkEq.1 h6).2.1)
+  · rintro rfl
+    have h1 := isReg_csucc (leC_of_subset hκω)
+    refine ⟨nonempty_iff.2 h1.1.2.1, fun A hA => mem_power.2 (mem_pkEq.1 (mem_inter.1 hA).2).1,
+      fun f hf => ?_⟩
+    obtain ⟨α, h2, h3, h4⟩ := exists_closedSeq_ord h1 (omega_mem_csucc hκω) hf
+      (mem_csucc_self hκ.1)
+    have h5 : α ∈ pkEq (csucc κ) κ :=
+      mem_pkEq.2 ⟨hl.1.1 α h2, (mem_csucc.1 h2).2, leC_of_subset h3⟩
+    exact ⟨α, mem_inter.2 ⟨h2, h5⟩, h5, h4⟩
 
 /-- The set of the subsets of `ω₂` of order type `ω₁`. Chang's Conjecture is the statement that it
 is stationary. -/
 noncomputable def changSet (ω₁ ω₂ : V) : V := sep (power ω₂) fun X => ot X = ω₁
 
+/-- Every element of `ω₂` belongs to a subset of `ω₂` of order type `ω₁`: the set of the first `ω₁`
+ordinals from this element on. -/
+theorem sUnion_changSet {ω₁ ω₂ : V} (h1 : IsOmega1 ω₁) (h2 : ω₂ = csucc ω₁) :
+    sUnion (changSet ω₁ ω₂) = ω₂ := by
+  have hω₁ := h1.isCard
+  have hω : omega ⊆ ω₁ := hω₁.1.1 _ ((h1.2 _).2 ⟨isOrd_omega, .refl _⟩)
+  have hO : IsOrd ω₂ := h2 ▸ isOrd_csucc ω₁
+  have hmem : ∀ {A}, A ∈ changSet ω₁ ω₂ ↔ A ⊆ ω₂ ∧ ot A = ω₁ := fun {A} => by
+    rw [changSet, mem_sep, mem_power]
+  refine ext fun x => ⟨fun hx => ?_, fun hx => ?_⟩
+  · obtain ⟨A, hA, hx⟩ := mem_sUnion.1 hx
+    exact (hmem.1 hA).1 x hx
+  · have hS : ∀ a, a ∈ ω₂ \ x → IsOrd a := fun a ha => hO.mem (mem_sdiff.1 ha).1
+    have h3 : ω₁ ∈ ot (ω₂ \ x) := by
+      refine (hω₁.1.mem_or_subset (isOrd_ot hS)).resolve_right fun h4 => ?_
+      -- otherwise `ω₂` is the union of two sets of size at most `ω₁`
+      refine not_csucc_leC ω₁ ((leC_of_subset fun z hz => ?_).trans (union_leC_ord hω₁.1 hω
+        (mem_csucc.1 (h2 ▸ hx)).2 ((leC_ot hS).trans (leC_of_subset h4))))
+      by_cases hzx : z ∈ x
+      · exact mem_union.2 (.inl hzx)
+      · exact mem_union.2 (.inr (mem_sdiff.2 ⟨h2 ▸ hz, hzx⟩))
+    obtain ⟨a, ha, h4⟩ := (mem_ot_iff hS).1 h3
+    obtain ⟨ha, hax⟩ := mem_sdiff.1 ha
+    refine mem_sUnion.2 ⟨ω₂ \ x ∩ a, hmem.2 ⟨fun z hz => (mem_sdiff.1 (mem_inter.1 hz).1).1,
+      h4.symm⟩, mem_inter.2 ⟨mem_sdiff.2 ⟨hx, mem_irrefl x⟩, ?_⟩⟩
+    have hxO := hO.mem hx
+    refine (hxO.mem_or_subset (hO.mem ha)).resolve_right fun h5 => ?_
+    -- otherwise the initial segment is empty
+    have h6 : ω₂ \ x ∩ a = ∅ := eq_empty_iff.2 fun z hz =>
+      (mem_sdiff.1 (mem_inter.1 hz).1).2 (h5 z (mem_inter.1 hz).2)
+    rw [h6, ot_of_isOrd isOrd_empty] at h4
+    exact notMem_empty _ (h4 ▸ hω _ empty_mem_omega)
+
 /-- **Remark 1.15** (`rem:1.15`). If Chang's Conjecture holds, then `[ω₂]^{ω₁} ∖ ω₂` is
-stationary. -/
+stationary. By Lemma 1.3 one can add `ω₁` as a value of a given function. A closed set of order
+type `ω₁` that contains `ω₁` as an element is not an ordinal. -/
 theorem remark1_15 {ω₁ ω₂ : V} (h1 : IsOmega1 ω₁) (h2 : ω₂ = csucc ω₁)
     (hC : Stat (changSet ω₁ ω₂)) : IsStatIn (pkEq ω₂ ω₁) ω₂ (pkEq ω₂ ω₁ \ ω₂) := by
-  sorry
+  have hω₁ := h1.isCard
+  have hω : omega ⊆ ω₁ := hω₁.1.1 _ ((h1.2 _).2 ⟨isOrd_omega, .refl _⟩)
+  have hR : IsReg ω₂ := h2 ▸ isReg_csucc (leC_of_subset hω)
+  have hO := hR.1.1
+  have hm : ω₁ ∈ ω₂ := h2 ▸ mem_csucc_self hω₁.1
+  have hmem : ∀ {A}, A ∈ changSet ω₁ ω₂ ↔ A ⊆ ω₂ ∧ ot A = ω₁ := fun {A} => by
+    rw [changSet, mem_sep, mem_power]
+  have hOA : ∀ {A}, A ⊆ ω₂ → ∀ a, a ∈ A → IsOrd a := fun hA a ha => hO.mem (hA a ha)
+  rw [Stat, sUnion_changSet h1 h2, isStatIn_iff] at hC
+  refine isStatIn_iff.2 ⟨hC.1, fun A hA => mem_power.2 (mem_pkEq.1 (mem_sdiff.1 hA).1).1,
+    fun f hf => ?_⟩
+  obtain ⟨f₁, hf₁, h3⟩ := exists_closedSeq_const hm
+  obtain ⟨g, hg, h4⟩ := exists_closedSeq_and hf hf₁
+  obtain ⟨A, hA, -, hcl⟩ := hC.2.2 g hg
+  obtain ⟨hA, h5⟩ := hmem.1 hA
+  obtain ⟨h6, h7⟩ := h4 A hA hcl
+  have h8 : A ∈ pkEq ω₂ ω₁ := mem_pkEq.2 ⟨hA, h5 ▸ leC_ot (hOA hA), h5 ▸ ot_leC (hOA hA)⟩
+  refine ⟨A, mem_sdiff.2 ⟨h8, fun h9 => ?_⟩, h8, h6⟩
+  rw [ot_of_isOrd (hO.mem h9)] at h5
+  exact mem_irrefl _ (h5 ▸ h3 A h7)
 
 /-! ### Fixed points of the beth function -/
 
@@ -195,7 +346,8 @@ theorem beth_spec : beth ∅ = (omega : V) ∧
     ∀ β : V, IsLim β → beth β = bigU β beth :=
   ⟨beth_empty, fun _ => beth_succ, fun _ => beth_lim⟩
 
-/-- **Before Lemma 1.17** (`rem:beth-card`). For every ordinal `α`, `|V_{ω+α}| = ℶ_α`. -/
+/-- **Before Lemma 1.17** (`rem:beth-card`). For every ordinal `α`, `|V_{ω+α}| = ℶ_α`. The
+proof is by induction on `α`. -/
 theorem card_Vs_omegaAdd {α : V} (hα : IsOrd α) : card (Vs (omegaAdd α)) = beth α := by
   refine IsOrd.induction (P := fun α => card (Vs (omegaAdd α)) = beth α) (fun α hα ih => ?_) hα
   have hO := isOrd_omegaAdd hα

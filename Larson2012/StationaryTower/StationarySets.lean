@@ -92,7 +92,8 @@ theorem exists_closedSeq_op (hX : X ≠ ∅) {H : V → V → V}
   have hH' : ∀ {n : ℕ} {f g : (Fin n → V) → V}, DT f → DT g → DT fun c => H (f c) (g c) :=
     fun hf hg => hH.subst (t := ![_, _]) fun i => by fin_cases i <;> assumption
   obtain ⟨x₀, hx₀⟩ := nonempty_iff.1 hX
-  refine ⟨lam (FinSeq X) fun s => if dom s = succ (succ ∅) then H (app s ∅) (app s (succ ∅)) else x₀,
+  refine ⟨lam (FinSeq X) fun s =>
+      if dom s = succ (succ ∅) then H (app s ∅) (app s (succ ∅)) else x₀,
     (isFn_lam _).isFunc fun s hs => ?_, fun A hA hcl x y hx hy => ?_⟩
   · rw [app_lam hs]
     split_ifs with h1

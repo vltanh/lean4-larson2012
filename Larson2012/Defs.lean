@@ -20,7 +20,8 @@ nonempty, and the clubs are given by functions from the finite sequences of elem
   `Larson2012.Tower` makes it a forcing notion.
 * `IsComplJonsson κ`: `κ` is completely Jónsson.
 * `IsElemSub X M`: `X ≺ M`. `EndExtends Y X`: the set `Y` end-extends `X`.
-* `sp κ D`, `IsSemiProper κ D`: Definition 3.1, and `IsSemiProperFor o κ D` for both kinds of towers.
+* `sp κ D`, `IsSemiProper κ D`: Definition 3.1, and `IsSemiProperFor o κ D` for both kinds of
+  towers.
 * `IsAnti P A`, `EquivIn P a b`, `PredenseIn o κ D`: antichains, equivalence of conditions and
   predense sets in a tower.
 * `IsClubOrd C α`: `C` is a closed unbounded subset of the ordinal `α`.
@@ -221,8 +222,9 @@ For the size-`γ` tower `ℚ^γ_{<κ}`, the club is taken in `[V_{κ+1}]^γ`, an
 `|X ∩ γ| = γ` are considered. This condition on `X` is empty for `γ = ω`, where it holds on a club.
 
 The paper says that `ℚ^γ_{<κ}` needs no separate definition. With `[V_{κ+1}]^{<κ}` the set of the
-`[V_β]^γ` for `β < κ` is not semi-proper, because no `X` that contains `V_{γ+1}` can be extended to
-capture an element of it. Exercises 3.4 and 3.15 would then be false for `ℚ^γ_{<κ}`. -/
+`[V_β]^γ` for `γ < β < κ` is not semi-proper, because no `X` that contains `V_{γ+1}` can be extended
+to capture an element of it: the trace on `V_β` has size greater than `γ`. Exercises 3.4 and 3.15
+would then be false for `ℚ^γ_{<κ}`. -/
 def IsSemiProperFor : Option V → V → V → Prop
   | none, κ, D => IsSemiProper κ D
   | some γ, κ, D => ∃ c, IsClubIn (pkEq (Vs (succ κ)) γ) (Vs (succ κ)) c ∧
