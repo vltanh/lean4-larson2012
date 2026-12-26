@@ -1,6 +1,7 @@
 module
 
 public import Larson2012.ChangModel.ForcedComparison
+public import Larson2012.ChangModel.McAloon
 public import Larson2012.ChangModel.SmallForcing
 public import Larson2012.External.Solovay.Definition
 
@@ -158,21 +159,20 @@ theorem theorem6_2 {δ : V} (hδ : IsWoodinLim δ) :
 `ℙ` makes `ℙ` countable, then `ℙ` is forcing equivalent to `Col(ω, ℙ)`. The paper does not say that
 `ℙ` is atomless, and without this the statement is false (`exercise6_3_false_of_atoms`). -/
 theorem exercise6_3 {ℙ : ForcingNotion V} (ha : Atomless ℙ)
-    (hc : ∀ H : Generic ℙ, H.chkEmb ℙ.P ≼ᶜ omega) : ForcEquiv ℙ (colSeq ℙ.P) := by
-  sorry
+    (hc : ∀ H : Generic ℙ, H.chkEmb ℙ.P ≼ᶜ omega) : ForcEquiv ℙ (colSeq ℙ.P) :=
+  mcAloon ha hc
 
 /-- **Exercise 6.3** (`ex:6.3`) as printed is false: for a partial order `ℙ` that consists of two
 incompatible conditions, `Col(ω, ℙ)` adds a real, and `ℙ` adds nothing. -/
 theorem exercise6_3_false_of_atoms : ∃ ℙ : ForcingNotion V,
-    (∀ H : Generic ℙ, H.chkEmb ℙ.P ≼ᶜ omega) ∧ ¬ ForcEquiv ℙ (colSeq ℙ.P) := by
-  sorry
+    (∀ H : Generic ℙ, H.chkEmb ℙ.P ≼ᶜ omega) ∧ ¬ ForcEquiv ℙ (colSeq ℙ.P) :=
+  mcAloon_false_of_atoms
 
-/-- **Remark 6.4** (`rem:6.4-absorption`). For every infinite cardinal `κ` and every partial order
-`ℙ` of cardinality less than `κ`, the product `ℙ × Col(ω, <κ)` is forcing equivalent to
-`Col(ω, <κ)`. -/
-theorem remark6_4_absorption {κ : V} (hκ : IsCard κ) (hω : omega ≼ᶜ κ) {ℙ : ForcingNotion V}
-    (hP : SizeLt ℙ.P κ) : ForcEquiv (prodF ℙ (levyCol κ)) (levyCol κ) := by
-  sorry
+/-- **Remark 6.4** (`rem:6.4-absorption`). For every cardinal `κ` and every partial order `ℙ` of
+cardinality less than `κ`, the product `ℙ × Col(ω, <κ)` is forcing equivalent to `Col(ω, <κ)`. -/
+theorem remark6_4_absorption {κ : V} (hκ : IsCard κ) {ℙ : ForcingNotion V} (hP : SizeLt ℙ.P κ) :
+    ForcEquiv (prodF ℙ (levyCol κ)) (levyCol κ) :=
+  prod_levyCol_forcEquiv hκ hP
 
 /-- **Remark 6.4** (`rem:6.4`). If `δ` is a Woodin limit of Woodin cardinals, then no forcing of
 cardinality less than `δ` can change the theory of the Chang model. By Theorem 6.2, applied in `V`
@@ -184,12 +184,11 @@ with the strong embeddings of Woodin cardinals. These embeddings lift to `V[H]`.
 theorem remark6_4 {δ : V} (hδ : IsWoodinLim δ) {ℙ : ForcingNotion V} (hP : SizeLt ℙ.P δ)
     (H : Generic ℙ) : Chang V ≅[L] Chang H.Ext := by
   have hl : IsLim δ := hδ.1.1.1.1
-  have hω : omega ⊆ δ := hl.1.1 _ hδ.1.1.2.1
   obtain ⟨ℚ, hPQ, hQ, hR⟩ := exists_small_copy hl hP
   obtain ⟨H', E, -, hE⟩ := hPQ.exists_ext H
   refine chang_elementarilyEquivalent fun Φ hΦ => ?_
   refine (relP_chang_iff_of_mem_Vs hΦ hδ.1.hasStrongEmb (fun ρ hρ => ?_) hQ hR
-    (remark6_4_absorption hδ.1.1.1.isCard (leC_of_subset hω) ?_) H').trans ?_
+    (remark6_4_absorption hδ.1.1.1.isCard ?_) H').trans ?_
   · obtain ⟨β, h1, h2, h3⟩ := hδ.2 ρ hρ; exact ⟨β, h2, h1, h3.hasStrongEmb⟩
   · exact hδ.1.1.sizeLt_of_mem hQ
   · have h1 := relP_chang_iff_of_surjective hΦ E hE ![]
