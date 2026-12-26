@@ -102,15 +102,60 @@ theorem exercise5_3_false {d : V} (hd : IsWoodinSeq d) :
       (sep (selfGenSeq none d) fun X => SizeLt X (app d ∅)) := by
   sorry
 
+section Factor
+
+variable {h : Suits o β} {h' : Suits o α} {G : Generic (towF o β h)} {G' : Generic (towF o α h')}
+
+/-- A formula holds of functions with domains in `G' ⊆ G` in `Ult(V, G)` if and only if it holds of
+them in `Ult(V, G')`: a set of `G'` that decides the formula belongs to `G`. -/
+theorem los_factor_iff (hG : ∀ a, a ∈ G' → a ∈ G) {k : ℕ} (φ : L.BoundedFormula Empty k)
+    {f a : Fin k → V} (ha : ∀ i, a i ∈ G') (hf : ∀ i, IsFn (f i) (a i)) :
+    φ.Realize Empty.elim (fun i => cl G (f i)) ↔ φ.Realize Empty.elim fun i => cl G' (f i) := by
+  have h1 : ∀ ψ : L.BoundedFormula Empty k, ψ.Realize Empty.elim (fun i => cl G' (f i)) →
+      ψ.Realize Empty.elim fun i => cl G (f i) := fun ψ hψ => by
+    obtain ⟨c, hc, h2⟩ := (los_cl_iff ψ ha hf).1 hψ
+    exact (los_cl_iff ψ (fun i => hG _ (ha i)) hf).2 ⟨c, hG c hc, h2⟩
+  refine ⟨fun h2 => ?_, h1 φ⟩
+  by_contra h3
+  exact BoundedFormula.realize_not.1 (h1 φ.not (BoundedFormula.realize_not.2 h3)) h2
+
+/-- The embedding `k : Ult(V, G') → Ult(V, G)` with `k([f]_{G'}) = [f]_G`, for generic
+filters `G' ⊆ G` of the towers below `α` and `β`. -/
+noncomputable def factorMap (hG : ∀ a, a ∈ G' → a ∈ G) : (uf G').Ult ↪ₑ[L] (uf G).Ult :=
+  elemOf (Quotient.lift (fun f : (uf G').Fnc => cl G f.val) fun f g ⟨c, hc, h1, h2, h3⟩ =>
+    (cl_eq_iff (hG _ f.dm_mem) (hG _ g.dm_mem) f.isFn g.isFn).2 ⟨c, hG c hc, h1, h2, h3⟩)
+    fun _ φ u => by
+      choose f hf using fun i => (uf G').cls_surjective (u i)
+      obtain rfl : (fun i => (uf G').cls (f i)) = u := funext hf
+      refine (los_factor_iff hG φ (fun i => (f i).dm_mem) fun i => (f i).isFn).trans ?_
+      rw [show (fun i => cl G' (f i).val) = fun i => (uf G').cls (f i) from
+        funext fun i => cl_eq_cls (f i).dm_mem (f i).isFn]
+
+theorem factorMap_cl (hG : ∀ a, a ∈ G' → a ∈ G) {f a : V} (ha : a ∈ G') (hf : IsFn f a) :
+    factorMap hG (cl G' f) = cl G f := by
+  rw [cl_eq_cls ha hf]; rfl
+
+end Factor
+
 /-- **Remark 5.4** (`rem:5.4`). Suppose that `α < β` are limit ordinals greater than `ω`, and that
 `G ⊆ ℙ_{<β}` is a generic filter such that `G' = G ∩ ℙ_{<α}` is `V`-generic for `ℙ_{<α}`. Then the
 embedding `k : Ult(V, G') → Ult(V, G)` with `k([f]_{G'}) = [f]_G` is elementary, commutes with the
 generic embeddings, and has critical point at least `α`. The same holds for the towers `ℚ^κ_{<β}`.
-The paper prints `G ⊆ ℙ_{<α}` for `G ⊆ ℙ_{<β}`. -/
-theorem remark5_4 (hαβ : α ∈ β) {h : Suits o β} {h' : Suits o α} (G : Generic (towF o β h))
+The paper prints `G ⊆ ℙ_{<α}` for `G ⊆ ℙ_{<β}`. The map is elementary by Łoś's theorem, and it fixes
+the elements of `V_α` because the functions of Remark 1.12 represent them in both ultrapowers. -/
+theorem remark5_4 (_hαβ : α ∈ β) {h : Suits o β} {h' : Suits o α} (G : Generic (towF o β h))
     (G' : Generic (towF o α h')) (hG : ∀ a, a ∈ G' ↔ a ∈ G ∧ a ∈ tow o α) :
     ∃ k : (uf G').Ult ↪ₑ[L] (uf G).Ult, (∀ f a, a ∈ G' → IsFn f a → k (cl G' f) = cl G f) ∧
       (∀ x, k ((uf G').j x) = (uf G).j x) ∧ ∀ x, x ∈ Vs α → k (wf G' x) = wf G x := by
-  sorry
+  have h1 : ∀ a, a ∈ G' → a ∈ G := fun a ha => ((hG a).1 ha).1
+  obtain ⟨a, ha⟩ := G'.exists_mem
+  refine ⟨factorMap h1, fun f a ha hf => factorMap_cl h1 ha hf, fun x => ?_, fun x hx => ?_⟩
+  · rw [← cl_const ha, factorMap_cl h1 ha (isFn_lam _), cl_const (h1 a ha)]
+  · obtain ⟨b, hb, -, h2⟩ := gen_exists_ge ha (Vs_mem_Vs h'.lim
+      (h'.lim.2.2 _ ((mem_Vs h'.lim.1).1 hx)))
+    have h3 : Vs (succ (rk x)) ⊆ sUnion b := h2 ▸ fun z hz => mem_union.2 (.inr hz)
+    have h4 : IsTrans (Vs (succ (rk x))) := isTrans_Vs (isOrd_rk x).succ
+    rw [remark1_12_wf G' h4 (mem_Vs_succ_rk x) hb h3, factorMap_cl h1 hb (isFn_lam _),
+      remark1_12_wf G h4 (mem_Vs_succ_rk x) (h1 b hb) h3]
 
 end Larson2012
