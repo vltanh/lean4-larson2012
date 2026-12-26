@@ -20,6 +20,9 @@ of elements of `V` belongs to an extension of `V` by a forcing notion of `V_δ`.
 * `EndEmb.Caught.exists_eq_of_isFn_ext`: every `ω`-sequence of `V[H]` of elements of `V` is in `U`,
   if `U` has the ordinals of `V`.
 
+The module `Larson2012.Sharps.ChainForcing` treats the variant for a singular limit `λ` of Woodin
+cardinals, where the conditions are filters in the extensions of a chain.
+
 The proofs are adapted from the module `SetModel.Forcing.SymmetricCollapse` of SetModel (commit
 97f30e7, license Apache-2.0), which states these facts for one filter `K` that is chosen there.
 -/

@@ -13,6 +13,11 @@ belong to some `V[g_n]`, ordered by extension. If `K` is generic over `U` for it
 the filters in `K` is a `V`-generic filter `H` for `Col(ω, <l)`, and the union of the models
 `V[g_n]` is the union of the models `V[H ∩ Col(ω, <α)]`, `α < l`. This is the argument in the proof
 of Theorem 6.2 of the paper, for a chain of extensions in place of the generic ultrapower.
+
+The conditions are filters in the models `V[g_n]`, and not arbitrary filters of `U`, because `U` can
+have reals that belong to no `V[g_n]`. The module `Larson2012.Basic.Forcing.CollapseFilters` treats
+the partial order of Theorem 6.2 itself, for an inaccessible cardinal `δ` that is `ω₁` in `U`: there
+all filters of `U` are conditions.
 -/
 
 @[expose] public section
@@ -102,13 +107,15 @@ theorem IsChain.exists_mem_chainP (h : IsChain e l g) (hl : IsLim l) (hq : q ∈
     exact ⟨fun ⟨q, hq, h2⟩ => ⟨q, h1 q hq ▸ hk, h2⟩, fun ⟨q, hq, h2⟩ => ⟨q, k.mem_P hq, h2⟩⟩
   · rw [h1 _ (inter_colS_mem hq ∅)]; exact hk
 
-/-- **The forcing for a chain.** A partial order of `U` adds a `V`-generic filter `H` for
-`Col(ω, <l)` that contains a given condition, such that the union of the models `V[g_n]` is the
-union of the models `V[H ∩ Col(ω, <α)]`, `α < l`. -/
+/-- **The forcing for a chain.** The partial order `(chainP, chainR)` of `U` adds a `V`-generic
+filter `H` for `Col(ω, <l)` that contains a given condition, such that the union of the models
+`V[g_n]` is the union of the models `V[H ∩ Col(ω, <α)]`, `α < l`. The filter `H` is the union of the
+filters in the generic filter `K`. -/
 theorem IsChain.exists_forcing (h : IsChain e l g) (hl : IsLim l) (hω : omega ∈ l)
     (hs : ∀ α, α ∈ l → SizeLt (Vs α) l) (hq : q ∈ colP l) :
-    ∃ ℚ : ForcingNotion U, ∀ K : Generic ℚ, ∃ (H : Generic (levyCol l)) (S : K.Ext),
-      IsImg (K.chkEmb.comp e) H S ∧ q ∈ H ∧
+    ∃ ℚ : ForcingNotion U, ℚ.P = chainP e l q g ∧ ℚ.R = chainR e l q g ∧
+      ∀ K : Generic ℚ, ∃ (H : Generic (levyCol l)) (S : K.Ext),
+      IsImg (K.chkEmb.comp e) H S ∧ q ∈ H ∧ (∀ p, p ∈ H ↔ ∃ z, z ∈ K ∧ e p ∈ psnd z) ∧
       ∀ y, (∃ n, n ∈ (omega : U) ∧ ∃ a, y = ev (K.chkEmb (app g n)) (K.chkEmb (e a))) ↔
         ∃ α, α ∈ l ∧ ∃ a, y = ev (S ∩ K.chkEmb (e (colP α))) (K.chkEmb (e a)) := by
   have hlO := hl.1
@@ -117,7 +124,7 @@ theorem IsChain.exists_forcing (h : IsChain e l g) (hl : IsLim l) (hω : omega �
       obtain ⟨h3, h4, h5, h6⟩ := le_chainR.1 h1
       obtain ⟨h7, h8, h9, h10⟩ := le_chainR.1 h2
       exact le_chainR.2 ⟨h3, h8, fun z hz => h5 z (h9 z hz), fun z hz => h6 z (h10 z hz)⟩⟩
-  refine ⟨ℚ, fun K => ?_⟩
+  refine ⟨ℚ, rfl, rfl, fun K => ?_⟩
   have hKm : ∀ {z}, z ∈ K → ∃ α, α ∈ l ∧ ∃ (k : Generic (levyCol α)) (s : U), z = opair (e α) s ∧
       IsImg e k s ∧ q ∩ colS α ∈ k ∧ ∃ n, n ∈ (omega : U) ∧ InExt e (app g n) s :=
     fun hz => (mem_chainP h hlO).1 (K.mem_P hz)
@@ -222,7 +229,7 @@ theorem IsChain.exists_forcing (h : IsChain e l g) (hl : IsLim l) (hω : omega �
       obtain ⟨h3, h4⟩ := mem_inter.1 hu
       obtain ⟨p, hp, rfl⟩ := (hk u).1 h3
       exact ⟨⟨p, ⟨_, hz, by rw [psnd_opair]; exact h3⟩, rfl⟩, K.chkEmb.mem_iff.2 h4⟩
-  refine ⟨H, S, hS, ?_, fun y => ⟨?_, ?_⟩⟩
+  refine ⟨H, S, hS, ?_, fun p => Iff.rfl, fun y => ⟨?_, ?_⟩⟩
   · obtain ⟨b, -, hqb, z, t, hz, hbz, -⟩ := hmeets (colP l) ∅ empty_mem_omega fun a ha =>
       ⟨a, ha, ha, Subset.refl _⟩
     have hb : b ∈ H := ⟨z, hz, hbz⟩

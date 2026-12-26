@@ -48,7 +48,8 @@ NAMESPACES = ['Larson2012', 'Larson2012Challenge']
 # names that paper's declaration; the first namespace that declares a name wins, and the longest
 # directory that contains the document is used. Example:
 # {'docs/PaperA': ['PaperA', 'PaperAChallenge'], 'docs/PaperB': ['PaperB', 'PaperBChallenge']}.
-NAMESPACES_BY_DIR = {}
+NAMESPACES_BY_DIR = {'': ['Larson2012', 'Larson2012Challenge'],
+                     'docs/Larson2012': ['Larson2012', 'Larson2012Challenge']}
 # Top-level module names of the project: a code span naming such a module links to its file. With
 # one paper, every module is under `Larson2012`: the library's (`Larson2012.Main`,
 # `Larson2012.Basic.…`) and the Challenge and the Solution (`Larson2012.Challenge`,

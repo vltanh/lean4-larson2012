@@ -159,17 +159,24 @@ section Limit
 
 variable {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {d α : V}
 
-/-- **The filter `H` of Section 7**, with a given condition in it: a partial order of `V[G]` adds a
-`V`-generic filter `H` for `Col(ω, <λ)` such that the reals of `N` are the symmetric reals of `H`.
--/
+/-- **The filter `H` of Section 7**, with a given condition `q` in it. The conditions of the partial
+order of `V[G]` are the pairs `(α, h)` for which `α < λ` and `h` is a `V`-generic filter for
+`Col(ω, <α)` that belongs to some `V[G_i]` and is compatible with `q`, ordered by extension. The
+union `H` of the filters in a generic filter is `V`-generic for `Col(ω, <λ)`, and the reals of `N`
+are the symmetric reals of `H`. -/
 theorem IsLimModel.exists_symmetric (hd : IsWoodinSeq d) {h : Suits none α}
     {G : Generic (towF none α h)} {h' : ∀ i, i ∈ (omega : V) → Suits (some omega) (app d i)}
     {G' : ∀ i hi, Generic (towF (some omega) (app d i) (h' i hi))} {N : Type u} [L.Structure N]
     [IsZF N] {jN : V ↪ₑ[L] N} {k : ∀ i hi, (uf (G' i hi)).Ult ↪ₑ[L] N}
     (hN : IsLimModel G h' G' N jN k) {q : V} (hq : q ∈ colP (supSeq d)) :
-    ∃ ℚ : ForcingNotion G.Ext, ∀ K : Generic ℚ,
-      ∃ (H : Generic (levyCol (supSeq d))) (e : EndEmb H.Ext K.Ext) (R : H.Ext),
-        q ∈ H ∧ (∀ x, e (H.chkEmb x) = K.chkEmb (G.chkEmb x)) ∧ IsSymReals H R ∧
+    ∃ ℚ : ForcingNotion G.Ext, (∀ z, z ∈ ℚ.P ↔ ∃ α, α ∈ supSeq d ∧ ∃ (f : Generic (levyCol α))
+        (s : G.Ext), z = opair (G.chkEmb α) s ∧ IsImg G.chkEmb f s ∧ q ∩ colS α ∈ f ∧
+          ∃ i hi g, IsImg G.chkEmb (G' i hi) g ∧ InExt G.chkEmb g s) ∧
+      (∀ z z', Le ℚ.P ℚ.R z' z ↔
+        z' ∈ ℚ.P ∧ z ∈ ℚ.P ∧ pfst z ⊆ pfst z' ∧ psnd z ⊆ psnd z') ∧
+      ∀ K : Generic ℚ, ∃ (H : Generic (levyCol (supSeq d))) (e : EndEmb H.Ext K.Ext) (R : H.Ext),
+        q ∈ H ∧ (∀ p, p ∈ H ↔ ∃ z, z ∈ K ∧ G.chkEmb p ∈ psnd z) ∧
+        (∀ x, e (H.chkEmb x) = K.chkEmb (G.chkEmb x)) ∧ IsSymReals H R ∧
         (∀ r, r ∈ e R → ∃ r', SameReal (fun x => K.chkEmb (G.chkEmb x)) jN r r') ∧
         ∀ r', r' ∈ Rl N → ∃ r, r ∈ e R ∧ SameReal (fun x => K.chkEmb (G.chkEmb x)) jN r r' := by
   have hL := hd.isLim_supSeq.1
@@ -190,10 +197,20 @@ theorem IsLimModel.exists_symmetric (hd : IsWoodinSeq d) {h : Suits none α}
     rw [hN.trace, hN.trace]
     exact ⟨fun h1 => ⟨⟨h1.1, tow_subset_tow (isOrd_woodinSeq hd (succ_mem_omega hi))
       (hd.2.2 i hi) b h1.2⟩, h1.2⟩, fun h1 => ⟨h1.1.1, h1.2⟩⟩
-  obtain ⟨ℚ, hℚ⟩ := hc.exists_forcing hL hd.omega_mem_supSeq
+  obtain ⟨ℚ, hP, hQ, hℚ⟩ := hc.exists_forcing hL hd.omega_mem_supSeq
     (fun _ => sizeLt_Vs_of_sup hd.2.1 fun _ => hd.mem_supSeq) hq
-  refine ⟨ℚ, fun K => ?_⟩
-  obtain ⟨H, S, hS, hqH, h1⟩ := hℚ K
+  refine ⟨ℚ, fun z => ?_, fun z z' => by rw [hP, hQ]; exact le_chainR, fun K => ?_⟩
+  · rw [hP, mem_chainP hc hL.1]
+    refine exists_congr fun α => and_congr_right fun _ => exists₂_congr fun f s =>
+      and_congr_right fun _ => and_congr_right fun _ => and_congr_right fun _ => ?_
+    constructor
+    · rintro ⟨n, hn, h1⟩
+      obtain ⟨i, hi, rfl⟩ := G.chkEmb.exists_omega hn
+      exact ⟨i, hi, _, hg i hi, h1⟩
+    · rintro ⟨i, hi, x, hx, h1⟩
+      obtain rfl : x = app g (G.chkEmb i) := ext fun u => (hx u).trans (hg i hi u).symm
+      exact ⟨_, G.chkEmb.map_omega ▸ G.chkEmb.mem_iff.2 hi, h1⟩
+  obtain ⟨H, S, hS, hqH, hHK, h1⟩ := hℚ K
   have hR := isSymReals_symReals hL.1 H
   have h2 : ∀ i hi, IsImg (K.chkEmb.comp G.chkEmb) (G' i hi) (K.chkEmb (app g (G.chkEmb i))) :=
     fun i hi u => by
@@ -204,7 +221,7 @@ theorem IsLimModel.exists_symmetric (hd : IsWoodinSeq d) {h : Suits none α}
         exact ⟨b, hb, rfl⟩
       · rintro ⟨b, hb, rfl⟩
         exact ⟨_, (hg i hi _).2 ⟨b, hb, rfl⟩, rfl⟩
-  refine ⟨H, hS.emb, _, hqH, hS.emb_chk, hR, fun r hr => ?_, fun r' hr' => ?_⟩
+  refine ⟨H, hS.emb, _, hqH, hHK, hS.emb_chk, hR, fun r hr => ?_, fun r' hr' => ?_⟩
   · obtain ⟨h3, h4⟩ := (hR.mem_emb_iff hL.1 hS).1 hr
     obtain ⟨n, hn, a, rfl⟩ := (h1 r).2 h4
     obtain ⟨i, hi, rfl⟩ := G.chkEmb.exists_omega hn
