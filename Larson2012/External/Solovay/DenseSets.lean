@@ -31,19 +31,27 @@ def EnumDense {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U] (
 
 variable {W U : Type u} [L.Structure W] [L.Structure U]
 
+/-- A filter on `ℚ` that meets the dense sets of `W` is generic. -/
+theorem exists_generic_of_dense [IsZF W] [IsZF U] {e : EndEmb W U} {ℚ : ForcingNotion W} {g : U}
+    (h1 : g ⊆ e ℚ.P) (h2 : ∀ p, p ∈ g → ∀ q, Le (e ℚ.P) (e ℚ.R) p q → q ∈ g)
+    (h3 : ∀ p, p ∈ g → ∀ q, q ∈ g → ∃ r, r ∈ g ∧ Le (e ℚ.P) (e ℚ.R) r p ∧ Le (e ℚ.P) (e ℚ.R) r q)
+    (h4 : ∀ D, DenseIn ℚ D → ∃ d, d ∈ e D ∧ d ∈ g) : ∃ k : Generic ℚ, IsImg e k g := by
+  refine e.genIn_iff.1 ⟨fun p hp => h1 p hp, h2, h3, fun D hD h5 => ?_⟩
+  obtain ⟨D, hD', rfl⟩ := e.mem_map.1 hD
+  exact h4 D ⟨mem_power.1 hD', fun p hp => by
+    obtain ⟨d, hd, h6⟩ := h5 _ (e.mem_iff.2 hp)
+    obtain ⟨d, hd', rfl⟩ := e.mem_map.1 hd
+    exact ⟨d, hd', e.le_iff.1 h6⟩⟩
+
 /-- A filter on `ℚ` that meets the dense sets of an enumeration is generic. -/
 theorem EnumDense.exists_generic [IsZF W] [IsZF U] {e : EndEmb W U} {ℚ : ForcingNotion W} {f g : U}
     (hf : EnumDense e ℚ f) (h1 : g ⊆ e ℚ.P)
     (h2 : ∀ p, p ∈ g → ∀ q, Le (e ℚ.P) (e ℚ.R) p q → q ∈ g)
     (h3 : ∀ p, p ∈ g → ∀ q, q ∈ g → ∃ r, r ∈ g ∧ Le (e ℚ.P) (e ℚ.R) r p ∧ Le (e ℚ.P) (e ℚ.R) r q)
-    (h4 : ∀ k, k ∈ (omega : U) → ∃ d, d ∈ app f k ∧ d ∈ g) : ∃ k : Generic ℚ, IsImg e k g := by
-  refine e.genIn_iff.1 ⟨fun p hp => h1 p hp, h2, h3, fun D hD h5 => ?_⟩
-  obtain ⟨D, hD', rfl⟩ := e.mem_map.1 hD
-  obtain ⟨k, hk, h6⟩ := hf.2.2 D ⟨mem_power.1 hD', fun p hp => by
-    obtain ⟨d, hd, h6⟩ := h5 _ (e.mem_iff.2 hp)
-    obtain ⟨d, hd', rfl⟩ := e.mem_map.1 hd
-    exact ⟨d, hd', e.le_iff.1 h6⟩⟩
-  rw [← h6]; exact h4 k hk
+    (h4 : ∀ k, k ∈ (omega : U) → ∃ d, d ∈ app f k ∧ d ∈ g) : ∃ k : Generic ℚ, IsImg e k g :=
+  exists_generic_of_dense h1 h2 h3 fun D hD => by
+    obtain ⟨k, hk, h5⟩ := hf.2.2 D hD
+    rw [← h5]; exact h4 k hk
 
 variable [IsZFC W] [IsZFC U]
 
