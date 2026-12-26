@@ -177,7 +177,8 @@ noncomputable def subF : ForcingNotion V where
   isPoset := by
     obtain ⟨p, hp⟩ := ℙ.isPoset.1
     refine ⟨⟨btSet ℙ τ (btNot (nm ∅)), mem_subP.2
-      ⟨nonempty_iff.2 ⟨p, mem_btSet.2 ⟨hp, fun G _ => ?_⟩⟩, _, rfl⟩⟩, fun b hb => le_sub_iff.2 ⟨hb, hb, Subset.refl b⟩, fun a b c h1 h2 => ?_⟩
+      ⟨nonempty_iff.2 ⟨p, mem_btSet.2 ⟨hp, fun G _ => ?_⟩⟩, _, rfl⟩⟩,
+      fun b hb => le_sub_iff.2 ⟨hb, hb, Subset.refl b⟩, fun a b c h1 h2 => ?_⟩
     · rw [btNot, EndEmb.bTrue_nm]
       exact ⟨nm ∅, by simp, fun h => by obtain ⟨d, hd, -⟩ := (EndEmb.bTrue_nm _).1 h; simp at hd⟩
     · have h1 := le_sub_iff.1 h1
