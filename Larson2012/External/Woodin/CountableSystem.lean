@@ -19,10 +19,8 @@ enough for the conclusion, then a counterexample `x_s` for `s = X ∩ S` would g
 `h(X)`. By the capturing theorem a condition `q₀` consists of sets `X` that find in themselves a
 branch of `T` for the real `h(X)`.
 
-## References
-
-* W. H. Woodin, *The Axiom of Determinacy, Forcing Axioms, and the Nonstationary Ideal*, Section
-  2.2.
+This is a step of the proof of a theorem of W. H. Woodin (`isWHomSuslinLt_of_complProj`), whose
+module names the sources.
 -/
 
 @[expose] public section

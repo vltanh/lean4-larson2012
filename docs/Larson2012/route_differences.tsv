@@ -15,3 +15,9 @@ ex:2.10-size	+ex:2.10-equiv	the exercise states first that the lifts form an ant
 lem:5.1-stat	+lem:3.5-proof	each step of the construction captures an element of a semi-proper set without changing the trace below an ordinal, which is the argument of Lemma 3.5; the paper uses it without a citation
 lem:5.1	+lem:5.1-stat	the equivalence of a ∈ G with j[⋃a] ∈ j(a) is for conditions a, and the first part of the lemma says that a is a condition
 lem:5.1	+rem:1.5-glb	that the intersection of G with the smaller tower is a filter uses that the greatest lower bound of two of its conditions is in the smaller tower, which the paper does not mention
+sec8:derived	+ex:3.13-closed	the paper names only the Tree Production Lemma; its hypothesis is verified with the fact that the generic ultrapower by the countable tower has the reals of the generic extension
+sec8:derived	+rem:8.12-limit	the paper names only the Tree Production Lemma; the universally Baire set that it gives is weakly homogeneously Suslin by this equivalence
+sec8:derived	+rem:8.6-limit	the paper names only the Tree Production Lemma; the set is then homogeneously Suslin by this equivalence
+sec8:derived	+thm:8.8	the paper names only the Tree Production Lemma; the determinacy of the set is Theorem 8.8
+rem:8.12	+rem:6.4-step	McAloon's theorem is applied to the product of the partial order with the collapse, which is the step of Remark 6.4
+sec8:derived	+rem:6.4-absorption	the paper names only the Tree Production Lemma; the trees that it gives for the Levy collapse are used for the partial orders that the collapse absorbs
