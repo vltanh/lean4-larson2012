@@ -1,0 +1,189 @@
+module
+
+public import Larson2012.Clubs
+public import SetModel.StationaryTower.Normality
+
+/-!
+# The stationary towers and their generic ultrapowers
+
+The full tower `ℙ_{<α}` and the size-`κ` tower `ℚ^κ_{<α}` as forcing notions (`towF`), the generic
+ultrapower `Ult(V, G)`, and the identification of `V_α` with a part of its wellfounded part.
+-/
+
+@[expose] public section
+
+open FirstOrder FirstOrder.Language SetModel
+
+namespace Larson2012
+
+universe u v
+
+variable {V : Type u} [L.Structure V] {n : ℕ}
+
+section ZF
+
+variable [IsZF V] {o : Option V} {α : V}
+
+theorem subs_subset (o : Option V) (X : V) : subs o X ⊆ power X := by
+  cases o with
+  | none => exact Subset.refl _
+  | some κ => exact fun A hA => mem_power.2 (mem_pkEq.1 hA).1
+
+theorem mem_tow_none {α a : V} : a ∈ tow none α ↔ a ∈ Vs α ∧ Stat a := by
+  rw [mem_tow]
+  exact ⟨fun h => ⟨h.1, h.2.1⟩, fun h => ⟨h.1, h.2, fun A hA => mem_power.2 (subset_sUnion hA)⟩⟩
+
+theorem mem_tow_some {κ α a : V} :
+    a ∈ tow (some κ) α ↔ a ∈ Vs α ∧ Stat a ∧ ∀ A, A ∈ a → A ≼ᶜ κ ∧ κ ≼ᶜ A := by
+  rw [mem_tow]
+  refine and_congr_right fun _ => and_congr_right fun _ => ⟨fun h A hA => ?_, fun h A hA => ?_⟩
+  · exact (mem_pkEq.1 (h A hA)).2
+  · exact mem_pkEq.2 ⟨subset_sUnion hA, h A hA⟩
+
+/-- `subs o X` has size conditions that `X` meets: `X` is nonempty, and `κ ≤ |X|` for the size-`κ`
+tower. -/
+def Fits (o : Option V) (X : V) : Prop := X ≠ ∅ ∧ ∀ κ, o = some κ → κ ≼ᶜ X
+
+/-- The subset of a condition that is stationary with the same union is a condition. -/
+theorem mem_tow_of_subset {a b : V} (hα : IsLim α) (ha : a ∈ tow o α) (hba : b ⊆ a)
+    (hb : Stat b) (hU : sUnion b = sUnion a) : b ∈ tow o α := by
+  obtain ⟨h1, -, h2⟩ := mem_tow.1 ha
+  exact mem_tow.2 ⟨isTrans_mem_Vs hα hba h1, hb, by rw [hU]; exact Subset.trans hba h2⟩
+
+end ZF
+
+section ZFC
+
+variable [IsZFC V] {o : Option V} {α : V}
+
+/-- A closed set in `subs o X`. -/
+theorem Suits.exists_closed (h : Suits o α) {X f : V} (hX : Fits o X)
+    (hf : IsFunc f (FinSeq X) X) {x : V} (hx : x ∈ X) :
+    ∃ B, x ∈ B ∧ B ∈ subs o X ∧ ClosedSeq f B := by
+  cases o with
+  | none => exact ⟨X, hx, mem_power.2 (Subset.refl X), closedSeq_self hf⟩
+  | some κ =>
+    obtain ⟨h1, h2, -⟩ := h.size κ rfl
+    obtain ⟨B, h3, h4, h5⟩ := exists_closedSeq_pkEq hf (A := upair x x)
+      (fun z hz => by rw [mem_upair, or_self] at hz; exact hz ▸ hx) h1.1 h2
+      ((leC_of (F := fun _ => ∅) (y := κ) (fun _ _ => h2 _ empty_mem_omega) fun a b ha hb _ => by
+        rw [mem_upair, or_self] at ha hb; rw [ha, hb])) (hX.2 κ rfl)
+    exact ⟨B, h3 x (by simp), h4, h5⟩
+
+theorem Suits.sUnion_subs (h : Suits o α) {X : V} (hX : Fits o X) : sUnion (subs o X) = X := by
+  refine Subset.antisymm (fun z hz => ?_) fun z hz => ?_
+  · obtain ⟨A, hA, hz⟩ := mem_sUnion.1 hz
+    exact mem_power.1 (subs_subset o X A hA) z hz
+  · obtain ⟨B, h1, h2, -⟩ := h.exists_closed (f := lam (FinSeq X) fun _ => z) hX
+      ((isFn_lam _).isFunc fun s hs => by rw [app_lam hs]; exact hz) hz
+    exact mem_sUnion.2 ⟨B, h2, h1⟩
+
+/-- `P(X)` and `[X]^κ` are stationary. -/
+theorem Suits.stat_subs (h : Suits o α) {X : V} (hX : Fits o X) : Stat (subs o X) := by
+  rw [stat_iff, h.sUnion_subs hX]
+  refine ⟨hX.1, fun f hf => ?_⟩
+  obtain ⟨B, -, h2, h3⟩ := h.exists_closed hX hf (hf.app_mem (empty_mem_FinSeq X))
+  exact ⟨B, h2, h3⟩
+
+theorem Suits.subs_mem (h : Suits o α) {X : V} (hX : Fits o X) (hα : X ∈ Vs α) :
+    subs o X ∈ tow o α := by
+  refine mem_tow.2 ⟨isTrans_mem_Vs h.lim (subs_subset o X) (power_mem_Vs h.lim hα),
+    h.stat_subs hX, ?_⟩
+  rw [h.sUnion_subs hX]; exact Subset.refl _
+
+/-- Every set in `V_α` is contained in one that fits. -/
+theorem Suits.exists_fits (h : Suits o α) {S : V} (hS : S ∈ Vs α) :
+    ∃ X, X ∈ Vs α ∧ S ⊆ X ∧ Fits o X := by
+  have h0 : (upair ∅ ∅ : V) ∈ Vs α :=
+    upair_mem_Vs h.lim (ord_mem_Vs h.lim (empty_mem_lim h.lim)) (ord_mem_Vs h.lim (empty_mem_lim h.lim))
+  cases o with
+  | none => exact ⟨S ∪ upair ∅ ∅, union_mem_Vs h.lim hS h0, fun z hz => mem_union.2 (.inl hz),
+      nonempty_iff.2 ⟨∅, by simp⟩, fun κ hκ => by cases hκ⟩
+  | some κ =>
+    obtain ⟨h1, h2, h3⟩ := h.size κ rfl
+    have h4 : ∃ β, β ∈ α ∧ κ ≼ᶜ Vs β := by
+      by_contra hcon
+      push Not at hcon
+      have h5 : ∀ β, β ∈ α → Vs β ≼ᶜ κ := fun β hβ => (leC_total _ _).resolve_right (hcon β hβ)
+      have h6 : α ⊆ κ := by
+        rcases h1.1.mem_or_subset h.lim.1 with h6 | h6
+        · exact (hcon κ h6 (leC_of_subset fun z hz => (mem_Vs h1.1).2 (by
+            rwa [rk_ord (h1.1.mem hz)]))).elim
+        · exact h6
+      refine h3 ((leC_of_subset fun z hz => ?_).trans
+        (bigU_leC_ord (a := α) (F := Vs) h1.1 h2 (leC_of_subset h6) (by prove_def) h5))
+      refine (mem_bigU (by prove_def)).2 ⟨succ (rk z), h.lim.2.2 _ ((mem_Vs h.lim.1).1 hz),
+        mem_Vs_succ_rk z⟩
+    obtain ⟨β, hβ, h4⟩ := h4
+    refine ⟨S ∪ (Vs β ∪ upair ∅ ∅), union_mem_Vs h.lim hS (union_mem_Vs h.lim
+      (Vs_mem_Vs h.lim hβ) h0), fun z hz => mem_union.2 (.inl hz), nonempty_iff.2 ⟨∅, by simp⟩,
+      fun κ' hκ' => ?_⟩
+    obtain rfl := Option.some.inj hκ'
+    exact h4.trans (leC_of_subset fun z hz => by simp [hz])
+
+theorem Suits.isPoset (h : Suits o α) : IsPoset (tow o α) (towerRel (tow o α)) :=
+  isPoset_towerRel (by
+    obtain ⟨X, h1, -, h2⟩ := h.exists_fits (S := ∅) (ord_mem_Vs h.lim (empty_mem_lim h.lim))
+    exact ⟨_, h.subs_mem h2 h1⟩)
+
+/-- **Definition 1.6.** The full tower `ℙ_{<α}`, for `o = none`, and the size-`κ` tower
+`ℚ^κ_{<α}`, for `o = some κ`, as a forcing notion. -/
+noncomputable def towF (o : Option V) (α : V) (h : Suits o α) : ForcingNotion V :=
+  ⟨tow o α, towerRel (tow o α), h.isPoset⟩
+
+variable {h : Suits o α}
+
+theorem le_towF {c a : V} : Le (towF o α h).P (towF o α h).R c a ↔
+    c ∈ tow o α ∧ a ∈ tow o α ∧ Pr c a := le_towerRel
+
+/-- Splitting a condition of a tower. -/
+theorem exists_split (h : Suits o α) {a : V} (ha : a ∈ tow o α) {D : V → Prop}
+    (hD : DP fun c : Fin 1 → V => D (c 0) := by prove_def) :
+    ∃ b, b ∈ tow o α ∧ b ⊆ a ∧ sUnion b = sUnion a ∧ Pr b a ∧
+      ((∀ x, x ∈ b → D x) ∨ ∀ x, x ∈ b → ¬ D x) := by
+  have h1 : ∀ {E : V → Prop}, (DP fun c : Fin 1 → V => E (c 0)) → sep a E ⊆ a :=
+    fun hE x hx => ((mem_sep hE).1 hx).1
+  rcases (mem_tow.1 ha).2.1.split hD with ⟨h2, h3⟩ | ⟨h2, h3⟩
+  · exact ⟨_, mem_tow_of_subset h.lim ha (h1 hD) h2 h3, h1 hD, h3, .of_subset (h1 hD) h3,
+      .inl fun x hx => ((mem_sep hD).1 hx).2⟩
+  · exact ⟨_, mem_tow_of_subset h.lim ha (h1 hD.not) h2 h3, h1 hD.not, h3,
+      .of_subset (h1 hD.not) h3, .inr fun x hx => ((mem_sep hD.not).1 hx).2⟩
+
+variable (G : Generic (towF o α h))
+
+/-- The generic filter `G` as a tower ultrafilter. Its ultrapower `(uf G).Ult` is `Ult(V, G)`, and
+`(uf G).j : V → Ult(V, G)` is the generic elementary embedding. -/
+def uf : TowerUF V where
+  J := G.carrier
+  exists_mem := G.exists_mem
+  empty_notMem h0 := by
+    obtain ⟨h1, -⟩ := stat_iff.1 (mem_tow.1 (G.mem_P h0)).2.1
+    obtain ⟨x, hx⟩ := nonempty_iff.1 h1
+    obtain ⟨y, hy, -⟩ := mem_sUnion.1 hx
+    exact notMem_empty y hy
+  dir a b ha hb := by
+    obtain ⟨c, hc, h1, h2⟩ := G.dir ha hb
+    exact ⟨c, hc, (le_towF.1 h1).2.2, (le_towF.1 h2).2.2⟩
+  ultra a ha D := by
+    obtain ⟨b, hb, hba, h1⟩ := G.meets_below (D := fun b => (∀ x, x ∈ b → x ∩ sUnion a ∈ D) ∨
+      ∀ x, x ∈ b → x ∩ sUnion a ∉ D) (by prove_def) ha fun q hq => by
+        obtain ⟨b, h1, -, -, h2, h3⟩ := exists_split h (a := q) (le_towF.1 hq).1
+          (D := fun x => x ∩ sUnion a ∈ D)
+        exact ⟨b, le_towF.2 ⟨h1, (le_towF.1 hq).1, h2⟩, h3⟩
+    exact ⟨b, hb, (le_towF.1 hba).2.2, h1⟩
+
+/-- `[f]_G`, for a function `f` of `V` with domain in `G`. Other sets are sent to `j(∅)`. -/
+noncomputable def cl (f : V) : (uf G).Ult :=
+  open Classical in if hf : ∃ a, a ∈ (uf G).J ∧ IsFn f a then (uf G).cls ⟨f, hf⟩ else (uf G).j ∅
+
+/-- The element of `Ult(V, G)` represented by `Y ↦ X ∩ Y`, on a condition `a ∈ G` with `X ⊆ ⋃ a`.
+By Lemma 1.11 it is `j[X]`. -/
+noncomputable def im (X : V) : (uf G).Ult :=
+  open Classical in
+  if hX : ∃ a, a ∈ (uf G).J ∧ X ⊆ sUnion a then
+    (uf G).cls ((uf G).fnOf hX.choose hX.choose_spec.1 fun Y => X ∩ Y)
+  else (uf G).j ∅
+
+end ZFC
+
+end Larson2012
