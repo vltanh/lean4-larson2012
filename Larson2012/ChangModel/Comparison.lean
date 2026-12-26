@@ -164,6 +164,101 @@ theorem relP_iff (h : CollapseLike e κ) {n : ℕ} {Φ : ∀ M : ZModel.{u}, (Fi
     obtain ⟨ℍ, K, H, E, -, h5, h6⟩ := h.exists_sameSeq (empty_mem_colP κ)
     exact (h6.relP_iff hΦ fun i => h5 (c i)).1 (h1 H)
 
+omit [Countable U] in
+/-- **Small extensions.** If `U` looks like an extension of `W` by `Col(ω, <κ)`, then it looks like
+an extension by `Col(ω, <κ)` of each extension of `W` in `U` by a forcing of `V_κ`. -/
+theorem small_ext (h : CollapseLike e κ) {ℚ : ForcingNotion W} (hℚ : ℚ.P ∈ Vs κ) (k : Generic ℚ)
+    {g : U} (hg : ∀ x, x ∈ g ↔ ∃ q, q ∈ k ∧ x = e q) (E : EndEmb k.Ext U)
+    (hE : ∀ a, E (k.val a) = ev g (e a)) : CollapseLike E (k.chkEmb κ) := by
+  have hEe : ∀ x, E (k.chkEmb x) = e x := fun x => by
+    rw [k.chkEmb_apply, hE, e.map_chk, ev_chk]
+  have hO : ∀ a : U, IsOrd a → ∃ b, a = E b := fun a ha =>
+    let ⟨b, hb⟩ := h.ord a ha; ⟨_, hb.trans (hEe b).symm⟩
+  have hκO : IsOrd κ := h.inacc.1.1.1
+  refine ⟨k.isInacc_chk h.inacc hℚ, fun F hF hFv => ?_, by rw [hEe]; exact h.omega1, hO⟩
+  -- the values of the sequence have ordinal indices
+  obtain ⟨Y, hY⟩ : ∃ Y, ∀ n, n ∈ (omega : U) → app F n ∈ E Y := by
+    obtain ⟨β, hβ⟩ := hO _ (isOrd_rk (repl omega (app F)))
+    refine ⟨Vs β, fun n hn => ?_⟩
+    obtain ⟨v, hv⟩ := hFv n hn
+    have h1 := rk_mem (mem_repl_of_mem (F := app F) hn)
+    rw [hv, hβ, ← E.map_rk, E.mem_iff] at h1
+    rw [hv, E.mem_iff]
+    exact (mem_Vs (E.isOrd_iff.1 (hβ ▸ isOrd_rk _))).2 h1
+  obtain ⟨α, f, hα, hf, hfY, -⟩ := exists_ordinal_enum Y
+  obtain ⟨o, -, ho⟩ := exists_fn (R := fun n y => y ∈ E α ∧ app (E f) y = app F n) (omega : U)
+    (fun n hn => by
+      obtain ⟨y, hy, h1⟩ := E.mem_map.1 (hY n hn)
+      rw [← hfY, mem_ran] at hy
+      obtain ⟨ξ, h2⟩ := hy
+      obtain ⟨ξ, hξ, h3⟩ := hf.mem_iff.1 h2
+      obtain ⟨rfl, rfl⟩ := opair_inj.1 h3
+      exact ⟨E ξ, E.mem_iff.2 hξ, by rw [← E.map_app, h1]⟩)
+  -- one sequence codes the filter and the indices
+  obtain ⟨a₀, ha₀⟩ := k.exists_mem
+  have hgc : g ≼ᶜ omega := (leC_of_subset fun x hx => by
+    obtain ⟨q, hq, rfl⟩ := (hg x).1 hx
+    exact e.mem_iff.2 (k.mem_P hq)).trans
+      (EndEmb.countable_of_sizeLt h.omega1 (h.inacc.sizeLt_of_mem hℚ))
+  obtain ⟨c, -, hc1, hc2⟩ := exists_enum_omega (e a₀) hgc
+  have hc3 : ∀ n, n ∈ (omega : U) → app c n ∈ g := fun n hn =>
+    (hc1 n hn).elim (fun h1 => h1) fun h1 => by rw [h1]; exact (hg _).2 ⟨_, ha₀, rfl⟩
+  let F' : U := lam omega fun n => opair (app c n) (app o n)
+  have hF' : ∀ n, n ∈ (omega : U) → app F' n = opair (app c n) (app o n) := fun n hn => app_lam hn
+  obtain ⟨ℚ', hℚ', k', g', hg', a, ha⟩ := h.caught F' (isFn_lam _) fun n hn => by
+    obtain ⟨q, -, h1⟩ := (hg _).1 (hc3 n hn)
+    obtain ⟨ξ, hξ, h2⟩ := E.mem_map.1 (ho n hn).1
+    obtain ⟨b, hb⟩ := h.ord _ (E.isOrd_iff.2 (hα.mem hξ))
+    exact ⟨opair q b, by rw [hF' n hn, h1, h2, hb, e.map_opair]⟩
+  have hg1 : ∀ q, e q ∈ g' ↔ q ∈ k' :=
+    fun q => (hg' _).trans ⟨fun ⟨q', h1, h2⟩ => e.eq_iff.1 h2 ▸ h1, fun h1 => ⟨q, h1, rfl⟩⟩
+  let E₁ : EndEmb k'.Ext U := Generic.evEmb e hg1
+  have hE₁ : ∀ x, E₁ (k'.chkEmb x) = e x := fun x => Generic.evEmb_chk e hg1 x
+  have ha' : E₁ (k'.val a) = F' := by rw [ha]; exact Generic.evEmb_val e hg1 a
+  have hω : ∀ {n}, n ∈ (omega : k'.Ext) → E₁ n ∈ (omega : U) := fun {n} hn => by
+    rw [← E₁.map_omega]; exact E₁.mem_iff.2 hn
+  have hF₂ : ∀ n, n ∈ (omega : k'.Ext) → E₁ (pfst (app (k'.val a) n)) = app c (E₁ n) :=
+    fun n hn => by rw [E₁.map_pfst, E₁.map_app, ha', hF' _ (hω hn), pfst_opair]
+  have hs1 : ∀ x, x ∈ repl omega (fun n => pfst (app (k'.val a) n)) ↔
+      ∃ q, q ∈ k ∧ x = k'.chkEmb q := fun x => by
+    rw [mem_repl]
+    constructor
+    · rintro ⟨n, hn, rfl⟩
+      obtain ⟨q, hq, h1⟩ := (hg _).1 (hc3 _ (hω hn))
+      exact ⟨q, hq, E₁.eq_iff.1 (by rw [hF₂ n hn, h1, hE₁])⟩
+    · rintro ⟨q, hq, rfl⟩
+      obtain ⟨n', hn', h1⟩ := hc2 (e q) ((hg _).2 ⟨q, hq, rfl⟩)
+      obtain ⟨n, hn, rfl⟩ := E₁.exists_omega hn'
+      exact ⟨n, hn, E₁.eq_iff.1 (by rw [hF₂ n hn, h1, hE₁])⟩
+  -- the quotient, and a name for the sequence
+  obtain ⟨𝕋, h𝕋, G, hG⟩ := k'.exists_quotient k hs1
+  have hG' : ∀ x, x ∈ g' ↔ ∃ t, t ∈ G ∧ x = E t := fun x => by
+    rw [hg']
+    constructor
+    · rintro ⟨p, hp, rfl⟩; exact ⟨_, (hG _).2 ⟨p, hp, rfl⟩, (hEe p).symm⟩
+    · rintro ⟨t, ht, rfl⟩
+      obtain ⟨p, hp, rfl⟩ := (hG t).1 ht
+      exact ⟨p, hp, hEe p⟩
+  refine ⟨𝕋, mem_Vs'.2 ?_, G, g', hG', ?_⟩
+  · obtain ⟨β, hβ, h1⟩ := mem_Vs'.1 hℚ'
+    refine ⟨k.chkEmb β, k.chkEmb.mem_iff.2 hβ, fun t ht => ?_⟩
+    obtain ⟨p, hp, rfl⟩ := k.chkEmb.mem_map.1 (h𝕋 t ht)
+    exact (k.chkEmb.mem_Vs_iff (hκO.mem hβ)).2 (h1 p hp)
+  · have hG1 : ∀ q, E q ∈ g' ↔ q ∈ G :=
+      fun q => (hG' _).trans ⟨fun ⟨q', h1, h2⟩ => E.eq_iff.1 h2 ▸ h1, fun h1 => ⟨q, h1, rfl⟩⟩
+    let E₂ : EndEmb G.Ext U := Generic.evEmb E hG1
+    have hE₂ : ∀ x, E₂ (G.chkEmb x) = E x := fun x => Generic.evEmb_chk E hG1 x
+    have h1 : E₂ (G.val (k.chkEmb a)) = F' := by
+      rw [ha, ← hEe]; exact Generic.evEmb_val E hG1 _
+    obtain ⟨b, hb⟩ := G.val_surjective
+      (lam omega fun n => app (G.chkEmb f) (psnd (app (G.val (k.chkEmb a)) n)))
+    refine ⟨b, ((isFn_lam _).ext hF fun n hn => ?_ : lam omega (fun n =>
+      app (E f) (psnd (app F' n))) = F).symm.trans ?_⟩
+    · rw [app_lam hn, hF' n hn, psnd_opair]; exact (ho n hn).2
+    · rw [← Generic.evEmb_val E hG1 b, hb]
+      refine ((congrArg (fun w => lam w _) E₂.map_omega).symm.trans (E₂.map_lam fun w _ => ?_).symm)
+      rw [E₂.map_app, hE₂, E₂.map_psnd, E₂.map_app, h1]
+
 end CollapseLike
 
 end Collapse
