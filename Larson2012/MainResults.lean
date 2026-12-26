@@ -444,29 +444,6 @@ theorem main_sec7_ad {κ f : V} (hκ : IsMeasurable κ) (hf : IsInj f omega κ)
     fun S d _ ⟨h1, h2, h3⟩ => ⟨fun i => i.elim0, (sec7_ad_of_isInj h1 h2 h3).2⟩
   exact ⟨inferInstance, h1.2⟩
 
-/-- The collapse of the ultrapower by the countable tower maps the element that is the real `r` of
-`V[G]` to `r`. -/
-theorem IsCollOf.map_isRealOf {δ : V} {h : Suits (some omega) δ}
-    {G : Generic (towF (some omega) δ h)} {ρ : (uf G).Ult → G.Ext} (hρ : IsCollOf G ρ) {r : G.Ext}
-    {r' : (uf G).Ult} (hr : IsRealOf G r r') : ρ r' = r := by
-  obtain ⟨h1, h2, h3⟩ := hr
-  have h4 : ρ omega = omega := hρ.emb.map_omega
-  have h5 : IsFunc (ρ r') omega omega := by
-    have := hρ.emb.isFunc_iff.2 (mem_Rl.1 h2)
-    rwa [hρ.emb_apply, hρ.emb_apply, h4] at this
-  have h6 : ∀ k, k ∈ (omega : V) → ρ ((uf G).j k) = G.chkEmb k := fun k hk => by
-    rw [j_eq_wf_of_mem_Vs_omega (ord_mem_Vs isLim_omega hk)]
-    exact hρ.map_wf (ord_mem_Vs h.lim (h.lim.1.trans hk h.omega_mem))
-  refine h5.isFn.ext (mem_Rl.1 h1).isFn fun n hn => ?_
-  have h7 := (mem_Rl.1 h1).app_mem hn
-  rw [← G.chkEmb.map_omega] at hn
-  obtain ⟨k, hk, rfl⟩ := G.chkEmb.mem_map.1 hn
-  rw [← G.chkEmb.map_omega] at h7
-  obtain ⟨m, hm, h8⟩ := G.chkEmb.mem_map.1 h7
-  have h9 := congrArg ρ ((h3 k m hk hm).1 h8)
-  rw [h6 m hm, ← hρ.emb_apply, hρ.emb.map_app, hρ.emb_apply, hρ.emb_apply, h6 k hk] at h9
-  rw [h9, h8]
-
 /-- **Theorem 8.15** (Woodin), the Tree Production Lemma. Suppose that `δ` is a Woodin cardinal. Let
 `φ` and `ψ` be binary formulas, let `x` and `y` be sets, and assume that for every generic filter
 `G` on `ℚ_{<δ}` and each real number `r` of `V[G]`, `M ⊨ φ(r, j(y))` if and only if

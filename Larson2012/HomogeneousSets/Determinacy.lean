@@ -48,12 +48,6 @@ theorem theorem8_9 (hδ : IsWoodin δ) (hA : IsWHomSuslin (csucc δ) A) :
     IsHomSuslinLt δ (Rl V \ A) :=
   hA.isHomSuslinLt_compl hδ
 
-theorem csucc_mem_of_isInacc (hκ : IsInacc κ) (hδ : δ ∈ κ) : csucc δ ∈ κ := by
-  obtain ⟨γ, hγ, h1⟩ := hκ.2.2 δ hδ
-  have h2 : csucc δ ∈ csucc γ :=
-    mem_csucc.2 ⟨isOrd_csucc δ, (csucc_leC_iff.2 (not_power_leC δ)).trans h1⟩
-  exact hκ.1.isCard.csucc_subset hγ _ h2
-
 /-- For Woodin cardinals `d_0 < ⋯ < d_{m-1}` below a measurable cardinal `κ`, all `Π¹_{m+1}` sets
 are `γ`-homogeneously Suslin for the cardinals `γ ≤ κ` below all `d_i`. The proof is by induction on
 `m`, from Theorem 8.7 and Theorem 8.9. -/

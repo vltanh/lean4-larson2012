@@ -8,14 +8,14 @@ public import SetModel.UniversallyBaire.SuslinSets
 
 For functions `a : l → A` and `b : l → B`, the function `zp a b` has the value `(a(k), b(k))` at
 `k`. Its components are `fsq (zp a b) = a` and `snq (zp a b) = b`, and it commutes with
-restrictions.
+restrictions. End embeddings commute with `zp`, `fsq` and `snq`.
 -/
 
 @[expose] public section
 
 namespace SetModel
 
-universe u
+universe u v
 
 variable {V : Type u} [L.Structure V] [IsZF V] {a b l m t A B : V}
 
@@ -46,5 +46,24 @@ theorem zp_fsq_snq (ht : IsFunc t l (prod A B)) : zp (fsq t) (snq t) = t :=
     rw [app_zp_of_isFunc (isFunc_fsq ht) hk, app_fsq ht hk, app_snq ht hk]
     obtain ⟨x, y, -, -, h⟩ := mem_prod.1 (ht.app_mem hk)
     rw [h, pfst_opair, psnd_opair]
+
+section EndEmb
+
+variable {W : Type u} {U : Type v} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U]
+  (e : EndEmb W U)
+
+theorem EndEmb.map_zp (a b : W) : e (zp a b) = zp (e a) (e b) := by
+  unfold zp
+  rw [e.map_lam (F' := fun i => opair (app (e a) i) (app (e b) i)) (fun i _ => by simp), e.map_dom]
+
+theorem EndEmb.map_fsq' (w : W) : e (fsq w) = fsq (e w) := by
+  unfold fsq
+  rw [e.map_lam (F' := fun i => pfst (app (e w) i)) (fun i _ => by simp), e.map_dom]
+
+theorem EndEmb.map_snq' (w : W) : e (snq w) = snq (e w) := by
+  unfold snq
+  rw [e.map_lam (F' := fun i => psnd (app (e w) i)) (fun i _ => by simp), e.map_dom]
+
+end EndEmb
 
 end SetModel

@@ -126,10 +126,6 @@ theorem mem_Vs_succ_of_subset (hβ : IsOrd β) (h : D ⊆ Vs β) : D ∈ Vs (suc
 theorem Vs_subset_succ (hβ : IsOrd β) : Vs β ⊆ Vs (succ β) :=
   Vs_mono hβ hβ.succ fun _ h => mem_succ.2 (.inl h)
 
-theorem sUnion_subset_Vs (hβ : IsOrd β) (h : d ∈ Vs β) : sUnion d ⊆ Vs β := fun z hz => by
-  obtain ⟨y, hy, hz⟩ := mem_sUnion.1 hz
-  exact isTrans_Vs hβ y (isTrans_Vs hβ d h y hy) z hz
-
 theorem omega_leC_Vs (hβ : IsOrd β) (hω : omega ⊆ β) : omega ≼ᶜ Vs β :=
   leC_of_subset fun z hz => (mem_Vs hβ).2 (by
     rw [rk_ord (isOrd_of_mem_omega hz)]; exact hω z hz)

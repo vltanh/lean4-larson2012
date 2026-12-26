@@ -609,6 +609,13 @@ theorem IsCard.omegaAdd_eq (hκ : IsCard κ) (hω : omega ∈ κ) : omegaAdd κ 
         (leC_of_subset fun z hz => mem_union.2 (.inl hz))))
     exact hκ.1.trans hz ((hκ.isLim (hκ.1.1 _ hω)).2.2 _ h2)
 
+/-- A strongly inaccessible cardinal is closed under cardinal successors. -/
+theorem csucc_mem_of_isInacc {δ : V} (hκ : IsInacc κ) (hδ : δ ∈ κ) : csucc δ ∈ κ := by
+  obtain ⟨γ, hγ, h1⟩ := hκ.2.2 δ hδ
+  have h2 : csucc δ ∈ csucc γ :=
+    mem_csucc.2 ⟨isOrd_csucc δ, (csucc_leC_iff.2 (not_power_leC δ)).trans h1⟩
+  exact hκ.1.isCard.csucc_subset hγ _ h2
+
 end ZFC
 
 end SetModel

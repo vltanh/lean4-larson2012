@@ -152,7 +152,7 @@ theorem exists_compatible_valueSet (hδ : IsLimJonsson δ) (hν : IsCard ν) (h�
   refine ⟨a, mem_valueSet.2 ⟨h13, h10.symm ▸ hηO, by rw [h10]⟩, h10.symm ▸ h12, T, hTδ, h11, ?_⟩
   refine ⟨?_, fun X hX => ?_⟩
   · rw [hTU]
-    exact Subset.trans hbY (hSU ▸ sUnion_subset_Vs_of_mem hκO (mem_tow_none.1 hSκ).1)
+    exact Subset.trans hbY (hSU ▸ sUnion_subset_Vs hκO (mem_tow_none.1 hSκ).1)
   · have h14 := ((hS _).1 (h6 X hX).1).2.1
     rwa [show X ∩ Y ∩ sUnion b = X ∩ sUnion b from ext fun x => by
       simp only [mem_inter]

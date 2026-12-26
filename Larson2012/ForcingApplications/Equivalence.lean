@@ -43,13 +43,6 @@ theorem Comp.exists_gen [Countable V] {p q : V} (h : Comp ℙ p q) :
 theorem comp_self {p : V} (hp : p ∈ ℙ.P) : Comp ℙ p p :=
   ⟨p, ℙ.isPoset.refl hp, ℙ.isPoset.refl hp⟩
 
-theorem le_prodF {p q p' q' : V} : Le (prodF ℙ ℚ).P (prodF ℙ ℚ).R (opair p q) (opair p' q') ↔
-    Le ℙ.P ℙ.R p p' ∧ Le ℚ.P ℚ.R q q' := by
-  refine (le_sep_iff (P := prod ℙ.P ℚ.P) (Q := fun p q =>
-    Le ℙ.P ℙ.R (pfst p) (pfst q) ∧ Le ℚ.P ℚ.R (psnd p) (psnd q)) (by prove_def)).trans ?_
-  simp only [pfst_opair, psnd_opair, opair_mem_prod]
-  exact ⟨fun h => h.2.2, fun h => ⟨⟨h.1.1, h.2.1⟩, ⟨h.1.2.1, h.2.2.1⟩, h⟩⟩
-
 theorem comp_prodF {p q p' q' : V} :
     Comp (prodF ℙ ℚ) (opair p q) (opair p' q') ↔ Comp ℙ p p' ∧ Comp ℚ q q' := by
   constructor

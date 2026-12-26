@@ -33,12 +33,6 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {A Y l δ θ κ μ : V}
 
 /-! ### A condition of the tower -/
 
-private theorem csucc_mem_of_inacc (hκ : IsInacc κ) (hδ : δ ∈ κ) : csucc δ ∈ κ := by
-  obtain ⟨γ, hγ, h1⟩ := hκ.2.2 δ hδ
-  have h2 : csucc δ ∈ csucc γ :=
-    mem_csucc.2 ⟨isOrd_csucc δ, (csucc_leC_iff.2 (not_power_leC δ)).trans h1⟩
-  exact hκ.1.isCard.csucc_subset hγ _ h2
-
 /-- The countably closed subsets of `V_μ` that contain `l` and the elements of `A`, but not all
 ordinals below `l`. -/
 noncomputable def seqCond (A l μ : V) : V := sep (power (Vs μ)) fun Z =>
@@ -58,7 +52,7 @@ theorem exists_seqClosed_cond (hκ : IsInacc κ) (hA : A ∈ Vs κ) : ∃ l μ, 
   have hω2 : omega ⊆ (csucc omega : V) := (isOrd_csucc _).1 _ hω1
   have hm' : omega ≼ᶜ m := leC_of_subset (Subset.trans hω2 hmω)
   have hmκ : m ∈ Vs κ := hm ▸ union_mem_Vs hl hA
-    (ord_mem_Vs hl (csucc_mem_of_inacc hκ hκ.2.1))
+    (ord_mem_Vs hl (csucc_mem_of_isInacc hκ hκ.2.1))
   obtain ⟨ν, hν⟩ : ∃ ν, ν = card (power m) := ⟨_, rfl⟩
   have h1 : power m ≼ᶜ ν := hν ▸ leC_card _
   have h2 : ν ≼ᶜ power m := hν ▸ card_leC _
@@ -74,7 +68,7 @@ theorem exists_seqClosed_cond (hκ : IsInacc κ) (hA : A ∈ Vs κ) : ∃ l μ, 
     ((leC_power_self m).trans h1)
   -- the ordinals `l` and `μ`
   obtain ⟨l, hl'⟩ : ∃ l, l = csucc ν := ⟨_, rfl⟩
-  have hlκ : l ∈ κ := hl' ▸ csucc_mem_of_inacc hκ hνκ
+  have hlκ : l ∈ κ := hl' ▸ csucc_mem_of_isInacc hκ hνκ
   have hlO : IsOrd l := hκO.mem hlκ
   obtain ⟨η, hη, hAη⟩ := mem_Vs'.1 hA
   have hηO := hκO.mem hη
@@ -85,7 +79,7 @@ theorem exists_seqClosed_cond (hκ : IsInacc κ) (hA : A ∈ Vs κ) : ∃ l μ, 
   have hωl : omega ⊆ l := Subset.trans hων (hl' ▸ subset_csucc hνC.1)
   have hωξ : omega ⊆ ξ := Subset.trans hωl hlξ
   have hμR := isReg_csucc (leC_of_subset hωξ)
-  have hμ := csucc_mem_of_inacc hκ hξκ
+  have hμ := csucc_mem_of_isInacc hκ hξκ
   have hξμ := mem_csucc_self hξO
   have hlμ : l ∈ csucc ξ := hlO.mem_of_subset_of_mem hμR.1.1 hlξ hξμ
   have hωμ : omega ∈ csucc ξ := omega_mem_csucc hωξ

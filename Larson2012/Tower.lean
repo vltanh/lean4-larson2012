@@ -144,6 +144,15 @@ theorem Suits.isPoset (h : Suits o α) : IsPoset (tow o α) (towerRel (tow o α)
 noncomputable def towF (o : Option V) (α : V) (h : Suits o α) : ForcingNotion V :=
   ⟨tow o α, towerRel (tow o α), h.isPoset⟩
 
+/-- The towers of height `α < l` belong to `V_l`, for a limit ordinal `l`. -/
+theorem towF_mem_Vs {l : V} (hl : IsLim l) (hα : α ∈ l) {h : Suits o α} :
+    (towF o α h).P ∈ Vs l ∧ (towF o α h).R ∈ Vs l := by
+  have h1 : tow o α ∈ Vs l :=
+    isTrans_mem_Vs hl (fun a ha => (mem_tow.1 ha).1) (Vs_mem_Vs hl hα)
+  refine ⟨h1, isTrans_mem_Vs hl (fun z hz => ?_) (prod_mem_Vs hl h1 h1)⟩
+  replace hz : z ∈ towerRel (tow o α) := hz
+  rw [towerRel, mem_sep] at hz; exact hz.1
+
 variable {h : Suits o α}
 
 theorem le_towF {c a : V} : Le (towF o α h).P (towF o α h).R c a ↔

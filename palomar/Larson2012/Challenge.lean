@@ -532,6 +532,14 @@ noncomputable def evs : V := sep omega fun n => ∃ k, k ∈ (omega : V) ∧ n =
 def ClosedSeq (f A : V) : Prop := ∀ s, s ∈ FinSeq A → app f s ∈ A
 
 end
+
+section
+
+/-- The axiom of determinacy: games on `ω` are determined, where the first player moves at the even
+numbers. -/
+def AD (V : Type u) [L.Structure V] [IsZF V] : Prop := ∀ A : V, A ⊆ Rl V → IsDet omega evs A
+
+end
 end SetModel
 
 namespace Larson2012
@@ -618,19 +626,7 @@ def IsSemiProper (κ D : V) : Prop :=
   ∃ c, IsClubIn (Pk κ (Vs (succ κ))) (Vs (succ κ)) c ∧ c ⊆ sp κ D
 
 end
-end Larson2012
 
-namespace SetModel
-section
-
-/-- The axiom of determinacy: games on `ω` are determined, where the first player moves at the even
-numbers. -/
-def AD (V : Type u) [L.Structure V] [IsZF V] : Prop := ∀ A : V, A ⊆ Rl V → IsDet omega evs A
-
-end
-end SetModel
-
-namespace Larson2012
 section
 open SetModel
 variable {V : Type u} [L.Structure V] [IsZFC V]
