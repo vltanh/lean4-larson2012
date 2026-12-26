@@ -18,6 +18,9 @@ of order type `ω₁` with `X ∩ ω₁` countable is a condition of `ℚ^{ω₁
 for some set `Z` of size `κ`. It is equivalent to Remark 1.7 for `G` (`remark1_7_size_iff`), and it
 holds for all generic filters on the full tower and on the countable tower (`meetsSize_full`,
 `meetsSize_countable`).
+
+The maps of Remark 1.9 are `kMap G hX hY hXY : Ult(V, G_X) → Ult(V, G_Y)` for `X ⊆ Y`, and
+`kInf G X hX : Ult(V, G_X) → Ult(V, G)`.
 -/
 
 @[expose] public section
@@ -49,9 +52,9 @@ theorem definition1_6_ult (G : Generic (towF o α h)) :
   exact ⟨(cl_mem_iff ha hb hf hg).trans (gen_meet_iff ha hb fun X => by rw [h1, h2]),
     (cl_eq_iff ha hb hf hg).trans (gen_meet_iff ha hb fun X => by rw [h1, h2])⟩
 
-/-- **Definition 1.6** (`def:1.6-ult`), read literally, is false for every generic filter on the full
-tower: the set of the `X` with `f(X ∩ ⋃ a) = g(X ∩ ⋃ b)` can belong to `G` as a stationary subset of
-`P(Z)` for a proper subset `Z` of `⋃ a ∪ ⋃ b`. For `a = b = P({0, 1})`, `f(X) = X ∖ {0}` and
+/-- **Definition 1.6** (`def:1.6-ult`), read literally, is false for every generic filter on the
+full tower: the set of the `X` with `f(X ∩ ⋃ a) = g(X ∩ ⋃ b)` can belong to `G` as a stationary
+subset of `P(Z)` for a proper subset `Z` of `⋃ a ∪ ⋃ b`. For `a = b = P({0, 1})`, `f(X) = X ∖ {0}` and
 `g(X) = 0`, this set is `P({0})`, which belongs to `G`, and `[f]_G ≠ [g]_G`. -/
 theorem definition1_6_false_literal {h : Suits none α} (G : Generic (towF none α h)) :
     ¬ ∀ f g a b, a ∈ G → b ∈ G → IsFn f a → IsFn g b →
@@ -72,7 +75,8 @@ theorem definition1_6_false_literal {h : Suits none α} (G : Generic (towF none 
       fun h' z hz => (mem_sdiff.1 hz).2 (h' z (mem_sdiff.1 hz).1)⟩
   have hf : IsFn (lam (power (succ (succ ∅))) fun X => X \ succ ∅) (power (succ (succ (∅ : V)))) :=
     isFn_lam _
-  have hg : IsFn (lam (power (succ (succ ∅))) fun _ => ∅) (power (succ (succ (∅ : V)))) := isFn_lam _
+  have hg : IsFn (lam (power (succ (succ ∅))) fun _ => ∅) (power (succ (succ (∅ : V)))) :=
+    isFn_lam _
   have h3 := (hcon _ _ _ _ ha ha hf hg).2 (by
     refine (congrArg (· ∈ G) (ext fun X => ?_)).mpr (h1 _ h2 (succ_ne_empty _))
     rw [mem_sep, meet, mem_sep, hU]
@@ -95,7 +99,8 @@ theorem definition1_6_false_literal {h : Suits none α} (G : Generic (towF none 
   exact mem_irrefl _ (hX.2 _ h5)
 
 /-- **Remark 1.7** (`rem:1.7`) for the full tower: a club `c ∈ ℙ_{<α}` belongs to every generic
-filter. -/
+filter. By the projection lemma `P(⋃ c)` belongs to `G`, and almost all of its elements are closed
+under the function that defines `c`. -/
 theorem remark1_7_full {h : Suits none α} (G : Generic (towF none α h)) {c : V} (hc : c ∈ Vs α)
     (hcl : Club c) : c ∈ G := by
   obtain ⟨f, hf, h1⟩ := hcl
@@ -113,7 +118,8 @@ theorem remark1_7_full {h : Suits none α} (G : Generic (towF none α h)) {c : V
 theorem meetsSize_full {h : Suits none α} (G : Generic (towF none α h)) : MeetsSize G :=
   fun _ hκ => by cases hκ
 
-/-- For the countable tower, `[ω]^ω` belongs to every generic filter. -/
+/-- For the countable tower, `[ω]^ω` belongs to every generic filter: if `ω ⊆ ⋃ b` and `b ∈ G`, then
+almost all elements of `b` contain `ω`. -/
 theorem meetsSize_countable {h : Suits (some omega) α} (G : Generic (towF (some omega) α h)) :
     MeetsSize G := by
   rintro κ ⟨⟩
@@ -130,7 +136,8 @@ theorem meetsSize_countable {h : Suits (some omega) α} (G : Generic (towF (some
 
 /-- **Remark 1.7** (`rem:1.7`) for the size-`κ` tower: if `c` is the intersection of `[X]^κ` with a
 club subset of `P(X)`, for a set `X ∈ V_α` of size at least `κ`, then `c` belongs to the generic
-filter. The module docstring explains the hypothesis `MeetsSize G`. -/
+filter. The argument is that of `remark1_7_full`, with `[X]^κ` in place of `P(⋃ c)`. The module
+docstring explains the hypothesis `MeetsSize G`. -/
 theorem remark1_7_size {h : Suits (some κ) α} (G : Generic (towF (some κ) α h)) (hG : MeetsSize G)
     {X c : V} (hX : X ∈ Vs α) (hκX : κ ≼ᶜ X) (hc : IsClubIn (pkEq X κ) X c) : c ∈ G := by
   obtain ⟨f, hf, h1⟩ := hc
@@ -144,7 +151,8 @@ theorem remark1_7_size {h : Suits (some κ) α} (G : Generic (towF (some κ) α 
     exact (h1 A).2 hA
   · rw [h6, h4]; exact ((h1 A).1 hA).1
 
-/-- The hypothesis of `remark1_7_size` is necessary. -/
+/-- The hypothesis of `remark1_7_size` is necessary: some `X ∈ V_α` has size `κ`, and `[X]^κ`
+belongs to `G` if a relative club of it does. -/
 theorem remark1_7_size_iff {h : Suits (some κ) α} (G : Generic (towF (some κ) α h)) :
     (∀ X c, X ∈ Vs α → κ ≼ᶜ X → IsClubIn (pkEq X κ) X c → c ∈ G) ↔ MeetsSize G := by
   refine ⟨fun h1 => ?_, fun hG X c hX hκX hc => remark1_7_size G hG hX hκX hc⟩
@@ -171,7 +179,8 @@ theorem remark1_7_size_iff {h : Suits (some κ) α} (G : Generic (towF (some κ)
   exact ⟨_, h3, (gen_mono h7 (fun A hA => (mem_clubOf.1 hA).1) (by rw [h9]; exact Subset.refl _)).1⟩
 
 /-- **Remark 1.7** (`rem:1.7`), second claim, for both towers: every element of `Ult(V, G)` is
-represented by a function with domain `P(X)`, or `[X]^κ`, for some `X`. -/
+represented by a function with domain `P(X)`, or `[X]^κ`, for some `X`. A function on `a ∈ G` is
+extended to `P(⋃ a)`, or to `[⋃ a]^κ`. -/
 theorem remark1_7_functions (G : Generic (towF o α h)) (hG : MeetsSize G)
     (u : (uf G).Ult) : ∃ X f, X ∈ Vs α ∧ subs o X ∈ G ∧ IsFn f (subs o X) ∧ u = cl G f := by
   obtain ⟨a, f, ha, hf, rfl⟩ := exists_cl u
@@ -179,7 +188,7 @@ theorem remark1_7_functions (G : Generic (towF o α h)) (hG : MeetsSize G)
   exact ⟨sUnion a, g, gen_sUnion_mem_Vs ha, gen_subs ha, hg, h1.symm⟩
 
 /-- **Lemma 1.8** (`lem:1.8`). The constant functions with value `x` on the elements of `G` all
-represent the same element `j(x)` of `Ult(V, G)`, and `j` is elementary. -/
+represent the same element `j(x)` of `Ult(V, G)`, and `j` is elementary, by Łoś's theorem. -/
 theorem lemma1_8 (G : Generic (towF o α h)) :
     (∀ a x, a ∈ G → cl G (lam a fun _ => x) = (uf G).j x) ∧
     ∀ {n : ℕ} (φ : L.BoundedFormula Empty n) (v : Fin n → V),
@@ -212,7 +221,8 @@ def ufAt (G : Generic (towF o α h)) (X : V) (hX : subs o X ∈ G) : TowerUF V w
       · rw [mem_sep] at hA; rw [h1 A hA.1]; exact hA.2
 
 /-- **Remark 1.9** (`rem:1.9`). `G_X` is a `V`-ultrafilter on `P(X)`, or on `[X]^κ`: for sets
-`A, B ⊆ subs o X` of `V`. -/
+`A, B ⊆ subs o X` of `V`. By genericity a subset of `P(X)` or its complement belongs to `G` as a
+stationary subset of `P(X)`. -/
 theorem remark1_9_ultrafilter (G : Generic (towF o α h)) {X : V} (hX : subs o X ∈ G) :
     (∀ A, A ∈ (ufAt G X hX).J → A ⊆ subs o X) ∧
     (∀ A B, A ∈ (ufAt G X hX).J → A ⊆ B → B ⊆ subs o X → B ∈ (ufAt G X hX).J) ∧
@@ -315,7 +325,8 @@ end Maps
 /-- **Remark 1.9** (`rem:1.9-maps`). For suitable `X ⊆ Y` there are elementary embeddings
 `k_{X,Y} : Ult(V, G_X) → Ult(V, G_Y)` with `k_{X,Y}([f]) = [f^Y]`, where `f^Y(Z) = f(Z ∩ X)`, and
 `k_{X,∞} : Ult(V, G_X) → Ult(V, G)` with `k_{X,∞}([f]) = [f]_G`. They commute with each other and
-with the embeddings of `V`. -/
+with the embeddings of `V`. They are elementary by Łoś's theorem, since a property holds almost
+everywhere for `G_X` if and only if it does for `G`. -/
 theorem remark1_9_maps (G : Generic (towF o α h)) :
     ∃ (k : ∀ X Y (hX : subs o X ∈ G) (hY : subs o Y ∈ G), X ⊆ Y →
         (ufAt G X hX).Ult ↪ₑ[L] (ufAt G Y hY).Ult)
@@ -346,14 +357,16 @@ theorem remark1_9_limit (G : Generic (towF o α h)) (hG : MeetsSize G)
   obtain ⟨a, f, ha, hf, rfl⟩ := exists_cl u
   exact ⟨sUnion a, gen_subs ha, ⟨f, a, ⟨ha, rfl⟩, hf⟩, rfl⟩
 
-/-- **Remark 1.10** (`rem:1.10`). The set `{X}` is stationary for every nonempty set `X`. -/
+/-- **Remark 1.10** (`rem:1.10`). The set `{X}` is stationary for every nonempty set `X`: `X` is
+closed under every function from `X^{<ω}` to `X`. -/
 theorem remark1_10_stat {X : V} (hX : X ≠ ∅) : Stat (upair X X) := by
   have h1 : sUnion (upair X X) = X := ext fun z => by simp
   rw [stat_iff, h1]
   exact ⟨hX, fun f hf => ⟨X, by simp, closedSeq_self hf⟩⟩
 
 /-- **Remark 1.10** (`rem:1.10-principal`). The condition `{X}` is in the generic filter `G` if and
-only if `G_X` is principal. -/
+only if `G_X` is principal. If `G_X` is generated by `{A}`, then `A = X`, because almost all
+elements of `P(X)` contain a given element of `X`. -/
 theorem remark1_10_principal (G : Generic (towF o α h)) {X : V} (hX : subs o X ∈ G) :
     upair X X ∈ G ↔ ∃ A, ∀ a, a ⊆ subs o X → (a ∈ (ufAt G X hX).J ↔ A ∈ a) := by
   obtain ⟨-, h2, h3, -⟩ := remark1_9_ultrafilter G hX
