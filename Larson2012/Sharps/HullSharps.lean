@@ -63,23 +63,6 @@ theorem mem_of_opair_mem {A : Type u} [L.Structure A] [IsZF A] {X : L.Elementary
     fin_cases j; exact h
   exact ⟨pfst_opair a b ▸ h1, psnd_opair a b ▸ h2⟩
 
-/-- A finite sequence of elements of `A` and natural numbers has only natural numbers below some
-`N < ω`. -/
-theorem exists_nat_bound {V : Type u} [L.Structure V] [IsZF V] {A p : V}
-    (hp : p ∈ FinSeq (A ∪ omega)) : ∃ N, N ∈ (omega : V) ∧ p ∈ FinSeq (A ∪ N) := by
-  refine FinSeq_induction_mem (Q := fun p => ∃ N, N ∈ (omega : V) ∧ p ∈ FinSeq (A ∪ N))
-    ⟨∅, empty_mem_omega, empty_mem_FinSeq _⟩ (fun s a _ ha ⟨N, hN, hs⟩ => ?_) hp
-  rcases mem_union.1 ha with ha | ha
-  · exact ⟨N, hN, snoc_mem_FinSeq hs (mem_union.2 (.inl ha))⟩
-  · obtain ⟨K, hK, hNK, haK⟩ : ∃ K, K ∈ (omega : V) ∧ N ⊆ K ∧ a ∈ K := by
-      rcases (isOrd_of_mem_omega hN).mem_or_subset (isOrd_of_mem_omega (succ_mem_omega ha))
-        with h | h
-      · exact ⟨_, succ_mem_omega ha, (isOrd_of_mem_omega (succ_mem_omega ha)).1 _ h,
-          mem_succ.2 (.inr rfl)⟩
-      · exact ⟨N, hN, Subset.refl _, h a (mem_succ.2 (.inr rfl))⟩
-    exact ⟨K, hK, snoc_mem_FinSeq (FinSeq_mono (fun z hz => mem_union.2
-      ((mem_union.1 hz).imp id (hNK z))) _ hs) (mem_union.2 (.inr haK))⟩
-
 namespace IsHull
 
 variable {A N : Type u} [L.Structure A] [L.Structure N] [IsZFC A] [IsZF N] {i : EndEmb A N}
@@ -282,7 +265,7 @@ theorem isEMTheory (hB₁ : IsBase (c ⟨A₀, hA⟩)) : IsEMTheory (c ⟨A₀, 
       (by prove_up) (Sub.inc X) ![z, ⟨A₀, hA⟩]).2 hz'
     obtain ⟨d, p, hd, hp, hz1⟩ := mem_prod.1 hzA
     obtain ⟨hdX, hpX⟩ := mem_of_opair_mem (hz1 ▸ z.property)
-    obtain ⟨N, hN, hpN⟩ := exists_nat_bound hp
+    obtain ⟨N, hN, hpN⟩ := exists_mem_FinSeq_union hp
     have hNX := h.omega_mem hN
     have hzc : c z = opair (c ⟨d, hdX⟩) (c ⟨p, hpX⟩) := by
       rw [← c.map_opair]
