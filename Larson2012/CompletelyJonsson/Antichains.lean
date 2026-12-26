@@ -106,8 +106,8 @@ theorem exists_pr_of_not_stat {S Y D e : V} (hDY : D ∈ Y) (he : Stat e) (hY : 
 
 /-- **Exercise 2.9** (`ex:2.9`). Let `D ⊆ ℙ_{<α} ∩ V_β`, where `ω ≤ β < α`, and let `a` be the set
 of the `X ⊆ V_{β+1}` of size less than `|V_{β+1}|` with `D ∈ X` and `X ∩ ⋃ d ∉ d` for all
-`d ∈ D ∩ X`. Then `a` is stationary if and only if `D` is not predense in `ℙ_{<α}`. If `a` is stationary, then it
-is incompatible with each element of `D`.
+`d ∈ D ∩ X`. Then `a` is stationary if and only if `D` is not predense in `ℙ_{<α}`. If `a` is
+stationary, then it is incompatible with each element of `D`.
 
 The paper prints "for all `d ∈ D`" and "of size less than `|V_β|`". Both make the statement false
 (`exercise2_9_false_all`, `exercise2_9_false_size`). The set `a` is meant as a stationary subset of
@@ -140,7 +140,7 @@ theorem exercise2_9 (h : Suits none α) {β D : V} (hβ : β ∈ α) (hω : omeg
     exact key ha d hd ⟨c, hc⟩
   · by_contra ha
     refine hp ⟨hD, fun e he => ?_⟩
-    obtain ⟨b, hb, hbU, hbe⟩ := exists_lift_none h.lim he hYα
+    obtain ⟨b, hb, hbU, hbe⟩ := h.exists_lift he hYα
     have hY : Vs (succ β) ⊆ sUnion b := fun z hz => hbU ▸ mem_union.2 (.inr hz)
     suffices h1 : ∃ d c, d ∈ D ∧ c ⊆ b ∧ Stat c ∧ sUnion c = sUnion b ∧ Pr c d by
       obtain ⟨d, c, hd, hcb, hc, hcU, hcd⟩ := h1
@@ -315,7 +315,7 @@ theorem exercise2_9_false_literal (h : Suits none α) {β : V} (hβ : β ∈ α)
     power Y, by simp, ⟨?_, fun X _ => hin X⟩⟩
   · rw [hdD] at hz; exact hz ▸ hdt
   · rw [hdD] at hz; exact hz ▸ hdt
-  · obtain ⟨b, hb, hbU, hbe⟩ := exists_lift_none h.lim he (hβα _ (hωV _ hY))
+  · obtain ⟨b, hb, hbU, hbe⟩ := h.exists_lift he (hβα _ (hωV _ hY))
     exact ⟨power Y, by simp, b, hb, hbe, by rw [hU, hbU]; exact fun z hz => mem_union.2 (.inr hz),
       fun X _ => hin X⟩
   · rw [hU, h2]
@@ -388,7 +388,7 @@ theorem exercise2_9_countable (h : Suits (some omega) α) {β D : V} (hβ : β �
       push Not at hcon
       exact hp ⟨hD, fun e he => by simpa using hcon e he⟩
     obtain ⟨e, he, hi⟩ := hp'
-    obtain ⟨b, hb, hbU, hbe⟩ := exists_lift_some h he (Vs_mem_Vs h.lim (h.lim.2.2 _ hβ))
+    obtain ⟨b, hb, hbU, hbe⟩ := h.exists_lift he (Vs_mem_Vs h.lim (h.lim.2.2 _ hβ))
     have hY : Vs (succ β) ⊆ sUnion b := fun z hz => hbU ▸ mem_union.2 (.inr hz)
     have hωY' : omega ⊆ Vs (succ β) := fun n hn => (mem_Vs hβo.succ).2 (by
       rw [rk_ord (isOrd_of_mem_omega hn)]; exact mem_succ.2 (.inl (hω n hn)))
@@ -415,32 +415,201 @@ theorem exercise2_9_countable (h : Suits (some omega) α) {β D : V} (hβ : β �
 noncomputable def liftC (o : Option V) (C a : V) : V :=
   sep (subs o (Vs (lst fun γ => γ ∈ C ∧ a ⊆ Vs γ))) fun X => X ∩ sUnion a ∈ a
 
+/-- The lift of `a` to the least possible level `V_γ`, `γ ∈ C`, is a condition below `a`. -/
+theorem liftC_spec (h : Suits o δ) {C a : V} (hC : IsClubOrd C δ) (hCl : ∀ γ, γ ∈ C → IsLim γ)
+    (ha : a ∈ tow o δ) : ∃ γ, γ ∈ C ∧ sUnion a ⊆ Vs γ ∧
+      liftC o C a = (sep (subs o (Vs γ)) fun X => X ∩ sUnion a ∈ a) ∧ liftC o C a ∈ tow o δ ∧
+      sUnion (liftC o C a) = Vs γ ∧ Pr (liftC o C a) a := by
+  have ha' := (mem_Vs h.lim.1).1 (mem_tow.1 ha).1
+  obtain ⟨γ₀, h1, h2⟩ := hC.2.1 _ ha'
+  have h3 : a ⊆ Vs γ₀ := fun z hz => (mem_Vs (hCl _ h1).1).2 (h2 _ (rk_mem hz))
+  obtain ⟨h4, h5⟩ : (lst fun γ => γ ∈ C ∧ a ⊆ Vs γ) ∈ C ∧ a ⊆ Vs (lst fun γ => γ ∈ C ∧ a ⊆ Vs γ) :=
+    (lst_spec (P := fun γ => γ ∈ C ∧ a ⊆ Vs γ) (hCl _ h1).1 ⟨h1, h3⟩ (by prove_def)).2.1
+  have h6 : sUnion a ⊆ Vs (lst fun γ => γ ∈ C ∧ a ⊆ Vs γ) := fun z hz => by
+    obtain ⟨y, hy, hz⟩ := mem_sUnion.1 hz
+    exact isTrans_Vs (hCl _ h4).1 y (h5 y hy) z hz
+  exact ⟨_, h4, h6, rfl, h.lift_mem ha h6 (Vs_mem_Vs h.lim (hC.1 _ h4))⟩
+
 /-- **Exercise 2.10** (`ex:2.10-equiv`). Let `C` be a club of limit ordinals in the strongly
 inaccessible cardinal `δ`. Then each condition `a` of `ℙ_{<δ}` or `ℚ^κ_{<δ}` is equivalent to its
 lift to the least possible level in `C`, so that the lifts of the elements of an antichain form an
-antichain. -/
+antichain. If `d ≤ a, c`, then the lift of `d` to `⋃ d ∪ V_γ` is below `c` and the lift of `a`. -/
 theorem exercise2_10_equiv (h : Suits o δ) (hδ : IsInacc δ) {C : V} (hC : IsClubOrd C δ)
     (hCl : ∀ γ, γ ∈ C → IsLim γ) :
     (∀ a, a ∈ tow o δ → liftC o C a ∈ tow o δ ∧ EquivIn (tow o δ) a (liftC o C a)) ∧
     ∀ A, IsAnti (tow o δ) A → IsAnti (tow o δ) (repl A (liftC o C)) := by
-  sorry
+  refine ⟨fun a ha => ?_, fun A hA => ⟨fun b hb => ?_, fun b hb b' hb' hne ⟨c, hc, h1, h2⟩ => ?_⟩⟩
+  · obtain ⟨γ, hγ, h1, h2, h3, h4, h5⟩ := liftC_spec h hC hCl ha
+    refine ⟨h3, fun c hc => ⟨fun ⟨d, hd, hdc, hda⟩ => ?_, fun ⟨d, hd, hdc, hdb⟩ =>
+      ⟨d, hd, hdc, hdb.trans h5⟩⟩⟩
+    obtain ⟨b, hb, hbU, hbd⟩ := h.exists_lift hd (Vs_mem_Vs h.lim (hC.1 _ hγ))
+    refine ⟨b, hb, hbd.trans hdc, by rw [h4, hbU]; exact fun z hz => mem_union.2 (.inr hz),
+      fun Z hZ => ?_⟩
+    have h6 := (hbd.trans hda).2 Z hZ
+    rw [h4, h2]
+    refine (mem_sep).2 ⟨inter_mem_subs ((mem_tow.1 hb).2.2 Z hZ) h1 ((mem_tow.1 ha).2.2 _ h6), ?_⟩
+    rwa [inter_inter_of h1]
+  · obtain ⟨a, ha, rfl⟩ := (mem_repl (by unfold liftC; prove_def)).1 hb
+    exact (liftC_spec h hC hCl (hA.1 a ha)).choose_spec.2.2.2.1
+  · obtain ⟨a, ha, rfl⟩ := (mem_repl (by unfold liftC; prove_def)).1 hb
+    obtain ⟨a', ha', rfl⟩ := (mem_repl (by unfold liftC; prove_def)).1 hb'
+    obtain ⟨-, -, -, -, -, -, h3⟩ := liftC_spec h hC hCl (hA.1 a ha)
+    obtain ⟨-, -, -, -, -, -, h4⟩ := liftC_spec h hC hCl (hA.1 a' ha')
+    exact hA.2 a ha a' ha' (fun h5 => hne (h5 ▸ rfl)) ⟨c, hc, h1.trans h3, h2.trans h4⟩
+
+/-- Let `B` be the set of the lifts of the elements of an antichain of size `δ` to levels in `C`,
+and let `κ < δ` be a limit ordinal that is not in `C`. Then `B ∩ V_κ` is contained in `V_ξ` for some
+`ξ < κ`, and some element of `B` with the union `V_γ`, `γ ≥ κ`, is incompatible with each element of
+`B ∩ V_κ`. -/
+theorem exists_incompat_liftC (h : Suits o δ) (hδ : IsInacc δ) {C A : V} (hC : IsClubOrd C δ)
+    (hCl : ∀ γ, γ ∈ C → IsLim γ) (hA : IsAnti (tow o δ) A) (hAδ : δ ≼ᶜ A) (hκ : IsLim κ)
+    (hκδ : κ ∈ δ) (hκC : κ ∉ C) : (∃ ξ, ξ ∈ κ ∧ repl A (liftC o C) ∩ Vs κ ⊆ Vs ξ) ∧
+      ∃ a, a ∈ A ∧ Vs κ ⊆ sUnion (liftC o C a) ∧ ∀ d, d ∈ repl A (liftC o C) ∩ Vs κ →
+        ¬ ∃ c, c ∈ tow o δ ∧ Pr c (liftC o C a) ∧ Pr c d := by
+  have hB : ∀ b, b ∈ repl A (liftC o C) ↔ ∃ a, a ∈ A ∧ b = liftC o C a := fun b =>
+    mem_repl (by unfold liftC; prove_def)
+  have hBA := (exercise2_10_equiv h hδ hC hCl).2 A hA
+  constructor
+  · -- the levels of the elements of `B ∩ V_κ` are bounded
+    obtain ⟨ξ, hξ, h1⟩ : ∃ ξ, ξ ∈ κ ∧ ∀ γ, γ ∈ C → γ ∈ κ → γ ∈ ξ := by
+      by_contra hcon
+      push Not at hcon
+      refine hκC (hC.2.2 κ hκδ hκ fun ξ hξ => ?_)
+      obtain ⟨γ, h1, h2, h3⟩ := hcon ξ hξ
+      exact ⟨γ, h1, h2, ((hCl γ h1).1.mem_or_subset (hκ.1.mem hξ)).resolve_left h3⟩
+    refine ⟨succ ξ, hκ.2.2 ξ hξ, fun b hb => ?_⟩
+    obtain ⟨hb, hbκ⟩ := mem_inter.1 hb
+    obtain ⟨a, ha, rfl⟩ := (hB b).1 hb
+    obtain ⟨γ, hγ, -, -, -, h2, -⟩ := liftC_spec h hC hCl (hA.1 a ha)
+    have h3 : γ ∈ κ := ((hCl γ hγ).1.mem_or_subset hκ.1).resolve_right fun h3 => by
+      have h4 := sUnion_mem_Vs hκ hbκ
+      rw [h2] at h4
+      exact mem_irrefl _ (Vs_mono hκ.1 (hCl γ hγ).1 h3 _ h4)
+    refine mem_Vs_succ_of_subset (hκ.1.mem hξ) fun X hX => mem_Vs'.2 ⟨γ, h1 γ hγ h3, ?_⟩
+    exact h2 ▸ subset_sUnion hX
+  · -- the antichain is too large for `V_κ`
+    obtain ⟨a, ha, h1⟩ : ∃ a, a ∈ A ∧ liftC o C a ∉ Vs κ := by
+      by_contra hcon
+      push Not at hcon
+      have h1 : A ≼ᶜ Vs κ := leC_of (F := liftC o C) hcon (fun a b ha hb he => by
+        by_contra hne
+        obtain ⟨-, -, -, -, h2, -, h3⟩ := liftC_spec h hC hCl (hA.1 a ha)
+        obtain ⟨-, -, -, -, -, -, h4⟩ := liftC_spec h hC hCl (hA.1 b hb)
+        exact hA.2 a ha b hb hne ⟨_, h2, h3, he ▸ h4⟩) (by unfold liftC; prove_def)
+      obtain ⟨γ, hγ, h2⟩ := hδ.sizeLt_Vs hκδ
+      exact hδ.1.isCard.2 γ hγ ((hAδ.trans h1).trans h2)
+    refine ⟨a, ha, ?_, fun d hd => hBA.2 _ ((hB _).2 ⟨a, ha, rfl⟩) d (mem_inter.1 hd).1 fun h2 =>
+      h1 (h2 ▸ (mem_inter.1 hd).2)⟩
+    obtain ⟨γ, hγ, -, -, -, h2, -⟩ := liftC_spec h hC hCl (hA.1 a ha)
+    rw [h2]
+    refine Vs_mono hκ.1 (hCl γ hγ).1 (((hCl γ hγ).1.mem_or_subset hκ.1).resolve_left fun h3 => ?_)
+    exact h1 (isTrans_mem_Vs hκ (fun X hX => mem_power.2 (h2 ▸ subset_sUnion hX))
+      (power_mem_Vs hκ (Vs_mem_Vs hκ h3)))
 
 /-- **Exercise 2.10** (`ex:2.10`). Let `B` be the set of the lifts of the elements of an antichain
 of size `δ` in `ℙ_{<δ}` to levels in `C`. If `κ < δ` is not in `C`, then `B ∩ ℙ_{<κ}` is not
-predense in `ℙ_{<κ}`. -/
+predense in `ℙ_{<κ}`.
+
+By the hint of the paper: `C ∩ κ` is bounded in `κ`, so `B ∩ V_κ ⊆ V_β` for some `β < κ`. This set is
+not predense in `ℙ_{<δ}`, because `B` has other elements. By Exercise 2.9 for `δ`, the set of the `X`
+that capture no element of `B ∩ V_κ` is stationary in `P(V_{β+1})`, and then Exercise 2.9 for `κ`
+gives the claim. -/
 theorem exercise2_10 (h : Suits none δ) (hδ : IsInacc δ) {C A : V} (hC : IsClubOrd C δ)
     (hCl : ∀ γ, γ ∈ C → IsLim γ) (hA : IsAnti (tow none δ) A) (hAδ : δ ≼ᶜ A)
     (hκ : Suits none κ) (hκδ : κ ∈ δ) (hκC : κ ∉ C) :
     ¬ Predense (tow none κ) (repl A (liftC none C) ∩ Vs κ) := by
-  sorry
+  obtain ⟨⟨ξ, hξ, h1⟩, a, ha, -, h2⟩ := exists_incompat_liftC h hδ hC hCl hA hAδ hκ.lim hκδ hκC
+  have hβ : ξ ∪ omega ∈ κ := hκ.lim.1.union_mem hξ hκ.omega_mem
+  have hD : repl A (liftC none C) ∩ Vs κ ⊆ Vs (ξ ∪ omega) := Subset.trans h1
+    (Vs_mono (hκ.lim.1.mem hξ) (hκ.lim.1.mem hβ) fun z hz => mem_union.2 (.inl hz))
+  have hω : (omega : V) ⊆ ξ ∪ omega := fun z hz => mem_union.2 (.inr hz)
+  have hDδ : repl A (liftC none C) ∩ Vs κ ⊆ tow none δ := fun d hd =>
+    ((exercise2_10_equiv h hδ hC hCl).2 A hA).1 d (mem_inter.1 hd).1
+  refine (exercise2_9 hκ hβ hω (fun d hd => mem_tow_none.2 ⟨(mem_inter.1 hd).2,
+    (mem_tow_none.1 (hDδ d hd)).2⟩) hD).1.1
+      ((exercise2_9 h (h.lim.1.trans hβ hκδ) hω hDδ hD).1.2 ?_)
+  intro hp
+  obtain ⟨-, -, -, -, h3, -⟩ := liftC_spec h hC hCl (hA.1 a ha)
+  obtain ⟨d, hd, hc⟩ := hp.2 _ h3
+  exact h2 d hd hc
 
 /-- **Exercise 2.10** (`ex:2.10-size`) for the size-`l` tower. For an uncountable `l`, the elements
-of the antichain are assumed to be below the condition `[l]^l`. -/
+of the antichain are assumed to be below the condition `[l]^l`. The argument is that of
+`exercise2_10`, with `β` so large that `l` injects into `V_β`. -/
 theorem exercise2_10_size {l : V} (h : Suits (some l) δ) (hδ : IsInacc δ) (hl : l ∈ δ) {C A : V}
     (hC : IsClubOrd C δ) (hCl : ∀ γ, γ ∈ C → IsLim γ) (hA : IsAnti (tow (some l) δ) A)
     (hAδ : δ ≼ᶜ A) (hAl : l = omega ∨ ∀ a, a ∈ A → Pr a (pkEq l l))
     (hκ : Suits (some l) κ) (hκδ : κ ∈ δ) (hκC : κ ∉ C) :
     ¬ Predense (tow (some l) κ) (repl A (liftC (some l) C) ∩ Vs κ) := by
-  sorry
+  obtain ⟨⟨ξ, hξ, h1⟩, a, ha, h0, h2⟩ := exists_incompat_liftC h hδ hC hCl hA hAδ hκ.lim hκδ hκC
+  have hlω : omega ⊆ l := (h.size l rfl).2.1
+  have hDδ : repl A (liftC (some l) C) ∩ Vs κ ⊆ tow (some l) δ := fun d hd =>
+    ((exercise2_10_equiv h hδ hC hCl).2 A hA).1 d (mem_inter.1 hd).1
+  obtain ⟨-, -, -, -, h3, -, h4⟩ := liftC_spec h hC hCl (hA.1 a ha)
+  -- a level `β` below `κ` such that `l` injects into `V_β`
+  obtain ⟨S, hS, -, hlS⟩ := hκ.exists_fits (S := ∅) (ord_mem_Vs hκ.lim (empty_mem_lim hκ.lim))
+  have hS' := (mem_Vs hκ.lim.1).1 hS
+  have hβ : ξ ∪ rk S ∈ κ := hκ.lim.1.union_mem hξ hS'
+  have hβo := hκ.lim.1.mem hβ
+  have hD : repl A (liftC (some l) C) ∩ Vs κ ⊆ Vs (ξ ∪ rk S) := Subset.trans h1
+    (Vs_mono (hκ.lim.1.mem hξ) hβo fun z hz => mem_union.2 (.inl hz))
+  have hSβ : S ⊆ Vs (ξ ∪ rk S) := fun z hz =>
+    (mem_Vs hβo).2 (mem_union.2 (.inr (rk_mem hz)))
+  have hlβ : l ≼ᶜ Vs (succ (ξ ∪ rk S)) := (hlS.2 l rfl).trans
+    (leC_of_subset (Subset.trans hSβ (Vs_subset_succ hβo)))
+  have hU : sUnion (pkEq (Vs (succ (ξ ∪ rk S))) l) = Vs (succ (ξ ∪ rk S)) :=
+    h.sUnion_subs (X := Vs (succ (ξ ∪ rk S))) ⟨nonempty_iff.2 ⟨_, mem_Vs_succ_of_subset hβo hD⟩,
+      fun l' hl' => by obtain rfl := Option.some.inj hl'; exact hlβ⟩
+  have hβb : Vs (succ (ξ ∪ rk S)) ⊆ sUnion (liftC (some l) C a) := Subset.trans
+    (Vs_mono hβo.succ hκ.lim.1 (hκ.lim.1.1 _ (hκ.lim.2.2 _ hβ))) h0
+  -- almost all elements of the lift of `a` have `l` elements in `l`
+  obtain ⟨hlb, g₁, hg₁, h5⟩ : l ⊆ sUnion (liftC (some l) C a) ∧ ∃ g,
+      IsFunc g (FinSeq (sUnion (liftC (some l) C a))) (sUnion (liftC (some l) C a)) ∧
+        ∀ X, X ∈ liftC (some l) C a → ClosedSeq g X → l ≼ᶜ X ∩ l := by
+    rcases hAl with rfl | hAl
+    · have h5 : omega ⊆ sUnion (liftC (some omega) C a) := fun n hn =>
+        h0 n (ord_mem_Vs hκ.lim (hκ.lim.1.trans hn hκ.omega_mem))
+      obtain ⟨g, hg, h6⟩ := exists_closedSeq_omega h5
+      exact ⟨h5, g, hg, fun X hX hcl => leC_of_subset fun n hn =>
+        mem_inter.2 ⟨h6 X (subset_sUnion hX) hcl n hn, hn⟩⟩
+    · have h5 : sUnion (pkEq l l) = l := h.sUnion_subs (X := l) ⟨nonempty_iff.2 ⟨∅, hlω _
+        empty_mem_omega⟩, fun l' hl' => by obtain rfl := Option.some.inj hl'; exact .refl l⟩
+      have h6 := h4.trans (hAl a ha)
+      have h7 := h6.1
+      rw [h5] at h7
+      obtain ⟨g, hg, -⟩ := exists_closedSeq_mem (h7 _ (hlω _ empty_mem_omega))
+      refine ⟨h7, g, hg, fun X hX _ => ?_⟩
+      have h8 := h6.2 X hX
+      rw [h5] at h8
+      exact (mem_pkEq.1 h8).2.2
+  obtain ⟨i, hi, hinj⟩ := hlβ
+  have hi' : IsFunc i l (sUnion (liftC (some l) C a)) :=
+    hi.isFn.isFunc fun x hx => hβb _ (hi.app_mem hx)
+  obtain ⟨g₂, hg₂, h6⟩ := exists_closedSeq_app hlb
+    (nonempty_iff.2 ⟨_, hlb _ (hlω _ empty_mem_omega)⟩) hi'
+  obtain ⟨g, hg, h7⟩ := exists_closedSeq_and hg₁ hg₂
+  obtain ⟨h8, h9⟩ := (mem_tow.1 h3).2.1.club hg
+  have hs : sep (liftC (some l) C a) (ClosedSeq g) ⊆ liftC (some l) C a :=
+    fun X hX => ((mem_sep).1 hX).1
+  have hsPr := Pr.of_subset hs h9
+  have hDκ : repl A (liftC (some l) C) ∩ Vs κ ⊆ tow (some l) κ := fun d hd =>
+    mem_tow.2 ⟨(mem_inter.1 hd).2, (mem_tow.1 (hDδ d hd)).2⟩
+  have h10 : ∀ X, X ∈ sep (liftC (some l) C a) (ClosedSeq g) →
+      X ∩ Vs (succ (ξ ∪ rk S)) ∈ pkEq (Vs (succ (ξ ∪ rk S))) l := fun X hX => by
+    obtain ⟨hXb, hcl⟩ := (mem_sep).1 hX
+    obtain ⟨h11, h12⟩ := h7 X (subset_sUnion hXb) hcl
+    refine mem_pkEq.2 ⟨fun z hz => (mem_inter.1 hz).2, (leC_of_subset fun z hz =>
+      (mem_inter.1 hz).1).trans (mem_pkEq.1 ((mem_tow.1 h3).2.2 X hXb)).2.1, (h5 X hXb h11).trans
+        (leC_of (F := app i) (fun x hx => ?_) fun x y hx hy he =>
+          hinj x y (mem_inter.1 hx).2 (mem_inter.1 hy).2 he)⟩
+    obtain ⟨hxX, hxl⟩ := mem_inter.1 hx
+    exact mem_inter.2 ⟨h6 X (subset_sUnion hXb) h12 x hxX hxl, hi.app_mem hxl⟩
+  obtain ⟨e, he, -, h11⟩ := (exercise2_9_size hκ hβ ⟨i, hi, hinj⟩ hDκ hD).1.1
+    ((exercise2_9_size h (h.lim.1.trans hβ hκδ) ⟨i, hi, hinj⟩ hDδ hD).1.2
+      ⟨_, mem_tow_of_subset h.lim h3 hs h8 h9, ⟨by rw [hU, h9]; exact hβb, by rwa [hU]⟩,
+        fun d hd ⟨c, hc, h11, h12⟩ => h2 d hd ⟨c, hc, h11.trans hsPr, h12⟩⟩)
+  intro hp
+  obtain ⟨d, hd, hc⟩ := hp.2 e he
+  exact h11 d hd hc
 
 end Larson2012

@@ -9,7 +9,7 @@ public import Larson2012.Basic.SetTheory.CardinalArithmetic
 
 * `Stat.club`: the elements of a stationary set in a club form a stationary set.
 * `Stat.exists_const`: normality for a relation that holds on a club.
-* `exists_lift_none`, `exists_lift_some`: the lift of a condition of a tower to a larger set.
+* `Suits.lift_mem`, `Suits.exists_lift`: the lift of a condition of a tower to a larger set.
 -/
 
 @[expose] public section
@@ -20,7 +20,7 @@ namespace Larson2012
 
 universe u
 
-variable {V : Type u} [L.Structure V] [IsZFC V] {α κ : V}
+variable {V : Type u} [L.Structure V] [IsZFC V] {o : Option V} {α κ : V}
 
 /-! ### Closure functions and stationary sets -/
 
@@ -83,6 +83,25 @@ theorem exists_closedSeq_omega {X : V} (hX : omega ⊆ X) : ∃ g, IsFunc g (Fin
   refine ⟨g, hg, fun A hA hcl i hi => ?_⟩
   have h1 := app_empty_mem (h A hA hcl i hi)
   rwa [app_lam (F := fun _ => i) (empty_mem_FinSeq X)] at h1
+
+/-- For a function `f` on a subset of `X` with values in `X` there is one on the finite sequences of
+elements of `X` whose closed sets are closed under `f`. -/
+theorem exists_closedSeq_app {X W f : V} (hW : W ⊆ X) (hX : X ≠ ∅) (hf : IsFunc f W X) :
+    ∃ g, IsFunc g (FinSeq X) X ∧ ∀ A, A ⊆ X → ClosedSeq g A → ∀ x, x ∈ A → x ∈ W → app f x ∈ A := by
+  obtain ⟨x₀, hx₀⟩ := nonempty_iff.1 hX
+  obtain ⟨g, hg, h⟩ := exists_fn (R := fun s y => y ∈ X ∧ (app s ∅ ∈ W → y = app f (app s ∅)))
+    (FinSeq X) fun s _ => by
+      by_cases hs : app s ∅ ∈ W
+      · exact ⟨_, hf.app_mem hs, fun _ => rfl⟩
+      · exact ⟨x₀, hx₀, fun h => (hs h).elim⟩
+  refine ⟨g, hg.isFunc fun s hs => (h s hs).1, fun A hA hcl x hx hxW => ?_⟩
+  have h0 : IsFunc (∅ : V) ∅ A :=
+    ⟨fun p hp => (notMem_empty p hp).elim, fun a ha => (notMem_empty a ha).elim⟩
+  have h1 : snoc ∅ x ∈ FinSeq A := snoc_mem_FinSeq (empty_mem_FinSeq A) hx
+  have h2 : app (snoc ∅ x) ∅ = x := app_snoc_last h0 hx
+  have h3 := (h _ (FinSeq_subset hA _ h1)).2 (h2.symm ▸ hxW)
+  rw [h2] at h3
+  exact h3 ▸ hcl _ h1
 
 /-- **Normality** for a relation that holds on a club: if every closed set `Z` of the stationary set
 `a` has an element `z` with `R z Z`, then the same `z` is suitable for stationary many `Z ∈ a`. -/
@@ -156,36 +175,51 @@ end Levels
 
 /-! ### Lifts of conditions -/
 
-/-- The lift of a condition of the full tower to a larger set. -/
-theorem exists_lift_none (hα : IsLim α) {e Y : V} (he : e ∈ tow none α) (hY : Y ∈ Vs α) :
-    ∃ b, b ∈ tow none α ∧ sUnion b = sUnion e ∪ Y ∧ Pr b e := by
-  obtain ⟨he1, he2⟩ := mem_tow_none.1 he
-  have hE : sUnion e ⊆ sUnion e ∪ Y := fun z hz => mem_union.2 (.inl hz)
-  obtain ⟨h1, h2⟩ := (lemma1_3_2 hE he2).stat
-  refine ⟨_, mem_tow_none.2 ⟨isTrans_mem_Vs hα (fun B hB => ((mem_sep).1 hB).1)
-    (power_mem_Vs hα (union_mem_Vs hα (sUnion_mem_Vs hα he1) hY)), h1⟩, h2, by rw [h2]; exact hE,
-    fun B hB => ((mem_sep).1 hB).2⟩
-
 theorem pkEq_subset (X κ : V) : pkEq X κ ⊆ power X := fun _ hA => mem_power.2 (mem_pkEq.1 hA).1
 
-/-- The lift of a condition of the size-`κ` tower to a larger set. -/
-theorem exists_lift_some (h : Suits (some κ) α) {e Y : V} (he : e ∈ tow (some κ) α)
-    (hY : Y ∈ Vs α) : ∃ b, b ∈ tow (some κ) α ∧ sUnion b = sUnion e ∪ Y ∧ Pr b e := by
-  obtain ⟨he1, he2, he3⟩ := mem_tow.1 he
-  have hE : sUnion e ⊆ sUnion e ∪ Y := fun z hz => mem_union.2 (.inl hz)
-  obtain ⟨h4, h5, -⟩ := h.size κ rfl
-  have h6 : κ ≼ᶜ sUnion e := by
-    obtain ⟨x, hx⟩ := nonempty_iff.1 (stat_iff.1 he2).1
-    obtain ⟨A, hA, -⟩ := mem_sUnion.1 hx
-    exact (mem_pkEq.1 (he3 A hA)).2.2.trans (leC_of_subset (subset_sUnion hA))
-  have h7 := lemma1_3_3 h4 h5 h6 hE ((isStatIn_iff_power (pkEq_subset _ _) he3).2 he2)
-  have hs : sep (pkEq (sUnion e ∪ Y) κ) (fun B => B ∩ sUnion e ∈ e) ⊆ pkEq (sUnion e ∪ Y) κ :=
-    fun B hB => ((mem_sep).1 hB).1
-  obtain ⟨h1, h2⟩ := ((isStatIn_iff_power (pkEq_subset _ _) hs).1 h7).stat
-  refine ⟨_, mem_tow.2 ⟨isTrans_mem_Vs h.lim (Subset.trans hs (pkEq_subset _ _))
-    (power_mem_Vs h.lim (union_mem_Vs h.lim (sUnion_mem_Vs h.lim he1) hY)), h1, ?_⟩, h2,
-    by rw [h2]; exact hE, fun B hB => ((mem_sep).1 hB).2⟩
-  rw [h2]; exact hs
+/-- The lift of a condition of a tower to a larger set is stationary. -/
+theorem Suits.isStatIn_lift (h : Suits o α) {a Y : V} (ha : a ∈ tow o α) (hY : sUnion a ⊆ Y) :
+    IsStatIn (power Y) Y (sep (subs o Y) fun X => X ∩ sUnion a ∈ a) := by
+  obtain ⟨-, h2, h3⟩ := mem_tow.1 ha
+  cases o with
+  | none => exact lemma1_3_2 hY h2
+  | some κ =>
+    obtain ⟨h4, h5, -⟩ := h.size κ rfl
+    have h6 : κ ≼ᶜ sUnion a := by
+      obtain ⟨x, hx⟩ := nonempty_iff.1 (stat_iff.1 h2).1
+      obtain ⟨A, hA, -⟩ := mem_sUnion.1 hx
+      exact (mem_pkEq.1 (h3 A hA)).2.2.trans (leC_of_subset (subset_sUnion hA))
+    exact (isStatIn_iff_power (pkEq_subset _ _) fun X hX => ((mem_sep).1 hX).1).1
+      (lemma1_3_3 h4 h5 h6 hY ((isStatIn_iff_power (pkEq_subset _ _) h3).2 h2))
+
+/-- The lift of a condition of a tower to a larger set is a condition below it. -/
+theorem Suits.lift_mem (h : Suits o α) {a Y : V} (ha : a ∈ tow o α) (hY : sUnion a ⊆ Y)
+    (hYα : Y ∈ Vs α) : (sep (subs o Y) fun X => X ∩ sUnion a ∈ a) ∈ tow o α ∧
+      sUnion (sep (subs o Y) fun X => X ∩ sUnion a ∈ a) = Y ∧
+      Pr (sep (subs o Y) fun X => X ∩ sUnion a ∈ a) a := by
+  have hs : (sep (subs o Y) fun X => X ∩ sUnion a ∈ a) ⊆ subs o Y := fun X hX => ((mem_sep).1 hX).1
+  obtain ⟨h1, h2⟩ := (h.isStatIn_lift ha hY).stat
+  refine ⟨mem_tow.2 ⟨isTrans_mem_Vs h.lim (Subset.trans hs (subs_subset _ _))
+    (power_mem_Vs h.lim hYα), h1, by rw [h2]; exact hs⟩, h2, by rw [h2]; exact hY,
+    fun X hX => ((mem_sep).1 hX).2⟩
+
+/-- Every condition `e` of a tower has a condition below it whose union is `⋃ e ∪ Y`. -/
+theorem Suits.exists_lift (h : Suits o α) {e Y : V} (he : e ∈ tow o α) (hY : Y ∈ Vs α) :
+    ∃ b, b ∈ tow o α ∧ sUnion b = sUnion e ∪ Y ∧ Pr b e :=
+  ⟨_, h.lift_mem he (fun _ hz => mem_union.2 (.inl hz))
+    (union_mem_Vs h.lim (sUnion_mem_Vs h.lim (mem_tow.1 he).1) hY)⟩
+
+/-- If the trace of `Z` on `U` has the size that the tower asks for, then so has the trace on a
+larger set `W`. -/
+theorem inter_mem_subs {Z U W E : V} (hZ : Z ∈ subs o E) (hU : U ⊆ W) (h : Z ∩ U ∈ subs o U) :
+    Z ∩ W ∈ subs o W := by
+  cases o with
+  | none => exact mem_power.2 fun z hz => (mem_inter.1 hz).2
+  | some κ =>
+    refine mem_pkEq.2 ⟨fun z hz => (mem_inter.1 hz).2,
+      (leC_of_subset fun z hz => (mem_inter.1 hz).1).trans (mem_pkEq.1 hZ).2.1,
+      (mem_pkEq.1 h).2.2.trans (leC_of_subset fun z hz => ?_)⟩
+    exact mem_inter.2 ⟨(mem_inter.1 hz).1, hU z (mem_inter.1 hz).2⟩
 
 theorem upair_mem_fins {X x y : V} (hx : x ∈ X) (hy : y ∈ X) : upair x y ∈ fins X := by
   rw [show upair x y = upair x x ∪ upair y y from ext fun z => by simp]
