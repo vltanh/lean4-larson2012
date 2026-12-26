@@ -1,6 +1,7 @@
 module
 
 public import Larson2012.ForcingApplications.Examples
+public import Larson2012.Factoring.Restriction
 
 /-!
 # Factoring the stationary tower (Section 5)
@@ -23,6 +24,20 @@ noncomputable def selfGen (o : Option V) (δ : V) : V :=
   sep (power (Vs (succ δ))) fun X => IsElemSub X (Vs (succ δ)) ∧
     ∀ D, D ∈ X → Predense (tow o δ) D → ∃ d, d ∈ X ∧ d ∈ D ∧ X ∩ sUnion d ∈ d
 
+theorem mem_selfGen {X : V} : X ∈ selfGen o δ ↔ (X ⊆ Vs (succ δ) ∧ IsElemSub X (Vs (succ δ))) ∧
+    ∀ D, D ∈ X → Predense (tow o δ) D → Captures X D := by
+  rw [selfGen, mem_sep, mem_power, and_assoc]; rfl
+
+theorem suits_none_of_isInacc (hδ : IsInacc δ) : Suits none δ :=
+  ⟨hδ.1.1, hδ.2.1, fun _ h => by cases h⟩
+
+theorem suits_some_of_isInacc (hδ : IsInacc δ) (hκ : IsCard κ) (hω : omega ⊆ κ) (hκδ : κ ∈ δ) :
+    Suits (some κ) δ := by
+  refine ⟨hδ.1.1, hδ.2.1, fun κ' h => ?_⟩
+  obtain rfl := Option.some.inj h
+  exact ⟨hκ, hω, fun h1 => hδ.1.isCard.2 κ hκδ
+    ((leC_of_subset fun z hz => ord_mem_Vs hδ.1.1 hz).trans h1)⟩
+
 /-- **Lemma 5.1** (`lem:5.1-stat`). Suppose that `δ` is a Woodin cardinal. Let `a` be the set of the
 `X ≺ V_{δ+1}` such that for every predense `D ⊆ ℚ_{<δ}` in `X` there is `d ∈ X ∩ D` with `X ∩ ⋃ d ∈
 d`. Then `a` is stationary, and it is compatible with every element of `ℚ_{<δ}`. The countable
@@ -38,7 +53,30 @@ a generic filter. Then `a ∈ G` if and only if `G ∩ ℚ_{<δ}` is a `V`-gener
 theorem lemma5_1 (hδ : IsWoodin δ) (hα : δ ∈ α) {h : Suits none α} (G : Generic (towF none α h)) :
     selfGen (some omega) δ ∈ G ↔ IsGen (tow (some omega) δ) (towerRel (tow (some omega) δ))
       {d | d ∈ G ∧ d ∈ tow (some omega) δ} := by
-  sorry
+  have h1 : Suits (some omega) δ := suits_some_of_isInacc hδ.1 isCard_omega (Subset.refl _) hδ.1.2.1
+  have h2 := (lemma5_1_stat hδ).1
+  have h3 := stat_sUnion h2
+  have hZ : Vs (succ δ) ∈ Vs α := Vs_mem_Vs h.lim (h.lim.2.2 _ hα)
+  obtain ⟨h4, h5⟩ := elemSet_mem G (meetsSize_full G) hZ ⟨h2.1, fun _ h => by cases h⟩
+  refine mem_gen_iff_isGen G h1 (fun d hd => ?_) ?_ h4 h3 h5 fun X => ?_
+  · obtain ⟨h6, h7, -⟩ := mem_tow.1 hd
+    exact mem_tow_none.2 ⟨Vs_mono h1.lim.1 h.lim.1 (h.lim.1.1 _ hα) _ h6, h7⟩
+  · exact mem_tow_none.2 ⟨isTrans_mem_Vs h.lim h2.2.1 (power_mem_Vs h.lim hZ), by
+      rw [Stat, h3]; exact h2⟩
+  · rw [mem_selfGen, mem_sep, subs, mem_power]
+
+/-- A condition of `ℚ^κ_{<δ}` belongs to `ℚ^κ_{<α}`, for `δ < α`. -/
+theorem tow_subset_tow (hα : IsOrd α) (hδ : δ ∈ α) : tow o δ ⊆ tow o α := fun d hd => by
+  obtain ⟨h1, h2⟩ := mem_tow.1 hd
+  exact mem_tow.2 ⟨Vs_mono (hα.mem hδ) hα (hα.1 _ hδ) _ h1, h2⟩
+
+/-- A set of elements of `[Z]^κ` that is stationary in `[Z]^κ` is a condition of `ℚ^κ_{<α}`, for
+`Z ∈ V_α`. -/
+theorem mem_tow_of_isStatIn (hα : IsLim α) {Z a : V} (hZ : Z ∈ Vs α) (ha : a ⊆ pkEq Z κ)
+    (hs : IsStatIn (pkEq Z κ) Z a) : a ∈ tow (some κ) α ∧ sUnion a = Z := by
+  have h1 := stat_sUnion hs.to_power
+  refine ⟨mem_tow.2 ⟨isTrans_mem_Vs hα hs.2.1 (power_mem_Vs hα hZ), ?_, h1.symm ▸ ha⟩, h1⟩
+  rw [Stat, h1]; exact hs.to_power
 
 /-- **Remark 5.2** (`rem:5.2`). In Lemma 5.1, `ℙ_{<α}` can be replaced by the partial order
 `ℚ_{<α}`, with the countable elements of `a`. -/
@@ -47,7 +85,25 @@ theorem remark5_2 (hδ : IsWoodin δ) (hα : δ ∈ α) {h : Suits (some omega) 
     selfGen (some omega) δ ∩ pkEq (Vs (succ δ)) omega ∈ G ↔
       IsGen (tow (some omega) δ) (towerRel (tow (some omega) δ))
         {d | d ∈ G ∧ d ∈ tow (some omega) δ} := by
-  sorry
+  have h1 : Suits (some omega) δ := suits_some_of_isInacc hδ.1 isCard_omega (Subset.refl _) hδ.1.2.1
+  have hZ : Vs (succ δ) ∈ Vs α := Vs_mem_Vs h.lim (h.lim.2.2 _ hα)
+  have h2 : Fits (some omega) (omega : V) := ⟨nonempty_iff.2 ⟨∅, empty_mem_omega⟩, fun κ hκ => by
+    obtain rfl := Option.some.inj hκ; exact .refl _⟩
+  have h3 := (lemma5_1_stat hδ).2 _ (h1.subs_mem h2 (ord_mem_Vs h1.lim hδ.1.2.1))
+  have h4 : IsStatIn (pkEq (Vs (succ δ)) omega) (Vs (succ δ))
+      (selfGen (some omega) δ ∩ pkEq (Vs (succ δ)) omega) := by
+    obtain ⟨h4, -, h5⟩ := isStatIn_iff.1 h3
+    refine isStatIn_iff.2 ⟨h4, fun X hX => mem_power.2 (mem_pkEq.1 (mem_inter.1 hX).2).1,
+      fun f hf => ?_⟩
+    obtain ⟨A, hA, h6, h7⟩ := h5 f hf
+    exact ⟨A, mem_inter.2 ⟨((mem_sep).1 hA).1, h6⟩, h6, h7⟩
+  obtain ⟨h5, h6⟩ := mem_tow_of_isStatIn h.lim hZ (fun X hX => (mem_inter.1 hX).2) h4
+  obtain ⟨h7, h8⟩ := elemSet_mem G (meetsSize_countable G) hZ (h2.mono fun z hz =>
+    Vs_mono h1.lim.1 h1.lim.1.succ (fun z hz => mem_succ.2 (.inl hz)) _
+      (ord_mem_Vs h1.lim (h1.lim.1.1 _ hδ.1.2.1 z hz)))
+  refine mem_gen_iff_isGen G h1 (tow_subset_tow h.lim.1 hα) h5 h7 h6 h8 fun X => ?_
+  rw [mem_inter, mem_selfGen, mem_sep, subs, mem_pkEq]
+  tauto
 
 /-- **Remark 5.2** (`rem:5.2-size`). For an infinite cardinal `κ < δ`, `ℙ_{<α}` can be replaced by
 `ℚ^κ_{<α}` if `ℚ_{<δ}` is replaced by `ℚ^κ_{<δ}`, for the generic filters that contain `[κ]^κ`: the
@@ -60,7 +116,29 @@ theorem remark5_2_size (hδ : IsWoodin δ) (hα : δ ∈ α) (hκδ : κ ∈ δ)
       (sep (selfGen (some κ) δ ∩ pkEq (Vs (succ δ)) κ) fun X => κ ≼ᶜ X ∩ κ) ∧
     (sep (selfGen (some κ) δ ∩ pkEq (Vs (succ δ)) κ) (fun X => κ ≼ᶜ X ∩ κ) ∈ G ↔
       IsGen (tow (some κ) δ) (towerRel (tow (some κ) δ)) {d | d ∈ G ∧ d ∈ tow (some κ) δ}) := by
-  sorry
+  obtain ⟨hκ, hω, -⟩ := h.size κ rfl
+  have h1 : Suits (some κ) δ := suits_some_of_isInacc hδ.1 hκ hω hκδ
+  have hZ : Vs (succ δ) ∈ Vs α := Vs_mem_Vs h.lim (h.lim.2.2 _ hα)
+  have h2 : IsStatIn (pkEq (Vs (succ δ)) κ) (Vs (succ δ))
+      (sep (selfGen (some κ) δ ∩ pkEq (Vs (succ δ)) κ) fun X => κ ≼ᶜ X ∩ κ) := by
+    sorry
+  refine ⟨h2, ?_⟩
+  obtain ⟨h3, h4⟩ := mem_tow_of_isStatIn h.lim hZ
+    (fun X hX => (mem_inter.1 ((mem_sep).1 hX).1).2) h2
+  have h5 : κ ⊆ Vs (succ δ) := fun z hz =>
+    Vs_mono h1.lim.1 h1.lim.1.succ (fun z hz => mem_succ.2 (.inl hz)) _
+      (ord_mem_Vs h1.lim (h1.lim.1.1 _ hκδ z hz))
+  have h6 : Fits (some κ) κ := ⟨nonempty_iff.2 ⟨∅, hω _ empty_mem_omega⟩, fun κ' hκ => by
+    obtain rfl := Option.some.inj hκ; exact .refl _⟩
+  obtain ⟨h7, h8⟩ := elemSet_mem G hG hZ (h6.mono h5)
+  obtain ⟨c, hc, hc1, hc2⟩ := gen_dir h7
+    (gen_subs_of_fits hG (ord_mem_Vs h.lim (h.lim.1.trans hκδ hα)) h6)
+  rw [Pr, h1.sUnion_subs h6] at hc2
+  obtain ⟨h9, h10⟩ := gen_sep h7 hc hc1 (P := fun X => κ ≼ᶜ X ∩ κ) fun X hX => by
+    rw [h8, inter_inter_of h5]; exact (mem_pkEq.1 (hc2.2 X hX)).2.2
+  refine mem_gen_iff_isGen G h1 (tow_subset_tow h.lim.1 hα) h3 h9 h4 (h10.trans h8) fun X => ?_
+  rw [mem_sep, mem_inter, mem_selfGen, mem_sep, mem_sep, subs, mem_pkEq]
+  tauto
 
 /-- `d` enumerates an increasing `ω`-sequence of Woodin cardinals. -/
 def IsWoodinSeq (d : V) : Prop := IsFn d omega ∧ (∀ i, i ∈ (omega : V) → IsWoodin (app d i)) ∧
