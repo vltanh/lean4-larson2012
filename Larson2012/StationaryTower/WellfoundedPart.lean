@@ -3,6 +3,7 @@ module
 public import Larson2012.Basic.SetTheory.CardinalArithmetic
 public import Larson2012.StationaryTower.GenericUltrapower
 public import Larson2012.StationaryTower.Generics
+public import SetModel.Determinacy.ContinuouslyIllfounded
 public import SetModel.StationaryTower.ImageOfTrees
 
 /-!
@@ -26,7 +27,7 @@ The elements `im G X` and `wf G x` of `Ult(V, G)`, for `X, x ∈ V_α`.
 * `im_eq_j_iff`, `im_eq_j_of_leC`, `j_eq_wf_of_subset`, `j_eq_wf`: sets on which the embedding is
   the identity. `im_omega`, `j_eq_wf_of_subset_Vs_omega`: these include `ω` and the subsets of
   `V_ω`.
-* `exists_restrict`: the restriction of `j` to a set `X ∈ V_α` belongs to the ultrapower.
+* `exists_j_restrict`: the restriction of `j` to a set `X ∈ V_α` belongs to the ultrapower.
 -/
 
 @[expose] public section
@@ -98,21 +99,9 @@ theorem onLevel_power {h : Suits none α} (G : Generic (towF none α h)) {X : V}
 
 /-- The set `P(X)` or `[X]^κ` belongs to every generic filter that satisfies `MeetsSize`. -/
 theorem onLevel_subs (hG : MeetsSize G) {X : V} (hX : X ∈ Vs α) (hF : Fits o X) :
-    OnLevel G X (subs o X) := by
-  cases o with
-  | none => exact onLevel_power G hX hF.1
-  | some κ =>
-    obtain ⟨x, hx⟩ := nonempty_iff.1 hF.1
-    let f : V := lam (FinSeq X) fun _ => x
-    have hf : IsFunc f (FinSeq X) X := (isFn_lam _).isFunc fun s hs => by rw [app_lam hs]; exact hx
-    have h1 := remark1_7_size G hG hX (hF.2 κ rfl) (isClubIn_clubOf (S := pkEq X κ) hf)
-    have h2 : clubOf (pkEq X κ) f ⊆ pkEq X κ := fun A hA => (mem_clubOf.1 hA).1
-    refine OnLevel.mono (a := clubOf (pkEq X κ) f) ⟨h1, ?_⟩ h2 (Subset.refl _)
-    refine Subset.antisymm (fun z hz => ?_) fun z hz => ?_
-    · obtain ⟨A, hA, hz⟩ := mem_sUnion.1 hz
-      exact (mem_pkEq.1 (h2 A hA)).1 z hz
-    · obtain ⟨B, h2, h3, h4⟩ := h.exists_closed hF hf hz
-      exact mem_sUnion.2 ⟨B, mem_clubOf.2 ⟨h3, h4⟩, h2⟩
+    OnLevel G X (subs o X) :=
+  have h1 := gen_subs_of_fits hG hX hF
+  ⟨h1, gen_sUnion_subs h1⟩
 
 /-! ### Łoś's theorem for functions given by operations -/
 
@@ -590,11 +579,6 @@ theorem im_eq_j_of_leC {X κ : V} (hX : X ∈ Vs α) (hκ : κ ∈ Vs α) (h1 : 
   refine ⟨x, hx, h3.2 _ _ hz (j_mem_j_iff.2 hx) ?_⟩
   rw [h5, ← j_app, h6]
 
-theorem Vs_omega_leC : Vs (omega : V) ≼ᶜ omega := by
-  rw [Vs_eq_bigU]
-  refine bigU_leC_ord isOrd_omega (Subset.refl _) (.refl _) (by prove_def) fun k hk => ?_
-  refine countable_of_mem_Vs_omega (power_mem_Vs isLim_omega (Vs_mem_Vs isLim_omega hk))
-
 /-- The embedding is the identity on the subsets of `V_ω`. -/
 theorem j_eq_wf_of_subset_Vs_omega {x : V} (hx : x ⊆ Vs omega) : (uf G).j x = wf G x := by
   have h1 : Vs (omega : V) ∈ Vs α := Vs_mem_Vs h.lim h.omega_mem
@@ -615,7 +599,7 @@ theorem wf_omega : wf G omega = omega := by
 /-! ### The restrictions of the embedding -/
 
 /-- For `X ∈ V_α`, the restriction of `j` to `X` belongs to the ultrapower. -/
-theorem exists_restrict {X : V} (hX : X ∈ Vs α) :
+theorem exists_j_restrict {X : V} (hX : X ∈ Vs α) :
     ∃ g : (uf G).Ult, IsFn g (wf G X) ∧ ∀ x, x ∈ X → app g (wf G x) = (uf G).j x := by
   obtain ⟨T, hT, ht, hXT, -⟩ := exists_isTrans_mem h.lim hX hX
   have h1 : ∀ x, x ∈ X → x ∈ T := ht X hXT
