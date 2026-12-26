@@ -1,13 +1,22 @@
 module
 
 public import Larson2012.Clubs
+public import Larson2012.Basic.SetTheory.Beth
 public import SetModel.StationaryTower.Normality
 
 /-!
 # The stationary towers and their generic ultrapowers
 
-The full tower `ℙ_{<α}` and the size-`κ` tower `ℚ^κ_{<α}` as forcing notions (`towF`), the generic
-ultrapower `Ult(V, G)`, and the identification of `V_α` with a part of its wellfounded part.
+* `towF o α h`: the full tower `ℙ_{<α}` (`o = none`) or the size-`κ` tower `ℚ^κ_{<α}`
+  (`o = some κ`) as a forcing notion. The order is `Pr` of `SetModel.Ultrapower.Los`.
+* `uf G`: the generic filter `G` as a tower ultrafilter. Its ultrapower is `Ult(V, G)`, and
+  `(uf G).j` is the generic elementary embedding. `cl G f` is `[f]_G`.
+* `MeetsSize G`: for a size-`κ` tower, `G` contains `[Z]^κ` for some set `Z` of size `κ`.
+* `im G X`: the element `j[X]` of `Ult(V, G)`, for `X ∈ V_α`.
+* `wf G x`: the element of `Ult(V, G)` that is identified with `x ∈ V_α` when the wellfounded part
+  of `Ult(V, G)` is identified with its Mostowski collapse.
+* `IsCritOf e l`: the ordinal `l` is the critical point of the map `e` of `V` in a model of set
+  theory, which can be ill-founded.
 -/
 
 @[expose] public section
@@ -176,6 +185,10 @@ def uf : TowerUF V where
 noncomputable def cl (f : V) : (uf G).Ult :=
   open Classical in if hf : ∃ a, a ∈ (uf G).J ∧ IsFn f a then (uf G).cls ⟨f, hf⟩ else (uf G).j ∅
 
+/-- For the size-`κ` tower: `[Z]^κ ∈ G` for some set `Z` of size `κ`. If `κ < α`, then this says that
+`[κ]^κ ∈ G`. It always holds for the full tower and for the countable tower. -/
+def MeetsSize : Prop := ∀ κ, o = some κ → ∃ Z, Z ≼ᶜ κ ∧ pkEq Z κ ∈ G
+
 /-- The element of `Ult(V, G)` represented by `Y ↦ X ∩ Y`, on a condition `a ∈ G` with `X ⊆ ⋃ a`.
 By Lemma 1.11 it is `j[X]`. -/
 noncomputable def im (X : V) : (uf G).Ult :=
@@ -184,6 +197,30 @@ noncomputable def im (X : V) : (uf G).Ult :=
     (uf G).cls ((uf G).fnOf hX.choose hX.choose_spec.1 fun Y => X ∩ Y)
   else (uf G).j ∅
 
+/-- The element of `Ult(V, G)` that is identified with `x ∈ V_α`: the value at `j(x)` of the
+Mostowski collapse of `j[T]`, where `T` is the transitive closure of `{x}`. -/
+noncomputable def wf (x : V) : (uf G).Ult := col (im G (tc (upair x x))) ((uf G).j x)
+
+/-- The element `u` of `Ult(V, G)` is the ordinal `β ≤ α`: its elements are the ordinals `γ < β`, as
+elements of the wellfounded part of `Ult(V, G)`. For `β < α` this says that `u = wf G β`. -/
+def IsOrdOf (u : (uf G).Ult) (β : V) : Prop := ∀ z, z ∈ u ↔ ∃ γ, γ ∈ β ∧ z = wf G γ
+
+/-- The element `u` of `Ult(V, G)` is ill-founded in `V[G]`: some function of `V[G]` on `ω` has as
+values functions of `V` that represent a descending sequence of elements of `Ult(V, G)`, starting
+with an element of `u`. -/
+def IllFounded (u : (uf G).Ult) : Prop :=
+  ∃ s : G.Ext, IsFn s omega ∧ ∃ r : V → V,
+    (∀ k, k ∈ (omega : V) → app s (G.chkEmb k) = G.chkEmb (r k)) ∧
+    (∀ k, k ∈ (omega : V) → ∃ a, a ∈ G ∧ IsFn (r k) a) ∧
+    cl G (r ∅) ∈ u ∧ ∀ k, k ∈ (omega : V) → cl G (r (succ k)) ∈ cl G (r k)
+
 end ZFC
+
+/-- The ordinal `l` is the **critical point** of the map `e` of `V` in a model of set theory, which
+can be ill-founded: it is the least ordinal `l` such that `e(l)` has other elements than the `e(γ)`
+for `γ < l`. -/
+def IsCritOf {U : Type v} [L.Structure U] [IsZF V] (e : V → U) (l : V) : Prop :=
+  IsOrd l ∧ (∀ β, β ∈ l → ∀ z, z ∈ e β → ∃ γ, γ ∈ β ∧ z = e γ) ∧
+    ∃ z, z ∈ e l ∧ ∀ γ, γ ∈ l → z ≠ e γ
 
 end Larson2012

@@ -9,8 +9,7 @@ public import SetModel.Determinacy.SequenceRecursion
 
 For `f : X^{<ω} → X`, a subset `A` of `X` is closed under `f` when `f(s) ∈ A` for every finite
 sequence `s` of elements of `A`. Every subset of `X` is contained in a closed one of the same size,
-if it is infinite, and closure under countably many functions is closure under one
-(`exists_closedSeq_all`).
+if it is infinite.
 -/
 
 @[expose] public section

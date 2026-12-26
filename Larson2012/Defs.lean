@@ -16,15 +16,8 @@ nonempty, and the clubs are given by functions from the finite sequences of elem
 * `IsClubIn S X c`, `IsStatIn S X a`: `c` is club, `a` is stationary, in `S`, where `S` is one of
   `P(X)`, `[X]^κ`, `[X]^{<κ}`.
 * `Club c`, `Stat a`: `c` is club in `P(⋃ c)`, `a` is stationary in `P(⋃ a)`.
-* `tow o α`: the set of the conditions of `ℙ_{<α}` (`o = none`) or of `ℚ^κ_{<α}` (`o = some κ`), and
-  `towF o α h` the forcing notion. The order is `Pr` of `SetModel.Ultrapower.Los`.
-* `uf G`: the generic filter `G` as a tower ultrafilter. Its ultrapower is `Ult(V, G)`, and
-  `(uf G).j` is the generic elementary embedding.
-* `im G X`: the element `j[X]` of `Ult(V, G)`, for `X ∈ V_α`.
-* `wf G x`: the element of `Ult(V, G)` that is identified with `x ∈ V_α` when the wellfounded part
-  of `Ult(V, G)` is identified with its Mostowski collapse.
-* `IsCritOf e l`: the ordinal `l` is the critical point of the map `e` of `V` in a model of set
-  theory, which can be ill-founded.
+* `tow o α`: the set of the conditions of `ℙ_{<α}` (`o = none`) or of `ℚ^κ_{<α}` (`o = some κ`).
+  `Larson2012.Tower` makes it a forcing notion.
 * `IsComplJonsson κ`: `κ` is completely Jónsson.
 * `IsElemSub X M`: `X ≺ M`. `EndExtends Y X`: the set `Y` end-extends `X`.
 * `sp κ D`, `IsSemiProper κ D`: Definition 3.1.
