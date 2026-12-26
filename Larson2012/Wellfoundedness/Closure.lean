@@ -5,6 +5,7 @@ public import Larson2012.Wellfoundedness.ClosedSequences
 public import Larson2012.Wellfoundedness.CollapseClosure
 public import Larson2012.Wellfoundedness.DecidingAntichains
 public import Larson2012.Wellfoundedness.SizeTowerCollapse
+public import Larson2012.Wellfoundedness.SupercompactMeasures
 
 /-!
 # Closure of the generic ultrapower (Section 3, 3.8 to 3.15)
@@ -262,10 +263,12 @@ theorem exercise3_13_antichains (hδ : IsWoodin δ) (hχ : IsCard χ) (hω : ome
 
 /-- **Definition 3.14** (`def:3.14`) in terms of measures: for `κ ≤ l`, the cardinal `κ` is
 `l`-supercompact if and only if there is a `κ`-complete, fine and normal ultrafilter on the set of
-the subsets of `l` of size less than `κ`. -/
-theorem definition3_14_iff {l : V} (hκ : IsOrd κ) (hω : omega ∈ κ) (hl : IsOrd l) (hκl : κ ⊆ l) :
-    IsSupercompactFor κ l ↔ ∃ U, IsNormalMeasure U κ l := by
-  sorry
+the subsets of `l` of size less than `κ`. An embedding `j` gives the measure of the sets `A` with
+`j[l] ∈ j(A)`, and a measure gives the embedding in its ultrapower. -/
+theorem definition3_14_iff {l : V} (hκ : IsCard κ) (hω : omega ∈ κ) (hl : IsOrd l) (hκl : κ ⊆ l) :
+    IsSupercompactFor κ l ↔ ∃ U, IsNormalMeasure U κ l :=
+  ⟨fun h => h.exists_isNormalMeasure hκ.1 hω hl,
+    fun ⟨_, hU⟩ => isSupercompactFor_of_isNormalMeasure hκ hω hl hκl hU⟩
 
 /-- **Exercise 3.15** (`ex:3.15`). If `κ` is `2^κ`-supercompact, then every predense subset of
 `ℙ_{<κ}` is semi-proper. -/
