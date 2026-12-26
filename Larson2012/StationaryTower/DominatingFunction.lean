@@ -6,11 +6,11 @@ public import Larson2012.StationaryTower.CriticalPointLemmas
 /-!
 # A function that dominates the order types of countable sets, under `V = L`
 
-For a countable ordinal `γ`, `enumLevel γ` is the least `β` such that `L_β` has a set that enumerates
-`γ` by natural numbers. If `V = L`, then it is countable (`enumLevel_mem`). For every ordinal `S` and
-every `β ⊆ S`, almost all countable subsets `A` of `S` satisfy `ot(A ∩ β) < enumLevel (A ∩ ω₁)`
-(`exists_ot_mem_enumLevel`): `A = B ∩ S` for a countable elementary submodel `B` of a level `V_Θ`,
-the collapse of `B` is a transitive set `a` that satisfies the fragment `lSent` of `V = L`, and
+For a countable ordinal `γ`, `enumLevel γ` is the least `β` such that `L_β` has a set that
+enumerates `γ` by natural numbers. If `V = L`, then it is countable (`enumLevel_spec`). For every
+ordinal `S` and every `β ⊆ S`, almost all countable subsets `A` of `S` satisfy
+`ot(A ∩ β) < enumLevel (A ∩ ω₁)` (`exists_ot_mem_enumLevel`): `A = B ∩ S` for a countable
+elementary submodel `B` of a level `V_Θ`, the collapse of `B` is a transitive set `a` that satisfies the fragment `lSent` of `V = L`, and
 `A ∩ ω₁` is the ordinal `ω₁` of `a`, so that no element of `a` enumerates it.
 -/
 
@@ -76,8 +76,9 @@ theorem exists_enum_mem_Lv (hL : ∀ x : V, InL ∅ x) (h1 : IsOmega1 ω₁) (h�
       · exact hωT) isOrd_omega (Subset.refl _)
     (union_leC_ord isOrd_omega (Subset.refl _)
       (union_leC_ord isOrd_omega (Subset.refl _) ⟨i₀, hi₀⟩ (.refl _))
-      (union_leC_ord isOrd_omega (Subset.refl _) (singleton_leC i₀ hω)
-        (union_leC_ord isOrd_omega (Subset.refl _) (singleton_leC γ hω) (singleton_leC omega hω))))
+      (union_leC_ord isOrd_omega (Subset.refl _) (upair_self_leC i₀ hω)
+        (union_leC_ord isOrd_omega (Subset.refl _) (upair_self_leC γ hω)
+          (upair_self_leC omega hω))))
   obtain ⟨hTV, hM⟩ := h2 B hBT hcl
   have hi₀B : i₀ ∈ B := hSB _ (by simp)
   have hγB : γ ∈ B := hSB _ (by simp)

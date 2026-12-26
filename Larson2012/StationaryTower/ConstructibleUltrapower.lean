@@ -9,11 +9,11 @@ public import Larson2012.StationaryTower.CriticalPointLemmas
 
 The steps of the proof of Remark 1.22. If `V = L`, then every subset `x` of an infinite cardinal `γ`
 is an element of a transitive set `A` of size `γ` that satisfies the fragment `lSent` of `V = L`
-(`exists_coded_model`). If a subset `u` of `γ` belongs to `Ult(V, G)`, then such a set `A ∋ u` exists
-in `Ult(V, G)`, coded by a function on `j(γ)`. If `j(γ) = j[γ]`, then `V[G]` has the relation on `γ`
-that codes the membership relation of `A` (`exists_ext_rel`). If this relation is wellfounded in
-`V[G]`, then its collapse is a transitive set of `V[G]` that satisfies `lSent`, so that `u` is
-constructible and `u ∈ V` (`exists_eq_j_of_wf`).
+(`exists_coded_model`). If a subset `u` of `γ` belongs to `Ult(V, G)`, then such a set `A ∋ u`
+exists in `Ult(V, G)`, coded by a function on `j(γ)`. If `j(γ) = j[γ]`, then `V[G]` has the
+relation on `γ` that codes the membership relation of `A` (`exists_ext_rel`). If this relation is
+wellfounded in `V[G]`, then its collapse is a transitive set of `V[G]` that satisfies `lSent`, so that `u` is
+constructible and `u ∈ V` (`exists_eq_j_of_isCodedModel`).
 -/
 
 @[expose] public section
@@ -26,9 +26,9 @@ universe u
 
 variable {V : Type u} [L.Structure V] [IsZFC V]
 
-/-- The set `A` is transitive, satisfies the fragment `lSent` of `V = L`, and has the element `x`. It
-is the image of `γ` under the function `h`, and `r` is a function from `γ` to `γ⁺` that preserves the
-membership relation of the values of `h`. -/
+/-- The set `A` is transitive, satisfies the fragment `lSent` of `V = L`, and has the element `x`.
+It is the image of `γ` under the function `h`, and `r` is a function from `γ` to `γ⁺` that preserves
+the membership relation of the values of `h`. -/
 def IsCodedModel {V : Type u} [L.Structure V] [IsZF V] (γ x A h r : V) : Prop :=
   IsLModel A ∧ x ∈ A ∧ (∀ ξ, ξ ∈ γ → app h ξ ∈ A) ∧
     (∀ y, y ∈ A → ∃ ξ, ξ ∈ γ ∧ y = app h ξ) ∧ (∀ ξ, ξ ∈ γ → app r ξ ∈ csucc γ) ∧
@@ -43,7 +43,7 @@ theorem exists_coded_model (hL : ∀ x : V, InL ∅ x) {γ x : V} (hγ : IsOrd �
     · rw [mem_upair, or_self] at hy
       exact mem_union.2 (.inl (hx z (hy ▸ hz)))
   obtain ⟨A, hA, hSA, hAγ⟩ := exists_isLModel hL hγ hω hS (union_leC_ord hγ hω
-    (.refl γ) (singleton_leC x (hω _ empty_mem_omega)))
+    (.refl γ) (upair_self_leC x (hω _ empty_mem_omega)))
   have hxA : x ∈ A := hSA _ (mem_union.2 (.inr (by simp)))
   obtain ⟨g, h1, h2⟩ := exists_onto_of_leC (nonempty_iff.2 ⟨x, hxA⟩) (Subset.refl A) hAγ
   -- the rank of `A` is less than `γ⁺`
@@ -56,7 +56,8 @@ theorem exists_coded_model (hL : ∀ x : V, InL ∅ x) {γ x : V} (hγ : IsOrd �
       rcases mem_succ.1 h3 with h3 | rfl
       · exact ih z hz hzA α h3
       · exact (mem_repl (by prove_def)).2 ⟨z, hzA, rfl⟩
-    refine mem_csucc.2 ⟨isOrd_rk A, (leC_of_subset fun α hα => ?_).trans ((repl_leC A (F := rk)).trans hAγ)⟩
+    refine mem_csucc.2 ⟨isOrd_rk A,
+      (leC_of_subset fun α hα => ?_).trans ((repl_leC A (F := rk)).trans hAγ)⟩
     obtain ⟨z, hz, h4⟩ := mem_rk.1 hα
     rcases mem_succ.1 h4 with h4 | rfl
     · exact h3 z hz α h4
@@ -160,8 +161,8 @@ theorem app_cl_j {a f : V} (ha : a ∈ G) (hf : IsFn f a) (ξ : V) :
 
 /-- Let `u ⊆ j(γ)` belong to a coded model in `Ult(V, G)`, where `j(γ) = j[γ]`. If `V[G]` has no
 descending sequence through `j(γ⁺)`, then `u = j(x)` for some `x ∈ V`. -/
-theorem exists_eq_j_of_isCodedModel {γ : V} (hγ : IsOrd γ) (hF : Full (uf G) γ) {u A g r : (uf G).Ult}
-    (hu : u ⊆ (uf G).j γ) (hA : IsCodedModel ((uf G).j γ) u A g r)
+theorem exists_eq_j_of_isCodedModel {γ : V} (hγ : IsOrd γ) (hF : Full (uf G) γ)
+    {u A g r : (uf G).Ult} (hu : u ⊆ (uf G).j γ) (hA : IsCodedModel ((uf G).j γ) u A g r)
     (hwf : ¬ IllFounded G ((uf G).j (csucc γ))) : ∃ x, u = (uf G).j x := by
   classical
   obtain ⟨hAL, huA, h1, h2, h3, h4⟩ := hA

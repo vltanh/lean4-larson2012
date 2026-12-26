@@ -75,12 +75,13 @@ theorem exists_ext_func [IsZF V] {ℙ : ForcingNotion V} (G : Generic ℙ) {A B 
       obtain rfl := G.chkEmb.inj h6
       rw [h2 x p q y y' hx hp hq h3 h4]
   refine ⟨G.sel τ, hfun, fun x p y hx hp hy h3 => ?_⟩
-  exact ((hfun.opair_mem_iff (G.chkEmb.mem_iff.2 hx)).1 ((hf _).2 ⟨x, y, p, hx, hy, hp, h3, rfl⟩)).symm
+  have h4 := (hf _).2 ⟨x, y, p, hx, hy, hp, h3, rfl⟩
+  exact ((hfun.opair_mem_iff (G.chkEmb.mem_iff.2 hx)).1 h4).symm
 
 variable [IsZFC V] {o : Option V} {α : V} {h : Suits o α} {G : Generic (towF o α h)}
 
-/-- **Normality and genericity.** If `f(X) ∈ X` for all elements `X` of a condition `a ∈ G`, then `f`
-is constant on an element of `G` that is a subset of `a` with the same union. -/
+/-- **Normality and genericity.** If `f(X) ∈ X` for all elements `X` of a condition `a ∈ G`, then
+`f` is constant on an element of `G` that is a subset of `a` with the same union. -/
 theorem gen_regressive {a f : V} (ha : a ∈ G) (hf : ∀ X, X ∈ a → app f X ∈ X) :
     ∃ z, z ∈ sUnion a ∧ OnLevel G (sUnion a) (sep a fun X => app f X = z) := by
   obtain ⟨p, hp, hpa, z, hz, h2⟩ := gen_dense ha

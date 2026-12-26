@@ -23,25 +23,28 @@ universe u
 variable {V : Type u} [L.Structure V] [IsZFC V] {o : Option V} {α κ l : V} {h : Suits o α}
 
 /-- **Remark 1.15** (`rem:1.15-forces`). The condition of Chang's Conjecture forces `j(ω₁) = ω₂`, in
-`ℙ_{<α}` and in `ℚ^{ω₁}_{<α}`. -/
+`ℙ_{<α}` and in `ℚ^{ω₁}_{<α}`. As in the paper, this is Exercise 1.13 for `β = ω₁` and `δ = ω₂`, in
+the form `j_wf_iff_onLevel` for a condition with the union `ω₂`. -/
 theorem remark1_15_forces {ω₁ ω₂ : V} (h1 : IsOmega1 ω₁) (h2 : ω₂ = csucc ω₁) (hα : ω₂ ∈ α)
     (ho : o = none ∨ o = some ω₁) (G : Generic (towF o α h)) (hG : changSet ω₁ ω₂ ∈ G) :
     (uf G).j ω₁ = wf G ω₂ := by
   have hω : omega ⊆ ω₁ := h1.1.1 _ ((h1.2 _).2 ⟨isOrd_omega, .refl _⟩)
+  have hX : ∀ X, X ∈ changSet ω₁ ω₂ → X ⊆ ω₂ ∧ ot X = ω₁ := fun X hX => by
+    rwa [changSet, mem_sep, mem_power] at hX
   have hU : sUnion (changSet ω₁ ω₂) = ω₂ := by
     refine Subset.antisymm (fun z hz => ?_) fun z hz => ?_
-    · obtain ⟨X, hX, hz⟩ := mem_sUnion.1 hz
-      rw [changSet, mem_sep, mem_power] at hX
-      exact hX.1 z hz
+    · obtain ⟨X, h3, hz⟩ := mem_sUnion.1 hz
+      exact (hX X h3).1 z hz
     · obtain ⟨X, h3, h4, h5⟩ := Crit.exists_ot_eq h1.1 hω (h2 ▸ hz)
       refine mem_sUnion.2 ⟨X, ?_, h5⟩
       rw [changSet, mem_sep, mem_power, h2]
       exact ⟨h3, h4⟩
-  have hO : IsOrd ω₂ := h2 ▸ isOrd_csucc ω₁
-  have h3 := (lemma1_11_3 G (G.mem_P hG)).1 hG
-  rw [hU] at h3
-  rw [← Crit.ot_of_mem_j_changSet _ h3]
-  exact (lemma1_11_2_collapse G (ord_mem_Vs h.lim hα) hO.1).1
+  have h3 : sep (changSet ω₁ ω₂) (fun X => ω₁ = ot (X ∩ ω₂)) = changSet ω₁ ω₂ := ext fun X => by
+    rw [mem_sep (by prove_def)]
+    exact ⟨fun h => h.1, fun h => ⟨h, by rw [inter_eq_left_of (hX X h).1, (hX X h).2]⟩⟩
+  refine (j_wf_iff_onLevel hG (h.lim.1.mem hα) (hU.symm ▸ Subset.refl _)).2.1.2 ?_
+  rw [h3]
+  exact ⟨hG, rfl⟩
 
 /-- **Lemma 1.16** (`lem:1.16`), first part: for a cardinal `λ < α` of uncountable cofinality and a
 generic filter `G ⊆ ℙ_{<α}`, `λ ∈ G` if and only if `λ` is the critical point of the generic
@@ -300,7 +303,7 @@ theorem remark1_22 (hL : ∀ x : V, InL ∅ x) (G : Generic (towF o α h)) {γ :
 /-- **Extra Credit 1.23** (`q:1.23`). The answer to the question is yes: if the limit ordinal
 `α > ω` is not a `ℶ`-fixed point, then some condition of `ℙ_{<α}` forces that the critical point of
 the generic embedding is at least `α`. The condition is `{V_β}` for some `β < α` with
-`|V_β| ≥ |α|`. -/
+`|V_β| ≥ |α|`. It forces `j(V_β) = j[V_β]`, and therefore `j(γ) = j[γ]` for all `γ < α`. -/
 theorem extraCredit1_23 (h : Suits none α) (hα : ¬ IsBethFixed α) :
     ∃ β, β ∈ α ∧ upair (Vs β) (Vs β) ∈ tow none α ∧
       ∀ G : Generic (towF none α h), upair (Vs β) (Vs β) ∈ G →
@@ -327,7 +330,7 @@ theorem extraCredit1_23 (h : Suits none α) (hα : ¬ IsBethFixed α) :
     have hγV := ord_mem_Vs h.lim hγ
     have h5 : im G γ = (uf G).j γ := ext fun z => by
       rw [lemma1_11_1_im G hγV]
-      exact ⟨fun ⟨x, hx, he⟩ => he ▸ (Crit.j_mem _).2 hx, h4 γ hγ z⟩
+      exact ⟨fun ⟨x, hx, he⟩ => he ▸ j_mem_j_iff.2 hx, h4 γ hγ z⟩
     rw [← (lemma1_11_2_collapse G hγV hγO.1).1, h5]
     exact (col_eq_self ((Crit.j_isOrd _).2 hγO).1 (Subset.refl _) (Subset.refl _)).symm
   · obtain ⟨-, -, z, hz, h5⟩ := hl

@@ -7,9 +7,20 @@ public import Larson2012.StationaryTower.GenericFunctions
 /-!
 # Lemmas on the critical point of the generic embedding
 
-`isCritOf_iff_image_mem` is the step of the proof of Lemma 1.16 that is common to both towers: if
-`j[λ]` is an element `u` of the generic ultrapower, then `u ∈ j(λ)` if and only if `λ` is the
-critical point of `j`.
+The steps of the proofs of the statements 1.15 to 1.20 and 1.23.
+
+* `isCritOf_iff_image_mem` is the step of the proof of Lemma 1.16 that is common to both towers: if
+  `j[λ]` is an element `u` of the generic ultrapower, then `u ∈ j(λ)` if and only if `λ` is the
+  critical point of `j`. With Łoś's theorem for `j[⋃ c]` (`sep_mem_iff`) it gives the second part of
+  the lemma (`onLevel_iff_isCritOf`).
+* `exists_isCritOf`: if `j[δ]` is an element of the generic ultrapower and `j(δ) ≠ j[δ]`, then `j`
+  has a critical point.
+* `exists_witness_fn` and `stat_of_forall` give stationary sets of elements that are closed under
+  Skolem functions.
+* `exists_le_reg` is the step of the proof of Lemma 1.17: below every condition at a `ℶ`-fixed point
+  there is an uncountable regular cardinal.
+* `full_Vs_of_forall_not` and `exists_not_Vs_subset` are the steps of Exercise 1.18.
+* `exists_leC_Vs` gives the condition of Extra Credit 1.23.
 -/
 
 @[expose] public section
@@ -53,45 +64,17 @@ variable (J : TowerUF V) {x y z : V}
 theorem j_mem : J.j x ∈ J.j y ↔ x ∈ y :=
   up_j_iff (P := fun _ c => c 0 ∈ c 1) (by prove_up) J ![x, y]
 
-theorem j_inj : J.j x = J.j y ↔ x = y :=
-  up_j_iff (P := fun _ c => c 0 = c 1) (by prove_up) J ![x, y]
-
-theorem j_subset : J.j x ⊆ J.j y ↔ x ⊆ y :=
-  up_j_iff (P := fun _ c => c 0 ⊆ c 1) (by prove_up) J ![x, y]
-
 theorem j_isOrd : IsOrd (J.j x) ↔ IsOrd x :=
   up_j_iff (P := fun _ c => IsOrd (c 0)) (by prove_up) J ![x]
 
-theorem j_isCard : IsCard (J.j x) ↔ IsCard x :=
-  up_j_iff (P := fun _ c => IsCard (c 0)) (by prove_up) J ![x]
-
-theorem j_succ : J.j (succ x) = succ (J.j x) :=
-  (up_j_iff (P := fun _ c => c 0 = succ (c 1)) (by prove_up) J ![succ x, x]).2 rfl
-
-theorem j_empty : J.j ∅ = ∅ :=
-  (up_j_iff (P := fun _ c => c 0 = ∅) (by prove_up) J ![∅]).2 rfl
-
-theorem j_omega : J.j omega = omega :=
-  (up_j_iff (P := fun _ c => c 0 = omega) (by prove_up) J ![omega]).2 rfl
-
 theorem j_inter : J.j (x ∩ y) = J.j x ∩ J.j y :=
   (up_j_iff (P := fun _ c => c 0 = c 1 ∩ c 2) (by prove_up) J ![x ∩ y, x, y]).2 rfl
-
-theorem j_leC : J.j x ≼ᶜ J.j y ↔ x ≼ᶜ y :=
-  up_j_iff (P := fun _ c => c 0 ≼ᶜ c 1) (by prove_up) J ![x, y]
 
 theorem j_csucc : J.j (csucc x) = csucc (J.j x) :=
   (up_j_iff (P := fun _ c => c 0 = csucc (c 1)) (by prove_up) J ![csucc x, x]).2 rfl
 
 theorem j_pkEq : J.j (pkEq x y) = pkEq (J.j x) (J.j y) :=
   (up_j_iff (P := fun _ c => c 0 = pkEq (c 1) (c 2)) (by prove_up) J ![pkEq x y, x, y]).2 rfl
-
-theorem ot_of_mem_j_changSet {X : J.Ult} (hX : X ∈ J.j (changSet x y)) : ot X = J.j x := by
-  have h : ∀ X, X ∈ changSet x y → ot X = x := fun X hX => by
-    rw [changSet, mem_sep] at hX; exact hX.2
-  have h' := (up_j_iff (P := fun _ c => ∀ X, X ∈ c 0 → ot X = c 1) (by prove_up) J
-    ![changSet x y, x]).2 h
-  exact h' X hX
 
 /-- Let `u` be `j[l]`, for an ordinal `l`. Then `u ∈ j(l)` if and only if `l` is the critical point
 of `j`. -/
@@ -177,7 +160,7 @@ section Csucc
 
 variable {κ x β : V}
 
-theorem singleton_leC (a : V) (h : ∅ ∈ x) : upair a a ≼ᶜ x :=
+theorem upair_self_leC (a : V) (h : ∅ ∈ x) : upair a a ≼ᶜ x :=
   leC_of (F := fun _ => ∅) (fun _ _ => h) fun b c hb hc _ => by
     rw [mem_upair, or_self] at hb hc; rw [hb, hc]
 
@@ -315,7 +298,7 @@ theorem exists_closed_small (ha : Stat a) (hSM : sUnion a ⊆ M) (hf : IsFunc f 
       · exact (mem_inter.1 hz).1
       · rw [mem_upair, or_self] at hz; exact hz ▸ hpY) hδ hω
     (union_leC_ord hδ hω ((leC_of_subset fun z hz => (mem_inter.1 hz).2).trans hS)
-      (singleton_leC p (hω _ empty_mem_omega)))
+      (upair_self_leC p (hω _ empty_mem_omega)))
   refine ⟨X, Subset.trans hX2 hYM, fun s hs => ?_, hX1 _ (by simp), ?_, hX4⟩
   · rw [← hf.app_rst (FinSeq_subset hYM) (FinSeq_subset hX2 s hs)]; exact hX3 s hs
   · have h4 : X ∩ sUnion a = Y ∩ sUnion a := ext fun z => by
