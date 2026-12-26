@@ -1,6 +1,7 @@
 module
 
 public import Larson2012.CompletelyJonsson.Basic
+public import Larson2012.CompletelyJonsson.MeasurableHulls
 public import Larson2012.CompletelyJonsson.StationaryLifts
 public import SetModel.Determinacy.ContinuouslyIllfounded
 
@@ -31,7 +32,167 @@ theorem example2_8_stat {I A ρ : V} (hκ : IsCard κ) (hω : omega ⊆ κ)
     (hρ : IsReg ρ) (hκρ : κ ∈ ρ) :
     IsStatIn (pkEq (Vs ρ) κ) (Vs ρ) (sep (pkEq (Vs ρ) κ) fun X => IsElemSub X (Vs ρ) ∧
       ∀ l, l ∈ I → l ∈ X → sUnion (X ∩ l) ∈ app A l) := by
-  sorry
+  have hκV : κ ⊆ Vs ρ := fun ξ hξ => (mem_Vs hρ.1.1).2 (by
+    rw [rk_ord (hκ.1.mem hξ)]; exact hρ.1.1.trans hξ hκρ)
+  have hne : Vs ρ ≠ ∅ := nonempty_iff.2 ⟨∅, hκV _ (hω _ empty_mem_omega)⟩
+  obtain ⟨g, hg, h1⟩ := remark1_2_mem hne
+  refine isStatIn_iff.2 ⟨hne, fun X hX => pkEq_subset _ _ X ((mem_sep).1 hX).1, fun f hf => ?_⟩
+  obtain ⟨F, hF, h2⟩ := exists_closedSeq_and hf hg
+  obtain ⟨X, h3, h4, h5⟩ := exists_closedSeq_sup_mem hκ hω hI hd (fun l hl β hβ =>
+    ((hA l hl).1 β hβ).2) (fun l hl => (hA l hl).2) (isTrans_Vs hρ.1.1) hκV hF
+  have hXV := (mem_pkEq.1 h3).1
+  obtain ⟨h6, h7⟩ := h2 X hXV h4
+  exact ⟨X, (mem_sep).2 ⟨h3, h1 X hXV h7, h5⟩, h3, h6⟩
+
+/-- A set `M` of ordinals has as many elements that are not limits of elements of `M` as it has
+elements: each element that is not the largest one is mapped to the next one, and the largest one
+to the least one. -/
+theorem leC_sep_not_limit {M : V} (hM : ∀ l, l ∈ M → IsOrd l ∧ ∅ ∈ l) :
+    M ≼ᶜ sep M fun l => ∃ β, β ∈ l ∧ ∀ m, m ∈ M → m ∈ l → m ⊆ β := by
+  let F : V → V := fun l => lst fun m => m ∈ M ∧ (l ∈ m ∨ ∀ m', m' ∈ M → l ∉ m')
+  have h1 : ∀ l, l ∈ M → F l ∈ M ∧ (l ∈ F l ∨ ∀ m', m' ∈ M → l ∉ m') ∧
+      ∀ m, m ∈ M → (l ∈ m ∨ ∀ m', m' ∈ M → l ∉ m') → F l ⊆ m := fun l hl => by
+    have h2 : ∃ m, m ∈ M ∧ (l ∈ m ∨ ∀ m', m' ∈ M → l ∉ m') := by
+      by_cases h : ∃ m, m ∈ M ∧ l ∈ m
+      · obtain ⟨m, hm, hlm⟩ := h; exact ⟨m, hm, .inl hlm⟩
+      · exact ⟨l, hl, .inr fun m hm hlm => h ⟨m, hm, hlm⟩⟩
+    obtain ⟨m, hm, h3⟩ := h2
+    obtain ⟨-, h4, -⟩ := lst_spec (hM m hm).1
+      (P := fun m => m ∈ M ∧ (l ∈ m ∨ ∀ m', m' ∈ M → l ∉ m')) ⟨hm, h3⟩
+    exact ⟨h4.1, h4.2, fun m hm h5 => lst_subset (hM m hm).1
+      (P := fun m => m ∈ M ∧ (l ∈ m ∨ ∀ m', m' ∈ M → l ∉ m')) ⟨hm, h5⟩⟩
+  have h2 : ∀ l l', l ∈ M → l' ∈ M → l ∈ l' → F l ≠ F l' := fun l l' hl hl' h he => by
+    obtain ⟨h3, h4, h5⟩ := h1 l hl
+    obtain ⟨-, h7, h8⟩ := h1 l' hl'
+    have h9 : l ∈ F l := h4.resolve_right fun h6 => h6 l' hl' h
+    rcases h7 with h7 | h7
+    · exact mem_irrefl _ (h5 l' hl' (.inl h) _ (he ▸ h7))
+    · exact mem_irrefl _ (h8 l hl (.inr h7) _ (he ▸ h9))
+  refine leC_of (F := F) (fun l hl => ?_) (fun l l' hl hl' h => ?_) (by prove_def)
+  · obtain ⟨h3, h4, h5⟩ := h1 l hl
+    refine (mem_sep).2 ⟨h3, ?_⟩
+    rcases h4 with h4 | h4
+    · refine ⟨l, h4, fun m hm hml => ?_⟩
+      exact ((hM l hl).1.mem_or_subset (hM m hm).1).resolve_left fun h6 =>
+        mem_irrefl _ (h5 m hm (.inl h6) _ hml)
+    · exact ⟨∅, (hM _ h3).2, fun m hm hml => (mem_irrefl _ (h5 m hm (.inr h4) _ hml)).elim⟩
+  · rcases (hM l hl).1.trichotomy (hM l' hl').1 with h3 | h3 | h3
+    · exact (h2 l l' hl hl' h3 h).elim
+    · exact h3
+    · exact (h2 l' l hl' hl h3 h.symm).elim
+
+/-- The set `b_l` of Example 2.8 at the level `θ`: the set of the elementary submodels `X` of `V_θ`
+of size `κ` for which `l` is the least `m ∈ I ∩ X` with `sup (X ∩ m) ∉ A_m`. -/
+noncomputable def leastMissSet (κ I A θ l : V) : V :=
+  sep (pkEq (Vs θ) κ) fun X => IsElemSub X (Vs θ) ∧ l ∈ X ∧ sUnion (X ∩ l) ∉ app A l ∧
+    ∀ m, m ∈ I → m ∈ l → m ∈ X → sUnion (X ∩ m) ∈ app A m
+
+@[defn] protected theorem DT.leastMissSet {n : ℕ} {f g h k p : (Fin n → V) → V} (hf : DT f)
+    (hg : DT g) (hh : DT h) (hk : DT k) (hp : DT p) :
+    DT fun c => leastMissSet (f c) (g c) (h c) (k c) (p c) := by
+  unfold Larson2012.leastMissSet; prove_def
+
+theorem mem_leastMissSet {κ I A θ l X : V} : X ∈ leastMissSet κ I A θ l ↔ X ∈ pkEq (Vs θ) κ ∧
+    IsElemSub X (Vs θ) ∧ l ∈ X ∧ sUnion (X ∩ l) ∉ app A l ∧
+      ∀ m, m ∈ I → m ∈ l → m ∈ X → sUnion (X ∩ m) ∈ app A m := by rw [leastMissSet, mem_sep]
+
+/-- No set has its traces in the sets `b_l` and `b_{l'}` for two different `l, l' ∈ I`. -/
+theorem eq_of_mem_leastMissSet {I A θ θ' l l' Z : V} (hθ : IsOrd θ) (hθ' : IsOrd θ') (hl : l ∈ I)
+    (hl' : l' ∈ I) (hlθ : l ∈ θ) (hlθ' : l' ∈ θ') (h1 : Z ∩ Vs θ ∈ leastMissSet κ I A θ l)
+    (h2 : Z ∩ Vs θ' ∈ leastMissSet κ I A θ' l') : l = l' := by
+  have h3 : ∀ {θ l m : V}, IsOrd θ → l ∈ θ → m ⊆ l → m ⊆ Vs θ := fun hθ hl hm ξ hξ => by
+    have h4 := hθ.trans (hm _ hξ) hl
+    rwa [mem_Vs hθ, rk_ord (hθ.mem h4)]
+  have h4 : ∀ {θ θ' l l' : V}, IsOrd θ → IsOrd θ' → l ∈ I → l ∈ θ → l' ∈ θ' → l ∈ l' →
+      Z ∩ Vs θ ∈ leastMissSet κ I A θ l → Z ∩ Vs θ' ∉ leastMissSet κ I A θ' l' := by
+    intro θ θ' l l' hθ hθ' hl hlθ hlθ' h h1 h2
+    have ho := hθ'.mem hlθ'
+    obtain ⟨-, -, h5, h6, -⟩ := mem_leastMissSet.1 h1
+    obtain ⟨-, -, -, -, h7⟩ := mem_leastMissSet.1 h2
+    have h8 := h7 l hl h (mem_inter.2 ⟨(mem_inter.1 h5).1, by
+      rw [mem_Vs hθ', rk_ord (ho.mem h)]; exact hθ'.trans h hlθ'⟩)
+    rw [inter_inter_of (h3 hθ hlθ (Subset.refl l))] at h6
+    rw [inter_inter_of (h3 hθ' hlθ' (ho.1 l h))] at h8
+    exact h6 h8
+  rcases (hθ.mem hlθ).trichotomy (hθ'.mem hlθ') with h5 | h5 | h5
+  · exact (h4 hθ hθ' hl hlθ hlθ' h5 h1 h2).elim
+  · exact h5
+  · exact (h4 hθ' hθ hl' hlθ' hlθ h5 h2 h1).elim
+
+/-- **Example 2.8** (`ex:2.8-antichain`). Let `κ`, `I` and `A` be as in `example2_8_stat`, and let
+each `A_λ` also be costationary in the points of `λ` with the cofinality of `κ`. For `λ ∈ I` let
+`b_λ` be the set of the elementary submodels `X` of `V_θ` of size `κ` for which `λ` is the least
+`m ∈ I ∩ X` with `sup(X ∩ m) ∉ A_m`. Then the sets `b_λ` are stationary and pairwise incompatible.
+
+The ordinal `θ > λ` is arbitrary, and it can depend on `λ`. The paper has `θ = λ⁺`. For `θ = λ + 1`
+the set `b_λ` is in `V_α` for each limit ordinal `α > λ`. The proof of stationarity is that of
+`example2_8_stat` for the sets `A_m`, `m ≠ λ`, and the complement of `A_λ`. -/
+theorem example2_8_antichain {I A : V} (hκ : IsCard κ) (hω : omega ⊆ κ)
+    (hI : ∀ l, l ∈ I → κ ∈ l ∧ IsMeasurable l)
+    (hd : ∀ l, l ∈ I → ∃ β, β ∈ l ∧ ∀ m, m ∈ I → m ∈ l → m ⊆ β)
+    (hA : ∀ l, l ∈ I → (∀ β, β ∈ app A l → β ∈ l ∧ cof β = cof κ) ∧
+      ∀ C, IsClubOrd C l → ∃ β, β ∈ C ∧ β ∈ app A l)
+    (hA' : ∀ l, l ∈ I → ∀ C, IsClubOrd C l → ∃ β, β ∈ C ∧ cof β = cof κ ∧ β ∉ app A l) :
+    (∀ l θ, l ∈ I → IsOrd θ → l ∈ θ →
+      IsStatIn (pkEq (Vs θ) κ) (Vs θ) (leastMissSet κ I A θ l)) ∧
+    ∀ l l' θ θ', l ∈ I → l' ∈ I → IsOrd θ → IsOrd θ' → l ∈ θ → l' ∈ θ' → l ≠ l' →
+      ¬ ∃ c, Stat c ∧ Pr c (leastMissSet κ I A θ l) ∧ Pr c (leastMissSet κ I A θ' l') := by
+  have hU : ∀ l θ, l ∈ I → IsOrd θ → l ∈ θ →
+      IsStatIn (pkEq (Vs θ) κ) (Vs θ) (leastMissSet κ I A θ l) := fun l θ hl hθ hlθ => by
+    have hlV : l ∈ Vs θ := by rwa [mem_Vs hθ, rk_ord (hθ.mem hlθ)]
+    have hκθ : κ ⊆ Vs θ := fun ξ hξ => by
+      rw [mem_Vs hθ, rk_ord (hκ.1.mem hξ)]
+      exact hθ.trans hξ (hθ.trans (hI l hl).1 hlθ)
+    have hne : Vs θ ≠ ∅ := nonempty_iff.2 ⟨l, hlV⟩
+    refine isStatIn_iff.2 ⟨hne, fun X hX => pkEq_subset _ _ X (mem_leastMissSet.1 hX).1,
+      fun f hf => ?_⟩
+    obtain ⟨g₁, hg₁, h1⟩ := exists_closedSeq_mem hlV
+    obtain ⟨g₂, hg₂, h2⟩ := remark1_2_mem hne
+    obtain ⟨g, hg, h3⟩ := exists_closedSeq_and hg₁ hg₂
+    obtain ⟨F, hF, h4⟩ := exists_closedSeq_and hf hg
+    -- the sets `A_m` with `A_l` replaced by its complement
+    obtain ⟨B, -, hB⟩ := exists_fn (R := fun m y =>
+        (m = l → y = sep l fun β => cof β = cof κ ∧ β ∉ app A l) ∧ (m ≠ l → y = app A m)) I
+      fun m _ => by
+        by_cases hm : m = l
+        · exact ⟨_, fun _ => rfl, fun h => (h hm).elim⟩
+        · exact ⟨_, fun h => (hm h).elim, fun _ => rfl⟩
+    have hc : ∀ m, m ∈ I → ∀ β, β ∈ app B m → cof β = cof κ := fun m hm β hβ => by
+      by_cases hml : m = l
+      · rw [(hB m hm).1 hml] at hβ
+        exact ((mem_sep).1 hβ).2.1
+      · rw [(hB m hm).2 hml] at hβ
+        exact ((hA m hm).1 β hβ).2
+    have hs : ∀ m, m ∈ I → ∀ C, IsClubOrd C m → ∃ β, β ∈ C ∧ β ∈ app B m := fun m hm C hC => by
+      by_cases hml : m = l
+      · rw [(hB m hm).1 hml]
+        subst hml
+        obtain ⟨β, h5, h6⟩ := hA' m hm C hC
+        exact ⟨β, h5, (mem_sep).2 ⟨hC.1 β h5, h6⟩⟩
+      · rw [(hB m hm).2 hml]
+        exact (hA m hm).2 C hC
+    obtain ⟨X, h5, h6, h7⟩ := exists_closedSeq_sup_mem hκ hω hI hd hc hs (isTrans_Vs hθ) hκθ hF
+    have hXV := (mem_pkEq.1 h5).1
+    obtain ⟨h8, h9⟩ := h4 X hXV h6
+    obtain ⟨h10, h11⟩ := h3 X hXV h9
+    have hlX := h1 X h10
+    have h12 := h7 l hl hlX
+    rw [(hB l hl).1 rfl] at h12
+    refine ⟨X, mem_leastMissSet.2 ⟨h5, h2 X hXV h11, hlX, ((mem_sep).1 h12).2.2,
+      fun m hm hml hmX => ?_⟩, h5, h8⟩
+    have h13 := h7 m hm hmX
+    rwa [(hB m hm).2 fun h => mem_irrefl l (h ▸ hml)] at h13
+  have hUn : ∀ l θ, l ∈ I → IsOrd θ → l ∈ θ → sUnion (leastMissSet κ I A θ l) = Vs θ :=
+    fun l θ hl hθ hlθ => ((isStatIn_iff_power (pkEq_subset _ _) fun X hX =>
+      (mem_leastMissSet.1 hX).1).1 (hU l θ hl hθ hlθ)).stat.2
+  refine ⟨hU, fun l l' θ θ' hl hl' hθ hθ' hlθ hlθ' hne ⟨c, hc, h1, h2⟩ => hne ?_⟩
+  obtain ⟨z, hz⟩ := nonempty_iff.1 (stat_iff.1 hc).1
+  obtain ⟨Z, hZ, -⟩ := mem_sUnion.1 hz
+  have h3 := h1.2 Z hZ
+  have h4 := h2.2 Z hZ
+  rw [hUn l θ hl hθ hlθ] at h3
+  rw [hUn l' θ' hl' hθ' hlθ'] at h4
+  exact eq_of_mem_leastMissSet hθ hθ' hl hl' hlθ hlθ' h3 h4
 
 /-- **Example 2.8** (`ex:2.8`). If `κ` and `δ` are cardinals, `κ` is infinite, `α > κ` is a limit
 ordinal and there are `δ` many measurable cardinals in the interval `(κ, α)`, then `ℚ^κ_{<α}` has an
@@ -39,7 +200,59 @@ antichain of size `δ`, so it does not have the `δ`-chain condition. -/
 theorem example2_8 (h : Suits (some κ) α) (hκα : κ ∈ α) (hδ : IsCard δ)
     (hm : δ ≼ᶜ sep α fun l => κ ∈ l ∧ IsMeasurable l) :
     ∃ A, IsAnti (tow (some κ) α) A ∧ δ ≼ᶜ A := by
-  sorry
+  obtain ⟨hκ, hω, -⟩ := h.size κ rfl
+  have hα := h.lim.1
+  let M : V := sep α fun l => κ ∈ l ∧ IsMeasurable l
+  have hM : ∀ l, l ∈ M ↔ l ∈ α ∧ κ ∈ l ∧ IsMeasurable l := fun l => mem_sep
+  have hκl := hκ.isLim hω
+  have hcκ := cof_subset hκ.1
+  let I : V := sep M fun l => ∃ β, β ∈ l ∧ ∀ m, m ∈ M → m ∈ l → m ⊆ β
+  have hI : ∀ l, l ∈ I ↔ l ∈ M ∧ ∃ β, β ∈ l ∧ ∀ m, m ∈ M → m ∈ l → m ⊆ β := fun l => mem_sep
+  have hIα : ∀ l, l ∈ I → l ∈ α ∧ IsOrd l ∧ κ ∈ l ∧ IsMeasurable l := fun l hl =>
+    let h1 := (hM l).1 ((hI l).1 hl).1
+    ⟨h1.1, hα.mem h1.1, h1.2⟩
+  have hd : ∀ l, l ∈ I → ∃ β, β ∈ l ∧ ∀ m, m ∈ I → m ∈ l → m ⊆ β := fun l hl =>
+    let ⟨β, h1, h2⟩ := ((hI l).1 hl).2
+    ⟨β, h1, fun m hm => h2 m ((hI m).1 hm).1⟩
+  -- the stationary and costationary sets
+  obtain ⟨A, -, hA⟩ := exists_fn (R := fun l T => T ⊆ (sep l fun β => cof β = cof κ) ∧
+      StatO l T ∧ StatO l (sep l fun β => cof β = cof κ ∧ β ∉ T)) I fun l hl => by
+    obtain ⟨-, h1, h2, h3⟩ := hIα l hl
+    exact exists_statO_split h3.isInacc.smallCard (isReg_cof hκl)
+      ((isReg_cof hκl).1.1.mem_of_subset_of_mem h1 hcκ h2)
+  have hll : ∀ l, l ∈ I → IsLim l := fun l hl => (hIα l hl).2.2.2.isInacc.1.1
+  obtain ⟨hst, hinc⟩ := example2_8_antichain (A := A) hκ hω (fun l hl => (hIα l hl).2.2) hd
+    (fun l hl => ⟨fun β hβ => (mem_sep).1 ((hA l hl).1 β hβ),
+      fun C hC => exists_mem_club_of_statO (hll l hl) (hA l hl).2.1 hC⟩) fun l hl C hC =>
+        let ⟨β, h1, h2⟩ := exists_mem_club_of_statO (hll l hl) (hA l hl).2.2 hC
+        ⟨β, h1, ((mem_sep).1 h2).2⟩
+  have hls : ∀ l, l ∈ I → IsOrd (succ l) ∧ l ∈ succ l := fun l hl =>
+    ⟨(hIα l hl).2.1.succ, mem_succ.2 (.inr rfl)⟩
+  have hb : ∀ l, l ∈ I → Stat (leastMissSet κ I A (succ l) l) ∧
+      sUnion (leastMissSet κ I A (succ l) l) = Vs (succ l) := fun l hl =>
+    ((isStatIn_iff_power (pkEq_subset _ _) fun X hX => (mem_leastMissSet.1 hX).1).1
+      (hst l (succ l) hl (hls l hl).1 (hls l hl).2)).stat
+  refine ⟨repl I fun l => leastMissSet κ I A (succ l) l,
+    ⟨fun a ha => ?_, fun a ha b hb' hab => ?_⟩, ?_⟩
+  · obtain ⟨l, hl, rfl⟩ := (mem_repl).1 ha
+    obtain ⟨h1, h2⟩ := hb l hl
+    refine mem_tow.2 ⟨isTrans_mem_Vs h.lim (y := power (Vs (succ l))) (fun X hX =>
+      pkEq_subset _ _ X (mem_leastMissSet.1 hX).1) (power_mem_Vs h.lim (Vs_mem_Vs h.lim
+        (h.lim.2.2 l (hIα l hl).1))), h1, ?_⟩
+    rw [h2]
+    exact fun X hX => (mem_leastMissSet.1 hX).1
+  · obtain ⟨l, hl, rfl⟩ := (mem_repl).1 ha
+    obtain ⟨l', hl', rfl⟩ := (mem_repl).1 hb'
+    exact fun ⟨d, hd', h1, h2⟩ => hinc l l' _ _ hl hl' (hls l hl).1 (hls l' hl').1 (hls l hl).2
+      (hls l' hl').2 (fun h3 => hab (by rw [h3])) ⟨d, (mem_tow.1 hd').2.1, h1, h2⟩
+  · refine (hm.trans (leC_sep_not_limit (M := M) fun l hl => ?_)).trans
+      (leC_of (F := fun l => leastMissSet κ I A (succ l) l) (fun l hl => mem_repl_of_mem hl)
+        fun l l' hl hl' h1 => ?_)
+    · obtain ⟨h1, h2, -⟩ := (hM l).1 hl
+      exact ⟨hα.mem h1, (hα.mem h1).trans (hω _ empty_mem_omega) h2⟩
+    · by_contra hne
+      exact hinc l l' _ _ hl hl' (hls l hl).1 (hls l' hl').1 (hls l hl).2 (hls l' hl').2 hne
+        ⟨_, (hb l hl).1, .refl _, h1 ▸ .refl _⟩
 
 /-- The set of the `X ∈ S` with `D ∈ X` that capture no element of `D`: for all `d ∈ D ∩ X`,
 `X ∩ ⋃ d ∉ d`. -/
@@ -327,7 +540,13 @@ theorem exercise2_9_false_literal (h : Suits none α) {β : V} (hβ : β ∈ α)
 /-- **Exercise 2.9** (`ex:2.9-size`) for the size-`κ` tower: the set `a` is stationary if and only
 if some condition below `[V_{β+1}]^κ` is incompatible with each element of `D`, and `a` is such a
 condition if it is stationary. For `κ = ω` this says that `D` is not predense
-(`exercise2_9_countable`). -/
+(`exercise2_9_countable`).
+
+The paper has "`D` is not predense" for all `κ`. For an uncountable `κ`, the elements of a condition
+that is incompatible with each element of `D` can have traces with fewer than `κ` elements on
+`V_{β+1}`. Conditions that are incompatible with `[κ]^κ` can exist, for example under Chang's
+Conjecture (`remark1_7_false_of_chang`). If there are such conditions, but none of them is below
+`[V_{β+1}]^κ`, and `[κ]^κ ∈ V_β`, then `D = {[κ]^κ}` is not predense and `a` is not stationary. -/
 theorem exercise2_9_size (h : Suits (some κ) α) {β D : V} (hβ : β ∈ α)
     (hκβ : κ ≼ᶜ Vs (succ β)) (hD : D ⊆ tow (some κ) α) (hDβ : D ⊆ Vs β) :
     (IsStatIn (pkEq (Vs (succ β)) κ) (Vs (succ β)) (missSet (pkEq (Vs (succ β)) κ) D) ↔
@@ -411,9 +630,9 @@ theorem exercise2_9_countable (h : Suits (some omega) α) {β D : V} (hβ : β �
         leC_of_subset fun n hn => mem_inter.2 ⟨h5 n hn, hωY' n hn⟩⟩
 
 /-- The lift of the condition `a` to the least level in `C`: the set of the `X ∈ subs o (V_γ)` with
-`X ∩ ⋃ a ∈ a`, for the least `γ ∈ C` with `a ⊆ V_γ`. -/
+`X ∩ ⋃ a ∈ a`, for the least `γ ∈ C` with `⋃ a ⊆ V_γ`. -/
 noncomputable def liftC (o : Option V) (C a : V) : V :=
-  sep (subs o (Vs (lst fun γ => γ ∈ C ∧ a ⊆ Vs γ))) fun X => X ∩ sUnion a ∈ a
+  sep (subs o (Vs (lst fun γ => γ ∈ C ∧ sUnion a ⊆ Vs γ))) fun X => X ∩ sUnion a ∈ a
 
 /-- The lift of `a` to the least possible level `V_γ`, `γ ∈ C`, is a condition below `a`. -/
 theorem liftC_spec (h : Suits o δ) {C a : V} (hC : IsClubOrd C δ) (hCl : ∀ γ, γ ∈ C → IsLim γ)
@@ -422,12 +641,12 @@ theorem liftC_spec (h : Suits o δ) {C a : V} (hC : IsClubOrd C δ) (hCl : ∀ �
       sUnion (liftC o C a) = Vs γ ∧ Pr (liftC o C a) a := by
   have ha' := (mem_Vs h.lim.1).1 (mem_tow.1 ha).1
   obtain ⟨γ₀, h1, h2⟩ := hC.2.1 _ ha'
-  have h3 : a ⊆ Vs γ₀ := fun z hz => (mem_Vs (hCl _ h1).1).2 (h2 _ (rk_mem hz))
-  obtain ⟨h4, h5⟩ : (lst fun γ => γ ∈ C ∧ a ⊆ Vs γ) ∈ C ∧ a ⊆ Vs (lst fun γ => γ ∈ C ∧ a ⊆ Vs γ) :=
-    (lst_spec (P := fun γ => γ ∈ C ∧ a ⊆ Vs γ) (hCl _ h1).1 ⟨h1, h3⟩ (by prove_def)).2.1
-  have h6 : sUnion a ⊆ Vs (lst fun γ => γ ∈ C ∧ a ⊆ Vs γ) := fun z hz => by
+  have h3 : sUnion a ⊆ Vs γ₀ := fun z hz => by
     obtain ⟨y, hy, hz⟩ := mem_sUnion.1 hz
-    exact isTrans_Vs (hCl _ h4).1 y (h5 y hy) z hz
+    exact (mem_Vs (hCl _ h1).1).2 ((hCl _ h1).1.trans (rk_mem hz) (h2 _ (rk_mem hy)))
+  obtain ⟨h4, h6⟩ : (lst fun γ => γ ∈ C ∧ sUnion a ⊆ Vs γ) ∈ C ∧
+      sUnion a ⊆ Vs (lst fun γ => γ ∈ C ∧ sUnion a ⊆ Vs γ) :=
+    (lst_spec (P := fun γ => γ ∈ C ∧ sUnion a ⊆ Vs γ) (hCl _ h1).1 ⟨h1, h3⟩ (by prove_def)).2.1
   exact ⟨_, h4, h6, rfl, h.lift_mem ha h6 (Vs_mem_Vs h.lim (hC.1 _ h4))⟩
 
 /-- **Exercise 2.10** (`ex:2.10-equiv`). Let `C` be a club of limit ordinals in the strongly
@@ -535,7 +754,13 @@ theorem exercise2_10 (h : Suits none δ) (hδ : IsInacc δ) {C A : V} (hC : IsCl
 
 /-- **Exercise 2.10** (`ex:2.10-size`) for the size-`l` tower. For an uncountable `l`, the elements
 of the antichain are assumed to be below the condition `[l]^l`. The argument is that of
-`exercise2_10`, with `β` so large that `l` injects into `V_β`. -/
+`exercise2_10`, with `β` so large that `l` injects into `V_β`.
+
+The paper does not have this assumption. Without it the statement fails in the following case, for
+the reason given in `exercise2_9_size`: the elements of an antichain of size `δ` in `ℚ^l_{<δ}` are
+incompatible with `[l]^l`, no condition of `ℚ^l_{<κ}` is, and `l ⊆ V_γ` for some `γ ∈ C ∩ κ`. If
+`[l]^l` is added to the antichain, then its lift is in `B ∩ V_κ`, so `B ∩ ℚ^l_{<κ}` is predense in
+`ℚ^l_{<κ}`. -/
 theorem exercise2_10_size {l : V} (h : Suits (some l) δ) (hδ : IsInacc δ) (hl : l ∈ δ) {C A : V}
     (hC : IsClubOrd C δ) (hCl : ∀ γ, γ ∈ C → IsLim γ) (hA : IsAnti (tow (some l) δ) A)
     (hAδ : δ ≼ᶜ A) (hAl : l = omega ∨ ∀ a, a ∈ A → Pr a (pkEq l l))
@@ -585,7 +810,7 @@ theorem exercise2_10_size {l : V} (h : Suits (some l) δ) (hδ : IsInacc δ) (hl
   obtain ⟨i, hi, hinj⟩ := hlβ
   have hi' : IsFunc i l (sUnion (liftC (some l) C a)) :=
     hi.isFn.isFunc fun x hx => hβb _ (hi.app_mem hx)
-  obtain ⟨g₂, hg₂, h6⟩ := exists_closedSeq_app hlb
+  obtain ⟨g₂, hg₂, h6⟩ := exists_closedSeq_app
     (nonempty_iff.2 ⟨_, hlb _ (hlω _ empty_mem_omega)⟩) hi'
   obtain ⟨g, hg, h7⟩ := exists_closedSeq_and hg₁ hg₂
   obtain ⟨h8, h9⟩ := (mem_tow.1 h3).2.1.club hg

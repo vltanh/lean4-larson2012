@@ -84,9 +84,9 @@ theorem exists_closedSeq_omega {X : V} (hX : omega ⊆ X) : ∃ g, IsFunc g (Fin
   have h1 := app_empty_mem (h A hA hcl i hi)
   rwa [app_lam (F := fun _ => i) (empty_mem_FinSeq X)] at h1
 
-/-- For a function `f` on a subset of `X` with values in `X` there is one on the finite sequences of
-elements of `X` whose closed sets are closed under `f`. -/
-theorem exists_closedSeq_app {X W f : V} (hW : W ⊆ X) (hX : X ≠ ∅) (hf : IsFunc f W X) :
+/-- For a function `f` with values in `X` there is one on the finite sequences of elements of `X`
+whose closed sets are closed under `f`. -/
+theorem exists_closedSeq_app {X W f : V} (hX : X ≠ ∅) (hf : IsFunc f W X) :
     ∃ g, IsFunc g (FinSeq X) X ∧ ∀ A, A ⊆ X → ClosedSeq g A → ∀ x, x ∈ A → x ∈ W → app f x ∈ A := by
   obtain ⟨x₀, hx₀⟩ := nonempty_iff.1 hX
   obtain ⟨g, hg, h⟩ := exists_fn (R := fun s y => y ∈ X ∧ (app s ∅ ∈ W → y = app f (app s ∅)))

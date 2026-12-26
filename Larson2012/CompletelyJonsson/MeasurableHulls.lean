@@ -293,4 +293,66 @@ theorem exists_good (hX : IsAdm Λ g c κ U b X) :
 
 end IsHullSetting
 
+section Sets
+
+variable [IsZFC V] {κ I A T F l S : V}
+
+/-- **Closed sets with prescribed suprema below measurable cardinals.** Each function
+`F : T^{<ω} → T` on a transitive set `T ⊇ κ` has a closed set `X` of size `κ` with
+`sup (X ∩ l) ∈ A_l` for all `l ∈ I ∩ X`. -/
+theorem exists_closedSeq_sup_mem (hκ : IsCard κ) (hω : omega ⊆ κ)
+    (hI : ∀ l, l ∈ I → κ ∈ l ∧ IsMeasurable l)
+    (hd : ∀ l, l ∈ I → ∃ β, β ∈ l ∧ ∀ m, m ∈ I → m ∈ l → m ⊆ β)
+    (hc : ∀ l, l ∈ I → ∀ β, β ∈ app A l → cof β = cof κ)
+    (hA : ∀ l, l ∈ I → ∀ C, IsClubOrd C l → ∃ β, β ∈ C ∧ β ∈ app A l)
+    (hT : IsTrans T) (hκT : κ ⊆ T) (hF : IsFunc F (FinSeq T) T) :
+    ∃ X, X ∈ pkEq T κ ∧ ClosedSeq F X ∧ ∀ l, l ∈ I → l ∈ X → sUnion (X ∩ l) ∈ app A l := by
+  obtain ⟨U, -, hU⟩ := exists_fn
+    (R := fun l u => IsComplUF u l l ∧ ∀ ξ, ξ ∈ l → upair ξ ξ ∉ u) I fun l hl => (hI l hl).2.2.2
+  obtain ⟨b, -, hb⟩ := exists_fn (R := fun l β => β ∈ l ∧ ∀ m, m ∈ I → m ∈ l → m ⊆ β) I hd
+  obtain ⟨Λ, g, hΛ, hcΛ, hg⟩ := exists_isAlg_mem (opair κ (opair F (opair U b)))
+  have hset : IsHullSetting Λ g (opair κ (opair F (opair U b))) κ I A U b :=
+    ⟨hΛ, hg, hκ, hω, fun l hl => (hI l hl).1, fun l hl => ⟨(hI l hl).2.1, (hI l hl).2.2.1,
+      (hU l hl).1, (hU l hl).2⟩, hb, hc, hA⟩
+  have hTΛ := isTrans_Vs hΛ.1
+  have hpΛ : upair κ (opair F (opair U b)) ∈ Vs Λ := hTΛ _ hcΛ _ (by simp [opair])
+  have hκΛ : κ ⊆ Vs Λ := hTΛ _ (hTΛ _ hpΛ _ (by simp))
+  have h1 := isElem_Hull hg hκΛ ⟨∅, hω _ empty_mem_omega⟩
+  have h2 := h1.const_mem
+  have h3 := h1.psnd_mem hg (h1.psnd_mem hg h2)
+  simp only [psnd_opair] at h3
+  have hμ := smallCard_csucc (leC_of_subset hω)
+  obtain ⟨N, h4, h5, h6⟩ := hset.exists_good ⟨h1, by simpa using h1.pfst_mem hg h3,
+    by simpa using h1.psnd_mem hg h3, sizeLt_csucc_iff.1 (sizeLt_Hull hμ (sizeLt_csucc_iff.2
+      (LeC.refl κ)))⟩
+  have hFN : F ∈ N := by
+    have h7 := h4.elem.pfst_mem hg (h4.elem.psnd_mem hg h4.elem.const_mem)
+    simpa using h7
+  refine ⟨N ∩ T, mem_pkEq.2 ⟨fun z hz => (mem_inter.1 hz).2,
+    (leC_of_subset fun z hz => (mem_inter.1 hz).1).trans h4.size,
+    leC_of_subset fun z hz => mem_inter.2 ⟨h5 _ (subset_Hull z hz), hκT z hz⟩⟩,
+    h4.elem.closedSeq_inter hΛ hg hF hFN, fun l hl hlX => ?_⟩
+  obtain ⟨h7, h8⟩ := mem_inter.1 hlX
+  rw [inter_inter_of (hT l h8)]
+  exact h6 l hl h7
+
+/-- A set of ordinals that contains a closure point of each function `l → l` meets each closed
+unbounded subset of `l`. -/
+theorem exists_mem_club_of_statO (hl : IsLim l) (hS : StatO l S) {C : V} (hC : IsClubOrd C l) :
+    ∃ β, β ∈ C ∧ β ∈ S := by
+  obtain ⟨f, hf, h1⟩ := exists_fn (R := fun ξ γ => γ ∈ C ∧ ξ ∈ γ) l fun ξ hξ => by
+    obtain ⟨γ, h1, h2⟩ := hC.2.1 _ (hl.2.2 ξ hξ)
+    exact ⟨γ, h1, h2 ξ (by simp)⟩
+  obtain ⟨β, h2, h3, h4, h5⟩ := hS f (hf.isFunc fun ξ hξ => hC.1 _ (h1 ξ hξ).1)
+  have hβ := hl.1.mem h3
+  have h6 : ∀ ξ, ξ ∈ β → app f ξ ∈ C ∧ ξ ∈ app f ξ := fun ξ hξ => h1 ξ (hl.1.trans hξ h3)
+  refine ⟨β, hC.2.2 β h3 ⟨hβ, h4, fun ξ hξ => ?_⟩ fun ξ hξ => ⟨_, (h6 ξ hξ).1, h5 ξ hξ, ?_⟩, h2⟩
+  · refine (hβ.mem hξ).succ.mem_of_subset_of_mem hβ (fun z hz => ?_) (h5 ξ hξ)
+    rcases mem_succ.1 hz with hz | rfl
+    · exact (hβ.mem (h5 ξ hξ)).trans hz (h6 ξ hξ).2
+    · exact (h6 z hξ).2
+  · exact (hβ.mem (h5 ξ hξ)).1 ξ (h6 ξ hξ).2
+
+end Sets
+
 end Larson2012
