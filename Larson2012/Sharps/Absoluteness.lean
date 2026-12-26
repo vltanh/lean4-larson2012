@@ -4,6 +4,8 @@ public import Larson2012.Sharps.TheoryOfReals
 public import Larson2012.Sharps.SymmetricReals
 public import Larson2012.Sharps.LimitSharp
 public import Larson2012.Sharps.GroundSymmetric
+public import Larson2012.HomogeneousSets.ContinuousPreimages
+public import Larson2012.HomogeneousSets.Determinacy
 public import Larson2012.HomogeneousSets.TreeProduction
 
 /-!
@@ -170,6 +172,15 @@ theorem symSharp_of_isWoodin (hd : IsWoodinSeq d) (hα : supSeq d ∈ α) (hW : 
   rw [← e.mem_iff, h2, h8 B hB, ← h9, σ.mem_iff]
   exact (UP.map_iff (P := fun _ c => c 0 ∈ c 1) (by prove_up) jN ![z, B]).symm
 
+omit [Countable V] in
+/-- `ℝ^#` exists if there is a Woodin cardinal or a completely Jónsson cardinal. -/
+theorem exists_isSharp_Rl {β : V} (h : IsWoodin α ∨ IsComplJonsson α) (hβ : β ∈ α) :
+    ∃ B, IsSharp (Rl V) B := by
+  rcases h with h | h
+  · obtain ⟨κ, -, -, hκ⟩ := h.exists_isMeasurable hβ
+    exact sec7_jonsson (theorem2_4 hκ).1
+  · exact sec7_jonsson h
+
 /-- The comparison of `ℝ^#` with the sharp of the symmetric reals, for a completely Jónsson cardinal
 `α`, in `V` and in small extensions of `V`. -/
 theorem symSharp_of_isComplJonsson (hd : IsWoodinSeq d) (hα : supSeq d ∈ α)
@@ -260,6 +271,13 @@ of reals in `L(ℝ)` is `<λ`-universally Baire, and thus `<λ`-homogeneously Su
 theorem sec8_sets {d α A : V} (hd : IsWoodinSeq d) (hα : supSeq d ∈ α)
     (h : IsWoodin α ∨ IsMeasurable α) (hA : InL (Rl V) A) (hAR : A ⊆ Rl V) :
     IsUBLt (supSeq d) A ∧ IsHomSuslinLt (supSeq d) A := by
-  sorry
+  obtain ⟨B, hB⟩ := exists_isSharp_Rl (h.imp_right fun h => (theorem2_4 h).1) hα
+  obtain ⟨u, hu⟩ := exists_isEnumHF (V := V)
+  obtain ⟨F, hF, rfl⟩ := sec8_preimage hB hu hA hAR
+  have h1 := IsUBLt.pre (sec8_sharp_ub hd hα h hB hu) hF
+  have hl := hd.isLimWoodin
+  have h0 : supSeq d ≠ ∅ := nonempty_iff.2 ⟨_, hl.omega_mem⟩
+  exact ⟨h1, (remark8_6_limit hl.isLim.1 h0 hl.woodin).1
+    ((remark8_12_limit hl.isLim.1 h0 hl.woodin).2 h1)⟩
 
 end Larson2012

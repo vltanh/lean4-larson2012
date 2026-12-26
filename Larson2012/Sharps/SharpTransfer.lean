@@ -60,6 +60,12 @@ variable {n : ℕ} {f g h k : ∀ A : ZModel.{u}, (Fin n → A) → A}
 
 end Uniform
 
+/-- There is an enumeration of `V_ω`. -/
+theorem exists_isEnumHF {V : Type u} [L.Structure V] [IsZFC V] : ∃ u : V, IsEnumHF u := by
+  obtain ⟨u, h1, h2, h3⟩ := exists_enum_omega ∅ (Vs_omega_leC (V := V))
+  exact ⟨u, h1.isFunc fun k hk => (h2 k hk).elim id fun h =>
+    h ▸ ord_mem_Vs isLim_omega empty_mem_omega, h3⟩
+
 theorem sentences_mono {V : Type u} [L.Structure V] [IsZF V] {A A' : V} (h : A ⊆ A') :
     sentences A ⊆ sentences A' := fun z hz => by
   obtain ⟨c, p, hc, hp, rfl⟩ := mem_prod.1 hz
