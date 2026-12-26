@@ -278,6 +278,44 @@ noncomputable def assign (σ s : V) : V := lam (dom s) fun i => app σ (app s i)
 @[defn] protected theorem DT.assign {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
     DT fun c => assign (f c) (g c) := by unfold assign; prove_def
 
+section Assign
+
+variable {X σ q : V}
+
+theorem isFn_assign (σ s : V) : IsFn (assign σ s) (dom s) := isFn_lam _
+
+theorem dom_assign (σ s : V) : dom (assign σ s) = dom s := (isFn_assign σ s).dom_eq
+
+theorem app_assign (hi : i ∈ dom s) : app (assign σ s) i = app σ (app s i) := app_lam hi
+
+theorem assign_mem (hσ : ∀ x, x ∈ X → app σ x ∈ M) (hs : s ∈ FinSeq X) :
+    assign σ s ∈ FinSeq M := by
+  obtain ⟨hd, hf⟩ := mem_FinSeq_dom hs
+  exact mem_FinSeq_of_isFunc hd ((isFn_assign σ s).isFunc fun i hi => by
+    rw [app_assign hi]; exact hσ _ (hf.app_mem hi))
+
+theorem assign_snoc (hσ : ∀ x, x ∈ X → app σ x ∈ M) (hs : s ∈ FinSeq X) (hx : x ∈ X) :
+    assign σ (snoc s x) = snoc (assign σ s) (app σ x) := by
+  have h1 := mem_FinSeq_dom (snoc_mem_FinSeq (assign_mem hσ hs) (hσ x hx))
+  have h2 : dom (snoc (assign σ s) (app σ x)) = succ (dom s) := by
+    rw [dom_snoc (assign_mem hσ hs) (hσ x hx), dom_assign]
+  have h3 := isFn_assign σ (snoc s x)
+  rw [dom_snoc hs hx] at h3
+  refine h3.ext (h2 ▸ h1.2.isFn) fun i hi => ?_
+  rw [app_assign (by rwa [dom_snoc hs hx])]
+  rcases mem_succ.1 hi with hi | rfl
+  · rw [app_snoc hs hx hi, app_snoc (assign_mem hσ hs) (hσ x hx) (by rwa [dom_assign]),
+      app_assign hi]
+  · rw [app_snoc_dom hs hx, ← dom_assign σ s, app_snoc_dom (assign_mem hσ hs) (hσ x hx)]
+
+/-- Two assignments are composed. -/
+theorem assign_assign (hf : ∀ i, i ∈ dom s → app s i ∈ dom q) :
+    assign σ (assign q s) = assign (assign σ q) s := by
+  refine (dom_assign q s ▸ isFn_assign σ (assign q s)).ext (isFn_assign _ s) fun i hi => ?_
+  rw [app_assign (by rwa [dom_assign]), app_assign hi, app_assign hi, app_assign (hf i hi)]
+
+end Assign
+
 /-- One step in the construction of `Snt K d C F y`: the code `y` says that the formula `c` defines
 an element `x` from the variables with the numbers `f(0), f(1), …` and that `y'` holds with `x` as
 the value of the variable `k`. -/
