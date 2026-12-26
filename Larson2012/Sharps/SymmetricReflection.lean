@@ -1,5 +1,6 @@
 module
 
+public import Larson2012.Basic.SetTheory.InaccessibleLevels
 public import Larson2012.Sharps.ChainExtensions
 public import Larson2012.Sharps.SmallForcingWoodin
 public import SetModel.Determinacy.DependentChoice
@@ -28,21 +29,6 @@ namespace Larson2012
 universe u
 
 /-! ### Elementary submodels with a transitive trace -/
-
-/-- A finite subset of `V_C`, for a limit ordinal `C`, is a subset of `V_ξ` for some `ξ < C`. -/
-theorem exists_subset_Vs_of_fins {V : Type u} [L.Structure V] [IsZF V] {C t : V} (hC : IsLim C)
-    (ht : t ∈ fins (Vs C)) : ∃ ξ, ξ ∈ C ∧ t ⊆ Vs ξ := by
-  refine fins_induction (P := fun t => ∃ ξ, ξ ∈ C ∧ t ⊆ Vs ξ) ?_ (fun s x _ hx ih => ?_) ht
-  · obtain ⟨ξ, hξ⟩ := hC.2.1
-    exact ⟨ξ, hξ, fun z hz => (notMem_empty z hz).elim⟩
-  · obtain ⟨ξ, hξ, h⟩ := ih
-    have hx := (mem_Vs hC.1).1 hx
-    have hO := hC.1.union_mem hξ (hC.2.2 _ hx)
-    refine ⟨_, hO, fun z hz => ?_⟩
-    rcases mem_union.1 hz with hz | hz
-    · exact Vs_mono (hC.1.mem hξ) (hC.1.mem hO) (fun w hw => mem_union.2 (.inl hw)) z (h z hz)
-    · obtain rfl : z = x := by simpa using hz
-      exact (mem_Vs (hC.1.mem hO)).2 (mem_union.2 (.inr (mem_succ.2 (.inr rfl))))
 
 /-- **Elementary submodels with a transitive trace.** For an inaccessible cardinal `δ` there is an
 elementary submodel of the universe, whose elements form a set `m`, such that `m ∩ δ` is a limit
