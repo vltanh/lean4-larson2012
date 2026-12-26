@@ -25,9 +25,11 @@ measurable cardinals above `κ` such that no member of `I` is a limit of members
 every regular cardinal `ρ > κ`, the set of the elementary submodels `X` of `V_ρ` of size `κ` with
 `sup(X ∩ λ) ∈ A_λ` for all `λ ∈ I ∩ X` is stationary.
 
-Departure from the paper: the paper describes the end-extension for one `λ`. Here it is iterated for
-the least `λ ∈ I ∩ X` with `sup(X ∩ λ) ∉ A_λ`, and Fodor's lemma shows that the iteration stops
-before the stage `κ⁺` (`IsHullSetting.exists_good`). -/
+Departure from the paper: the end-extension is iterated for the least `λ ∈ I ∩ X` with
+`sup(X ∩ λ) ∉ A_λ`, and Fodor's lemma shows that the iteration stops before the stage `κ⁺`
+(`IsHullSetting.exists_good`). The reason is that the paper describes the end-extension for one `λ`
+and does not say how to obtain `sup(X ∩ λ) ∈ A_λ` for all `λ ∈ I ∩ X` at once: an extension for one
+`λ` can add larger elements of `I` to `X`. -/
 theorem example2_8_stat {I A ρ : V} (hκ : IsCard κ) (hω : omega ⊆ κ)
     (hI : ∀ l, l ∈ I → κ ∈ l ∧ IsMeasurable l)
     (hd : ∀ l, l ∈ I → ∃ β, β ∈ l ∧ ∀ m, m ∈ I → m ∈ l → m ⊆ β)
@@ -200,7 +202,12 @@ theorem example2_8_antichain {I A : V} (hκ : IsCard κ) (hω : omega ⊆ κ)
 
 /-- **Example 2.8** (`ex:2.8`). If `κ` and `δ` are cardinals, `κ` is infinite, `α > κ` is a limit
 ordinal and there are `δ` many measurable cardinals in the interval `(κ, α)`, then `ℚ^κ_{<α}` has an
-antichain of size `δ`, so it does not have the `δ`-chain condition. -/
+antichain of size `δ`, so it does not have the `δ`-chain condition. The antichain consists of the
+sets `b_λ` of `example2_8_antichain`, for the measurable cardinals `λ` in the interval that are not
+limits of measurable cardinals in the interval.
+
+Departure from the paper: `b_λ` is taken at the level `λ + 1` in place of `λ⁺`, because `λ⁺ < α` can
+fail for the largest `λ`. -/
 theorem example2_8 (h : Suits (some κ) α) (hκα : κ ∈ α) (hδ : IsCard δ)
     (hm : δ ≼ᶜ sep α fun l => κ ∈ l ∧ IsMeasurable l) :
     ∃ A, IsAnti (tow (some κ) α) A ∧ δ ≼ᶜ A := by
@@ -328,7 +335,9 @@ stationary, then it is incompatible with each element of `D`.
 
 The paper prints "for all `d ∈ D`" and "of size less than `|V_β|`". Both make the statement false
 (`exercise2_9_false_all`, `exercise2_9_false_size`). The set `a` is meant as a stationary subset of
-`P(V_{β+1})` (`exercise2_9_false_literal`).
+`P(V_{β+1})` (`exercise2_9_false_literal`). The paper also allows a finite `β`. Then `V_{β+1}` is
+finite and belongs to every stationary subset of `P(V_{β+1})`, so `a` is not stationary, not even
+for `D = ∅`.
 
 If `a` is stationary and `c ≤ a, d`, then `d ∈ X` for almost all `X ∈ c`, a contradiction. If some
 `e` is incompatible with each element of `D` and `a` is not stationary, then almost all elements of
@@ -544,13 +553,18 @@ theorem exercise2_9_false_literal (h : Suits none α) {β : V} (hβ : β ∈ α)
 /-- **Exercise 2.9** (`ex:2.9-size`) for the size-`κ` tower: the set `a` is stationary if and only
 if some condition below `[V_{β+1}]^κ` is incompatible with each element of `D`, and `a` is such a
 condition if it is stationary. For `κ = ω` this says that `D` is not predense
-(`exercise2_9_countable`).
+(`exercise2_9_countable`). The argument is that of `exercise2_9`. The traces on `V_{β+1}` of the
+elements of a condition below `[V_{β+1}]^κ` have size `κ`, so the condition itself takes the place
+of the lift.
 
 The paper has "`D` is not predense" for all `κ`. For an uncountable `κ`, the elements of a condition
 that is incompatible with each element of `D` can have traces with fewer than `κ` elements on
 `V_{β+1}`. Conditions that are incompatible with `[κ]^κ` can exist, for example under Chang's
 Conjecture (`remark1_7_false_of_chang`). If there are such conditions, but none of them is below
-`[V_{β+1}]^κ`, and `[κ]^κ ∈ V_β`, then `D = {[κ]^κ}` is not predense and `a` is not stationary. -/
+`[V_{β+1}]^κ`, and `[κ]^κ ∈ V_β`, then `D = {[κ]^κ}` is not predense and `a` is not stationary. This
+is the case for `κ = ω₁` and `β = ω₁ + 2` if there is a measurable cardinal below `α`, GCH holds,
+and `□_ν` holds for all cardinals `ν` with `ω₁ ≤ ν ≤ ℵ_{ω₁+2}`, for example in `L[U]`. The argument
+for these models is not formalized here. -/
 theorem exercise2_9_size (h : Suits (some κ) α) {β D : V} (hβ : β ∈ α)
     (hκβ : κ ≼ᶜ Vs (succ β)) (hD : D ⊆ tow (some κ) α) (hDβ : D ⊆ Vs β) :
     (IsStatIn (pkEq (Vs (succ β)) κ) (Vs (succ β)) (missSet (pkEq (Vs (succ β)) κ) D) ↔
@@ -593,7 +607,11 @@ theorem exercise2_9_size (h : Suits (some κ) α) {β D : V} (hβ : β ∈ α)
       h1 Z h4, mem_inter.2 ⟨h2 Z h5, hDY⟩, fun d hd =>
         inter_inter_of (Subset.trans (sUnion_subset_Vs hβo (hDβ d hd)) hsub)⟩
 
-/-- **Exercise 2.9** (`ex:2.9-size`) for the countable tower. -/
+/-- **Exercise 2.9** (`ex:2.9-size`) for the countable tower: the set `a` is stationary if and only
+if `D` is not predense in `ℚ^ω_{<α}`. If `e` is incompatible with each element of `D`, then so is
+the lift of `e` to `⋃ e ∪ V_{β+1}`. The elements of the lift that contain `ω` as a subset have
+infinite traces on `V_{β+1}`, so they form a condition below `[V_{β+1}]^ω`, and `exercise2_9_size`
+applies. -/
 theorem exercise2_9_countable (h : Suits (some omega) α) {β D : V} (hβ : β ∈ α) (hω : omega ⊆ β)
     (hD : D ⊆ tow (some omega) α) (hDβ : D ⊆ Vs β) :
     IsStatIn (pkEq (Vs (succ β)) omega) (Vs (succ β)) (missSet (pkEq (Vs (succ β)) omega) D) ↔
@@ -768,7 +786,9 @@ The paper does not have this assumption. Without it the statement fails in the f
 the reason given in `exercise2_9_size`: the elements of an antichain of size `δ` in `ℚ^l_{<δ}` are
 incompatible with `[l]^l`, no condition of `ℚ^l_{<κ}` is, and `l ⊆ V_γ` for some `γ ∈ C ∩ κ`. If
 `[l]^l` is added to the antichain, then its lift is in `B ∩ V_κ`, so `B ∩ ℚ^l_{<κ}` is predense in
-`ℚ^l_{<κ}`. -/
+`ℚ^l_{<κ}`. This case occurs for `l = ω₁`, `κ = ω₁ + ω` and `C ∩ κ = {ω₁}` if `δ` is a limit of
+measurable cardinals, GCH holds, and `□_ν` holds for all cardinals `ν` with `ω₁ ≤ ν < ℵ_{ω₁+ω}`. The
+argument for these models is not formalized here. -/
 theorem exercise2_10_size {l : V} (h : Suits (some l) δ) (hδ : IsInacc δ) (hl : l ∈ δ) {C A : V}
     (hC : IsClubOrd C δ) (hCl : ∀ γ, γ ∈ C → IsLim γ) (hA : IsAnti (tow (some l) δ) A)
     (hAδ : δ ≼ᶜ A) (hAl : l = omega ∨ ∀ a, a ∈ A → Pr a (pkEq l l))

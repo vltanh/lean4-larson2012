@@ -218,8 +218,8 @@ such that `Z ∩ X` is in no element of `D ∩ Z` is stationary.
 
 Otherwise some function `f` on `Y` has no closed set in it. Let `W ⊇ X` be closed under `f` with
 `|W| = |X|`, and let `d₀ ∈ D \ W`. For almost all `Z ⊆ W` with `Z ∩ X ∈ d₀` there is some
-`d ∈ D ∩ Z` with `Z ∩ X ∈ d`. By normality the same `d ∈ D ∩ W` is suitable for stationary many `Z`,
-so `d ∩ d₀` is stationary. -/
+`d ∈ D ∩ Z` with `Z ∩ X ∈ d`. By normality the same `d ∈ D ∩ W` is suitable for stationarily many
+`Z`, so `d ∩ d₀` is stationary. -/
 theorem isStatIn_missSet_of_large (h : Suits o α) {X D : V} (hX : X ∈ Vs α) (hωX : omega ≼ᶜ X)
     (hD : ∀ d, d ∈ D → d ⊆ subs o X ∧ IsStatIn (subs o X) X d)
     (hD' : ∀ d d', d ∈ D → d' ∈ D → d ≠ d' → ¬ IsStatIn (subs o X) X (d ∩ d'))
