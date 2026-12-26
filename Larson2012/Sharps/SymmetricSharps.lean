@@ -78,6 +78,24 @@ theorem exists_subset_Vs {κ X : V} (hκ : IsLim κ) (hω : omega ∈ κ) (hX : 
   · exact ⟨omega, hω, Subset.refl _, Subset.trans h (Vs_mono hβO isOrd_omega (isOrd_omega.1 _ h1))⟩
   · exact ⟨β, hβ, h1, h⟩
 
+/-- If the sets `V_{η+1} ∖ ω`, `η < κ`, have theories of remarkable indiscernibles, then every set in
+`V_κ` is contained in a set `V_{η+1}` such that `L_κ(V_{η+1} ∖ ω)` has `κ` such indiscernibles. -/
+theorem exists_isEM_Vs {κ X : V} (hκ : IsInacc κ) (hX : X ∈ Vs κ)
+    (hE : ∀ η, η ∈ κ → omega ⊆ η → ∃ S, IsEMTheory (Vs (succ η) \ omega) S) :
+    ∃ η S I, η ∈ κ ∧ omega ⊆ η ∧ X ⊆ Vs (succ η) ∧ IsEMTheory (Vs (succ η) \ omega) S ∧
+      IsEM (Vs (succ η) \ omega) S κ I ∧ ot I = κ := by
+  have hL := hκ.1.1
+  obtain ⟨η, hη, hωη, hXη⟩ := exists_subset_Vs hL hκ.2.1 hX
+  have hηO := hL.1.mem hη
+  obtain ⟨S, hS⟩ := hE η hη hωη
+  obtain ⟨β, I, hI, hot⟩ := hS.2 κ hL.1
+  have hA : Vs (succ η) \ omega ∈ Vs κ :=
+    mem_Vs'.2 ⟨_, hL.2.2 _ hη, fun z hz => (mem_sdiff.1 hz).1⟩
+  obtain rfl := hI.height_eq (fun a ha => (mem_sdiff.1 ha).2) hκ.1.isCard (hκ.sizeLt_of_mem hA)
+    hκ.2.1 hot
+  exact ⟨η, S, I, hη, hωη, Subset.trans hXη (Vs_mono hηO hηO.succ fun z hz =>
+    mem_succ.2 (.inl hz)), hS, hI, hot⟩
+
 /-- The parameters exist. -/
 theorem exists_sharpParam {l κ : V} (hκ : IsInacc κ) (hl : l ∈ κ)
     (hE : ∀ η, η ∈ κ → omega ⊆ η → ∃ S, IsEMTheory (Vs (succ η) \ omega) S) :
@@ -89,18 +107,31 @@ theorem exists_sharpParam {l κ : V} (hκ : IsInacc κ) (hl : l ∈ κ)
   have hω' := ord_mem_Vs hL hω
   have hD : opair l (symD l) ∈ Vs κ := opair_mem_Vs hL (ord_mem_Vs hL hl)
     (power_mem_Vs hL (prod_mem_Vs hL (prod_mem_Vs hL hω' hω') hP))
-  obtain ⟨η, hη, hωη, hX⟩ := exists_subset_Vs hL hω (union_mem_Vs hL (nmL_mem hκ.1 hP hsω)
-    (union_mem_Vs hL (upair_mem_Vs hL hP (colR_mem_Vs hL hω hl)) (upair_mem_Vs hL hD hD)))
-  have hηO := hL.1.mem hη
-  have h1 : Vs η ⊆ Vs (succ η) := Vs_mono hηO hηO.succ fun z hz => mem_succ.2 (.inl hz)
-  obtain ⟨S, hS⟩ := hE η hη hωη
-  obtain ⟨β, I, hI, hot⟩ := hS.2 κ hL.1
-  have hA : Vs (succ η) \ omega ∈ Vs κ :=
-    mem_Vs'.2 ⟨_, hL.2.2 _ hη, fun z hz => (mem_sdiff.1 hz).1⟩
-  obtain rfl := hI.height_eq (fun a ha => (mem_sdiff.1 ha).2) hκ.1.isCard (hκ.sizeLt_of_mem hA) hω hot
-  exact ⟨_, _, η, S, I, _, ⟨hκ, hsω, hη, hωη⟩, ⟨rfl, rfl, rfl⟩, ⟨h1 _ (hX _ (by simp)),
-    h1 _ (hX _ (by simp)), h1 _ (hX _ (by simp)), fun z hz => h1 _ (hX _ (by simp [hz]))⟩, hS, hI,
-      hot⟩
+  obtain ⟨η, S, I, hη, hωη, hX, hS, hI, hot⟩ :=
+    exists_isEM_Vs hκ (union_mem_Vs hL (nmL_mem hκ.1 hP hsω) (union_mem_Vs hL
+      (upair_mem_Vs hL hP (colR_mem_Vs hL hω hl)) (upair_mem_Vs hL hD hD))) hE
+  exact ⟨_, _, η, S, I, _, ⟨hκ, hsω, hη, hωη⟩, ⟨rfl, rfl, rfl⟩, ⟨hX _ (by simp), hX _ (by simp),
+    hX _ (by simp), fun z hz => hX _ (by simp [hz])⟩, hS, hI, hot⟩
+
+/-- **Theories of indiscernibles in a small extension.** The theories for the sets `V_{η+1} ∖ ω`,
+`η < κ`, give theories for all sets `A ∈ V_κ` of constants of an extension by a partial order of
+`V_κ`. -/
+theorem exists_isEMTheory_ext {κ : V} (hκ : IsInacc κ)
+    (hE : ∀ η, η ∈ κ → omega ⊆ η → ∃ S, IsEMTheory (Vs (succ η) \ omega) S) {ℙ : ForcingNotion V}
+    (hP : ℙ.P ∈ Vs κ) (hR : ℙ.R ∈ Vs κ) (G : Generic ℙ) {A : G.Ext} (hA : A ∈ Vs (G.chkEmb κ))
+    (hB : IsBase A) : ∃ S, IsEMTheory A S := by
+  have hL := hκ.1.1
+  obtain ⟨α', hα', hAα⟩ := mem_Vs'.1 hA
+  obtain ⟨α, hα, rfl⟩ := G.chkEmb.mem_map.1 hα'
+  have hαO := hL.1.mem hα
+  obtain ⟨w, hw, rfl⟩ := G.exists_mem_nmL hαO.succ (by
+    rw [G.chkEmb.map_succ, Vs_succ (G.chkEmb.isOrd_iff.2 hαO)]; exact mem_power.2 hAα)
+  obtain ⟨η, S, I, hη, hωη, hX, -, hI, hot⟩ :=
+    exists_isEM_Vs hκ (union_mem_Vs hL (nmL_mem hκ.1 hP hα) (union_mem_Vs hL
+      (nmL_mem hκ.1 hP (hL.2.2 _ hα)) (upair_mem_Vs hL hP hR))) hE
+  exact ⟨_, (data_chk G (r := fun _ g w => ev g w) ⟨by prove_up, fun e g w => e.map_ev g w⟩
+    (hL.1.mem hη) hωη (hX _ (by simp)) (hX _ (by simp)) (hX w (by simp [hw])) hκ hη hI hot hα
+      (fun z hz => hX _ (by simp [hz])) hAα (G.ev_gen w) hB).isEMTheory⟩
 
 /-- **The indiscernibles for `V_{η+1}` are indiscernibles for `ℝ*`** in the extension. -/
 theorem SharpParam.data {l A₀ v η S κ I R : V} (h : SharpParam ⟨V⟩ l A₀ v η S κ I R)

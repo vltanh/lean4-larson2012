@@ -3,6 +3,7 @@ module
 public import Larson2012.Sharps.TheoryOfReals
 public import Larson2012.Sharps.SymmetricReals
 public import Larson2012.Sharps.LimitSharp
+public import Larson2012.Sharps.SymmetricSharps
 public import Larson2012.Sharps.ChangSharp
 public import Larson2012.Sharps.GroundSymmetric
 public import Larson2012.Sharps.IntermediateSharps
@@ -197,7 +198,25 @@ theorem symSharp_of_isComplJonsson (hd : IsWoodinSeq d) (hα : supSeq d ∈ α)
     (h : IsComplJonsson α) {ℚ : ForcingNotion V} (hP : ℚ.P ∈ Vs (app d ∅))
     (hR : ℚ.R ∈ Vs (app d ∅)) (G : Generic ℚ) : SymSharp (supSeq d) ∧
       SymSharp (supSeq (G.chkEmb d)) ∧ ∃ B, IsSharp (Rl G.Ext) B := by
-  sorry
+  have : Countable G.Ext := inferInstanceAs (Countable (Quotient _))
+  have hκ := h.1
+  have hL := hκ.1.1
+  have hE : ∀ η, η ∈ α → omega ⊆ η → ∃ S, IsEMTheory (Vs (succ η) \ omega) S := fun η hη hωη =>
+    h.exists_isEMTheory (mem_Vs'.2 ⟨_, hL.2.2 _ hη, fun z hz => (mem_sdiff.1 hz).1⟩)
+      (isBase_Vs_succ (hL.1.mem hη) hωη)
+  have h1 : Vs (app d ∅) ⊆ Vs α := Vs_mono (isOrd_woodinSeq hd empty_mem_omega) hL.1
+    (Subset.trans (woodinSeq_subset_supSeq hd empty_mem_omega) (hL.1.1 _ hα))
+  have hκ' := G.isInacc_chk hκ (h1 _ hP)
+  have hE' := fun {A : G.Ext} => exists_isEMTheory_ext (A := A) hκ hE (h1 _ hP) (h1 _ hR) G
+  refine ⟨symSharp_of_isEMTheory hd hκ hα hE, symSharp_of_isEMTheory (hd.chk G hP hR) hκ'
+    (chkEmb_supSeq G d ▸ G.chkEmb.mem_iff.2 hα) fun η hη hωη => hE' (mem_Vs'.2 ⟨_,
+      hκ'.1.1.2.2 _ hη, fun z hz => (mem_sdiff.1 hz).1⟩) (isBase_Vs_succ (hκ'.1.1.1.mem hη) hωη),
+    ?_⟩
+  have h2 := ord_mem_Vs hκ'.1.1 hκ'.2.1
+  have hRl : IsRealsOf (Rl G.Ext) := ⟨Subset.refl _, fun _ hx _ => hx⟩
+  obtain ⟨B, hB⟩ := hE' (isTrans_mem_Vs hκ'.1.1 (fun x hx => mem_power.2 (mem_Rl.1 hx).1)
+    (power_mem_Vs hκ'.1.1 (prod_mem_Vs hκ'.1.1 h2 h2))) hRl.isBase
+  exact ⟨B, isSharp_iff.2 ⟨hRl, hB⟩⟩
 
 /-- In `V` and in the extensions by partial orders of `V_{δ_0}`, the sharp of the reals exists and
 agrees with the sharp of the symmetric reals. -/
