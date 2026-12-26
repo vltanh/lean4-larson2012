@@ -514,4 +514,212 @@ theorem wf_subset_of_forall_ne {β : V} (hβ : β ∈ α) {u : (uf G).Ult} (hu :
   obtain ⟨γ, hγ, rfl⟩ := (isOrdOf_wf hβ _).1 h2
   exact h1 γ hγ rfl
 
+/-! ### Collapses of `j[X]` -/
+
+/-- The collapse of `j[X]` at `j(x)` is the collapse of `X` at `x`. -/
+theorem col_im {X x : V} (hX : X ∈ Vs α) (hx : x ∈ Vs α) :
+    col (im G X) ((uf G).j x) = wf G (col X x) := by
+  obtain ⟨T, hT, ht, hxT, -⟩ := exists_isTrans_mem h.lim hx hx
+  -- the values of the collapse of `X` on `T` are elements of a transitive set `T'`
+  let H : V := lam T (col X)
+  have hH : ∀ {y}, y ∈ T → app H y = col X y := fun hy => app_lam hy
+  have hr : ∀ y, y ∈ T → col X y ∈ Vs (rk T) := fun y hy => (mem_Vs (isOrd_rk T)).2
+    ((isOrd_rk _).mem_of_subset_of_mem (isOrd_rk T) (rk_col_subset X y) (rk_mem hy))
+  have hT' : Vs (rk T) ∈ Vs α := Vs_mem_Vs h.lim ((mem_Vs h.lim.1).1 hT)
+  have ht' : IsTrans (Vs (rk T)) := isTrans_Vs (isOrd_rk T)
+  have hj : ∀ {y}, y ∈ T → app ((uf G).j H) ((uf G).j y) = (uf G).j (col X y) := fun {y} hy => by
+    rw [← hH hy]
+    exact ((up_j_iff (P := fun _ c => c 0 = app (c 1) (c 2)) (by prove_up) (uf G)
+      ![app H y, H, y]).2 rfl).symm
+  have key : ∀ u, u ∈ im G T →
+      col (im G X) u = col (im G (Vs (rk T))) (app ((uf G).j H) u) := fun u hu => by
+    refine mem_induction (P := fun u => u ∈ im G T →
+      col (im G X) u = col (im G (Vs (rk T))) (app ((uf G).j H) u)) (by prove_def)
+      (fun u ih hu => ?_) u hu
+    obtain ⟨y, hy, rfl⟩ := (mem_im hT).1 hu
+    have hc : ∀ w, w ∈ y → col (im G X) ((uf G).j w) = wf G (col X w) := fun w hw => by
+      have hw' := ht y hy w hw
+      rw [ih _ (j_mem_j_iff.2 hw) ((j_mem_im hT).2 hw'), hj hw', wf_eq hT' ht' (hr w hw')]
+    rw [hj hy, ← wf_eq hT' ht' (hr y hy)]
+    refine (wf_eq_of (h.mem_Vs_of_mem (hr y hy) hT') fun z => ?_).symm
+    rw [mem_col]
+    constructor
+    · rintro ⟨v, h1, h2, rfl⟩
+      obtain ⟨w, hw, rfl⟩ := (mem_im hX).1 h2
+      have h1 := j_mem_j_iff.1 h1
+      exact ⟨_, col_mem_col h1 hw, hc w h1⟩
+    · rintro ⟨v, h1, rfl⟩
+      obtain ⟨w, hw, hwX, rfl⟩ := mem_col.1 h1
+      exact ⟨_, j_mem_j_iff.2 hw, (j_mem_im hX).2 hwX, (hc w hw).symm⟩
+  rw [key _ ((j_mem_im hT).2 hxT), hj hxT, wf_eq hT' ht' (hr x hxT)]
+
+theorem mem_ot {X z : V} : z ∈ ot X ↔ ∃ x, x ∈ X ∧ z = col X x := by
+  rw [ot, mem_col]
+  exact ⟨fun ⟨x, h1, _, h2⟩ => ⟨x, h1, h2⟩, fun ⟨x, h1, h2⟩ => ⟨x, h1, h1, h2⟩⟩
+
+theorem ot_mem_Vs {l X : V} (hl : IsLim l) (hX : X ∈ Vs l) : ot X ∈ Vs l :=
+  (mem_Vs hl.1).2 ((isOrd_rk _).mem_of_subset_of_mem hl.1 (rk_col_subset X X) ((mem_Vs hl.1).1 hX))
+
+/-- The transitive collapse of `j[X]` is the transitive collapse of `X`. -/
+theorem ot_im {X : V} (hX : X ∈ Vs α) : ot (im G X) = wf G (ot X) := by
+  refine (wf_eq_of (ot_mem_Vs h.lim hX) fun z => ?_).symm
+  rw [mem_ot]
+  constructor
+  · rintro ⟨u, hu, rfl⟩
+    obtain ⟨x, hx, rfl⟩ := (mem_im hX).1 hu
+    exact ⟨_, mem_ot.2 ⟨x, hx, rfl⟩, col_im hX (h.mem_Vs_of_mem hx hX)⟩
+  · rintro ⟨u, hu, rfl⟩
+    obtain ⟨x, hx, rfl⟩ := mem_ot.1 hu
+    exact ⟨_, (j_mem_im hX).2 hx, (col_im hX (h.mem_Vs_of_mem hx hX)).symm⟩
+
+theorem ot_eq_self {T : V} (ht : IsTrans T) : ot T = T :=
+  col_eq_self ht (Subset.refl T) (Subset.refl T)
+
+theorem isTrans_ot (X : V) : IsTrans (ot X) := fun y hy z hz => by
+  obtain ⟨x, -, rfl⟩ := mem_ot.1 hy
+  obtain ⟨w, -, hw, rfl⟩ := mem_col.1 hz
+  exact mem_ot.2 ⟨w, hw, rfl⟩
+
+/-- For a transitive set `T`, the transitive collapse of `j[T]` is `T`. -/
+theorem ot_im_of_isTrans {T : V} (hT : T ∈ Vs α) (ht : IsTrans T) : ot (im G T) = wf G T := by
+  rw [ot_im hT, ot_eq_self ht]
+
+/-! ### Representing functions -/
+
+/-- The function `Y ↦ ot(X ∩ Y)` represents the transitive collapse of `X`. -/
+theorem wf_ot_eq_cl {X a : V} (ha : a ∈ G) (hX : X ⊆ sUnion a) :
+    wf G (ot X) = cl G (lam a fun Y => ot (X ∩ Y)) := by
+  have hd : DT fun c : Fin 1 → V => X ∩ c 0 := by prove_def
+  rw [← ot_im (mem_Vs_of_subset_sUnion ha hX), im_eq ha hX]
+  exact ut_cl (n := 1) (t := fun _ c => ot (c 0)) (by prove_up) ha (F := fun _ Y => X ∩ Y) fun _ => hd
+
+/-- An ordinal `β < α` is represented by `Y ↦ ot(Y ∩ β)`. -/
+theorem wf_ord_eq_cl {β a : V} (ha : a ∈ G) (hβ : IsOrd β) (hβa : β ⊆ sUnion a) :
+    wf G β = cl G (lam a fun Y => ot (Y ∩ β)) := by
+  have h1 := wf_ot_eq_cl ha hβa
+  rw [ot_eq_self hβ.1] at h1
+  rw [h1]
+  exact congrArg _ (lam_congr fun Y _ => by
+    rw [show β ∩ Y = Y ∩ β from ext fun z => by simp only [mem_inter, and_comm] ])
+
+/-- For `x ∈ T`, where `T` is transitive, `x` is represented by the function that maps `Y` to the
+image of `x` under the collapse of `T ∩ Y`. -/
+theorem wf_eq_cl_col {T x a : V} (hT : IsTrans T) (hx : x ∈ T) (ha : a ∈ G)
+    (hTa : T ⊆ sUnion a) : wf G x = cl G (lam a fun Y => col (T ∩ Y) x) := by
+  rw [wf_eq (mem_Vs_of_subset_sUnion ha hTa) hT hx, im_eq ha hTa, ← cl_const ha]
+  exact ut_cl (t := fun _ c => col (c 0) (c 1)) (by prove_up) ha (F := ![fun Y => T ∩ Y, fun _ => x])
+    fun i => by fin_cases i <;> [exact (by prove_def : DT fun c : Fin 1 → V => T ∩ c 0); exact .const x]
+
+/-! ### Sets on which the embedding is the identity -/
+
+theorem im_eq_j_iff {X : V} (hX : X ∈ Vs α) :
+    im G X = (uf G).j X ↔ ∀ z, z ∈ (uf G).j X → ∃ x, x ∈ X ∧ z = (uf G).j x :=
+  ⟨fun h1 _ hz => (mem_im hX).1 (h1 ▸ hz), fun h1 =>
+    Subset.antisymm (im_subset_j hX) fun z hz => (mem_im hX).2 (h1 z hz)⟩
+
+/-- If `j[T] = j(T)` for a transitive set `T`, then `j` is the identity on the subsets of `T`. -/
+theorem j_eq_wf_of_subset {T x : V} (hT : T ∈ Vs α) (ht : IsTrans T) (h1 : im G T = (uf G).j T)
+    (hx : x ⊆ T) : (uf G).j x = wf G x := by
+  have h2 : IsTrans (im G T) := by
+    rw [h1]; exact (up_j_iff (P := fun _ c => IsTrans (c 0)) (by prove_up) (uf G) ![T]).2 ht
+  have h3 : ∀ y, y ∈ T → wf G y = (uf G).j y := fun y hy => by
+    rw [wf_eq hT ht hy]
+    exact col_eq_self h2 (Subset.refl _) (h2 _ ((j_mem_im hT).2 hy))
+  refine (wf_eq_of (isTrans_mem_Vs h.lim hx hT) fun z => ⟨fun hz => ?_, ?_⟩).symm
+  · have h4 := j_subset_j_iff.2 hx z hz
+    rw [← h1] at h4
+    obtain ⟨y, hy, rfl⟩ := (mem_im hT).1 h4
+    exact ⟨y, j_mem_j_iff.1 hz, (h3 y hy).symm⟩
+  · rintro ⟨y, hy, rfl⟩
+    rw [h3 y (hx y hy)]; exact j_mem_j_iff.2 hy
+
+/-- If the elements of `j(y)` are the `j(w)` for `w ∈ y`, for all `y` in the transitive closure of
+`{x}`, then `j(x) = x`. -/
+theorem j_eq_wf {x : V} (hx : x ∈ Vs α)
+    (h1 : ∀ y, y ∈ tc (upair x x) → ∀ z, z ∈ (uf G).j y → ∃ w, w ∈ y ∧ z = (uf G).j w) :
+    (uf G).j x = wf G x := by
+  have hT := tc_singleton_mem_Vs h.lim hx
+  have ht := isTrans_tc (upair x x)
+  have hxT := self_mem_tc_singleton x
+  have h2 : IsTrans (im G (tc (upair x x))) := fun u hu z hz => by
+    obtain ⟨y, hy, rfl⟩ := (mem_im hT).1 hu
+    obtain ⟨w, hw, rfl⟩ := h1 y hy z hz
+    exact (j_mem_im hT).2 (ht y hy w hw)
+  rw [wf_eq hT ht hxT, col_eq_self h2 (Subset.refl _) (h2 _ ((j_mem_im hT).2 hxT))]
+
+theorem j_empty : (uf G).j ∅ = ∅ :=
+  (up_j_iff (P := fun _ c => c 0 = ∅) (by prove_up) (uf G) ![∅]).2 rfl
+
+theorem j_succ (x : V) : (uf G).j (succ x) = succ ((uf G).j x) :=
+  (up_j_iff (P := fun _ c => c 0 = succ (c 1)) (by prove_up) (uf G) ![succ x, x]).2 rfl
+
+theorem j_app (f x : V) : (uf G).j (app f x) = app ((uf G).j f) ((uf G).j x) :=
+  (up_j_iff (P := fun _ c => c 0 = app (c 1) (c 2)) (by prove_up) (uf G) ![app f x, f, x]).2 rfl
+
+/-- The set `j[ω]` is inductive, so that it contains the natural numbers of the ultrapower. -/
+theorem im_omega : im G omega = (uf G).j omega := by
+  have hω : (omega : V) ∈ Vs α := ord_mem_Vs h.lim h.omega_mem
+  have h1 : (uf G).j omega = omega :=
+    (up_j_iff (P := fun _ c => c 0 = omega) (by prove_up) (uf G) ![omega]).2 rfl
+  refine Subset.antisymm (im_subset_j hω) fun z hz => ?_
+  rw [h1] at hz
+  refine mem_omega.1 hz _ ⟨by rw [← j_empty, j_mem_im hω]; exact empty_mem_omega, fun u hu => ?_⟩
+  obtain ⟨k, hk, rfl⟩ := (mem_im hω).1 hu
+  rw [← j_succ, j_mem_im hω]; exact succ_mem_omega hk
+
+/-- If `j[κ] = j(κ)`, then `j[X] = j(X)` for the sets `X ∈ V_α` of size at most `κ`. -/
+theorem im_eq_j_of_leC {X κ : V} (hX : X ∈ Vs α) (hκ : κ ∈ Vs α) (h1 : im G κ = (uf G).j κ)
+    (h2 : X ≼ᶜ κ) : im G X = (uf G).j X := by
+  refine (im_eq_j_iff hX).2 fun z hz => ?_
+  obtain ⟨i, hi⟩ := h2
+  have h3 : IsInj ((uf G).j i) ((uf G).j X) ((uf G).j κ) :=
+    (up_j_iff (P := fun _ c => IsInj (c 0) (c 1) (c 2)) (by prove_up) (uf G) ![i, X, κ]).2 hi
+  have h4 := h3.1.app_mem hz
+  rw [← h1] at h4
+  obtain ⟨ξ, hξ, h5⟩ := (mem_im hκ).1 h4
+  -- the statement that `ξ` is a value of `i` is transferred to `V`
+  obtain ⟨x, hx, h6⟩ := (up_j_iff (P := fun _ c => ∃ x, x ∈ c 0 ∧ app (c 1) x = c 2) (by prove_up)
+    (uf G) ![X, i, ξ]).1 ⟨z, hz, h5⟩
+  have h6 : app i x = ξ := h6
+  refine ⟨x, hx, h3.2 _ _ hz (j_mem_j_iff.2 hx) ?_⟩
+  rw [h5, ← j_app, h6]
+
+theorem Vs_omega_leC : Vs (omega : V) ≼ᶜ omega := by
+  rw [Vs_eq_bigU]
+  refine bigU_leC_ord isOrd_omega (Subset.refl _) (.refl _) (by prove_def) fun k hk => ?_
+  refine countable_of_mem_Vs_omega (power_mem_Vs isLim_omega (Vs_mem_Vs isLim_omega hk))
+
+/-- The embedding is the identity on the subsets of `V_ω`. -/
+theorem j_eq_wf_of_subset_Vs_omega {x : V} (hx : x ⊆ Vs omega) : (uf G).j x = wf G x := by
+  have h1 : Vs (omega : V) ∈ Vs α := Vs_mem_Vs h.lim h.omega_mem
+  exact j_eq_wf_of_subset h1 (isTrans_Vs isOrd_omega)
+    (im_eq_j_of_leC h1 (ord_mem_Vs h.lim h.omega_mem) im_omega Vs_omega_leC) hx
+
+theorem j_eq_wf_of_mem_Vs_omega {x : V} (hx : x ∈ Vs (omega : V)) : (uf G).j x = wf G x :=
+  j_eq_wf_of_subset_Vs_omega (isTrans_Vs isOrd_omega x hx)
+
+/-- The embedding is the identity on `ω` and on its elements. -/
+theorem j_eq_wf_of_subset_omega {x : V} (hx : x ⊆ omega) : (uf G).j x = wf G x :=
+  j_eq_wf_of_subset_Vs_omega fun z hz => ord_mem_Vs isLim_omega (hx z hz)
+
+theorem wf_omega : wf G omega = omega := by
+  rw [← j_eq_wf_of_subset_omega (Subset.refl _)]
+  exact (up_j_iff (P := fun _ c => c 0 = omega) (by prove_up) (uf G) ![omega]).2 rfl
+
+/-! ### The restrictions of the embedding -/
+
+/-- For `X ∈ V_α`, the restriction of `j` to `X` belongs to the ultrapower. -/
+theorem exists_restrict {X : V} (hX : X ∈ Vs α) :
+    ∃ g : (uf G).Ult, IsFn g (wf G X) ∧ ∀ x, x ∈ X → app g (wf G x) = (uf G).j x := by
+  obtain ⟨T, hT, ht, hXT, -⟩ := exists_isTrans_mem h.lim hX hX
+  have h1 : ∀ x, x ∈ X → x ∈ T := ht X hXT
+  obtain ⟨g, hg, h2⟩ := exists_fn (R := fun w u => u ∈ im G T ∧ w = col (im G T) u) (wf G X)
+    fun w hw => by
+      obtain ⟨x, hx, rfl⟩ := (mem_wf hX).1 hw
+      exact ⟨_, (j_mem_im hT).2 (h1 x hx), wf_eq hT ht (h1 x hx)⟩
+  refine ⟨g, hg, fun x hx => ?_⟩
+  obtain ⟨h3, h4⟩ := h2 _ ((mem_wf hX).2 ⟨x, hx, rfl⟩)
+  exact (isExt_im hT ht).col_inj h3 ((j_mem_im hT).2 (h1 x hx))
+    (h4.symm.trans (wf_eq hT ht (h1 x hx)))
+
 end Larson2012
