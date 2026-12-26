@@ -648,7 +648,7 @@ embedding `k : Ult(V, G') → Ult(V, G)` with `k([f]_{G'}) = [f]_G` is elementar
 generic embeddings, and has critical point at least `α`. The same holds for the towers `ℚ^κ_{<β}`.
 The paper prints `G ⊆ ℙ_{<α}` for `G ⊆ ℙ_{<β}`. The map is elementary by Łoś's theorem, and it fixes
 the elements of `V_α` because the functions of Remark 1.12 represent them in both ultrapowers. -/
-theorem remark5_4 (_hαβ : α ∈ β) {h : Suits o β} {h' : Suits o α} (G : Generic (towF o β h))
+theorem remark5_4 {h : Suits o β} {h' : Suits o α} (G : Generic (towF o β h))
     (G' : Generic (towF o α h')) (hG : ∀ a, a ∈ G' ↔ a ∈ G ∧ a ∈ tow o α) :
     ∃ k : (uf G').Ult ↪ₑ[L] (uf G).Ult, (∀ f a, a ∈ G' → IsFn f a → k (cl G' f) = cl G f) ∧
       (∀ x, k ((uf G').j x) = (uf G).j x) ∧ ∀ x, x ∈ Vs α → k (wf G' x) = wf G x := by

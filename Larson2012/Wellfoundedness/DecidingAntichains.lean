@@ -111,7 +111,7 @@ theorem exists_compatible_valueSet (hδ : IsLimJonsson δ) (hν : IsCard ν) (h�
   obtain ⟨F, hF, h5⟩ := exists_fn (R := fun X η => η ∈ X ∩ κ ∧ csucc ν = ot (X ∩ κ ∩ η))
     (jonssonSet κ S) fun X hX => (mem_ot_iff fun x hx => hκO.mem (mem_inter.1 hx).2).1
       ((h4 X hX).2.symm ▸ hμκ)
-  obtain ⟨η, -, hT⟩ := lemma1_4 (mem_tow_none.1 h1).2 hF fun X hX => (mem_inter.1 (h5 X hX).1).1
+  obtain ⟨η, -, hT⟩ := lemma1_4 (mem_tow_none.1 h1).2 fun X hX => (mem_inter.1 (h5 X hX).1).1
   let T : V := sep (jonssonSet κ S) fun X => app F X = η
   rw [h2] at hT
   obtain ⟨hTδ, hTU⟩ := mem_tow_of_isStatIn_Vs hδ.1 hκδ hT.2.1 hT

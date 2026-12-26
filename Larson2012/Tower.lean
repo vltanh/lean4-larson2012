@@ -107,7 +107,8 @@ theorem Suits.subs_mem (h : Suits o α) {X : V} (hX : Fits o X) (hα : X ∈ Vs 
 theorem Suits.exists_fits (h : Suits o α) {S : V} (hS : S ∈ Vs α) :
     ∃ X, X ∈ Vs α ∧ S ⊆ X ∧ Fits o X := by
   have h0 : (upair ∅ ∅ : V) ∈ Vs α :=
-    upair_mem_Vs h.lim (ord_mem_Vs h.lim (empty_mem_lim h.lim)) (ord_mem_Vs h.lim (empty_mem_lim h.lim))
+    have h1 := ord_mem_Vs h.lim (empty_mem_lim h.lim)
+    upair_mem_Vs h.lim h1 h1
   cases o with
   | none => exact ⟨S ∪ upair ∅ ∅, union_mem_Vs h.lim hS h0, fun z hz => mem_union.2 (.inl hz),
       nonempty_iff.2 ⟨∅, by simp⟩, fun κ hκ => by cases hκ⟩

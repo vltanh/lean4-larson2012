@@ -46,7 +46,7 @@ theorem stat_sUnion (h : IsStatIn (power X) X a) : sUnion a = X := by
 /-- **Remark 1.2** (`rem:1.2`). For any first order structure on a nonempty set `X`, in a countable
 language, Skolem functions induce a club of elementary substructures. The Skolem functions choose
 counterexamples to universal formulas, and the criterion of Tarski and Vaught applies. -/
-theorem remark1_2 (hX : X ≠ ∅) {R : V} (hR : R ⊆ prod omega (FinSeq X)) :
+theorem remark1_2 (hX : X ≠ ∅) {R : V} :
     ∃ c, IsClubIn (power X) X c ∧ ∀ A, A ∈ c → IsElemSubR A X R := by
   obtain ⟨F, hF, h1⟩ := exists_skolem hX (S := SatR X R) (by prove_def)
   obtain ⟨g, hg, h2⟩ := exists_closedSeq_all (F := app F) (by prove_def) hF
@@ -210,7 +210,7 @@ theorem lemma1_3_2 (hXY : X ⊆ Y) (ha : IsStatIn (power X) X a) :
 `X = {0}` and `Y = {0, 1}` the set `a = {X}` is stationary in `[X]^1`, and `{X}` is not stationary
 in `[Y]^1`, since `Y` is the only nonempty set closed under the exchange of `0` and `1`
 (`lemma1_3_3_false_of_finite`). -/
-theorem lemma1_3_3 (hκ : IsCard κ) (hω : omega ⊆ κ) (hκX : κ ≼ᶜ X) (hXY : X ⊆ Y)
+theorem lemma1_3_3 (hκ : IsCard κ) (hω : omega ⊆ κ) (hXY : X ⊆ Y)
     (ha : IsStatIn (pkEq X κ) X a) :
     IsStatIn (pkEq Y κ) Y (sep (pkEq Y κ) fun B => B ∩ X ∈ a) := by
   obtain ⟨hX, -, ha⟩ := isStatIn_iff.1 ha
@@ -315,7 +315,7 @@ theorem lemma1_3_4 (hκ : IsCard κ) (hκX : κ ≼ᶜ X) (hXY : X ⊆ Y) (ha : 
 
 /-- **Lemma 1.4** (`lem:1.4`), normality for stationary sets: a function `f` on a stationary set `a`
 with `f(X) ∈ X` for all `X ∈ a` is constant on a stationary set. -/
-theorem lemma1_4 {f : V} (ha : Stat a) (hf : IsFn f a) (h : ∀ A, A ∈ a → app f A ∈ A) :
+theorem lemma1_4 {f : V} (ha : Stat a) (h : ∀ A, A ∈ a → app f A ∈ A) :
     ∃ z, z ∈ sUnion a ∧ IsStatIn (power (sUnion a)) (sUnion a) (sep a fun A => app f A = z) := by
   classical
   obtain ⟨h0, ha⟩ := stat_iff.1 ha
@@ -375,7 +375,7 @@ theorem definition1_5_order : (∀ a : V, Pr a a) ∧ (∀ a b c : V, Pr a b →
 
 /-- **After Definition 1.5** (`rem:1.5-glb`). Compatible stationary sets `a` and `b` have the
 greatest lower bound `meet a b`. -/
-theorem definition1_5_glb (ha : Stat a) (hb : Stat b) (h : ∃ c, Stat c ∧ Pr c a ∧ Pr c b) :
+theorem definition1_5_glb (ha : Stat a) (h : ∃ c, Stat c ∧ Pr c a ∧ Pr c b) :
     Stat (meet a b) ∧ Pr (meet a b) a ∧ Pr (meet a b) b ∧
       ∀ c, Stat c → Pr c a → Pr c b → Pr c (meet a b) := by
   have hmem : ∀ {x}, x ∈ meet a b ↔ x ⊆ sUnion a ∪ sUnion b ∧ x ∩ sUnion a ∈ a ∧

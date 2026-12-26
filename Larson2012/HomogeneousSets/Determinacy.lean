@@ -82,7 +82,7 @@ theorem remark8_6_projective {m : ℕ} {d : Fin m → V} (hd : ∀ i, IsWoodin (
 `<λ`-weakly homogeneously Suslin sets are exactly the `<λ`-homogeneously Suslin sets. For a cardinal
 `γ < λ` and Woodin cardinals `γ < δ_1 < δ_2 < λ`, Theorem 8.9 is applied to `A` and `δ_2`, and to
 `ω^ω ∖ A` and `δ_1`. -/
-theorem remark8_6_limit {l : V} (hl : IsOrd l) (_h0 : l ≠ ∅)
+theorem remark8_6_limit {l : V} (hl : IsOrd l)
     (hW : ∀ α, α ∈ l → ∃ δ, α ∈ δ ∧ δ ∈ l ∧ IsWoodin δ) :
     IsWHomSuslinLt l A ↔ IsHomSuslinLt l A := by
   refine ⟨fun h γ hγ hγc => ?_, fun h γ hγ hγc => (h γ hγ hγc).isWHomSuslin⟩

@@ -395,7 +395,7 @@ theorem exists_le_reg (hκ : IsBethFixed κ) (ha : a ∈ tow none κ) :
   obtain ⟨f, hf, hf'⟩ := exists_fn (R := fun X β => β ∈ X ∧ IsOrd β ∧ β ⊆ γ ∧ X ∩ β ∈ β) b
     fun X hX => exists_gap hγO ((hb X).1 hX).2.2.1 fun h =>
       not_csucc_leC T ((leC_of_subset h).trans (sizeLt_csucc_iff.1 ((hb X).1 hX).2.1))
-  obtain ⟨l, -, hc⟩ := lemma1_4 hbst hf fun X hX => (hf' X hX).1
+  obtain ⟨l, -, hc⟩ := lemma1_4 hbst fun X hX => (hf' X hX).1
   have hcm : ∀ X, X ∈ sep b (fun A => app f A = l) ↔ X ∈ b ∧ app f X = l :=
     fun X => mem_sep (by prove_def)
   have hcU := stat_sUnion hc

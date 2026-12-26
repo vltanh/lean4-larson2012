@@ -106,7 +106,7 @@ theorem Stat.exists_const {a g : V} (ha : Stat a) (hg : IsFunc g (FinSeq (sUnion
   obtain ⟨h2, h3⟩ := ha.club hg
   obtain ⟨f, hf, h4⟩ := exists_fn (R := fun Z z => z ∈ Z ∧ R z Z) (sep a (ClosedSeq g))
     (fun Z hZ => h Z ((mem_sep).1 hZ).1 ((mem_sep).1 hZ).2) (by prove_def)
-  obtain ⟨z, hz, h5⟩ := lemma1_4 h2 hf fun Z hZ => (h4 Z hZ).1
+  obtain ⟨z, hz, h5⟩ := lemma1_4 h2 fun Z hZ => (h4 Z hZ).1
   rw [h3] at hz h5
   have h6 := (h5.mono (b := sep a (R z)) (fun Z hZ => by
     obtain ⟨h6, h7⟩ := (mem_sep).1 hZ
@@ -182,7 +182,7 @@ theorem Suits.isStatIn_lift (h : Suits o α) {a Y : V} (ha : a ∈ tow o α) (hY
       obtain ⟨A, hA, -⟩ := mem_sUnion.1 hx
       exact (mem_pkEq.1 (h3 A hA)).2.2.trans (leC_of_subset (subset_sUnion hA))
     exact (isStatIn_iff_power (pkEq_subset _ _) fun X hX => ((mem_sep).1 hX).1).1
-      (lemma1_3_3 h4 h5 h6 hY ((isStatIn_iff_power (pkEq_subset _ _) h3).2 h2))
+      (lemma1_3_3 h4 h5 hY ((isStatIn_iff_power (pkEq_subset _ _) h3).2 h2))
 
 /-- The lift of a condition of a tower to a larger set is a condition below it. -/
 theorem Suits.lift_mem (h : Suits o α) {a Y : V} (ha : a ∈ tow o α) (hY : sUnion a ⊆ Y)

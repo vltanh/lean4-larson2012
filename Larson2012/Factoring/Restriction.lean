@@ -93,7 +93,7 @@ theorem isGen_restrict_iff (G : Generic (towF o α h)) (h' : Suits o' δ)
     · obtain ⟨-, h1, h2⟩ := le_towerRel.1 hpq
       exact ⟨gen_up hp.1 (hsub q h1) h2, h1⟩
     · obtain ⟨c, hc, hca, hcb⟩ := gen_dir ha.1 hb.1
-      obtain ⟨h1, h2, h3, h4⟩ := definition1_5_glb (gen_stat ha.1) (gen_stat hb.1)
+      obtain ⟨h1, h2, h3, h4⟩ := definition1_5_glb (gen_stat ha.1)
         ⟨c, gen_stat hc, hca, hcb⟩
       have h5 : sUnion (meet a b) = sUnion a ∪ sUnion b := Subset.antisymm (fun z hz => by
         obtain ⟨A, hA, hz⟩ := mem_sUnion.1 hz

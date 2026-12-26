@@ -208,7 +208,7 @@ limits of measurable cardinals in the interval.
 
 Departure from the paper: `b_λ` is taken at the level `λ + 1` in place of `λ⁺`, because `λ⁺ < α` can
 fail for the largest `λ`. -/
-theorem example2_8 (h : Suits (some κ) α) (hκα : κ ∈ α) (hδ : IsCard δ)
+theorem example2_8 (h : Suits (some κ) α)
     (hm : δ ≼ᶜ sep α fun l => κ ∈ l ∧ IsMeasurable l) :
     ∃ A, IsAnti (tow (some κ) α) A ∧ δ ≼ᶜ A := by
   obtain ⟨hκ, hω, -⟩ := h.size κ rfl
@@ -567,7 +567,7 @@ is the case for `κ = ω₁` and `β = ω₁ + 2` if there is a measurable cardi
 and `□_ν` holds for all cardinals `ν` with `ω₁ ≤ ν ≤ ℵ_{ω₁+2}`, for example in `L[U]`. The argument
 for these models is not formalized here. -/
 theorem exercise2_9_size (h : Suits (some κ) α) {β D : V} (hβ : β ∈ α)
-    (hκβ : κ ≼ᶜ Vs (succ β)) (hD : D ⊆ tow (some κ) α) (hDβ : D ⊆ Vs β) :
+    (hκβ : κ ≼ᶜ Vs (succ β)) (hDβ : D ⊆ Vs β) :
     (IsStatIn (pkEq (Vs (succ β)) κ) (Vs (succ β)) (missSet (pkEq (Vs (succ β)) κ) D) ↔
       ∃ e, e ∈ tow (some κ) α ∧ Pr e (pkEq (Vs (succ β)) κ) ∧
         ∀ d, d ∈ D → ¬ ∃ c, c ∈ tow (some κ) α ∧ Pr c e ∧ Pr c d) ∧
@@ -620,7 +620,7 @@ theorem exercise2_9_countable (h : Suits (some omega) α) {β D : V} (hβ : β �
   have hβo := h.lim.1.mem hβ
   have hωY : omega ≼ᶜ Vs (succ β) :=
     (omega_leC_Vs hβo hω).trans (leC_of_subset (Vs_subset_succ hβo))
-  rw [(exercise2_9_size h hβ hωY hD hDβ).1]
+  rw [(exercise2_9_size h hβ hωY hDβ).1]
   refine ⟨fun ⟨e, he, _, hi⟩ hp => ?_, fun hp => ?_⟩
   · obtain ⟨d, hd, hc⟩ := hp.2 e he
     exact hi d hd hc
@@ -676,7 +676,7 @@ theorem liftC_spec (h : Suits o δ) {C a : V} (hC : IsClubOrd C δ) (hCl : ∀ �
 inaccessible cardinal `δ`. Then each condition `a` of `ℙ_{<δ}` or `ℚ^κ_{<δ}` is equivalent to its
 lift to the least possible level in `C`, so that the lifts of the elements of an antichain form an
 antichain. If `d ≤ a, c`, then the lift of `d` to `⋃ d ∪ V_γ` is below `c` and the lift of `a`. -/
-theorem exercise2_10_equiv (h : Suits o δ) (hδ : IsInacc δ) {C : V} (hC : IsClubOrd C δ)
+theorem exercise2_10_equiv (h : Suits o δ) {C : V} (hC : IsClubOrd C δ)
     (hCl : ∀ γ, γ ∈ C → IsLim γ) :
     (∀ a, a ∈ tow o δ → liftC o C a ∈ tow o δ ∧ EquivIn (tow o δ) a (liftC o C a)) ∧
     ∀ A, IsAnti (tow o δ) A → IsAnti (tow o δ) (repl A (liftC o C)) := by
@@ -711,7 +711,7 @@ theorem exists_incompat_liftC (h : Suits o δ) (hδ : IsInacc δ) {C A : V} (hC 
         ¬ ∃ c, c ∈ tow o δ ∧ Pr c (liftC o C a) ∧ Pr c d := by
   have hB : ∀ b, b ∈ repl A (liftC o C) ↔ ∃ a, a ∈ A ∧ b = liftC o C a := fun b =>
     mem_repl (by unfold liftC; prove_def)
-  have hBA := (exercise2_10_equiv h hδ hC hCl).2 A hA
+  have hBA := (exercise2_10_equiv h hC hCl).2 A hA
   constructor
   · -- the levels of the elements of `B ∩ V_κ` are bounded
     obtain ⟨ξ, hξ, h1⟩ : ∃ ξ, ξ ∈ κ ∧ ∀ γ, γ ∈ C → γ ∈ κ → γ ∈ ξ := by
@@ -770,7 +770,7 @@ theorem exercise2_10 (h : Suits none δ) (hδ : IsInacc δ) {C A : V} (hC : IsCl
     (Vs_mono (hκ.lim.1.mem hξ) (hκ.lim.1.mem hβ) fun z hz => mem_union.2 (.inl hz))
   have hω : (omega : V) ⊆ ξ ∪ omega := fun z hz => mem_union.2 (.inr hz)
   have hDδ : repl A (liftC none C) ∩ Vs κ ⊆ tow none δ := fun d hd =>
-    ((exercise2_10_equiv h hδ hC hCl).2 A hA).1 d (mem_inter.1 hd).1
+    ((exercise2_10_equiv h hC hCl).2 A hA).1 d (mem_inter.1 hd).1
   refine (exercise2_9 hκ hβ hω (fun d hd => mem_tow_none.2 ⟨(mem_inter.1 hd).2,
     (mem_tow_none.1 (hDδ d hd)).2⟩) hD).1.1
       ((exercise2_9 h (h.lim.1.trans hβ hκδ) hω hDδ hD).1.2 ?_)
@@ -798,7 +798,7 @@ theorem exercise2_10_size {l : V} (h : Suits (some l) δ) (hδ : IsInacc δ) (hl
   obtain ⟨⟨ξ, hξ, h1⟩, a, ha, h0, h2⟩ := exists_incompat_liftC h hδ hC hCl hA hAδ hκ.lim hκδ hκC
   have hlω : omega ⊆ l := (h.size l rfl).2.1
   have hDδ : repl A (liftC (some l) C) ∩ Vs κ ⊆ tow (some l) δ := fun d hd =>
-    ((exercise2_10_equiv h hδ hC hCl).2 A hA).1 d (mem_inter.1 hd).1
+    ((exercise2_10_equiv h hC hCl).2 A hA).1 d (mem_inter.1 hd).1
   obtain ⟨-, -, -, -, h3, -, h4⟩ := liftC_spec h hC hCl (hA.1 a ha)
   -- a level `β` below `κ` such that `l` injects into `V_β`
   obtain ⟨S, hS, -, hlS⟩ := hκ.exists_fits (S := ∅) (ord_mem_Vs hκ.lim (empty_mem_lim hκ.lim))
@@ -858,8 +858,8 @@ theorem exercise2_10_size {l : V} (h : Suits (some l) δ) (hδ : IsInacc δ) (hl
           hinj x y (mem_inter.1 hx).2 (mem_inter.1 hy).2 he)⟩
     obtain ⟨hxX, hxl⟩ := mem_inter.1 hx
     exact mem_inter.2 ⟨h6 X (subset_sUnion hXb) h12 x hxX hxl, hi.app_mem hxl⟩
-  obtain ⟨e, he, -, h11⟩ := (exercise2_9_size hκ hβ ⟨i, hi, hinj⟩ hDκ hD).1.1
-    ((exercise2_9_size h (h.lim.1.trans hβ hκδ) ⟨i, hi, hinj⟩ hDδ hD).1.2
+  obtain ⟨e, he, -, h11⟩ := (exercise2_9_size hκ hβ ⟨i, hi, hinj⟩ hD).1.1
+    ((exercise2_9_size h (h.lim.1.trans hβ hκδ) ⟨i, hi, hinj⟩ hD).1.2
       ⟨_, mem_tow_of_subset h.lim h3 hs h8 h9, ⟨by rw [hU, h9]; exact hβb, by rwa [hU]⟩,
         fun d hd ⟨c, hc, h11, h12⟩ => h2 d hd ⟨c, hc, h11.trans hsPr, h12⟩⟩)
   intro hp
