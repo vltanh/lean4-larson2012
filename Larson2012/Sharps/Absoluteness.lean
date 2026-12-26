@@ -2,7 +2,7 @@ module
 
 public import Larson2012.Sharps.TheoryOfReals
 public import Larson2012.Sharps.SymmetricReals
-public import Larson2012.Sharps.LimitCollapse
+public import Larson2012.Sharps.LimitSharp
 public import Larson2012.HomogeneousSets.TreeProduction
 
 /-!
@@ -115,6 +115,33 @@ theorem sec7_limit_wf (hW : IsWoodin α) (hd : IsWoodinSeq d) {h : Suits none α
   obtain ⟨-, π, hπ, -⟩ := corollary3_11 hW G
   obtain ⟨σ, -⟩ := hN.exists_collapse hd hπ
   exact ⟨σ, σ.mem_iff', σ.exists_eq'⟩
+
+omit [Countable V] in
+/-- **Section 7** (`sec7:limit-sharp`). If `α` is a Woodin cardinal, then `(ℝ^#)^N = (ℝ^N)^#`: the
+sharp of the reals in the sense of the limit model `N` is the sharp, in `V[H]`, of the set `R` of
+the reals of `N`. Here `V[H]` and `V[G]` are transitive classes of `V[G][K]`, and `R` is a set of
+`V[H]` with the same reals as `N`, such as the set of the symmetric reals in `sec7_symmetric`. The
+two sharps are given as sets of reals. Both `N` and `V[H]` contain all ordinals, so both sharps are
+`R^#` in `V[G][K]`. -/
+theorem sec7_limit_sharp (hW : IsWoodin α) (hd : IsWoodinSeq d) (hα : supSeq d ∈ α)
+    {h : Suits none α} (G : Generic (towF none α h))
+    {h' : ∀ i, i ∈ (omega : V) → Suits (some omega) (app d i)}
+    {G' : ∀ i hi, Generic (towF (some omega) (app d i) (h' i hi))} {N : Type u} [L.Structure N]
+    [IsZF N] {jN : V ↪ₑ[L] N} {k : ∀ i hi, (uf (G' i hi)).Ult ↪ₑ[L] N}
+    (hN : IsLimModel G h' G' N jN k) {u : V} (hu : IsEnumHF u) {ℚ : ForcingNotion G.Ext}
+    (K : Generic ℚ) (H : Generic (levyCol (supSeq d))) (e : EndEmb H.Ext K.Ext) (R : H.Ext)
+    (he : ∀ x, e (H.chkEmb x) = K.chkEmb (G.chkEmb x))
+    (h1 : ∀ r, r ∈ e R → ∃ r', SameReal (fun x => K.chkEmb (G.chkEmb x)) jN r r')
+    (h2 : ∀ r', r' ∈ Rl N → ∃ r, r ∈ e R ∧ SameReal (fun x => K.chkEmb (G.chkEmb x)) jN r r') :
+    ∃ (B : H.Ext) (B' : N), IsSharp R B ∧ IsSharp (Rl N) B' ∧
+      ∀ r r', r ∈ R → SameReal (fun x => K.chkEmb (G.chkEmb x)) jN (e r) r' →
+        (r ∈ codeSet (H.chkEmb u) B ↔ r' ∈ codeSet (jN u) B') := by
+  obtain ⟨σ, B, hσ, hB, hB'⟩ := hN.exists_sharps hW hd hα K H e he h1 h2
+  obtain ⟨κ, -, -, hκ⟩ := hW.exists_isMeasurable hα
+  obtain ⟨B₀, hB₀⟩ := sec7_jonsson (theorem2_4 hκ).1
+  exact ⟨B, jN B₀, hB, (UP.map_iff (P := fun A c => IsSharp (Rl A) (c 0)) (by prove_up) jN
+    ![B₀]).2 hB₀, fun r r' _ hr => codeSet_iff_of_sameReal (i := K.chkEmb.comp G.chkEmb) hσ
+      (hB' B₀ hB₀) hu (he u) hr⟩
 
 /-- **Section 7** (`sec7:sharp`). If `α` is a Woodin cardinal or a completely Jónsson cardinal, so
 that `N` is wellfounded enough, and `V[H]` is a generic extension by a partial order of cardinality

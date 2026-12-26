@@ -14,6 +14,8 @@ public import Larson2012.CompletelyJonsson.WoodinLimit
 * `codeSet_iff_of_sameReal`: two theories with the same image in a larger model have the same codes.
 * `exists_isSharp_of_isWoodin`: below a Woodin cardinal, sets of reals of small extensions have
   sharps.
+* `IsLimModel.exists_sharps`: for a Woodin cardinal `α`, the sharp of the reals in the limit model
+  is the true one.
 -/
 
 @[expose] public section
@@ -128,6 +130,50 @@ theorem exists_isSharp_of_isWoodin {α : V} (hα : IsWoodin α) {ℙ : ForcingNo
   have h1 := isWoodin_chk G hα hP hR
   obtain ⟨κ, -, -, h2⟩ := h1.exists_isMeasurable (empty_mem_lim h1.1.isLim)
   exact exists_isSharp_of_isComplJonsson (theorem2_4 h2).1 hA
+
+/-- **The sharp of the reals of the limit model** for a Woodin cardinal `α`. Let `V[H]` be a
+transitive class of `V[G][K]`, and `R` a set of `V[H]` with the same reals as `N`. Then `R` has a
+sharp in `V[H]`, and in the collapse of `N` the image of `ℝ^#` under `j` is this sharp: both models
+contain all ordinals, so both sharps are `R^#` in `V[G][K]`. -/
+theorem IsLimModel.exists_sharps {d α : V} (hW : IsWoodin α) (hd : IsWoodinSeq d)
+    (hα : supSeq d ∈ α) {h : Suits none α} {G : Generic (towF none α h)}
+    {h' : ∀ i, i ∈ (omega : V) → Suits (some omega) (app d i)}
+    {G' : ∀ i hi, Generic (towF (some omega) (app d i) (h' i hi))} {N : Type u} [L.Structure N]
+    [IsZF N] {jN : V ↪ₑ[L] N} {k : ∀ i hi, (uf (G' i hi)).Ult ↪ₑ[L] N}
+    (hN : IsLimModel G h' G' N jN k) {ℚ : ForcingNotion G.Ext}
+    (K : Generic ℚ) (H : Generic (levyCol (supSeq d))) (e : EndEmb H.Ext K.Ext) {R : H.Ext}
+    (he : ∀ x, e (H.chkEmb x) = K.chkEmb (G.chkEmb x))
+    (h1 : ∀ r, r ∈ e R → ∃ r', SameReal (fun x => K.chkEmb (G.chkEmb x)) jN r r')
+    (h2 : ∀ r', r' ∈ Rl N → ∃ r, r ∈ e R ∧ SameReal (fun x => K.chkEmb (G.chkEmb x)) jN r r') :
+    ∃ (σ : EndEmb N K.Ext) (B : H.Ext),
+      (∀ x, x ∈ Vs (omega : V) → σ (jN x) = K.chkEmb (G.chkEmb x)) ∧ IsSharp R B ∧
+        ∀ B₀, IsSharp (Rl V) B₀ → e B = σ (jN B₀) := by
+  obtain ⟨-, π, hπ, -⟩ := corollary3_11 hW G
+  obtain ⟨σ₀, h3, h4⟩ := hN.exists_collapse hd hπ
+  let i : EndEmb V K.Ext := K.chkEmb.comp G.chkEmb
+  let σ : EndEmb N K.Ext := K.chkEmb.comp σ₀
+  have hσ : ∀ x, x ∈ Vs (omega : V) → σ (jN x) = i x := fun x hx => congrArg K.chkEmb (h3 x hx)
+  have hO : ∀ β : K.Ext, IsOrd β → ∃ γ, IsOrd γ ∧ i γ = β := fun β hβ => by
+    obtain ⟨β, rfl⟩ := K.exists_eq_chk_of_isOrd hβ
+    obtain ⟨γ, rfl⟩ := G.exists_eq_chk_of_isOrd (K.chkEmb.isOrd_iff.1 hβ)
+    exact ⟨γ, G.chkEmb.isOrd_iff.1 (K.chkEmb.isOrd_iff.1 hβ), rfl⟩
+  have he' : ∀ β : K.Ext, IsOrd β → ∃ γ, e γ = β := fun β hβ => by
+    obtain ⟨γ, -, rfl⟩ := hO β hβ
+    exact ⟨_, he γ⟩
+  have hσ' : ∀ β : K.Ext, IsOrd β → ∃ γ, σ γ = β := fun β hβ => by
+    obtain ⟨γ, hγ, rfl⟩ := hO β hβ
+    obtain ⟨x, hx⟩ := σ₀.exists_eq' _ _ (h4 _ hγ.succ _ (G.chkEmb.mem_iff.2 (mem_succ.2 (.inr rfl))))
+    exact ⟨x, congrArg K.chkEmb hx.symm⟩
+  have hR : σ (Rl N) = e R := map_Rl_eq_of_sameReal (i := i) hσ h1 h2
+  -- the two sharps
+  have hRr : IsRealsOf R := (e.isRealsOf_iff he').1
+    (hR ▸ (σ.isRealsOf_iff hσ').2 ⟨Subset.refl _, fun r hr _ => hr⟩)
+  have h5 := levyCol_mem_Vs hW.1.isLim hW.1.2.1 hα
+  obtain ⟨B, hB⟩ := exists_isSharp_of_isWoodin hW H h5.1 h5.2 hRr
+  refine ⟨σ, B, hσ, hB, fun B₀ hB₀ => ?_⟩
+  have hB' : IsSharp (Rl N) (jN B₀) :=
+    (UP.map_iff (P := fun A c => IsSharp (Rl A) (c 0)) (by prove_up) jN ![B₀]).2 hB₀
+  exact sec7_unique (e.isSharp_map he' hB) (hR ▸ σ.isSharp_map hσ' hB')
 
 end Existence
 
