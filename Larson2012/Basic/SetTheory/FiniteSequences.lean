@@ -9,8 +9,8 @@ public import SetModel.SetTheory.LargeCardinals
 
 The sequence `cmp j s` is the composition of the function `j` with the finite sequence `s`. A finite
 sequence of ordinals is the composition of an increasing sequence with a finite sequence of natural
-numbers, and two finite sequences of ordinals are such compositions with the same increasing sequence
-(`exists_isInc_cmp`).
+numbers, and two finite sequences of ordinals are such compositions with the same increasing
+sequence (`exists_isInc_cmp`).
 -/
 
 @[expose] public section
@@ -70,7 +70,8 @@ theorem cmp_mem_Vs {l : V} (hl : IsLim l) (hj : j ∈ Vs l) (hs : s ∈ Vs l) : 
       fun z hz => ?_
     have h1 : ∀ w, w ∈ SetModel.cmp (pfst (pfst z)) (psnd (pfst z)) ↔ ∃ i, i ∈ Vs l ∧
         ∃ b, b ∈ Vs l ∧ (opair i b ∈ psnd (pfst z) ∧
-          w = opair i (SetModel.app (pfst (pfst z)) (SetModel.app (psnd (pfst z)) i))) := fun w => by
+          w = opair i (SetModel.app (pfst (pfst z)) (SetModel.app (psnd (pfst z)) i))) :=
+        fun w => by
       have h2 := sUnion_mem_Vs hl (sUnion_mem_Vs hl (hB.psnd_mem (hB.pfst_mem hz)))
       rw [SetModel.cmp, mem_lam]
       constructor
@@ -103,8 +104,8 @@ theorem isInc_lam_id {k κ : V} (hk : IsOrd k) (h : k ⊆ κ) : IsInc (lam k fun
   ⟨(isFn_lam k).isFunc fun i hi => by rw [app_lam hi]; exact h i hi, fun j hj i hi => by
     rw [app_lam hj, app_lam (hk.trans hi hj)]; exact hi⟩
 
-/-- Two finite sequences of ordinals are compositions of an increasing sequence with finite sequences
-of natural numbers. -/
+/-- Two finite sequences of ordinals are compositions of an increasing sequence with finite
+sequences of natural numbers. -/
 theorem exists_isInc_cmp {κ s t : V} (hκ : IsOrd κ) (hs : s ∈ FinSeq κ) (ht : t ∈ FinSeq κ) :
     ∃ k, k ∈ (omega : V) ∧ ∃ u, IsInc u k κ ∧ ∃ p, p ∈ FinSeq k ∧ ∃ q, q ∈ FinSeq k ∧
       s = cmp u p ∧ t = cmp u q := by
