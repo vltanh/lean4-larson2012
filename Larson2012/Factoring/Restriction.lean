@@ -1,6 +1,7 @@
 module
 
 public import Larson2012.StationaryTower.GenericEmbedding
+public import Larson2012.Wellfoundedness.SemiProper
 
 /-!
 # The restriction of a generic filter to a smaller tower
@@ -74,33 +75,8 @@ theorem mem_gen_iff_meets (G : Generic (towF o α h)) {Q Z a c : V} (ha : a ∈ 
     rw [im_inter_sUnion_j G hZα h8]
     exact (lemma1_11_3 G h6).1 hdG
 
-/-- The conditions `a` and `b` of a tower have the lower bound `meet a b` in this tower, if they are
-compatible in the full tower. -/
-theorem meet_mem_tow (h' : Suits o' δ) {a b : V} (ha : a ∈ tow o' δ) (hb : b ∈ tow o' δ)
-    (hs : Stat (meet a b)) (hU : sUnion (meet a b) = sUnion a ∪ sUnion b) :
-    meet a b ∈ tow o' δ := by
-  have h1 : meet a b ⊆ subs o' (sUnion a ∪ sUnion b) := fun A hA => by
-    rw [meet, mem_sep, mem_power] at hA
-    obtain ⟨h1, h2, h3⟩ := hA
-    have h4 := (mem_tow.1 ha).2.2 _ h2
-    have h5 := (mem_tow.1 hb).2.2 _ h3
-    cases o' with
-    | none => exact mem_power.2 h1
-    | some κ =>
-      obtain ⟨h6, h7, -⟩ := h'.size κ rfl
-      obtain ⟨-, h8, h9⟩ := mem_pkEq.1 h4
-      refine mem_pkEq.2 ⟨h1, (leC_of_subset fun z hz => ?_).trans
-        (union_leC_ord h6.1 h7 h8 (mem_pkEq.1 h5).2.1),
-        h9.trans (leC_of_subset fun z hz => (mem_inter.1 hz).1)⟩
-      rcases mem_union.1 (h1 z hz) with h10 | h10
-      · exact mem_union.2 (.inl (mem_inter.2 ⟨hz, h10⟩))
-      · exact mem_union.2 (.inr (mem_inter.2 ⟨hz, h10⟩))
-  exact mem_tow.2 ⟨isTrans_mem_Vs h'.lim (Subset.trans h1 (subs_subset o' _)) (power_mem_Vs h'.lim
-    (union_mem_Vs h'.lim (sUnion_mem_Vs_of_mem_tow h'.lim ha) (sUnion_mem_Vs_of_mem_tow h'.lim hb))),
-    hs, hU ▸ h1⟩
-
-/-- The trace of the generic filter `G` on a smaller tower `Q` is a generic filter on `Q` if and only
-if `G` meets each predense set of `Q`. -/
+/-- The trace of the generic filter `G` on a smaller tower `Q` is a generic filter on `Q` if and
+only if `G` meets each predense set of `Q`. -/
 theorem isGen_restrict_iff (G : Generic (towF o α h)) (h' : Suits o' δ)
     (hsub : tow o' δ ⊆ tow o α) :
     IsGen (tow o' δ) (towerRel (tow o' δ)) {d | d ∈ G ∧ d ∈ tow o' δ} ↔
@@ -123,7 +99,7 @@ theorem isGen_restrict_iff (G : Generic (towF o α h)) (h' : Suits o' δ)
         obtain ⟨A, hA, hz⟩ := mem_sUnion.1 hz
         rw [meet, mem_sep, mem_power] at hA
         exact hA.1 z hz) fun z hz => (mem_union.1 hz).elim (h2.1 z) (h3.1 z)
-      have h6 := meet_mem_tow h' ha.2 hb.2 h1 h5
+      have h6 := (meet_mem_tow h' ha.2 hb.2 fun f hf => (stat_iff.1 h1).2 f (h5.symm ▸ hf)).1
       exact ⟨_, ⟨gen_up hc (hsub _ h6) (h4 c (gen_stat hc) hca hcb), h6⟩,
         le_towerRel.2 ⟨h6, ha.2, h2⟩, le_towerRel.2 ⟨h6, hb.2, h3⟩⟩
     · obtain ⟨d, hd, hdG⟩ := hH (sep D fun d => d ∈ tow o' δ)
@@ -148,9 +124,9 @@ theorem elemSet_mem (G : Generic (towF o α h)) (hG : MeetsSize G) {Z : V} (hZ :
       rw [h5, h2]; exact fun X hX => ((mem_sep).1 hX).1)
   rwa [h5, h2] at h6
 
-/-- **Lemma 5.1**, second part, for a tower `Q` that is contained in the tower of `G`. Let `c ∈ G` be
-a set of subsets of `V_{δ+1}`, and let `a` be the set of the elements of `c` that capture an element
-of each predense set of `Q` in them. If `a` is a condition, then `a ∈ G` if and only if the trace of
+/-- **Lemma 5.1**, second part, for a tower `Q` that is contained in the tower of `G`. Let `c ∈ G`
+be a set of subsets of `V_{δ+1}`, and let `a` be the set of the elements of `c` that capture an
+element of each predense set of `Q` in them. If `a` is a condition, then `a ∈ G` if and only if the trace of
 `G` on `Q` is generic for `Q`. -/
 theorem mem_gen_iff_isGen (G : Generic (towF o α h)) (h' : Suits o' δ)
     (hsub : tow o' δ ⊆ tow o α) {a c : V} (ha : a ∈ tow o α) (hc : c ∈ G)
