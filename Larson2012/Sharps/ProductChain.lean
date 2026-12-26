@@ -51,12 +51,38 @@ theorem prodF_mem_Vs {ℙ ℚ : ForcingNotion V} (hl : IsLim l) (hP : ℙ.P ∈ 
   rw [mem_sep] at hz
   exact hz.1
 
+omit [IsZFC U] [L.Structure U] [Countable V] in
+/-- The filter `G = H × K` of the product lemma, as a set of the extension `V[H][K]`. -/
+theorem map_gen_prodF {ℙ ℚ : ForcingNotion V} {H : Generic ℙ} {𝕊 : ForcingNotion H.Ext}
+    (hP : 𝕊.P = H.chkEmb ℚ.P) {K : Generic 𝕊} {G : Generic (prodF ℙ ℚ)} {E : EndEmb G.Ext K.Ext}
+    (hG : ∀ p q, opair p q ∈ G ↔ p ∈ H ∧ H.chkEmb q ∈ K)
+    (hE : ∀ x, E (G.chkEmb x) = K.chkEmb (H.chkEmb x)) :
+    E G.gen = prod (K.chkEmb H.gen) K.gen := SetModel.ext fun z => by
+  constructor
+  · intro hz
+    obtain ⟨w, hw, rfl⟩ := E.mem_map.1 hz
+    obtain ⟨r, hr, rfl⟩ := G.mem_gen.1 hw
+    obtain ⟨p, q, -, -, rfl⟩ := mem_prod.1 (G.mem_P hr)
+    obtain ⟨hp, hq⟩ := (hG p q).1 hr
+    change E (G.chkEmb (opair p q)) ∈ _
+    rw [hE, H.chkEmb.map_opair, K.chkEmb.map_opair]
+    exact opair_mem_prod.2 ⟨K.chkEmb.mem_iff.2 (H.chk_mem_gen.2 hp), K.chk_mem_gen.2 hq⟩
+  · intro hz
+    obtain ⟨a, b, ha, hb, rfl⟩ := mem_prod.1 hz
+    obtain ⟨a, ha', rfl⟩ := K.chkEmb.mem_map.1 ha
+    obtain ⟨p, hp, rfl⟩ := H.mem_gen.1 ha'
+    obtain ⟨b, hb', rfl⟩ := K.mem_gen.1 hb
+    obtain ⟨q, -, rfl⟩ := H.chkEmb.mem_map.1 (hP ▸ K.mem_P hb')
+    change opair (K.chkEmb (H.chkEmb p)) (K.chkEmb (H.chkEmb q)) ∈ _
+    rw [← K.chkEmb.map_opair, ← H.chkEmb.map_opair, ← hE]
+    exact E.mem_iff.2 (G.chk_mem_gen.2 ((hG p q).2 ⟨hp, hb'⟩))
+
 /-- **The chain of the products.** Let `h` be a `V[G]`-generic filter for `Col(ω, <l)`. The products
 of `G` and the restrictions of `h` to the terms of a cofinal sequence form a chain over `V`. The
 extension of `V` by such a product is the extension of `V[G]` by the restriction of `h`. -/
 theorem isChain_prod_gen (hl : IsLimWoodin l) {ℙ : ForcingNotion V} (hP : ℙ.P ∈ Vs l)
-    (hR : ℙ.R ∈ Vs l) (G : Generic ℙ) {E : EndEmb G.Ext U} {h : Generic (levyCol (G.chkEmb l))} {S d : U}
-    (hS : IsImg E h S) (hd : IsFunc d omega (E (G.chkEmb l)))
+    (hR : ℙ.R ∈ Vs l) (G : Generic ℙ) {E : EndEmb G.Ext U} {h : Generic (levyCol (G.chkEmb l))}
+    {S d : U} (hS : IsImg E h S) (hd : IsFunc d omega (E (G.chkEmb l)))
     (hd₁ : ∀ n, n ∈ (omega : U) → app d n ⊆ app d (succ n))
     (hd₂ : ∀ ξ, ξ ∈ E (G.chkEmb l) → ∃ n, n ∈ (omega : U) ∧ ξ ∈ app d n) :
     IsChain (E.comp G.chkEmb) l (lam omega fun n => prod (E G.gen) (S ∩ colP (app d n))) ∧
@@ -80,13 +106,13 @@ theorem isChain_prod_gen (hl : IsLimWoodin l) {ℙ : ForcingNotion V} (hP : ℙ.
     obtain ⟨k, -, hk⟩ := exists_isImg_restrict hl'.isLim.1 hS hα'
     have h2 : app g₀ n = S ∩ E (colP (G.chkEmb α)) := by rw [← hg₀, app_lam hn, h1, E.map_colP]
     rw [← h2] at hk
-    obtain ⟨G', E', h3, h4, h5⟩ := exists_generic_prod_gen (ℚ := levyCol α) G
-      (G.chkEmb.map_colP α).symm (G.chkEmb.map_colR α).symm k
+    have hα₀ : (levyCol (G.chkEmb α)).P = G.chkEmb (levyCol α).P := (G.chkEmb.map_colP α).symm
+    obtain ⟨G', E', h5, h3, h4⟩ := exists_generic_prod G hα₀ (G.chkEmb.map_colR α).symm k
     let F : EndEmb G'.Ext U := hk.emb.comp E'
     have hF : ∀ a, F (G'.chkEmb a) = E.comp G.chkEmb a := fun a =>
       (congrArg hk.emb (h3 a)).trans (hk.emb_chk _)
     have h6 : F G'.gen = app g n := by
-      rw [hgn n hn, show F G'.gen = hk.emb (E' G'.gen) from rfl, h5, hk.emb.map_prod, hk.emb_chk,
+      rw [hgn n hn, show F G'.gen = hk.emb (E' G'.gen) from rfl, map_gen_prodF hα₀ h5 h3, hk.emb.map_prod, hk.emb_chk,
         hk.emb_gen]
     refine ⟨α, hα, k, hk, G', h6 ▸ isImg_emb_gen hF, fun y => ?_⟩
     rw [← h6, inExt_emb_gen hF, hk.inExt_iff]

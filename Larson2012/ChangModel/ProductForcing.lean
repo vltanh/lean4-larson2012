@@ -29,12 +29,12 @@ theorem le_prodF {p q p' q' : V} : Le (prodF ℙ ℚ).P (prodF ℙ ℚ).R (opair
   rw [opair_mem_prod, opair_mem_prod, pfst_opair, psnd_opair, pfst_opair, psnd_opair]
   exact ⟨fun h1 => h1.2.2, fun h1 => ⟨⟨h1.1.1, h1.2.1⟩, ⟨h1.1.2.1, h1.2.2.1⟩, h1⟩⟩
 
-/-- The product lemma, with the generic filter of the product: it is `H × K`. -/
-theorem exists_generic_prod_gen (H : Generic ℙ) {𝕊 : ForcingNotion H.Ext}
-    (hP : 𝕊.P = H.chkEmb ℚ.P) (hR : 𝕊.R = H.chkEmb ℚ.R) (K : Generic 𝕊) :
-    ∃ (G : Generic (prodF ℙ ℚ)) (E : EndEmb G.Ext K.Ext),
-      (∀ x, E (G.chkEmb x) = K.chkEmb (H.chkEmb x)) ∧ Function.Surjective E ∧
-        E G.gen = prod (K.chkEmb H.gen) K.gen := by
+/-- **The product lemma.** If `H` is generic on `ℙ`, and `K` is a `V[H]`-generic filter on a partial
+order `ℚ` of `V`, then `H × K` is a generic filter `G` on `ℙ × ℚ`, and `V[G] = V[H][K]`. -/
+theorem exists_generic_prod (H : Generic ℙ) {𝕊 : ForcingNotion H.Ext} (hP : 𝕊.P = H.chkEmb ℚ.P)
+    (hR : 𝕊.R = H.chkEmb ℚ.R) (K : Generic 𝕊) : ∃ (G : Generic (prodF ℙ ℚ))
+      (E : EndEmb G.Ext K.Ext), (∀ p q, opair p q ∈ G ↔ p ∈ H ∧ H.chkEmb q ∈ K) ∧
+        (∀ x, E (G.chkEmb x) = K.chkEmb (H.chkEmb x)) ∧ Function.Surjective E := by
   have hle : ∀ {p q}, Le 𝕊.P 𝕊.R (H.chkEmb p) (H.chkEmb q) ↔ Le ℚ.P ℚ.R p q := fun {p q} => by
     rw [hP, hR]; exact H.chkEmb.le_iff
   have hK : ∀ {q}, q ∈ K → ∃ q', q' ∈ ℚ.P ∧ q = H.chkEmb q' := fun hq =>
@@ -116,20 +116,12 @@ theorem exists_generic_prod_gen (H : Generic ℙ) {𝕊 : ForcingNotion H.Ext}
     rw [E.map_ran, hEg]
     exact SetModel.ext fun z => mem_ran.trans ⟨fun ⟨y, hy⟩ => (opair_mem_prod.1 hy).2,
       fun hz => ⟨_, opair_mem_prod.2 ⟨K.chkEmb.mem_iff.2 (H.chk_mem_gen.2 hp₀), hz⟩⟩⟩
-  refine ⟨G, E, hE, fun z => ?_, hEg⟩
+  refine ⟨G, E, fun _ _ => hG, hE, fun z => ?_⟩
   obtain ⟨a, rfl⟩ := K.val_surjective z
   obtain ⟨b, rfl⟩ := H.val_surjective a
   refine ⟨ev (ran G.gen) (ev (dom G.gen) (G.chkEmb b)), ?_⟩
   rw [E.map_ev, E.map_ev, hE, h1, h2, ← K.ev_gen, ← H.ev_gen, K.chkEmb.map_ev]
   rfl
-
-/-- **The product lemma.** If `H` is generic on `ℙ`, and `K` is a `V[H]`-generic filter on a partial
-order `ℚ` of `V`, then `H × K` is a generic filter on `ℙ × ℚ`, and `V[H × K] = V[H][K]`. -/
-theorem exists_generic_prod (H : Generic ℙ) {𝕊 : ForcingNotion H.Ext} (hP : 𝕊.P = H.chkEmb ℚ.P)
-    (hR : 𝕊.R = H.chkEmb ℚ.R) (K : Generic 𝕊) : ∃ (G : Generic (prodF ℙ ℚ))
-      (E : EndEmb G.Ext K.Ext), (∀ x, E (G.chkEmb x) = K.chkEmb (H.chkEmb x)) ∧
-        Function.Surjective E :=
-  let ⟨G, E, h1, h2, _⟩ := exists_generic_prod_gen H hP hR K; ⟨G, E, h1, h2⟩
 
 /-- **Small copies.** A partial order of size less than `δ` is forcing equivalent to one whose
 conditions are ordinals below some `β < δ`. -/
