@@ -63,10 +63,21 @@ theorem lemma1_16_size {h : Suits (some κ) α} (G : Generic (towF (some κ) α 
   Crit.onLevel_iff_isCritOf G hG hl.1 hlκ hα
 
 /-- **Lemma 1.17** (`lem:1.17`). If `κ` is a `ℶ`-fixed point and `G ⊆ ℙ_{<κ}` is a generic filter,
-then some uncountable regular cardinal `λ < κ` belongs to `G`. -/
+then some uncountable regular cardinal `λ < κ` belongs to `G`.
+
+The proof is that of the paper (`Crit.exists_le_reg`). For the condition `b` of the paper to be below
+`a`, the set `⋃ a` must be a subset of `V_{γ⁺}`. So the cardinal `γ` is chosen above `|V_ρ|`, where
+`ρ` is the rank of `⋃ a`, and not only above `|⋃ a|`. -/
 theorem lemma1_17 (hκ : IsBethFixed κ) {h : Suits none κ} (G : Generic (towF none κ h)) :
     ∃ l, l ∈ κ ∧ IsReg l ∧ omega ∈ l ∧ l ∈ G := by
-  sorry
+  obtain ⟨c, hc, l, hl, hr, hω, hcl⟩ := G.meets'
+    (D := fun c => ∃ l, l ∈ κ ∧ IsReg l ∧ omega ∈ l ∧ Pr c l) (by prove_def) fun a ha => by
+      obtain ⟨c, l, hc, hca, h1⟩ := Crit.exists_le_reg hκ ha
+      exact ⟨c, le_towF.2 ⟨hc, ha, hca⟩, l, h1⟩
+  have h0 : sUnion l ≠ ∅ := by
+    rw [Crit.sUnion_eq_of_isLim hr.1]; exact nonempty_iff.2 ⟨_, hω⟩
+  exact ⟨l, hl, hr, hω, Crit.mem_of_pr G hc (mem_tow_none.2 ⟨ord_mem_Vs h.lim hl,
+    Crit.stat_of_pr (mem_tow.1 (G.mem_P hc)).2.1 hcl h0⟩) hcl⟩
 
 /-! ### Exercises on the critical point -/
 
