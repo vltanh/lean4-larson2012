@@ -140,15 +140,6 @@ section Subalgebra
 
 variable {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {ℙ : ForcingNotion V} {l τ : V}
 
-theorem subF_mem_Vs (hl : IsLim l) (hP : ℙ.P ∈ Vs l) :
-    (subF ℙ τ).P ∈ Vs l ∧ (subF ℙ τ).R ∈ Vs l := by
-  have h1 : (subF ℙ τ).P ∈ Vs l :=
-    isTrans_mem_Vs hl (fun b hb => by
-      obtain ⟨-, c, rfl⟩ := mem_subP.1 hb; exact mem_power.2 btSet_subset) (power_mem_Vs hl hP)
-  exact ⟨h1, isTrans_mem_Vs hl (fun z hz => by
-    replace hz : z ∈ subR ℙ τ := hz
-    rw [subR, mem_sep] at hz; exact hz.1) (prod_mem_Vs hl h1 h1)⟩
-
 /-- **The extension `V[G]` is a small extension of `V[r]`**, with the same subsets. -/
 theorem exists_ext_subEmb (hl : IsLim l) (hP : ℙ.P ∈ Vs l) (G : Generic ℙ) (τ : V) :
     ∃ (𝕋 : ForcingNotion (subGen G τ).Ext) (K : Generic 𝕋) (E : EndEmb G.Ext K.Ext),
@@ -209,14 +200,6 @@ end Subalgebra
 section Ultrapower
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {δ u B : V} {h : Suits (some omega) δ}
-
-theorem towF_mem_Vs {β : V} (hβ : IsLim β) (hδ : δ ∈ β) :
-    (towF (some omega) δ h).P ∈ Vs β ∧ (towF (some omega) δ h).R ∈ Vs β := by
-  have h1 : tow (some omega) δ ∈ Vs β :=
-    isTrans_mem_Vs hβ (fun a ha => (mem_tow.1 ha).1) (Vs_mem_Vs hβ hδ)
-  refine ⟨h1, isTrans_mem_Vs hβ (fun z hz => ?_) (prod_mem_Vs hβ h1 h1)⟩
-  replace hz : z ∈ towerRel (tow (some omega) δ) := hz
-  rw [towerRel, mem_sep] at hz; exact hz.1
 
 /-- The generic embedding `j : V → Ult(V, G)`, as an elementary embedding. -/
 noncomputable def jElem (G : Generic (towF (some omega) δ h)) : V ↪ₑ[L] (uf G).Ult :=

@@ -8,10 +8,10 @@ public import SetModel.Forcing.UniformRelation
 /-!
 # The extensions by an iteration
 
-* `EndEmb.surjective_of_gen`: an embedding over `V` in a generic extension `V[K]` whose range
-  contains `K` is surjective. `UP.iff_of_surjective`: uniformly definable predicates are the same in
+* `surjective_of_gen`: an embedding over `V` in a generic extension `V[K]` whose range
+  contains `K` is surjective. `up_iff_of_surjective`: uniformly definable predicates are the same in
   isomorphic models.
-* `exists_generic_of_open`: a generic filter on an open part of a partial order generates a generic
+* `IsOpenPart.lift`, `IsOpenPart.exists_ext`: a generic filter on an open part of a partial order generates a generic
   filter on the partial order, with the same extension.
 * `belowF ℙ b`: the conditions below `b`. `copiesF ℙ`: an infinite partial order with a dense
   embedding in `ℙ`.

@@ -8,7 +8,7 @@ public import Larson2012.Sharps.RemarkableModels
 
 Let `ρ` be an elementary correspondence between `L_γ(A)` and `L_{γ'}(A')` that is onto the second
 model, and that relates every element of `A'` to an element of `A`. The images of remarkable
-indiscernibles for `L_γ(A)` are remarkable indiscernibles for `L_{γ'}(A')` (`IsRem.image`), and the
+indiscernibles for `L_γ(A)` are remarkable indiscernibles for `L_{γ'}(A')` (`IsImageOf.isRem`), and the
 theories of the two sets of indiscernibles agree on corresponding sentences
 (`IsImageOf.opair_mem_emTh_iff`).
 -/

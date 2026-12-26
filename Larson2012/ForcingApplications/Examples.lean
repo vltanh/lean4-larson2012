@@ -399,8 +399,10 @@ theorem mem_realColl {κ X : V} : X ∈ realColl κ ↔ X ⊆ Vs κ ∧ IsElemSu
   rw [realColl, mem_sep, mem_power]
 
 /-- **Example 4.7** (`ex:4.7-iteration`). Let `U` be a `κ`-complete nonprincipal ultrafilter on the
-measurable cardinal `κ`, let `λ > κ` be a regular cardinal, and let `Y ≺ V_λ` be countable with
-`U ∈ Y`. There is a chain `⟨Y_α : α ≤ κ⟩` of elementary submodels of `V_λ` such that `Y_0 = Y`, each
+measurable cardinal `κ`, and let `λ > κ` be a regular cardinal. Let `Y` be a countable elementary
+submodel of a structure `(V_λ, ∈, g, c)`, where `g` is a choice function and `c` is a constant, with
+`U ∈ Y`. The function `g` makes the sets `Y_α` below elementary submodels, and each set of `V_λ`
+belongs to such a `Y`. There is a chain `⟨Y_α : α ≤ κ⟩` of elementary submodels of `V_λ` such that `Y_0 = Y`, each
 `Y_{α+1}` has the form `Y_α[γ] = {f(γ) | f : κ → V_λ, f ∈ Y_α}` for some `γ ∈ ⋂ (Y_α ∩ U)`, and
 `Y_α` is the union of the earlier sets for limit ordinals `α`. The order type of `Y_κ ∩ κ` is `κ`.
 
@@ -422,10 +424,7 @@ elements is decided by the image of the iterated measures `U^m` in `M`, so that 
 a relation between the pairs of the image of `f` in `M` and the sequence `⟨η_1, …, η_n⟩`. The model
 `L(M)` contains the collapse `M_α` of this relation (`IsExtendable.inL_clp_hullChain`).
 
-The chain is `hullChain`. The set `Y` is an elementary submodel of a structure `(V_λ, ∈, g, c)` with
-a choice function `g` and a constant `c`, which is a narrower class than that of the elementary
-submodels of `V_λ`, and each set of `V_λ` belongs to such a countable `Y`. The paper has a normal
-ultrafilter `U`, which is not needed, and writes "`M` is the transitive collapse of `X`" for that of
+The chain is `hullChain`. The paper takes any countable `Y ≺ V_λ`. It has a normal ultrafilter `U`, which is not needed, and writes "`M` is the transitive collapse of `X`" for that of
 `Y`. -/
 theorem example4_7_iteration {l g c κ U Y : V} (hl : IsReg l) (hB : IsAlg (Vs l) g c)
     (hU : IsMeasOn U κ) (hY : IsElem (Vs l) g c Y) (hYc : Y ≼ᶜ omega) (hUY : U ∈ Y) :

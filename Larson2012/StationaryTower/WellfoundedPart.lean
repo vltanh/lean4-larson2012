@@ -175,7 +175,7 @@ theorem exists_const_of_regressive {c : V} (hc : c ∈ G) {g : V → V}
   exact gen_dense hc (D := fun d => ∃ z, ∀ Y, Y ∈ d → g (Y ∩ sUnion c) = z) (fun q hq1 hqc => by
       let f : V := lam q fun Y => g (Y ∩ sUnion c)
       have hf : ∀ {Y}, Y ∈ q → app f Y = g (Y ∩ sUnion c) := fun hY => app_lam hY
-      obtain ⟨z, -, hz⟩ := lemma1_4 (f := f) (mem_tow.1 hq1).2.1 (isFn_lam _) fun Y hY => by
+      obtain ⟨z, -, hz⟩ := lemma1_4 (f := f) (mem_tow.1 hq1).2.1 fun Y hY => by
         rw [hf hY]; exact (mem_inter.1 (h1 _ (hqc.2 Y hY))).1
       have h4 := stat_sUnion hz
       have h5 : ∀ Y, Y ∈ sep q (fun A => app f A = z) ↔ Y ∈ q ∧ app f Y = z := fun Y => mem_sep

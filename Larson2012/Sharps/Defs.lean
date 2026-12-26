@@ -80,7 +80,7 @@ of `I`:
 * the indiscernibles are remarkable: if `ι ∈ I` and the order type of `I ∩ ι` is a limit ordinal,
   then every ordinal below `ι` is definable from a finite set of elements of `A` and `I ∩ ι`.
 
-The set `I` is then closed in `β` (`IsEM.closed`).
+If no element of `A` is a natural number, then the set `I` is closed in `β` (`IsEM.closed`).
 
 The paper only sketches this definition and does not mention remarkability, which is part of the
 usual definition (for sharps of reals: W. Chan, arXiv:1906.04344, Definition 4.13). The usual form

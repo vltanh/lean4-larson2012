@@ -258,9 +258,9 @@ theorem isStatIn_selfGen_size (hδ : IsWoodin δ) (hκ : IsCard κ) (hω : omega
 `V_{δ+1}` of size `κ` is stationary, and it belongs to `G` if and only if `G ∩ ℚ^κ_{<δ}` is
 `V`-generic.
 
-The paper replaces only `ℙ_{<α}`. For an uncountable `κ` this is false (`remark5_2_size_false`): the
-elements of the conditions in `G` have size `κ`, so that `G` contains no element of `ℚ_{<δ}`. The
-hypothesis `κ < δ` is the condition of Definition 1.6 for `ℚ^κ_{<δ}`, which is defined for
+The paper replaces only `ℙ_{<α}`. For an uncountable `κ` the two claims of the lemma cannot both hold
+then (`remark5_2_size_false`): the elements of the conditions in `G` have size `κ`, so that
+`G ∩ ℚ_{<δ}` is empty. The hypothesis `κ < δ` is the condition of Definition 1.6 for `ℚ^κ_{<δ}`, which is defined for
 `κ < |V_δ|`, and `|V_δ| = δ`.
 
 The stationarity is `isStatIn_selfGen_size`, and `remark5_2_size_compatible` is the compatibility
@@ -648,7 +648,7 @@ embedding `k : Ult(V, G') → Ult(V, G)` with `k([f]_{G'}) = [f]_G` is elementar
 generic embeddings, and has critical point at least `α`. The same holds for the towers `ℚ^κ_{<β}`.
 The paper prints `G ⊆ ℙ_{<α}` for `G ⊆ ℙ_{<β}`. The map is elementary by Łoś's theorem, and it fixes
 the elements of `V_α` because the functions of Remark 1.12 represent them in both ultrapowers. -/
-theorem remark5_4 (_hαβ : α ∈ β) {h : Suits o β} {h' : Suits o α} (G : Generic (towF o β h))
+theorem remark5_4 {h : Suits o β} {h' : Suits o α} (G : Generic (towF o β h))
     (G' : Generic (towF o α h')) (hG : ∀ a, a ∈ G' ↔ a ∈ G ∧ a ∈ tow o α) :
     ∃ k : (uf G').Ult ↪ₑ[L] (uf G).Ult, (∀ f a, a ∈ G' → IsFn f a → k (cl G' f) = cl G f) ∧
       (∀ x, k ((uf G').j x) = (uf G).j x) ∧ ∀ x, x ∈ Vs α → k (wf G' x) = wf G x := by

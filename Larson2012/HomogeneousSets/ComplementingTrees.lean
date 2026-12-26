@@ -14,7 +14,7 @@ an extension of `V` by `ℚ`. If two trees project to complements after forcing 
 so after forcing with `ℙ` (`ComplProj.of_extIn`), because membership in the projection of a tree is
 absolute.
 
-* `extIn_prodF`: this holds for a factor of a product. `ForcEquiv.extIn`: for equivalent partial
+* `ExtIn.of_prodF`: this holds for a factor of a product. `ForcEquiv.extIn`: for equivalent partial
   orders.
 * `extIn_colSeq`: for an ordinal `l`, `|ℙ| ≤ |l|` and `Col(ω, l)`.
 * `extIn_levyCol`: for `|ℙ| < κ` and `Col(ω, <κ)`.

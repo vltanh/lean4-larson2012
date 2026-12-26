@@ -27,16 +27,11 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {κ α l : V}
 noncomputable def traceSet (α a : V) (Q : V → Prop) : V :=
   sep (power (Vs α)) fun X => X ∩ sUnion a ∈ a ∧ Q (X ∩ α)
 
-theorem sUnion_subset_Vs_of_mem {a : V} (hα : IsOrd α) (ha : a ∈ Vs α) : sUnion a ⊆ Vs α :=
-  fun z hz => by
-    obtain ⟨A, hA, hz⟩ := mem_sUnion.1 hz
-    exact isTrans_Vs hα A (isTrans_Vs hα a ha A hA) z hz
-
 theorem inter_sUnion_of_mem_Vs {X a : V} (hα : IsOrd α) (ha : a ∈ Vs α) :
     X ∩ Vs α ∩ sUnion a = X ∩ sUnion a :=
   ext fun z => ⟨fun hz => mem_inter.2 ⟨(mem_inter.1 (mem_inter.1 hz).1).1, (mem_inter.1 hz).2⟩,
     fun hz => mem_inter.2 ⟨mem_inter.2 ⟨(mem_inter.1 hz).1,
-      sUnion_subset_Vs_of_mem hα ha z (mem_inter.1 hz).2⟩, (mem_inter.1 hz).2⟩⟩
+      sUnion_subset_Vs hα ha z (mem_inter.1 hz).2⟩, (mem_inter.1 hz).2⟩⟩
 
 theorem inter_Vs_inter {X : V} (hα : IsOrd α) : X ∩ Vs α ∩ α = X ∩ α :=
   ext fun z => ⟨fun hz => mem_inter.2 ⟨(mem_inter.1 (mem_inter.1 hz).1).1, (mem_inter.1 hz).2⟩,
@@ -496,7 +491,7 @@ theorem jonssonSet_mem_tow (hκ : IsLim κ) (hl : IsComplJonsson l) (hlκ : l �
       Pr (jonssonSet l a) a := by
   obtain ⟨h1, hU⟩ := mem_tow_of_isStatIn_Vs hκ hlκ
     (fun X hX => ((mem_sep (by prove_def)).1 hX).1) (hl.2 a ha)
-  exact ⟨h1, hU, hU.symm ▸ sUnion_subset_Vs_of_mem hl.1.1.1.1 (mem_tow_none.1 ha).1,
+  exact ⟨h1, hU, hU.symm ▸ sUnion_subset_Vs hl.1.1.1.1 (mem_tow_none.1 ha).1,
     fun X hX => ((mem_sep (by prove_def)).1 hX).2.1⟩
 
 /-- If `|X ∩ l| = l` for a cardinal `l`, then the order type of `X ∩ l` is `l`. -/
@@ -644,7 +639,7 @@ theorem remark2_6 (hκ : IsLimJonsson κ) {h : Suits none κ} (G : Generic (towF
       have h19 : Y ∩ Vs α ∩ sUnion a = Y ∩ sUnion a := ext fun z => by
         simp only [mem_inter]
         exact ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1,
-          sUnion_subset_Vs_of_mem hαO hbα z (hba.1 z h.2)⟩, h.2⟩⟩
+          sUnion_subset_Vs hαO hbα z (hba.1 z h.2)⟩, h.2⟩⟩
       have h20 := h13 _ h16
       rw [h18, h19, inter_Vs_inter hβO] at h20
       have h21 : α ≼ᶜ Y ∩ α := by
@@ -673,7 +668,7 @@ theorem remark2_6 (hκ : IsLimJonsson κ) {h : Suits none κ} (G : Generic (towF
         (fun X hX => ((mem_sep (by prove_def)).1 hX).1) h14
       refine key _ h15 h16 ⟨?_, fun Y hY => ((mem_sep (by prove_def)).1 hY).2.1⟩ fun Z hZ h17 => ?_
       · rw [h16]
-        exact sUnion_subset_Vs_of_mem hβO (mem_tow_none.1 hb₁).1
+        exact sUnion_subset_Vs hβO (mem_tow_none.1 hb₁).1
       obtain ⟨-, hZ1, hZ2⟩ := (mem_sep (by prove_def)).1 hZ
       rw [h10] at hZ1
       refine h12 _ hZ1 ?_

@@ -36,6 +36,12 @@ theorem genExt_unique {V : Type u} [L.Structure V] [IsZFC V] {P R : V} {G : Set 
     ∃ e : W ≃[L] U, ∀ x, e (i x) = k x :=
   hi.exists_equiv_of hP hG hk
 
+/-- A generic extension of a countable model is countable, so that generic filters over it exist. -/
+theorem genExt_countable {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {P R : V} {G : Set V}
+    (hP : IsPoset P R) (hG : IsGen P R G) {W : Type u} [L.Structure W] [IsZFC W] {i : V → W}
+    (hW : IsGenExt G W i) : Countable W :=
+  main_genExt_countable hP hG hW
+
 /-- Satisfaction in a set `M` of `V` is truth in Mathlib's first-order logic. Every formula `φ` with
 `n` free variables has a code `c ∈ V_ω` such that for every `M` and all `a₀, ..., aₙ₋₁ ∈ M` the
 sequence `⟨a₀, ..., aₙ₋₁⟩` belongs to `Sat M c` if and only if `φ(a₀, ..., aₙ₋₁)` is true in the
@@ -53,6 +59,34 @@ theorem inL_least {V : Type u} [L.Structure V] [IsZF V] (X : V) :
     ∀ N : V → Prop, IsZF (classSub N) → (∀ x y, N x → y ∈ x → N y) → (∀ α, IsOrd α → N α) →
       N X → ∀ x, InL X x → N x :=
   main_inL_least X
+
+/-- The Chang model is the least transitive class that satisfies ZF and contains the ordinals and the
+sequences of ordinals of length `ω`. -/
+theorem chang_least {V : Type u} [L.Structure V] [IsZF V] :
+    (IsZF (Chang V) ∧ (∀ x y : V, InChang x → y ∈ x → InChang y) ∧
+      (∀ α : V, IsOrd α → InChang α) ∧ ∀ β s : V, IsOrd β → IsFunc s omega β → InChang s) ∧
+    ∀ N : V → Prop, IsZF (classSub N) → (∀ x y, N x → y ∈ x → N y) → (∀ α, IsOrd α → N α) →
+      (∀ β s : V, IsOrd β → IsFunc s omega β → N s) → ∀ x, InChang x → N x :=
+  main_chang_least
+
+/-- For a real `r` of `V[G]`, the model `V[r]` satisfies ZFC, and it is the least transitive class of
+`V[G]` that satisfies ZF and contains `V` and `r`. -/
+theorem adjoin_least {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {P R : V} {G : Set V}
+    (hP : IsPoset P R) (hG : IsGen P R G) {W : Type u} [L.Structure W] [IsZFC W] {i : V → W}
+    (hW : IsGenExt G W i) {r : W} (hr : r ∈ Rl W) :
+    (IsZFC (adjoin i r) ∧ (∀ x y, x ∈ adjoin i r → y ∈ x → y ∈ adjoin i r) ∧
+      (∀ x, i x ∈ adjoin i r) ∧ r ∈ adjoin i r) ∧
+    ∀ N : W → Prop, IsZF (classSub N) → (∀ x y, N x → y ∈ x → N y) → (∀ x, N (i x)) → N r →
+      ∀ z, z ∈ adjoin i r → N z :=
+  main_adjoin_least hP hG hW hr
+
+/-- For a Woodin cardinal `δ`, the generic ultrapower by `ℚ_{<δ}` has a collapse, and the collapse
+contains the reals of `V[G]`. -/
+theorem countable_tower {V : Type u} [L.Structure V] [IsZFC V] {δ : V} {G : Set V} {W : Type u}
+    [L.Structure W] [IsZFC W] {i : V → W} (hδ : IsWoodin δ)
+    (hG : IsGen (tow (some omega) δ) (towerRel (tow (some omega) δ)) G) (hW : IsGenExt G W i) :
+    (∃ π, IsUltMap G i π) ∧ ∀ π, IsUltMap G i π → ∀ r, r ∈ Rl W → r ∈ ultM G π :=
+  main_countable_tower hδ hG hW
 
 /-- **Theorem 2.4.** Measurable cardinals are completely Jónsson, and are limits of completely
 Jónsson cardinals. -/
@@ -120,8 +154,8 @@ theorem lemma5_1 {V : Type u} [L.Structure V] [IsZFC V] {δ : V} (hδ : IsWoodin
 /-- **Theorem 6.2.** Suppose that `δ` is a Woodin limit of Woodin cardinals. Then in a forcing
 extension `W = V[G]` there is an elementary embedding `e` from the Chang model of `V` to the Chang
 model of a forcing extension `U = V[K]` of `V` by `Col(ω, <δ)`. Here `U` is a transitive class of
-`V[G]` with the same embedding of `V`, and the restriction of `e` to each set of `V` belongs to
-`V[G]`. -/
+`V[G]` with the same embedding of `V`. The embedding is a proper class. That it exists in `V[G]` is
+expressed by the last clause: the restriction of `e` to each set of `V` belongs to `V[G]`. -/
 theorem theorem6_2 {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {δ : V}
     (hδ : IsWoodin δ) (hl : ∀ α, α ∈ δ → ∃ β, α ∈ β ∧ β ∈ δ ∧ IsWoodin β) :
     ∃ P R : V, IsPoset P R ∧ ∀ G, IsGen P R G →

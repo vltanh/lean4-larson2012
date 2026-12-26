@@ -237,7 +237,7 @@ variable {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {δ l x a α β n 
 
 omit [Countable V] in
 /-- The collapse of the generic ultrapower maps a real to the real with the same values. -/
-private theorem IsCollOf.map_isRealOf {δ : V} {h : Suits (some omega) δ}
+theorem IsCollOf.map_isRealOf {δ : V} {h : Suits (some omega) δ}
     {G : Generic (towF (some omega) δ h)} {ρ : (uf G).Ult → G.Ext} (hρ : IsCollOf G ρ) {r : G.Ext}
     {r' : (uf G).Ult} (hr : IsRealOf G r r') : ρ r' = r := by
   obtain ⟨h1, h2, h3⟩ := hr
@@ -301,26 +301,6 @@ theorem firstBad_tower {δ : V} (hδ : IsWoodin δ) {h : Suits (some omega) δ}
   rw [show hπ.emb r' = r from hπ.map_isRealOf hr,
     show hπ.emb ((uf G).j x) = G.chkEmb x from hπ.map_isRealOf h3]
 
-omit [Countable V] in
-/-- The countable tower `ℚ_{<κ}` belongs to `V_l` for `κ < l`. -/
-private theorem towF_mem_Vs (hl : IsLim l) {κ : V} (hκ : κ ∈ l) {h : Suits (some omega) κ} :
-    (towF (some omega) κ h).P ∈ Vs l ∧ (towF (some omega) κ h).R ∈ Vs l := by
-  have h1 : tow (some omega) κ ∈ Vs l := mem_Vs'.2 ⟨κ, hκ, fun _ ha => (mem_tow.1 ha).1⟩
-  refine ⟨h1, isTrans_mem_Vs hl (fun z hz => ?_) (prod_mem_Vs hl h1 h1)⟩
-  change z ∈ towerRel (tow (some omega) κ) at hz
-  rw [towerRel, mem_sep] at hz
-  exact hz.1
-
-/-- The poset that gives the model `V[r]` belongs to the same `V_l` as the given poset. -/
-private theorem subF_mem_Vs (hl : IsLim l) {ℙ : ForcingNotion V} (hP : ℙ.P ∈ Vs l) (τ : V) :
-    (subF ℙ τ).P ∈ Vs l ∧ (subF ℙ τ).R ∈ Vs l := by
-  have h1 : subP ℙ τ ∈ Vs l := isTrans_mem_Vs hl (fun b hb => mem_power.2 (by
-    obtain ⟨-, c, rfl⟩ := mem_subP.1 hb; exact btSet_subset)) (power_mem_Vs hl hP)
-  refine ⟨h1, isTrans_mem_Vs hl (fun z hz => ?_) (prod_mem_Vs hl h1 h1)⟩
-  change z ∈ subR ℙ τ at hz
-  rw [subR, mem_sep] at hz
-  exact hz.1
-
 /-- **The first undetermined set is universally Baire.** Let `l` be the supremum of the Woodin
 cardinals `δ_0 < δ_1 < …`, and suppose that there is a first bad tuple for the real `x` of `V` and
 the reals of a symmetric extension. Then the set that is given by the first bad tuple for `x` and
@@ -346,7 +326,7 @@ theorem isUBLt_lvSet (hδ : ∀ n, n ∈ (omega : V) → IsWoodin (app δ n))
         rw [G.chkEmb.map_prod, G.chkEmb.map_omega]; exact (mem_Rl.1 hr.1).1
       obtain ⟨y, hy⟩ := exists_subEmb_eq hτ
       obtain ⟨hP, hR⟩ := towF_mem_Vs hl.isLim hμl (h := hs)
-      obtain ⟨hP₀, hR₀⟩ := subF_mem_Vs hl.isLim hP τ
+      obtain ⟨hP₀, hR₀⟩ := subF_mem_Vs (τ := τ) hl.isLim hP
       have h3 := firstBad_ext_iff hδ hinc hsup hx hb hP hR hP₀ hR₀ G (subGen G τ) (subEmb G τ)
         (subEmb_chk G τ) ((subEmb G τ).mem_Rl_iff.1 (hy ▸ hr.1))
       rw [hy] at h3

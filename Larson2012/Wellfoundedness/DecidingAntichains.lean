@@ -111,7 +111,7 @@ theorem exists_compatible_valueSet (hδ : IsLimJonsson δ) (hν : IsCard ν) (h�
   obtain ⟨F, hF, h5⟩ := exists_fn (R := fun X η => η ∈ X ∩ κ ∧ csucc ν = ot (X ∩ κ ∩ η))
     (jonssonSet κ S) fun X hX => (mem_ot_iff fun x hx => hκO.mem (mem_inter.1 hx).2).1
       ((h4 X hX).2.symm ▸ hμκ)
-  obtain ⟨η, -, hT⟩ := lemma1_4 (mem_tow_none.1 h1).2 hF fun X hX => (mem_inter.1 (h5 X hX).1).1
+  obtain ⟨η, -, hT⟩ := lemma1_4 (mem_tow_none.1 h1).2 fun X hX => (mem_inter.1 (h5 X hX).1).1
   let T : V := sep (jonssonSet κ S) fun X => app F X = η
   rw [h2] at hT
   obtain ⟨hTδ, hTU⟩ := mem_tow_of_isStatIn_Vs hδ.1 hκδ hT.2.1 hT
@@ -152,7 +152,7 @@ theorem exists_compatible_valueSet (hδ : IsLimJonsson δ) (hν : IsCard ν) (h�
   refine ⟨a, mem_valueSet.2 ⟨h13, h10.symm ▸ hηO, by rw [h10]⟩, h10.symm ▸ h12, T, hTδ, h11, ?_⟩
   refine ⟨?_, fun X hX => ?_⟩
   · rw [hTU]
-    exact Subset.trans hbY (hSU ▸ sUnion_subset_Vs_of_mem hκO (mem_tow_none.1 hSκ).1)
+    exact Subset.trans hbY (hSU ▸ sUnion_subset_Vs hκO (mem_tow_none.1 hSκ).1)
   · have h14 := ((hS _).1 (h6 X hX).1).2.1
     rwa [show X ∩ Y ∩ sUnion b = X ∩ sUnion b from ext fun x => by
       simp only [mem_inter]

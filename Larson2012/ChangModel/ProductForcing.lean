@@ -21,14 +21,6 @@ universe u
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {ℙ ℚ : ForcingNotion V}
 
-theorem le_prodF {p q p' q' : V} : Le (prodF ℙ ℚ).P (prodF ℙ ℚ).R (opair p q) (opair p' q') ↔
-    Le ℙ.P ℙ.R p p' ∧ Le ℚ.P ℚ.R q q' := by
-  have h := le_sep_iff (V := V) (P := prod ℙ.P ℚ.P) (p := opair p q) (q := opair p' q')
-    (Q := fun p q => Le ℙ.P ℙ.R (pfst p) (pfst q) ∧ Le ℚ.P ℚ.R (psnd p) (psnd q)) (by prove_def)
-  refine h.trans ?_
-  rw [opair_mem_prod, opair_mem_prod, pfst_opair, psnd_opair, pfst_opair, psnd_opair]
-  exact ⟨fun h1 => h1.2.2, fun h1 => ⟨⟨h1.1.1, h1.2.1⟩, ⟨h1.1.2.1, h1.2.2.1⟩, h1⟩⟩
-
 /-- **The product lemma.** If `H` is generic on `ℙ`, and `K` is a `V[H]`-generic filter on a partial
 order `ℚ` of `V`, then `H × K` is a generic filter `G` on `ℙ × ℚ`, and `V[G] = V[H][K]`. -/
 theorem exists_generic_prod (H : Generic ℙ) {𝕊 : ForcingNotion H.Ext} (hP : 𝕊.P = H.chkEmb ℚ.P)

@@ -107,7 +107,8 @@ theorem Suits.subs_mem (h : Suits o α) {X : V} (hX : Fits o X) (hα : X ∈ Vs 
 theorem Suits.exists_fits (h : Suits o α) {S : V} (hS : S ∈ Vs α) :
     ∃ X, X ∈ Vs α ∧ S ⊆ X ∧ Fits o X := by
   have h0 : (upair ∅ ∅ : V) ∈ Vs α :=
-    upair_mem_Vs h.lim (ord_mem_Vs h.lim (empty_mem_lim h.lim)) (ord_mem_Vs h.lim (empty_mem_lim h.lim))
+    have h1 := ord_mem_Vs h.lim (empty_mem_lim h.lim)
+    upair_mem_Vs h.lim h1 h1
   cases o with
   | none => exact ⟨S ∪ upair ∅ ∅, union_mem_Vs h.lim hS h0, fun z hz => mem_union.2 (.inl hz),
       nonempty_iff.2 ⟨∅, by simp⟩, fun κ hκ => by cases hκ⟩
@@ -142,6 +143,15 @@ theorem Suits.isPoset (h : Suits o α) : IsPoset (tow o α) (towerRel (tow o α)
 `ℚ^κ_{<α}`, for `o = some κ`, as a forcing notion. -/
 noncomputable def towF (o : Option V) (α : V) (h : Suits o α) : ForcingNotion V :=
   ⟨tow o α, towerRel (tow o α), h.isPoset⟩
+
+/-- The towers of height `α < l` belong to `V_l`, for a limit ordinal `l`. -/
+theorem towF_mem_Vs {l : V} (hl : IsLim l) (hα : α ∈ l) {h : Suits o α} :
+    (towF o α h).P ∈ Vs l ∧ (towF o α h).R ∈ Vs l := by
+  have h1 : tow o α ∈ Vs l :=
+    isTrans_mem_Vs hl (fun a ha => (mem_tow.1 ha).1) (Vs_mem_Vs hl hα)
+  refine ⟨h1, isTrans_mem_Vs hl (fun z hz => ?_) (prod_mem_Vs hl h1 h1)⟩
+  replace hz : z ∈ towerRel (tow o α) := hz
+  rw [towerRel, mem_sep] at hz; exact hz.1
 
 variable {h : Suits o α}
 

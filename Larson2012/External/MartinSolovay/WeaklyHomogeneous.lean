@@ -1,7 +1,7 @@
 module
 
 public import Larson2012.Basic.SetTheory.OrdinalTrees
-public import Larson2012.Basic.SetTheory.Zip
+public import Larson2012.Basic.SetTheory.PairedSequences
 public import Larson2012.HomogeneousSets.Bridges
 
 /-!

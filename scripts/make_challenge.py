@@ -74,6 +74,18 @@ DOCSTRINGS = {
     'SetModel.towerRel': 'The order `Pr` on the set `P` of conditions of a stationary tower.',
     'SetModel.Predense': '`A` is a predense subset of the set `P` of conditions of a stationary '
         'tower: every condition is compatible with an element of `A`.',
+    'SetModel.IsWoodin': '`δ` is a **Woodin cardinal**: it is inaccessible, and for every `A ⊆ V_δ` '
+        'there is `κ < δ` that is `l`-strong for `A` for all `l < δ`. This is witnessed by elementary '
+        'embeddings `j : V_θ → N` with critical point `κ`, where `N` is transitive, `κ⁺ ≤ θ < δ`, '
+        '`l < j(κ)`, `V_l ⊆ N` and `j(A ∩ V_κ) ∩ V_l = A ∩ V_l`. The domain `V_θ` contains the subsets '
+        'of `V_κ` and the ordinals below `κ⁺`, so the extender derived from `j` gives an embedding of '
+        'the universe with the same properties. The definition is equivalent to the one by functions '
+        '`f : δ → δ`: there are `κ < δ` closed under `f` and `j : V → M` with critical point `κ` and '
+        '`V_{j(f)(κ)} ⊆ M`.',
+    'SetModel.IsGenExt': 'The model `W` of ZFC, with the embedding `i` of `V`, is the generic '
+        'extension `V[G]`: `V` is a transitive class of `W`, the image of `G` is a set `g` of `W`, and '
+        '`W` is the only transitive class of `W` that contains `V` and `g` and satisfies ZFC. That '
+        '`W` satisfies ZFC is a separate assumption `[IsZFC W]` of the theorems.',
     'SetModel.IsFnOn': '`f` is a function of `V` whose domain belongs to `J`.',
     'SetModel.ultM': 'The collapse `M ⊆ W` of the generic ultrapower: the class of the values of '
         '`π` at the functions with domain in `J`.',

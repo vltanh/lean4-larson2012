@@ -132,8 +132,9 @@ theorem sec7_measure {κ U : V} (hκ : IsCard κ) (hU : IsComplUF U κ κ)
 of `Γ(A^#, κ)` is `κ`, and `κ` is an indiscernible of `Γ(A^#, α)` for all `α > κ`. For a limit
 ordinal `α` the indiscernibles of `Γ(A^#, α)` form a club of order type `α`.
 
-The paper states the last claim for all `α`. For a successor ordinal `α` there is a largest
-indiscernible, and it is an element of the model, so the indiscernibles are not unbounded.
+The paper prints `Γ(ℝ^#, κ)` for `Γ(A^#, κ)`, and it states the last claim for all `α`. For a
+successor ordinal `α` there is a largest indiscernible, and it is an element of the model, so the
+indiscernibles are not unbounded. For `α = 0` there are none.
 
 The indiscernibles are closed by remarkability (`IsEM.closed`). The ordinals below the indiscernible
 with a limit index `ξ < κ` are definable from elements of `A` and indiscernibles with an index below

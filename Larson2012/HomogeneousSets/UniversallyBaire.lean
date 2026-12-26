@@ -102,7 +102,7 @@ theorem theorem8_14 (hδ : IsWoodin δ) {h : Suits (some omega) δ} {S T γ : V}
 `<λ`-weakly homogeneously Suslin subsets of `ω^ω` are exactly the `<λ`-universally Baire sets. For
 `α < λ` let `δ` be a Woodin cardinal with `α < δ < λ`. The partial order `ℚ_{<δ}` has size at most
 `δ`, so that Theorem 8.14 applies to the trees for `δ`. The other direction is Theorem 8.13. -/
-theorem remark8_12_limit {l : V} (_hl : IsOrd l) (_h0 : l ≠ ∅)
+theorem remark8_12_limit {l : V}
     (hW : ∀ α, α ∈ l → ∃ δ, α ∈ δ ∧ δ ∈ l ∧ IsWoodin δ) :
     IsWHomSuslinLt l A ↔ IsUBLt l A := by
   refine ⟨fun h p hp hpc => ?_, fun h α hα hαc => ?_⟩
