@@ -75,15 +75,6 @@ theorem Stat.club {a g : V} (ha : Stat a) (hg : IsFunc g (FinSeq (sUnion a)) (sU
   obtain ⟨h3, h4⟩ := h1 A (subset_sUnion hA) h2
   exact ⟨A, (mem_sep).2 ⟨hA, h4⟩, mem_power.2 (subset_sUnion hA), h3⟩
 
-/-- A function whose closed sets contain the natural numbers. -/
-theorem exists_closedSeq_omega {X : V} (hX : omega ⊆ X) : ∃ g, IsFunc g (FinSeq X) X ∧
-    ∀ A, A ⊆ X → ClosedSeq g A → omega ⊆ A := by
-  obtain ⟨g, hg, h⟩ := exists_closedSeq_all (X := X) (F := fun i => lam (FinSeq X) fun _ => i)
-    (by prove_def) fun i hi => (isFn_lam _).isFunc fun s hs => by rw [app_lam hs]; exact hX i hi
-  refine ⟨g, hg, fun A hA hcl i hi => ?_⟩
-  have h1 := app_empty_mem (h A hA hcl i hi)
-  rwa [app_lam (F := fun _ => i) (empty_mem_FinSeq X)] at h1
-
 /-- For a function `f` with values in `X` there is one on the finite sequences of elements of `X`
 whose closed sets are closed under `f`. -/
 theorem exists_closedSeq_app {X W f : V} (hX : X ≠ ∅) (hf : IsFunc f W X) :
@@ -208,18 +199,6 @@ theorem Suits.exists_lift (h : Suits o α) {e Y : V} (he : e ∈ tow o α) (hY :
     ∃ b, b ∈ tow o α ∧ sUnion b = sUnion e ∪ Y ∧ Pr b e :=
   ⟨_, h.lift_mem he (fun _ hz => mem_union.2 (.inl hz))
     (union_mem_Vs h.lim (sUnion_mem_Vs h.lim (mem_tow.1 he).1) hY)⟩
-
-/-- If the trace of `Z` on `U` has the size that the tower asks for, then so has the trace on a
-larger set `W`. -/
-theorem inter_mem_subs {Z U W E : V} (hZ : Z ∈ subs o E) (hU : U ⊆ W) (h : Z ∩ U ∈ subs o U) :
-    Z ∩ W ∈ subs o W := by
-  cases o with
-  | none => exact mem_power.2 fun z hz => (mem_inter.1 hz).2
-  | some κ =>
-    refine mem_pkEq.2 ⟨fun z hz => (mem_inter.1 hz).2,
-      (leC_of_subset fun z hz => (mem_inter.1 hz).1).trans (mem_pkEq.1 hZ).2.1,
-      (mem_pkEq.1 h).2.2.trans (leC_of_subset fun z hz => ?_)⟩
-    exact mem_inter.2 ⟨(mem_inter.1 hz).1, hU z (mem_inter.1 hz).2⟩
 
 theorem upair_mem_fins {X x y : V} (hx : x ∈ X) (hy : y ∈ X) : upair x y ∈ fins X := by
   rw [show upair x y = upair x x ∪ upair y y from ext fun z => by simp]

@@ -23,7 +23,11 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {o : Option V} {α κ δ : V}
 measurable cardinals above `κ` such that no member of `I` is a limit of members of `I`. For each
 `λ ∈ I`, let `A_λ` be a stationary subset of `λ` whose points have the cofinality of `κ`. Then, for
 every regular cardinal `ρ > κ`, the set of the elementary submodels `X` of `V_ρ` of size `κ` with
-`sup(X ∩ λ) ∈ A_λ` for all `λ ∈ I ∩ X` is stationary. -/
+`sup(X ∩ λ) ∈ A_λ` for all `λ ∈ I ∩ X` is stationary.
+
+Departure from the paper: the paper describes the end-extension for one `λ`. Here it is iterated for
+the least `λ ∈ I ∩ X` with `sup(X ∩ λ) ∉ A_λ`, and Fodor's lemma shows that the iteration stops
+before the stage `κ⁺` (`IsHullSetting.exists_good`). -/
 theorem example2_8_stat {I A ρ : V} (hκ : IsCard κ) (hω : omega ⊆ κ)
     (hI : ∀ l, l ∈ I → κ ∈ l ∧ IsMeasurable l)
     (hd : ∀ l, l ∈ I → ∃ β, β ∈ l ∧ ∀ m, m ∈ I → m ∈ l → m ⊆ β)
@@ -666,7 +670,8 @@ theorem exercise2_10_equiv (h : Suits o δ) (hδ : IsInacc δ) {C : V} (hC : IsC
       fun Z hZ => ?_⟩
     have h6 := (hbd.trans hda).2 Z hZ
     rw [h4, h2]
-    refine (mem_sep).2 ⟨inter_mem_subs ((mem_tow.1 hb).2.2 Z hZ) h1 ((mem_tow.1 ha).2.2 _ h6), ?_⟩
+    refine (mem_sep).2 ⟨inter_mem_subs ((mem_tow.1 hb).2.2 Z hZ) ((mem_tow.1 ha).2.2 _ h6)
+      (fun z hz => (mem_inter.1 hz).1) fun z hz => h1 z (mem_inter.1 hz).2, ?_⟩
     rwa [inter_inter_of h1]
   · obtain ⟨a, ha, rfl⟩ := (mem_repl (by unfold liftC; prove_def)).1 hb
     exact (liftC_spec h hC hCl (hA.1 a ha)).choose_spec.2.2.2.1
@@ -732,7 +737,10 @@ predense in `ℙ_{<κ}`.
 By the hint of the paper: `C ∩ κ` is bounded in `κ`, so `B ∩ V_κ ⊆ V_β` for some `β < κ`. This set
 is not predense in `ℙ_{<δ}`, because `B` has other elements. By Exercise 2.9 for `δ`, the set of the
 `X` that capture no element of `B ∩ V_κ` is stationary in `P(V_{β+1})`, and then Exercise 2.9 for
-`κ` gives the claim. -/
+`κ` gives the claim.
+
+Departure from the paper: the hint takes the largest element of `C` below `κ`, which does not exist
+if `C ∩ κ` is empty. Any bound of `C ∩ κ` below `κ` suffices. -/
 theorem exercise2_10 (h : Suits none δ) (hδ : IsInacc δ) {C A : V} (hC : IsClubOrd C δ)
     (hCl : ∀ γ, γ ∈ C → IsLim γ) (hA : IsAnti (tow none δ) A) (hAδ : δ ≼ᶜ A)
     (hκ : Suits none κ) (hκδ : κ ∈ δ) (hκC : κ ∉ C) :
