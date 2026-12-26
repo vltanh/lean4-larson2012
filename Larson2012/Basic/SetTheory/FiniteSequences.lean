@@ -45,6 +45,33 @@ theorem cmp_cmp (hu : IsFunc u k A) (hp : IsFunc p m k) : cmp j (cmp u p) = cmp 
 theorem cmp_lam_id (hp : IsFunc p m k) : cmp (lam k fun i => i) p = p :=
   (isFn_cmp hp).ext hp.isFn fun i hi => by rw [app_cmp hp hi, app_lam (hp.app_mem hi)]
 
+theorem isFunc_lam_id (k : V) : IsFunc (lam k fun i => i) k (succ k) :=
+  (isFn_lam k).isFunc fun i hi => by rw [app_lam hi]; exact mem_succ.2 (.inl hi)
+
+theorem app_cmp_lam_id {i : V} (hi : i ∈ k) : app (cmp s (lam k fun i => i)) i = app s i := by
+  rw [app_cmp (isFunc_lam_id k) hi, app_lam hi]
+
+theorem isFunc_cmp_lam_id (hs : IsFunc s (succ k) A) : IsFunc (cmp s (lam k fun i => i)) k A :=
+  isFunc_cmp (isFunc_lam_id k) fun _ hi => hs.app_mem hi
+
+theorem cmp_snoc_lam_id {x : V} (hs : IsFunc s k A) (hx : x ∈ A) :
+    cmp (snoc s x) (lam k fun i => i) = s :=
+  (isFn_cmp (isFunc_lam_id k)).ext hs.isFn fun i hi => by
+    rw [app_cmp_lam_id hi, app_snoc_of_mem hs hx hi]
+
+/-- A sequence of length `k + 1` is its restriction to `k`, followed by its last value. -/
+theorem eq_union_last (hs : IsFunc s (succ k) A) :
+    s = cmp s (lam k fun i => i) ∪ upair (opair k (app s k)) (opair k (app s k)) := ext fun p => by
+  rw [mem_union, mem_upair, or_self, hs.isFn.mem_iff, (isFunc_cmp_lam_id hs).isFn.mem_iff]
+  constructor
+  · rintro ⟨i, hi, rfl⟩
+    rcases mem_succ.1 hi with hi | rfl
+    · exact .inl ⟨i, hi, by rw [app_cmp_lam_id hi]⟩
+    · exact .inr rfl
+  · rintro (⟨i, hi, rfl⟩ | rfl)
+    · exact ⟨i, mem_succ.2 (.inl hi), by rw [app_cmp_lam_id hi]⟩
+    · exact ⟨k, by simp, rfl⟩
+
 theorem cmp_mem_FinSeq (hs : s ∈ FinSeq A) (hj : ∀ a, a ∈ A → app j a ∈ B) :
     cmp j s ∈ FinSeq B := by
   obtain ⟨k, hk, h⟩ := mem_FinSeq.1 hs
@@ -103,6 +130,18 @@ def IsInc (u k κ : V) : Prop := IsFunc u k κ ∧ ∀ j, j ∈ k → ∀ i, i �
 theorem isInc_lam_id {k κ : V} (hk : IsOrd k) (h : k ⊆ κ) : IsInc (lam k fun i => i) k κ :=
   ⟨(isFn_lam k).isFunc fun i hi => by rw [app_lam hi]; exact h i hi, fun j hj i hi => by
     rw [app_lam hj, app_lam (hk.trans hi hj)]; exact hi⟩
+
+/-- The restriction of an increasing sequence of length `k + 1` takes values below its last value. -/
+theorem IsInc.isFunc_restrict {u k κ : V} (h : IsInc u (succ k) κ) :
+    IsFunc (cmp u (lam k fun i => i)) k (app u k) :=
+  (isFn_cmp (isFunc_lam_id k)).isFunc fun i hi => by
+    rw [app_cmp_lam_id hi]; exact h.2 k (by simp) i hi
+
+theorem IsInc.restrict {u k κ : V} (h : IsInc u (succ k) κ) (hk : IsOrd k) :
+    IsInc (cmp u (lam k fun i => i)) k κ :=
+  ⟨isFunc_cmp_lam_id h.1, fun j hj i hi => by
+    rw [app_cmp_lam_id hj, app_cmp_lam_id (hk.trans hi hj)]
+    exact h.2 j (mem_succ.2 (.inl hj)) i hi⟩
 
 /-- Two finite sequences of ordinals are compositions of an increasing sequence with finite
 sequences of natural numbers. -/
