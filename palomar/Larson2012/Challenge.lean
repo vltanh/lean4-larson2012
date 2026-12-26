@@ -4,7 +4,76 @@ public import Mathlib.ModelTheory.Definability
 public import Mathlib.ModelTheory.ElementaryMaps
 public import Mathlib.ModelTheory.Satisfiability
 
-/-! draft -/
+/-!
+# Six lectures on the stationary tower: statements
+
+Paul B. Larson, *Six lectures on the stationary tower*, lecture notes, 2012.
+
+**Setting.** `V` is an arbitrary model of ZFC: a structure for the language `L` with one binary
+relation symbol `∈` that satisfies `IsZFC`, which lists the axioms of ZFC as statements about `V`.
+Separation and replacement range over the predicates that first-order formulas with parameters in
+`V` define (`DP`). Every notion of set theory is defined inside `V`: `opair x y`, `power x`,
+`omega`, `Vs α`, `IsWoodin δ` and so on are the pair, the power set, the natural numbers, the level
+`V_α` and the Woodin cardinals of `V`, not of Lean.
+
+A statement "the partial order forces ..." of the paper is a statement about all `V`-generic filters
+`G` and all generic extensions `V[G]`. In the theorems with such a statement `V` is countable, so
+that every condition belongs to a generic filter. A theorem about all countable models of ZFC is a
+theorem of ZFC, by the completeness theorem.
+
+**Conventions.**
+
+* `IsGen P R G`: `G` is a `V`-generic filter on the partial order `(P, R)` of `V`.
+  `IsGenExt G W i`: the model `W`, with the embedding `i : V → W`, is the generic extension `V[G]`,
+  the least transitive model of ZFC that contains `V` and `G`. `exists_genExt` and `genExt_unique`
+  say that it exists and is unique. The value of a name `t` for `G` is `ev g (i t)`, where `g` is
+  the set `G` as an element of `W`.
+* Stationary sets are those of the paper's Definition 1.1: `IsStatIn (power X) X a` says that
+  `a ⊆ P(X)` intersects the set of the subsets of `X` that are closed under `f`, for every function
+  `f : X^{<ω} → X`, and `Stat a` says this for `X = ⋃ a`.
+* `tow none α` is the set of the conditions of the full stationary tower `ℙ_{<α}`: the stationary
+  sets in `V_α`. `tow (some omega) α` is the set of the conditions of the countable tower `ℚ_{<α}`:
+  the stationary sets in `V_α` whose elements are countably infinite. Both have the order
+  `towerRel`: `c ≤ a` if `⋃ a ⊆ ⋃ c` and `x ∩ ⋃ a ∈ a` for all `x ∈ c` (`Pr c a`).
+* `IsUltMap J i π`: `π` sends each function `f` of `V` with domain in `J` to the point that
+  represents `[f]` in the transitive collapse `M ⊆ V[J]` of the generic ultrapower `Ult(V, J)`.
+  `ultM J π` is the model `M`. `IsJ J π x y` says that `y = j(x)`, for the embedding `j : V → M`
+  that sends `x` to the class of a function with the constant value `x`.
+* `Chang V` is the Chang model `L(Ord^ω)`, `classSub (InL (Rl V))` is `L(ℝ)`, and `adjoin i r` is
+  the model `V[r]` for a real `r` of an extension of `V`.
+* `Rl V` is the set of the reals, the functions `ω → ω`. For a tree `S` on `ω × γ`, `proj S γ` is
+  its projection `p[S]`, the set of the reals `r` such that `S` has a branch over `r`.
+* `(colP δ, colR δ)` is the partial order `Col(ω, <δ)`.
+* Formulas are those of Mathlib's first-order logic, and `φ.Realize Empty.elim ![a, b]` says that
+  `φ(a, b)` is true in the model that contains `a` and `b`. `ModelsTh (Vs α) T` says that
+  `V_α ⊨ T`, for a set `T ⊆ V_ω` of codes of sentences.
+
+**Theorems.**
+
+* `theorem2_4`: a measurable cardinal is completely Jónsson, and a limit of completely Jónsson
+  cardinals.
+* `theorem3_10`: for predense subsets `D_ξ` (`ξ < δ`) of `ℙ_{<δ}`, where `δ` is a Woodin cardinal,
+  there is a measurable cardinal `λ < δ` such that `D_ξ ∩ V_λ` is semi-proper for all `ξ < λ`.
+* `corollary3_11`: the generic ultrapower by `ℙ_{<δ}`, for a Woodin cardinal `δ`, has a collapse
+  `M`, which is closed under sequences of length less than `δ` in `V[J]` and has the same `V_δ` as
+  `V[J]`, and `j(δ) = δ`.
+* `theorem4_5`: if `δ` is a Woodin cardinal and a partial order in `V_δ` forces that `V_α ⊨ T`, for
+  some `α < δ`, then for every partial order `ℚ` in `V_δ` some iteration `ℚ ∗ τ` forces that
+  `V_β ⊨ T` for some `β`.
+* `lemma5_1`: for a Woodin cardinal `δ` there is a stationary set `a`, compatible with every element
+  of `ℚ_{<δ}`, such that a generic filter `G` on `ℙ_{<α}`, for a limit ordinal `α > δ`, contains `a`
+  if and only if `G ∩ ℚ_{<δ}` is a generic filter on `ℚ_{<δ}`.
+* `theorem6_2`, `remark6_4`: if `δ` is a Woodin limit of Woodin cardinals, then in a forcing
+  extension the Chang model of `V` embeds elementarily in the Chang model of an extension by
+  `Col(ω, <δ)`, and no forcing of size less than `δ` changes the theory of the Chang model.
+* `section7_ad`: infinitely many Woodin cardinals below a measurable cardinal imply the Axiom of
+  Determinacy in `L(ℝ)`.
+* `theorem8_15`: Woodin's Tree Production Lemma.
+
+**Correction.** Definition 3.1 of the paper says that `D` is semi-proper if `sp(D)` is club in
+`[V_κ]^{<κ}`. The elements of `sp(D)` are subsets of `V_{κ+1}`, and the definition is that `sp(D)`
+contains a club of `[V_{κ+1}]^{<κ}` (`IsSemiProper`).
+-/
 
 @[expose] public section
 
@@ -15,10 +84,7 @@ universe u
 /-! ### Definitions -/
 
 namespace SetModel
-
 section
-
-open FirstOrder FirstOrder.Language
 
 /-- The only relation symbol of the language of set theory. -/
 inductive Rel : ℕ → Type
@@ -30,15 +96,13 @@ def L : Language.{0, 0} := ⟨fun _ => Empty, Rel⟩
 end
 
 section
-
-open FirstOrder FirstOrder.Language
 variable {V : Type u} [L.Structure V]
 
 /-- Membership in a structure for the language of set theory. -/
 instance instMembership : Membership V V :=
   ⟨fun y x => Structure.RelMap (L := L) (M := V) Rel.mem ![x, y]⟩
 
-/-- `P` is definable over `V`, with parameters. -/
+/-- The predicate `P` is definable over `V` by a formula with parameters. -/
 def DP {n : ℕ} (P : (Fin n → V) → Prop) : Prop :=
   (Set.univ : Set V).Definable L {c | P c}
 
@@ -65,21 +129,20 @@ class IsZFC (V : Type u) [L.Structure V] : Prop extends IsZF V where
     (∀ x y, x ∈ a → y ∈ a → (∃ z, z ∈ x ∧ z ∈ y) → x = y) →
     ∃ c : V, ∀ x, x ∈ a → ∃ y, ∀ z, z ∈ c ∧ z ∈ x ↔ z = y
 
+/-- `x ⊆ y`, for elements `x` and `y` of `V`. -/
 instance instHasSubset : HasSubset V := ⟨fun x y => ∀ z, z ∈ x → z ∈ y⟩
 
 end
 
 section
-
-open FirstOrder FirstOrder.Language
-variable {V : Type u} [L.Structure V]
-variable [IsZ V]
+variable {V : Type u} [L.Structure V] [IsZ V]
 
 open Classical in
 /-- The set of the elements of `a` that satisfy `P`, when `P` is definable. -/
 noncomputable def sep (a : V) (P : V → Prop) : V :=
   if h : DP fun c : Fin 1 → V => P (c 0) then (IsZ.sep P h a).choose else a
 
+/-- The empty set of `V`. -/
 noncomputable instance instEmptyCollection : EmptyCollection V :=
   ⟨(IsZ.infinity (V := V)).choose_spec.1.choose⟩
 
@@ -92,10 +155,13 @@ noncomputable def sUnion (x : V) : V := (IsZ.union x).choose
 /-- The power set. -/
 noncomputable def power (x : V) : V := (IsZ.power x).choose
 
+/-- The union `x ∪ y` of two sets of `V`. -/
 noncomputable instance instUnion : Union V := ⟨fun x y => sUnion (upair x y)⟩
 
+/-- The intersection `x ∩ y` of two sets of `V`. -/
 noncomputable instance instInter : Inter V := ⟨fun x y => sep x (· ∈ y)⟩
 
+/-- The difference `x \ y` of two sets of `V`. -/
 noncomputable instance instSDiff : SDiff V := ⟨fun x y => sep x (· ∉ y)⟩
 
 /-- A set is transitive when it contains the elements of its elements. -/
@@ -121,13 +187,6 @@ noncomputable def app (f x : V) : V := sUnion (sep (ran f) fun y => opair x y �
 def IsFunc (f x y : V) : Prop :=
   f ⊆ prod x y ∧ ∀ a, a ∈ x → ∃ b, opair a b ∈ f ∧ ∀ b', opair a b' ∈ f → b' = b
 
-end
-
-section
-
-variable {V : Type u} [L.Structure V]
-variable [IsZ V]
-
 /-- The successor `x ∪ {x}`. -/
 noncomputable def succ (x : V) : V := x ∪ upair x x
 
@@ -138,22 +197,13 @@ def IsInductive (w : V) : Prop := ∅ ∈ w ∧ ∀ x, x ∈ w → succ x ∈ w
 noncomputable def omega : V :=
   sep (IsZ.infinity (V := V)).choose fun x => ∀ w : V, IsInductive w → x ∈ w
 
-end
-
-section
-
-variable {V : Type u} [L.Structure V] {n : ℕ}
-variable [IsZ V]
-
 /-- `g` is a function with domain `x`. -/
 def IsFn (g x : V) : Prop := IsFunc g x (ran g)
 
 end
 
 section
-
-variable {V : Type u} [L.Structure V] {n : ℕ}
-variable [IsZF V]
+variable {V : Type u} [L.Structure V] [IsZF V]
 
 open Classical in
 /-- The set of the values `F y` for `y ∈ x`, when `F` is definable. -/
@@ -166,10 +216,7 @@ noncomputable def lam (x : V) (F : V → V) : V := repl x fun y => opair y (F y)
 end
 
 section
-
-variable {V : Type u} [L.Structure V] {n : ℕ}
-variable [IsZF V]
-variable (H : V → V → V)
+variable {V : Type u} [L.Structure V] [IsZF V] (H : V → V → V)
 
 /-- `f` is a set of correct steps of the recursion given by `H`. -/
 def IsAttempt (f : V) : Prop :=
@@ -181,9 +228,7 @@ def RecRel (x v : V) : Prop := ∃ f, IsAttempt H f ∧ opair x v ∈ f
 end
 
 section
-
-variable {V : Type u} [L.Structure V] {n : ℕ}
-variable [IsZF V]
+variable {V : Type u} [L.Structure V] [IsZF V]
 
 open Classical in
 /-- The operation defined by recursion on membership from `H`. -/
@@ -193,8 +238,7 @@ noncomputable def recV (H : V → V → V) (x : V) : V :=
 end
 
 section
-
-variable {V : Type u} [L.Structure V] {n : ℕ}
+variable {V : Type u} [L.Structure V]
 
 /-- `x` is an ordinal: a transitive set of transitive sets. -/
 def IsOrd (x : V) : Prop := IsTrans x ∧ ∀ y, y ∈ x → IsTrans y
@@ -202,9 +246,7 @@ def IsOrd (x : V) : Prop := IsTrans x ∧ ∀ y, y ∈ x → IsTrans y
 end
 
 section
-
-variable {V : Type u} [L.Structure V] {n : ℕ}
-variable [IsZ V]
+variable {V : Type u} [L.Structure V] [IsZ V]
 
 /-- A limit ordinal: nonempty and without a largest element. -/
 def IsLim (α : V) : Prop := IsOrd α ∧ (∃ β, β ∈ α) ∧ ∀ β, β ∈ α → SetModel.succ β ∈ α
@@ -212,9 +254,7 @@ def IsLim (α : V) : Prop := IsOrd α ∧ (∃ β, β ∈ α) ∧ ∀ β, β ∈
 end
 
 section
-
-variable {V : Type u} [L.Structure V] {n : ℕ}
-variable [IsZF V]
+variable {V : Type u} [L.Structure V] [IsZF V]
 
 /-- The union of the `F y` for `y ∈ x`. -/
 noncomputable def bigU (x : V) (F : V → V) : V := sUnion (repl x F)
@@ -228,9 +268,7 @@ noncomputable def Vs (α : V) : V := recV (fun α g => bigU α fun β => power (
 end
 
 section
-
-variable {V : Type u} [L.Structure V] {n : ℕ}
-variable [IsZ V]
+variable {V : Type u} [L.Structure V] [IsZ V]
 
 /-- `f` is an injection from `x` to `y`. -/
 def IsInj (f x y : V) : Prop :=
@@ -256,33 +294,12 @@ def IsReg (κ : V) : Prop :=
 def IsInacc (κ : V) : Prop :=
   IsReg κ ∧ omega ∈ κ ∧ ∀ α, α ∈ κ → SizeLt (power α) κ
 
-end
-
-section
-
-open FirstOrder FirstOrder.Language
-variable {V : Type u} [L.Structure V]
-variable [IsZ V] {a b c : V} {n : ℕ}
-
-/-- Intersection with `⋃ a` maps `c` into `a`, and `⋃ a ⊆ ⋃ c`. -/
+/-- The order `c ≤ a` of the stationary towers: `⋃ a ⊆ ⋃ c`, and `x ∩ ⋃ a ∈ a` for all `x ∈ c`. -/
 def Pr (c a : V) : Prop := sUnion a ⊆ sUnion c ∧ ∀ x, x ∈ c → x ∩ sUnion a ∈ a
-
-end
-
-section
-
-variable {V : Type u} [L.Structure V] {n : ℕ}
-variable [IsZ V]
 
 /-- The set of finite subsets of `X`. -/
 noncomputable def fins (X : V) : V := sep (power X) fun s =>
   ∀ C : V, ∅ ∈ C → (∀ t, t ∈ C → ∀ x, x ∈ X → t ∪ upair x x ∈ C) → s ∈ C
-
-end
-
-section
-
-variable {V : Type u} [L.Structure V] [IsZ V] {n : ℕ}
 
 /-- The set of subsets of `X` of size less than `δ`. -/
 noncomputable def Pk (δ X : V) : V := sep (power X) fun s => SizeLt s δ
@@ -290,9 +307,7 @@ noncomputable def Pk (δ X : V) : V := sep (power X) fun s => SizeLt s δ
 end
 
 section
-
-open FirstOrder FirstOrder.Language
-variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ}
+variable {V : Type u} [L.Structure V] [IsZF V]
 
 /-- The proper transitive closure: the members of `x`, their members, and so on. -/
 noncomputable def tc (x : V) : V := recV (fun x g => x ∪ bigU x (app g)) x
@@ -308,13 +323,13 @@ noncomputable def recT (H : V → V → V) (x : V) : V := H x (recU H x)
 end
 
 section
-
 variable {V : Type u} [L.Structure V] [IsZ V]
 
-/-- The name of the element `x` of the ground model. -/
+/-- The name of the element `x` of the ground model: its value is `x`. -/
 noncomputable def chk (x : V) : V := opair ∅ x
 
-/-- The name whose possible elements are listed, with their conditions, in `τ`. -/
+/-- The name given by a set `τ` of pairs of a name and a condition. For a generic filter `g`, its
+value is the set of the values of the names `c` with `⟨c, s⟩ ∈ τ` for some `s ∈ g`. -/
 noncomputable def nm (τ : V) : V := opair (succ ∅) τ
 
 /-- `q ≤ p` for the relation `R` on `P`. -/
@@ -327,20 +342,10 @@ def IsPoset (P R : V) : Prop :=
 end
 
 section
-
-open FirstOrder FirstOrder.Language
-variable {V : Type u} [L.Structure V] {n : ℕ}
-variable [IsZF V]
+variable {V : Type u} [L.Structure V] [IsZF V]
 
 /-- The second component of a pair. -/
 noncomputable def psnd (x : V) : V := sUnion (sep (sUnion x) fun b => ∃ a, x = opair a b)
-
-end
-
-section
-
-open FirstOrder FirstOrder.Language
-variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ}
 
 open Classical in
 /-- One step of the evaluation of a name, from the values of the names in its transitive closure. -/
@@ -348,7 +353,9 @@ noncomputable def evStep (g t h : V) : V :=
   if t = chk (psnd t) then psnd t else if t = nm (psnd t) then
     repl (sep (dom (psnd t)) fun c => ∃ s, s ∈ g ∧ opair c s ∈ psnd t) (app h) else ∅
 
-/-- The value of the name `t` for the set of conditions `g`. -/
+/-- The value of the name `t` for the set `g` of conditions: `x` for `t = chk x`, the set of the
+values of the `c` with `⟨c, s⟩ ∈ τ` for some `s ∈ g` for `t = nm τ`, and `∅` if `t` is not a name.
+-/
 noncomputable def ev (g t : V) : V := recT (evStep g) t
 
 /-- The set of the finite sequences of elements of `M`. -/
@@ -358,8 +365,9 @@ noncomputable def FinSeq (M : V) : V :=
 /-- The sequence `s` followed by `x`. -/
 noncomputable def snoc (s x : V) : V := s ∪ upair (opair (dom s) x) (opair (dom s) x)
 
-/-- `s` satisfies the formula coded by `c` in `(M, ∈)`; `g` gives the assignments that satisfy the
-parts of the formula. -/
+/-- `s` satisfies the formula coded by `c` in `(M, ∈)`, where `g` gives the assignments that satisfy
+its parts. The codes `⟨0, ⟨i, j⟩⟩`, `⟨1, ⟨i, j⟩⟩`, `⟨2, ⟨a, b⟩⟩` and `⟨3, a⟩` stand for `x_i = x_j`,
+`x_i ∈ x_j`, `a → b` and `∀ x_n, a`, where `n` is the length of `s`. -/
 def SatStep (M c g s : V) : Prop :=
   (∃ i j, c = opair ∅ (opair i j) ∧ app s i = app s j) ∨
   (∃ i j, c = opair (succ ∅) (opair i j) ∧ app s i ∈ app s j) ∨
@@ -375,19 +383,14 @@ noncomputable def PDef (M : V) : V :=
   sep (power M) fun y =>
     ∃ c, c ∈ Vs (omega : V) ∧ ∃ s, s ∈ FinSeq M ∧ ∀ x, x ∈ M → (x ∈ y ↔ snoc s x ∈ Sat M c)
 
-/-- The level `L_α(X)` of the constructible hierarchy over `X`. -/
+/-- The level `L_α(X)` of the constructible hierarchy over `X`: the union of the transitive closure
+of `{X}` and of the sets of definable subsets of `L_β(X)` for `β < α`. -/
 noncomputable def Lv (X α : V) : V :=
   recV (fun α g => tc (upair X X) ∪ bigU α fun β => PDef (app g β)) α
 
-/-- The class `L(X)`. -/
+/-- `x` belongs to the class `L(X)`, the union of the levels `L_α(X)`: the least transitive class
+that contains the ordinals and `X` and satisfies ZF. -/
 def InL (X x : V) : Prop := ∃ α, IsOrd α ∧ x ∈ Lv X α
-
-end
-
-section
-
-variable {V : Type u} [L.Structure V] {n : ℕ}
-variable [IsZF V]
 
 /-- The restriction of the function `f` to `a`. -/
 noncomputable def rst (f a : V) : V := sep f fun p => ∃ x, x ∈ a ∧ ∃ y, p = opair x y
@@ -411,13 +414,6 @@ def IsBranch (T Y x y : V) : Prop :=
 
 /-- The projection of a tree on `ω × Y`: the reals `x` with a branch over `x`. -/
 noncomputable def proj (T Y : V) : V := sep (Rl V) fun x => ∃ y, IsBranch T Y x y
-
-end
-
-section
-
-open FirstOrder FirstOrder.Language
-variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ}
 
 /-- The composition of the function `j` with the finite sequence `s`. -/
 noncomputable def cmp (j s : V) : V := lam (dom s) fun i => app j (app s i)
@@ -445,8 +441,6 @@ def IsWoodin (δ : V) : Prop :=
 end
 
 section
-
-open FirstOrder FirstOrder.Language
 variable {V : Type u} [L.Structure V]
 
 /-- The structure whose elements are the elements of the class `N`. -/
@@ -472,34 +466,19 @@ structure IsGenExt [IsZFC V] (G : Set V) (W : Type u) [L.Structure W] (i : V →
 end
 
 section
+variable {V : Type u} [L.Structure V] [IsZF V]
 
-variable {V : Type u} [L.Structure V] {n : ℕ}
-variable [IsZF V]
-
-/-- The order of a tower with the conditions `P`. -/
+/-- The order `Pr` on the set `P` of conditions of a stationary tower. -/
 noncomputable def towerRel (P : V) : V := sep (prod P P) fun z => ∃ c, ∃ a, z = opair c a ∧ Pr c a
 
-/-- `A` is predense: every condition is compatible with an element of `A`. Maximal antichains and
-dense sets are predense. -/
+/-- `A` is a predense subset of the set `P` of conditions of a stationary tower: every condition is
+compatible with an element of `A`. -/
 def Predense (P A : V) : Prop := A ⊆ P ∧ ∀ a, a ∈ P → ∃ b, b ∈ A ∧ ∃ d, d ∈ P ∧ Pr d a ∧ Pr d b
-
-end
-
-section
-
-variable {V : Type u} [L.Structure V] [IsZF V]
 
 open Classical in
 /-- Recursion on the natural numbers. -/
 noncomputable def natRec (a : V) (H : V → V → V) (n : V) : V :=
   recV (fun n g => if n = ∅ then a else H (sUnion n) (app g (sUnion n))) n
-
-end
-
-section
-
-variable {V : Type u} [L.Structure V] {n : ℕ}
-variable [IsZF V]
 
 /-- The sequence `x` follows `σ` at the moves of `E`. -/
 def Follows (σ E x : V) : Prop := ∀ n, n ∈ (omega : V) → n ∈ E → app x n = app σ (rst x n)
@@ -513,55 +492,31 @@ def Wins (M σ E A : V) : Prop :=
 determined. -/
 def IsDet (M E A : V) : Prop := (∃ σ, Wins M σ E A) ∨ ∃ σ, Wins M σ (omega \ E) (funcs omega M \ A)
 
-end
-
-section
-
-open FirstOrder FirstOrder.Language
-variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ}
-
 /-- The double of a number. -/
 noncomputable def dbl (k : V) : V := natRec ∅ (fun _ r => succ (succ r)) k
 
-end
-
-section
-
-variable {V : Type u} [L.Structure V] [IsZF V]
-
-/-- The set of the conditions of `Col(ω, <δ)`. -/
+/-- The conditions of `Col(ω, <δ)`: the finite partial functions `p` from `δ × ω` to `δ` with `p(α,
+n) < α`. -/
 noncomputable def colP (δ : V) : V := sep (fins (prod (prod δ omega) δ)) fun p =>
   (∀ z β γ, opair z β ∈ p → opair z γ ∈ p → β = γ) ∧ ∀ α n β, opair (opair α n) β ∈ p → β ∈ α
 
-/-- The order of `Col(ω, <δ)`. -/
+/-- The order of `Col(ω, <δ)`: `q ≤ p` if `p ⊆ q`. -/
 noncomputable def colR (δ : V) : V :=
   sep (prod (colP δ) (colP δ)) fun z => ∃ q p, z = opair q p ∧ p ⊆ q
 
 /-- The even numbers. -/
 noncomputable def evs : V := sep omega fun n => ∃ k, k ∈ (omega : V) ∧ n = dbl k
 
-end
-
-section
-
-open FirstOrder FirstOrder.Language
-variable {V : Type u} [L.Structure V] {n : ℕ}
-variable [IsZF V]
-
 /-- The set `A` is closed under the function `f` on finite sequences. -/
 def ClosedSeq (f A : V) : Prop := ∀ s, s ∈ FinSeq A → app f s ∈ A
 
 end
-
 end SetModel
 
 namespace Larson2012
-
 section
-
-open FirstOrder FirstOrder.Language SetModel
-variable {V : Type u} [L.Structure V] {n : ℕ}
-variable [IsZF V]
+open SetModel
+variable {V : Type u} [L.Structure V] [IsZF V]
 
 /-- `[X]^κ`: the set of the subsets of `X` of size `κ`. -/
 noncomputable def pkEq (X κ : V) : V := sep (power X) fun A => A ≼ᶜ κ ∧ κ ≼ᶜ A
@@ -636,47 +591,35 @@ noncomputable def sp (κ D : V) : V :=
 /-- **Definition 3.1.** `D` is **semi-proper**: `sp(D)` contains a club of `[V_{κ+1}]^{<κ}`.
 
 The paper prints "`sp(D)` is club in `[V_κ]^{<κ}`". The elements of `sp(D)` are subsets of
-`V_{κ+1}`, and the companion notes (Definition 4.7) say "contains a club". -/
+`V_{κ+1}`, and Definition 4.7 of P. B. Larson, *Notes on getting presaturation from collapsing a
+Woodin cardinal*, says "contains a club". -/
 def IsSemiProper (κ D : V) : Prop :=
   ∃ c, IsClubIn (Pk κ (Vs (succ κ))) (Vs (succ κ)) c ∧ c ⊆ sp κ D
 
 end
-
 end Larson2012
 
 namespace SetModel
-
 section
-
 
 /-- The axiom of determinacy: games on `ω` are determined, where the first player moves at the even
 numbers. -/
 def AD (V : Type u) [L.Structure V] [IsZF V] : Prop := ∀ A : V, A ⊆ Rl V → IsDet omega evs A
 
 end
-
 end SetModel
 
 namespace Larson2012
-
 section
-
-open FirstOrder FirstOrder.Language SetModel
+open SetModel
 variable {V : Type u} [L.Structure V] [IsZFC V]
 
-/-- `(M, ∈) ⊨ T`, for a set `T` of codes of sentences. -/
+/-- `(M, ∈) ⊨ T`, for a set `T` of codes of sentences: the empty assignment satisfies every element
+of `T` in `(M, ∈)`. -/
 def ModelsTh (M T : V) : Prop := ∀ c, c ∈ T → ∅ ∈ Sat M c
 
-end
-
-section
-
-open FirstOrder FirstOrder.Language SetModel
-variable {V : Type u} [L.Structure V] [IsZFC V] {o : Option V} {α β δ κ : V}
-
-/-- The set of the `X ⊆ V_{δ+1}` that are **generic** for the tower with the parameter `o` below
-`δ`: `X ≺ V_{δ+1}`, and for every predense set `D ∈ X` of conditions there is `d ∈ X ∩ D` with `X ∩
-⋃ d ∈ d`. -/
+/-- The set of the `X ⊆ V_{δ+1}` that are **generic** for the tower `tow o δ`: `X ≺ V_{δ+1}`, and
+for every predense set `D ∈ X` of conditions there is `d ∈ X ∩ D` with `X ∩ ⋃ d ∈ d`. -/
 noncomputable def selfGen (o : Option V) (δ : V) : V :=
   sep (power (Vs (succ δ))) fun X => IsElemSub X (Vs (succ δ)) ∧
     ∀ D, D ∈ X → Predense (tow o δ) D → ∃ d, d ∈ X ∧ d ∈ D ∧ X ∩ sUnion d ∈ d
@@ -684,11 +627,10 @@ noncomputable def selfGen (o : Option V) (δ : V) : V :=
 end
 
 section
+open SetModel
+variable {V : Type u} [L.Structure V] [IsZF V]
 
-open FirstOrder FirstOrder.Language SetModel
-variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ}
-
-/-- The class `L(Ord^ω)`: the union of the classes `L(β^ω)` for the ordinals `β`. -/
+/-- `x` belongs to the class `L(Ord^ω)`: the union of the classes `L(β^ω)` for the ordinals `β`. -/
 def InChang (x : V) : Prop := ∃ β, IsOrd β ∧ InL (funcs omega β) x
 
 variable (V) in
@@ -698,27 +640,21 @@ abbrev Chang : L.Substructure V := classSub (InChang (V := V))
 end
 
 section
-
-open FirstOrder FirstOrder.Language SetModel
+open SetModel
 variable {V : Type u} [L.Structure V] [IsZFC V]
-variable [Countable V]
 
 /-- `δ` is a Woodin limit of Woodin cardinals. -/
 def IsWoodinLim (δ : V) : Prop :=
   IsWoodin δ ∧ ∀ α, α ∈ δ → ∃ β, α ∈ β ∧ β ∈ δ ∧ IsWoodin β
 
 end
-
 end Larson2012
 
 namespace SetModel
-
 section
-
-open FirstOrder FirstOrder.Language
 variable {V : Type u} [L.Structure V] [IsZF V]
 
-/-- `f` is a function of `V` with domain in the family `J`. -/
+/-- `f` is a function of `V` whose domain belongs to `J`. -/
 def IsFnOn (J : Set V) (f : V) : Prop := ∃ a, a ∈ J ∧ IsFn f a
 
 /-- `π` is the Mostowski collapse of the ultrapower of `V` by the generic filter `J` of a stationary
@@ -734,23 +670,22 @@ structure IsUltMap {W : Type u} [L.Structure W] [IsZF W] (J : Set V) (i : V → 
   trans : ∀ f, IsFnOn J f → ∀ z, z ∈ π f → ∃ g, IsFnOn J g ∧ z = π g
   amenable : ∀ S : V, ∃ g : W, ∀ f, IsFnOn J f → f ∈ S → ∀ y, opair (i f) y ∈ g ↔ y = π f
 
-/-- The model `M`: the class of the values of `π`. -/
+/-- The collapse `M ⊆ W` of the generic ultrapower: the class of the values of `π` at the functions
+with domain in `J`. -/
 def ultM {W : Type u} [L.Structure W] (J : Set V) (π : V → W) : L.Substructure W :=
   classSub fun w => ∃ f, IsFnOn J f ∧ w = π f
 
-/-- `y` is the image `j(x)` of `x` under the generic embedding. -/
+/-- `y` is the image `j(x)` of `x` under the generic embedding `j : V → M`: the value of `π` at a
+function with the constant value `x` on an element of `J`. -/
 def IsJ {W : Type u} (J : Set V) (π : V → W) (x : V) (y : W) : Prop :=
   ∃ a, a ∈ J ∧ y = π (lam a fun _ => x)
 
 end
-
 end SetModel
 
 namespace Larson2012
-
 section
-
-open FirstOrder FirstOrder.Language SetModel
+open SetModel
 variable {V : Type u} [L.Structure V] [IsZFC V]
 
 /-- The model `V[r]`, for an element `r` of an extension `W` of `V` with the embedding `i : V → W`:
@@ -762,3 +697,138 @@ def adjoin {W : Type u} [L.Structure W] [IsZF W] (i : V → W) (r : W) : L.Subst
 end
 end Larson2012
 
+/-! ### Theorems -/
+
+namespace Larson2012Challenge
+
+open SetModel Larson2012
+
+/-- Over a countable model every condition `p` of a partial order belongs to a generic filter `G`,
+and the extension `V[G]` exists. -/
+theorem exists_genExt {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {P R p : V}
+    (hP : IsPoset P R) (hp : p ∈ P) :
+    ∃ G : Set V, IsGen P R G ∧ p ∈ G ∧
+      ∃ (W : Type u) (_ : L.Structure W) (_ : IsZFC W) (i : V → W), IsGenExt G W i := by
+  sorry
+
+/-- Two generic extensions by the same filter are isomorphic over the ground model. -/
+theorem genExt_unique {V : Type u} [L.Structure V] [IsZFC V] {P R : V} {G : Set V}
+    (hP : IsPoset P R) (hG : IsGen P R G) {W U : Type u} [L.Structure W] [L.Structure U] [IsZFC W]
+    [IsZFC U] {i : V → W} {k : V → U} (hi : IsGenExt G W i) (hk : IsGenExt G U k) :
+    ∃ e : W ≃[L] U, ∀ x, e (i x) = k x := by
+  sorry
+
+/-- **Theorem 2.4.** Measurable cardinals are completely Jónsson, and are limits of completely
+Jónsson cardinals. -/
+theorem theorem2_4 {V : Type u} [L.Structure V] [IsZFC V] {κ : V} (hκ : IsMeasurable κ) :
+    IsComplJonsson κ ∧ ∀ β, β ∈ κ → ∃ l, l ∈ κ ∧ β ∈ l ∧ IsComplJonsson l := by
+  sorry
+
+/-- **Theorem 3.10.** Suppose that `δ` is a Woodin cardinal, and let `D_ξ` (`ξ < δ`) be predense
+subsets of `ℙ_{<δ}`. Then there is a measurable cardinal `λ < δ` such that `D_ξ ∩ V_λ` is
+semi-proper for each `ξ < λ`. -/
+theorem theorem3_10 {V : Type u} [L.Structure V] [IsZFC V] {δ D : V} (hδ : IsWoodin δ)
+    (hD : ∀ ξ, ξ ∈ δ → Predense (tow none δ) (app D ξ)) :
+    ∃ l, l ∈ δ ∧ IsMeasurable l ∧ ∀ ξ, ξ ∈ l → IsSemiProper l (app D ξ ∩ Vs l) := by
+  sorry
+
+/-- **Corollary 3.11.** Suppose that `δ` is a Woodin cardinal, `J ⊆ ℙ_{<δ}` is a `V`-generic filter
+and `W = V[J]`. The generic ultrapower has a Mostowski collapse `π`, and it is unique on the
+functions with domain in `J`. Let `M ⊆ V[J]` be the range of `π`, and let `j : V → M` be the
+corresponding elementary embedding. Then `M` satisfies ZFC, `j(δ) = δ`, `M` is closed under
+sequences of length less than `δ` in `V[J]`, and `V_δ^M = V_δ^{V[J]}`. -/
+theorem corollary3_11 {V : Type u} [L.Structure V] [IsZFC V] {δ : V} {J : Set V} {W : Type u}
+    [L.Structure W] [IsZFC W] {i : V → W} (hδ : IsWoodin δ)
+    (hJ : IsGen (tow none δ) (towerRel (tow none δ)) J) (hW : IsGenExt J W i) :
+    (∃ π, IsUltMap J i π ∧ ∀ π', IsUltMap J i π' → ∀ f, IsFnOn J f → π' f = π f) ∧
+    ∀ π, IsUltMap J i π → ∃ (_ : IsZFC (ultM J π)) (j : V ↪ₑ[L] ultM J π),
+      (∀ x, IsJ J π x (j x)) ∧ (j δ : W) = i δ ∧
+      (∀ γ, γ ∈ δ → ∀ s : W, IsFn s (i γ) → (∀ y, y ∈ ran s → y ∈ ultM J π) → s ∈ ultM J π) ∧
+      ∀ x : W, x ∈ Vs (i δ) ↔ ∃ y : ultM J π, y ∈ Vs (j δ) ∧ (y : W) = x := by
+  sorry
+
+/-- **Theorem 4.5.** Suppose that `δ` is a Woodin cardinal, `α < δ`, `ℙ = (P, S)` and `ℚ = (Q, R)`
+are partial orders in `V_δ`, and `ℙ` forces that `V_α ⊨ T`, for some theory `T`. Then there is a
+`ℚ`-name `τ` for a partial order such that in the `ℚ ∗ τ`-extension there is an ordinal `β` with
+`V_β ⊨ T`. The name `τ` is given by names `A` and `B` for the set of conditions and for the order,
+and the `ℚ ∗ τ`-extensions are the extensions `V[G][H]`, where `G` is generic for `ℚ` and `H` is
+generic over `V[G]` for the value of `τ`. -/
+theorem theorem4_5 {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {δ α T P S Q R : V}
+    (hδ : IsWoodin δ) (hα : α ∈ δ) (hP : IsPoset P S) (hPδ : P ∈ Vs δ) (hQ : IsPoset Q R)
+    (hQδ : Q ∈ Vs δ) (hT : T ⊆ Vs omega)
+    (hf : ∀ G, IsGen P S G → ∀ (W : Type u) [L.Structure W] [IsZFC W] (i : V → W),
+      IsGenExt G W i → ModelsTh (Vs (i α)) (i T)) :
+    ∃ A B : V, ∀ G, IsGen Q R G → ∀ (W : Type u) [L.Structure W] [IsZFC W] (i : V → W),
+      IsGenExt G W i → ∀ g : W, (∀ w, w ∈ g ↔ ∃ p, p ∈ G ∧ w = i p) →
+        IsPoset (ev g (i A)) (ev g (i B)) ∧ ∀ H, IsGen (ev g (i A)) (ev g (i B)) H →
+          ∀ (U : Type u) [L.Structure U] [IsZFC U] (k : W → U), IsGenExt H U k →
+            ∃ β : U, IsOrd β ∧ ModelsTh (Vs β) (k (i T)) := by
+  sorry
+
+/-- **Lemma 5.1.** Suppose that `δ` is a Woodin cardinal. Let `a` be the set of the `X ≺ V_{δ+1}`
+such that for every predense `D ⊆ ℚ_{<δ}` in `X` there is `d ∈ X ∩ D` with `X ∩ ⋃ d ∈ d`. Then `a`
+is stationary, and it is compatible with every element of `ℚ_{<δ}`. If moreover `α > δ` is a limit
+ordinal and `G ⊆ ℙ_{<α}` is a `V`-generic filter, then `a ∈ G` if and only if `G ∩ ℚ_{<δ}` is a
+`V`-generic filter for `ℚ_{<δ}`. -/
+theorem lemma5_1 {V : Type u} [L.Structure V] [IsZFC V] {δ : V} (hδ : IsWoodin δ) :
+    IsStatIn (power (Vs (succ δ))) (Vs (succ δ)) (selfGen (some omega) δ) ∧
+    (∀ b, b ∈ tow (some omega) δ → ∃ c, Stat c ∧ Pr c (selfGen (some omega) δ) ∧ Pr c b) ∧
+    ∀ α, IsLim α → δ ∈ α → ∀ G, IsGen (tow none α) (towerRel (tow none α)) G →
+      (selfGen (some omega) δ ∈ G ↔ IsGen (tow (some omega) δ) (towerRel (tow (some omega) δ))
+        {d | d ∈ G ∧ d ∈ tow (some omega) δ}) := by
+  sorry
+
+/-- **Theorem 6.2.** Suppose that `δ` is a Woodin limit of Woodin cardinals. Then in a forcing
+extension `W = V[G]` there is an elementary embedding `e` from the Chang model of `V` to the Chang
+model of a forcing extension `U = V[K]` of `V` by `Col(ω, <δ)`. Here `U` is a transitive class of
+`V[G]` with the same embedding of `V`, and the restriction of `e` to each set of `V` belongs to
+`V[G]`. -/
+theorem theorem6_2 {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {δ : V}
+    (hδ : IsWoodinLim δ) :
+    ∃ P R : V, IsPoset P R ∧ ∀ G, IsGen P R G →
+      ∀ (W : Type u) [L.Structure W] [IsZFC W] (i : V → W), IsGenExt G W i →
+        ∃ (K : Set V) (U : L.Substructure W) (_ : IsZFC U) (k : V → U)
+          (e : Chang V ↪ₑ[L] Chang U),
+          IsGen (colP δ) (colR δ) K ∧ IsGenExt K U k ∧ (∀ x, (k x : W) = i x) ∧
+          (∀ x y : W, x ∈ U → y ∈ x → y ∈ U) ∧
+          ∀ x : V, ∃ f : W, ∀ z, z ∈ f ↔
+            ∃ y : Chang V, (y : V) ∈ x ∧ z = opair (i y) ((e y : U) : W) := by
+  sorry
+
+/-- **Remark 6.4.** If `δ` is a Woodin limit of Woodin cardinals, then no forcing of cardinality
+less than `δ` can change the theory of the Chang model. -/
+theorem remark6_4 {V : Type u} [L.Structure V] [IsZFC V] {δ P R : V}
+    (hδ : IsWoodinLim δ) (hP : IsPoset P R) (hPδ : SizeLt P δ) {G : Set V} (hG : IsGen P R G)
+    {W : Type u} [L.Structure W] [IsZFC W] {i : V → W} (hW : IsGenExt G W i) :
+    Chang V ≅[L] Chang W := by
+  sorry
+
+/-- **Section 7**, first paragraph (Woodin). The existence of infinitely many Woodin cardinals below
+a measurable cardinal `κ` implies that the Axiom of Determinacy holds in `L(ℝ)`. The infinitely many
+Woodin cardinals are the values of an injective function `f : ω → κ`. -/
+theorem section7_ad {V : Type u} [L.Structure V] [IsZFC V] {κ f : V}
+    (hκ : IsMeasurable κ) (hf : IsInj f omega κ) (hW : ∀ n, n ∈ (omega : V) → IsWoodin (app f n)) :
+    ∃ _ : IsZF (classSub (InL (Rl V))), AD (classSub (InL (Rl V))) := by
+  sorry
+
+/-- **Theorem 8.15** (Woodin), the Tree Production Lemma. Suppose that `δ` is a Woodin cardinal. Let
+`φ` and `ψ` be binary formulas, let `x` and `y` be sets, and assume that for every generic filter
+`G` on `ℚ_{<δ}` and each real number `r` of `V[G]`, `M ⊨ φ(r, j(y))` if and only if `V[r] ⊨ ψ(r,
+x)`, where `j : V → M` is the induced embedding. Then there are trees `S` and `T` on `ω × γ`, for
+some ordinal `γ`, such that `p[S] = {r ∈ ℝ : φ(r, y)}`, and `S` and `T` project to complements in
+every forcing extension by `Col(ω, <δ)`. -/
+theorem theorem8_15 {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {δ : V}
+    (hδ : IsWoodin δ) (φ ψ : L.BoundedFormula Empty 2) (x y : V)
+    (H : ∀ G, IsGen (tow (some omega) δ) (towerRel (tow (some omega) δ)) G →
+      ∀ (W : Type u) [L.Structure W] [IsZFC W] (i : V → W), IsGenExt G W i →
+        ∀ π, IsUltMap G i π → ∀ r, r ∈ Rl W → ∀ r₁ y₁ : ultM G π, (r₁ : W) = r → IsJ G π y y₁ →
+          ∀ r₀ x₀ : adjoin i r, (r₀ : W) = r → (x₀ : W) = i x →
+            (φ.Realize Empty.elim ![r₁, y₁] ↔ ψ.Realize Empty.elim ![r₀, x₀])) :
+    ∃ γ S T, IsOrd γ ∧ IsTreeOn S γ ∧ IsTreeOn T γ ∧
+      (∀ r, r ∈ proj S γ ↔ r ∈ Rl V ∧ φ.Realize Empty.elim ![r, y]) ∧
+      ∀ G, IsGen (colP δ) (colR δ) G →
+        ∀ (W : Type u) [L.Structure W] [IsZFC W] (i : V → W), IsGenExt G W i →
+          proj (i S) (i γ) = Rl W \ proj (i T) (i γ) := by
+  sorry
+
+end Larson2012Challenge
