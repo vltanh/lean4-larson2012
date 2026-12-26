@@ -1,8 +1,8 @@
 module
 
 public import Larson2012.Sharps.ConditionsOfSharp
-public import Larson2012.Sharps.RemarkableModels
 public import Larson2012.Sharps.SharpOfConditions
+public import Larson2012.Sharps.StretchedHulls
 
 /-!
 # The sharp satisfies the conditions (Section 7)
@@ -34,9 +34,6 @@ theorem IsTermMod.defBy_cVar (h : IsTermMod X B M σ) (hr : r ∈ FinSeq X) (hd 
   exact h.defBy_const h1
 
 namespace IsFrame
-
-theorem isLim_ot (h : IsFrame A B omega β I φ) : IsLim (ot I) := by
-  rw [h.ot_eq fun a ha => isOrd_of_mem_omega ha, ot_of_isOrd isOrd_omega]; exact isLim_omega
 
 /-- **The model `Γ(B, ω)` is a model of the theory `B`** for the constants in `A ∪ ω`. -/
 theorem isTermMod (h : IsFrame A B omega β I φ) (hA : ∀ a, a ∈ A → a ∉ (omega : V)) :

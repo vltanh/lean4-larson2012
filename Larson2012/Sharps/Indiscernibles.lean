@@ -233,46 +233,6 @@ theorem IsEM.exists_defBy_below (h : IsEM A B β I) (hA : ∀ a, a ∈ A → a �
   exact ⟨c, _, hc, interp_mem hA hN he.1 hp, ord_subset_Lv A h.isOrd _
     (h.isOrd.1 _ (h.subset _ hι) _ hx), h1⟩
 
-/-- An indiscernible with a limit index is the supremum of the smaller indiscernibles. -/
-theorem IsEM.exists_between (h : IsEM A B β I) (hA : ∀ a, a ∈ A → a ∉ (omega : V)) {ι z : V}
-    (hι : ι ∈ I) (hl : IsLim (ot (I ∩ ι))) (hz : z ∈ ι) : ∃ ι', ι' ∈ I ∧ ι' ∈ ι ∧ z ∈ ι' := by
-  by_contra hcon
-  push Not at hcon
-  have hιO := h.isOrd_mem ι hι
-  have hzO := hιO.mem hz
-  have hO : ∀ a, a ∈ I ∩ ι → IsOrd a := fun a ha => h.isOrd_mem a (mem_inter.1 ha).1
-  -- the least upper bound of the smaller indiscernibles
-  obtain ⟨δ, hδ, h1, h2⟩ := hzO.succ.exists_least (P := fun δ => ∀ a, a ∈ I ∩ ι → a ∈ δ) fun a ha =>
-    mem_succ.2 <| by
-      rcases (hO a ha).trichotomy hzO with h' | h' | h'
-      exacts [.inl h', .inr h', (hcon a (mem_inter.1 ha).1 (mem_inter.1 ha).2 h').elim]
-  have hδz : δ ⊆ succ z := (hzO.succ.not_mem_iff hδ).1 fun h3 => h2 _ h3 fun a ha =>
-    mem_succ.2 <| by
-      rcases (hO a ha).trichotomy hzO with h' | h' | h'
-      exacts [.inl h', .inr h', (hcon a (mem_inter.1 ha).1 (mem_inter.1 ha).2 h').elim]
-  have h3 : ∀ x, x ∈ δ → ∃ a, a ∈ I ∩ ι ∧ x ∈ a := fun x hx => by
-    have h4 := h2 x hx
-    push Not at h4
-    obtain ⟨a, ha, hax⟩ := h4
-    obtain ⟨b, hb, hab, -⟩ := exists_mem_above hO hl ha
-    exact ⟨b, hb, (hδ.mem hx).mem_of_subset_of_mem (hO b hb)
-      (((hO a ha).not_mem_iff (hδ.mem hx)).1 hax) hab⟩
-  have hδl : IsLim δ := by
-    obtain ⟨ξ, hξ⟩ := hl.2.1
-    obtain ⟨a, ha, -⟩ := mem_ot.1 hξ
-    refine ⟨hδ, ⟨a, h1 a ha⟩, fun x hx => ?_⟩
-    obtain ⟨b, hb, hxb⟩ := h3 x hx
-    refine (hδ.mem hx).succ.mem_of_subset_of_mem hδ (fun y hy => ?_) (h1 b hb)
-    exact (mem_succ.1 hy).elim ((hO b hb).1 _ hxb y) fun h => h ▸ hxb
-  have hsz : succ z ⊆ ι := fun y hy => (mem_succ.1 hy).elim (hιO.1 _ hz y) fun h => h ▸ hz
-  have hδI : δ ∈ I := h.closed hA (hδ.mem_of_subset_of_mem h.isOrd (Subset.trans hδz hsz)
-    (h.subset _ hι)) hδl fun x hx => by
-      obtain ⟨a, ha, hxa⟩ := h3 x hx
-      exact ⟨a, (mem_inter.1 ha).1, h1 a ha, hxa⟩
-  rcases hδ.mem_or_subset hιO with h4 | h4
-  · exact mem_irrefl _ (h1 δ (mem_inter.2 ⟨hδI, h4⟩))
-  · exact mem_irrefl _ (hδz _ (hδl.2.2 z (h4 z hz)))
-
 /-- The conditions on a model `Γ(B, α)`, with definability from finite sequences of elements of `A`
 and of indiscernibles. -/
 theorem IsEM.of_defBy (hA : ∀ a, a ∈ A → a ∉ (omega : V)) (hβ : IsOrd β) (hZ : IsZFs (Lv A β))

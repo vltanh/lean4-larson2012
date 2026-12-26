@@ -247,11 +247,6 @@ include h
 
 theorem isZFs (hD : D ∈ P) : IsZFs (Lv A (app b D)) := (h.frame D hD).1.isZF
 
-theorem corJ (hD : D ∈ P) (hD' : D' ∈ P) :
-    Cor (Lv A (app b D)) (Lv A (app b D')) (embJ A b f D D') :=
-  ((h.frame D hD).cor (h.frame D' hD') h.base.notMem (fun _ h => (mem_inter.1 h).1)
-    fun _ h => (mem_inter.1 h).2).corCl
-
 theorem baseJ (hD : D ∈ P) (hD' : D' ∈ P) :
     baseR A (D ∩ D') (app f D) (app f D') ⊆ embJ A b f D D' :=
   ((h.frame D hD).cor (h.frame D' hD') h.base.notMem (fun _ h => (mem_inter.1 h).1)

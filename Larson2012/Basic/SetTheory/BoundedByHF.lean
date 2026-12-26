@@ -321,26 +321,6 @@ theorem comp₅ {f₁ f₂ f₃ f₄ f₅ : ∀ A : ZModel.{u}, (Fin n → A) �
     0⟩, h.2 1⟩, h.2 2⟩, h.2 3⟩, h.2 4⟩) (f := ![f₁, f₂, f₃, f₄, f₅]) fun i => by
     fin_cases i <;> [exact h₁; exact h₂; exact h₃; exact h₄; exact h₅]
 
-theorem comp₆ {f₁ f₂ f₃ f₄ f₅ f₆ : ∀ A : ZModel.{u}, (Fin n → A) → A} {R : ∀ A : ZModel.{u}, A →
-    A → A → A → A → A → Prop} (h : HP (CxH (CxH (CxH (CxH (CxH (CxH CxB)))))) fun A c => R A (c 1)
-    (c 2) (c 3) (c 4) (c 5) (c 6)) (h₁ : HT G f₁) (h₂ : HT G f₂) (h₃ : HT G f₃) (h₄ : HT G f₄) (h₅ :
-    HT G f₅) (h₆ : HT G f₆) : HP G fun A c => R A (f₁ A c) (f₂ A c) (f₃ A c) (f₄ A c) (f₅ A c) (f₆ A
-    c) :=
-  HP.comp (P := fun A v => R A (v 0) (v 1) (v 2) (v 3) (v 4) (v 5)) (h.mono fun _ _ h =>
-    ⟨⟨⟨⟨⟨⟨h.1, h.2 0⟩, h.2 1⟩, h.2 2⟩, h.2 3⟩, h.2 4⟩, h.2 5⟩) (f := ![f₁, f₂, f₃, f₄, f₅, f₆]) fun
-    i => by
-    fin_cases i <;> [exact h₁; exact h₂; exact h₃; exact h₄; exact h₅; exact h₆]
-
-theorem comp₇ {f₁ f₂ f₃ f₄ f₅ f₆ f₇ : ∀ A : ZModel.{u}, (Fin n → A) → A} {R : ∀ A : ZModel.{u},
-    A → A → A → A → A → A → A → Prop} (h : HP (CxH (CxH (CxH (CxH (CxH (CxH (CxH CxB))))))) fun A c
-    => R A (c 1) (c 2) (c 3) (c 4) (c 5) (c 6) (c 7)) (h₁ : HT G f₁) (h₂ : HT G f₂) (h₃ : HT G f₃)
-    (h₄ : HT G f₄) (h₅ : HT G f₅) (h₆ : HT G f₆) (h₇ : HT G f₇) : HP G fun A c => R A (f₁ A c) (f₂ A
-    c) (f₃ A c) (f₄ A c) (f₅ A c) (f₆ A c) (f₇ A c) :=
-  HP.comp (P := fun A v => R A (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6)) (h.mono fun _ _ h =>
-    ⟨⟨⟨⟨⟨⟨⟨h.1, h.2 0⟩, h.2 1⟩, h.2 2⟩, h.2 3⟩, h.2 4⟩, h.2 5⟩, h.2 6⟩) (f := ![f₁, f₂, f₃, f₄, f₅,
-    f₆, f₇]) fun i => by
-    fin_cases i <;> [exact h₁; exact h₂; exact h₃; exact h₄; exact h₅; exact h₆; exact h₇]
-
 theorem mem (hf : HT G f) (hg : HT G g) : HP G fun A c => f A c ∈ g A c :=
   comp₂ (R := fun _ x y => x ∈ y) (.of_d0 (.mem ⟨_, fun _ _ => rfl⟩ ⟨_, fun _ _ => rfl⟩)) hf hg
 

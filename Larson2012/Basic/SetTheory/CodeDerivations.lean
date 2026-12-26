@@ -119,29 +119,6 @@ theorem not_mem_Sat_of_not_isShape (hc : c ∈ Vs (omega : V)) (h : ¬ IsShape c
   exacts [(h (.inl h1)).elim, (h (.inr (.inl h1))).elim, (h (.inr (.inr (.inl h1)))).elim,
     (h (.inr (.inr (.inr h1)))).elim, h1 M s]
 
-theorem cEq_ne_cMem : cEq i j ≠ cMem i' k := fun h => succ_ne_empty _ (opair_inj.1 h).1.symm
-
-theorem cEq_ne_cImp : cEq i j ≠ cImp a b := fun h => succ_ne_empty _ (opair_inj.1 h).1.symm
-
-theorem cEq_ne_cAll : cEq i j ≠ cAll a := fun h => succ_ne_empty _ (opair_inj.1 h).1.symm
-
-theorem cMem_ne_cImp : cMem i j ≠ cImp a b := fun h =>
-  succ_ne_empty _ (succ_inj (opair_inj.1 h).1).symm
-
-theorem cMem_ne_cAll : cMem i j ≠ cAll a := fun h =>
-  succ_ne_empty _ (succ_inj (opair_inj.1 h).1).symm
-
-theorem cImp_ne_cAll : cImp a b ≠ cAll c := fun h =>
-  succ_ne_empty _ (succ_inj (succ_inj (opair_inj.1 h).1)).symm
-
-theorem cImp_inj (h : cImp a b = cImp c d) : a = c ∧ b = d := opair_inj.1 (opair_inj.1 h).2
-
-theorem cAll_inj (h : cAll a = cAll b) : a = b := (opair_inj.1 h).2
-
-theorem cEq_inj (h : cEq a b = cEq c d) : a = c ∧ b = d := opair_inj.1 (opair_inj.1 h).2
-
-theorem cMem_inj (h : cMem a b = cMem c d) : a = c ∧ b = d := opair_inj.1 (opair_inj.1 h).2
-
 theorem RenVar.app_eq (h : RenVar f m i i') (hf : IsFunc f k m) (hd : dom s = k)
     (hd' : dom s' = m) (h1 : ∀ i, i ∈ k → app s' (app f i) = app s i) : app s' i' = app s i := by
   rw [RenVar, hf.dom_eq] at h
