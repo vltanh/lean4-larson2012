@@ -113,7 +113,8 @@ theorem sec7_limit_wf (hW : IsWoodin α) (hd : IsWoodinSeq d) {h : Suits none α
     (hN : IsLimModel G h' G' N jN k) :
     ∃ π : N → G.Ext, (∀ x y, π x ∈ π y ↔ x ∈ y) ∧ ∀ x z, z ∈ π x → ∃ y, z = π y := by
   obtain ⟨-, π, hπ, -⟩ := corollary3_11 hW G
-  exact hN.exists_collapse hd hπ
+  obtain ⟨σ, -⟩ := hN.exists_collapse hd hπ
+  exact ⟨σ, σ.mem_iff', σ.exists_eq'⟩
 
 /-- **Section 7** (`sec7:sharp`). If `α` is a Woodin cardinal or a completely Jónsson cardinal, so
 that `N` is wellfounded enough, and `V[H]` is a generic extension by a partial order of cardinality

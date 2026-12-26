@@ -25,11 +25,12 @@ universe u
 /-- **A collapse.** Let `ρ` be an isomorphism of the extensional structure `N` with a class of `U`,
 such that each `ρ x` belongs to a set `A` of values of `ρ` that contains `ρ z` for all `ρ y ∈ A` and
 `z ∈ y`. Then `N` is isomorphic to a transitive class of `U`: map `x` to the collapse of `A` at
-`ρ x`. -/
+`ρ x`, for any such set `A` that contains `ρ x`. -/
 theorem exists_collapse_of_levels {N U : Type u} [L.Structure N] [IsZF N] [L.Structure U] [IsZF U]
     (ρ : N → U) (hρ : ∀ x y, ρ x ∈ ρ y ↔ x ∈ y) (hA : ∀ x, ∃ A : U, ρ x ∈ A ∧
       (∀ w, w ∈ A → ∃ y, w = ρ y) ∧ ∀ y z, ρ y ∈ A → z ∈ y → ρ z ∈ A) :
-    ∃ π : N → U, (∀ x y, π x ∈ π y ↔ x ∈ y) ∧ ∀ x z, z ∈ π x → ∃ y, z = π y := by
+    ∃ π : EndEmb N U, ∀ x, ∃ A : U, ρ x ∈ A ∧ (∀ y z, ρ y ∈ A → z ∈ y → ρ z ∈ A) ∧
+      ∀ y, ρ y ∈ A → π y = col A (ρ y) := by
   choose A hA1 hA2 hA3 using hA
   have hinj : Function.Injective ρ := fun x y h => ext fun z => by rw [← hρ, ← hρ, h]
   have hB : ∀ x y w, w ∈ A x ∪ A y → ∃ z, w = ρ z := fun x y w hw =>
@@ -69,7 +70,8 @@ theorem exists_collapse_of_levels {N U : Type u} [L.Structure N] [IsZF N] [L.Str
     refine h.trans ?_
     rw [show A x ∪ A y = A y ∪ A x from ext fun w => by rw [mem_union, mem_union, or_comm] ]
     exact hc y x y (hA1 y)
-  refine ⟨π, fun x y => (h1 y _).trans ⟨?_, fun h => ⟨x, h, rfl⟩⟩, fun x z hz => ?_⟩
+  refine ⟨⟨π, fun x y => (h1 y _).trans ⟨?_, fun h => ⟨x, h, rfl⟩⟩, h2, fun x z hz => ?_⟩,
+    fun x => ⟨A x, hA1 x, hA3 x, fun y hy => hc' y x y (hA1 y) hy⟩⟩
   · rintro ⟨w, hw, h3⟩
     exact h2 _ _ h3 ▸ hw
   · obtain ⟨y, -, h3⟩ := (h1 x z).1 hz
@@ -143,17 +145,13 @@ theorem exists_emb (hd : IsWoodinSeq d) (hN : IsLimModel G h' G' N jN k) :
     show x = fun t => k l hl (cl (G' l hl) (f t)) from funext h4]
   exact (realize_emb (k l hl) φ _).symm
 
-/-- **Section 7**, `N` for a transitive collapse of `Ult(V, G)`: the limit model is isomorphic to a
-transitive class of `V[G]`. The elements of `N` with a representative in a level of `V` form a set
-of `V[G]` in the collapse of `Ult(V, G)`. -/
-theorem exists_collapse [IsZF N] (hd : IsWoodinSeq d) (hN : IsLimModel G h' G' N jN k)
-    {π : (uf G).Ult → G.Ext} (hπ : IsCollOf G π) :
-    ∃ π : N → G.Ext, (∀ x y, π x ∈ π y ↔ x ∈ y) ∧ ∀ x z, z ∈ π x → ∃ y, z = π y := by
-  obtain ⟨m, hm⟩ := hN.exists_emb hd
-  have hmm : ∀ x y, m x ∈ m y ↔ x ∈ y := fun x y =>
-    UP.map_iff (P := fun _ c => c 0 ∈ c 1) (by prove_up) m ![x, y]
-  refine exists_collapse_of_levels (fun x => π (m x)) (fun x y => by rw [hπ.mem_iff, hmm])
-    fun x => ?_
+/-- The elements of `N` with a representative in a level of `V` form a set of `V[G]` in the collapse
+of `Ult(V, G)`. -/
+theorem exists_level [IsZF N] (hd : IsWoodinSeq d) (hN : IsLimModel G h' G' N jN k)
+    {m : N ↪ₑ[L] (uf G).Ult} (hm : ∀ i hi f b, b ∈ G' i hi → IsFn f b →
+      m (k i hi (cl (G' i hi) f)) = cl G f) {π : (uf G).Ult → G.Ext} (hπ : IsCollOf G π) (x : N) :
+    ∃ A : G.Ext, π (m x) ∈ A ∧ (∀ w, w ∈ A → ∃ y, w = π (m y)) ∧
+      ∀ y z, π (m y) ∈ A → z ∈ y → π (m z) ∈ A := by
   obtain ⟨i, hi, h1⟩ := hN.exists_index hd ![x]
   obtain ⟨f, b, hb, hf, h2⟩ := h1 0
   obtain ⟨l, hl, hfl, -⟩ := exists_add_omega (isOrd_rk f)
@@ -221,6 +219,57 @@ theorem exists_collapse [IsZF N] (hd : IsWoodinSeq d) (hN : IsLimModel G h' G' N
     · rw [hz', cl_eq_cls h7 hf₁, cl_eq_cls f₂.dm_mem f₂.isFn]
       exact congrArg (fun u => π (m (k _ hl' u))) h11.symm
 
+/-- **Section 7**, `N` for a transitive collapse of `Ult(V, G)`: the limit model is isomorphic to a
+transitive class of `V[G]`. The embedding `j` of `V` in this class fixes the
+hereditarily finite sets, and `β ≤ j(β)` for every ordinal `β`. -/
+theorem exists_collapse [IsZF N] (hd : IsWoodinSeq d) (hN : IsLimModel G h' G' N jN k)
+    {π : (uf G).Ult → G.Ext} (hπ : IsCollOf G π) :
+    ∃ σ : EndEmb N G.Ext, (∀ x, x ∈ Vs (omega : V) → σ (jN x) = G.chkEmb x) ∧
+      ∀ β, IsOrd β → G.chkEmb β ⊆ σ (jN β) := by
+  obtain ⟨m, hm⟩ := hN.exists_emb hd
+  have hmm : ∀ x y, m x ∈ m y ↔ x ∈ y := fun x y =>
+    UP.map_iff (P := fun _ c => c 0 ∈ c 1) (by prove_up) m ![x, y]
+  have hmj : ∀ x, m (jN x) = (uf G).j x := fun x => by
+    obtain ⟨a, ha⟩ := (G' ∅ empty_mem_omega).exists_mem
+    rw [← hN.comm ∅ empty_mem_omega, ← cl_const ha x, hm ∅ empty_mem_omega _ a ha (isFn_lam a),
+      cl_const ((hN.trace _ _ _).1 ha).1 x]
+  have hjj : ∀ x y, jN x ∈ jN y ↔ x ∈ y := fun x y => by rw [← hmm, hmj, hmj, j_mem_j_iff]
+  have h0 : ∀ x : N, ∃ A : G.Ext, π (m x) ∈ A ∧ (∀ w, w ∈ A → ∃ y, w = π (m y)) ∧
+      ∀ y z, π (m y) ∈ A → z ∈ y → π (m z) ∈ A := fun x => hN.exists_level hd hm hπ x
+  obtain ⟨σ, hσ⟩ := exists_collapse_of_levels (fun x => π (m x))
+    (fun x y => by rw [hπ.mem_iff, hmm]) h0
+  refine ⟨σ, fun x hx => ?_, fun β hβ => ?_⟩
+  · obtain ⟨A, h1, h2, h3⟩ := hσ (jN (Vs omega))
+    have h4 : ∀ y, y ∈ Vs (omega : V) → π (m (jN y)) = G.chkEmb y := fun y hy => by
+      rw [hmj, j_eq_wf_of_mem_Vs_omega hy,
+        hπ.map_wf (Vs_mono isOrd_omega h.lim.1 (h.lim.1.1 _ h.omega_mem) y hy)]
+    have h5 : ∀ y, y ∈ Vs (omega : V) → G.chkEmb y ∈ A := fun y hy => by
+      rw [← h4 y hy]; exact h2 _ _ h1 ((hjj _ _).2 hy)
+    rw [h3 _ (by rw [h4 x hx]; exact h5 x hx), h4 x hx]
+    refine col_eq_self (x := G.chkEmb (Vs omega)) (G.chkEmb.isTrans_iff.2 (isTrans_Vs isOrd_omega))
+      (G.chkEmb.forall_mem.2 h5) (G.chkEmb.subset_iff.2 (isTrans_Vs isOrd_omega x hx))
+  · obtain ⟨A, h1, h2, h3⟩ := hσ (jN (succ β))
+    have h4 : ∀ γ, γ ∈ succ β → π (m (jN γ)) ∈ A := fun γ hγ => h2 _ _ h1 ((hjj _ _).2 hγ)
+    let i := G.chkEmb
+    obtain ⟨c, -, hc⟩ := hπ.exists_jmap (succ β)
+    have h5 : ∀ γ, γ ∈ succ β → σ (jN γ) = col A (app c (i γ)) := fun γ hγ => by
+      rw [h3 _ (h4 γ hγ), hc γ hγ, hmj]
+    by_contra hcon
+    obtain ⟨x, hx, hxy, hmin⟩ := exists_minimal (x := i (succ β))
+      (P := fun x => ¬ x ⊆ col A (app c x))
+      ⟨i β, i.mem_iff.2 (by simp), by rwa [← h5 β (by simp)]⟩
+    obtain ⟨γ, hγ, rfl⟩ := i.mem_map.1 hx
+    rw [← h5 γ hγ] at hxy
+    refine hxy fun z hz => ?_
+    obtain ⟨ξ, hξ, rfl⟩ := i.mem_map.1 hz
+    have hγO := hβ.succ.mem hγ
+    have hξβ := hβ.succ.trans hξ hγ
+    have h6 : i ξ ⊆ σ (jN ξ) := by
+      by_contra h7
+      exact hmin _ hz (i.mem_iff.2 hξβ) (by rwa [← h5 ξ hξβ])
+    have h7 : IsOrd (jN γ) := (UP.map_iff (P := fun _ c => IsOrd (c 0)) (by prove_up) jN ![γ]).2 hγO
+    exact (i.isOrd_iff.2 (hγO.mem hξ)).mem_of_subset_of_mem (σ.isOrd_iff.2 h7) h6
+      (σ.mem_iff.2 ((hjj _ _).2 hξ))
 end IsLimModel
 
 end Larson2012
