@@ -192,8 +192,10 @@ theorem symSharp_of_isWoodin (hd : IsWoodinSeq d) (hα : supSeq d ∈ α) (hW : 
   rw [← e.mem_iff, h2, h8 B hB, ← h9, σ.mem_iff]
   exact (UP.map_iff (P := fun _ c => c 0 ∈ c 1) (by prove_up) jN ![z, B]).symm
 
-/-- The comparison of `ℝ^#` with the sharp of the symmetric reals, for a completely Jónsson cardinal
-`α`, in `V` and in small extensions of `V`. -/
+/-- **In the proof of `sec7_sharp`** for a completely Jónsson cardinal `α`: the comparison of `ℝ^#`
+with the sharp of the symmetric reals, in `V` and in small extensions of `V`. The sets `V_{η+1} ∖ ω`,
+`η < α`, have theories of remarkable indiscernibles, and these give the theories for the sets of
+constants of the extension. -/
 theorem symSharp_of_isComplJonsson (hd : IsWoodinSeq d) (hα : supSeq d ∈ α)
     (h : IsComplJonsson α) {ℚ : ForcingNotion V} (hP : ℚ.P ∈ Vs (app d ∅))
     (hR : ℚ.R ∈ Vs (app d ∅)) (G : Generic ℚ) : SymSharp (supSeq d) ∧
@@ -237,9 +239,15 @@ theorem symSharp_chk (hd : IsWoodinSeq d) (hα : supSeq d ∈ α)
   · rw [chkEmb_supSeq]
     exact symSharp_of_isComplJonsson hd hα hJ hP hR G
 
-/-- **Section 7** (`sec7:sharp`). If `α` is a Woodin cardinal or a completely Jónsson cardinal, so
-that `N` is wellfounded enough, and `V[H]` is a generic extension by a partial order of cardinality
-less than `λ`, then `(ℝ^#)^V ⊆ (ℝ^#)^{V[H]}`. -/
+/-- **Section 7** (`sec7:sharp`). If `α` is a Woodin cardinal or a completely Jónsson cardinal, and
+`V[H]` is a generic extension by a partial order of cardinality less than `λ`, then
+`(ℝ^#)^V ⊆ (ℝ^#)^{V[H]}`. For a Woodin cardinal `α` the limit model `N` is wellfounded enough, and
+`(ℝ^#)^N = (ℝ^N)^#` (`symSharp_of_isWoodin`).
+
+Departure from the paper: the paper gives no argument that `N` is wellfounded enough when `α` is
+completely Jónsson. In this case the generic embedding is replaced by the collapses of two countable
+elementary submodels `X ≺ Y` of a level of `V`, where `X` captures the predense sets of the towers
+`ℚ_{<δ_i}` as in the condition of `sec7_condition` (`symSharp_of_isEMTheory`). -/
 theorem sec7_sharp (hd : IsWoodinSeq d) (hα : supSeq d ∈ α) (h : IsWoodin α ∨ IsComplJonsson α)
     {ℙ : ForcingNotion V} (hP : SizeLt ℙ.P (supSeq d)) (H : Generic ℙ) :
     ∃ B, IsSharp (Rl V) B ∧ ∃ B', IsSharp (Rl H.Ext) B' ∧ ∀ z, z ∈ B → H.chkEmb z ∈ B' := by
