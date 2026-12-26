@@ -744,28 +744,248 @@ every `X ∈ a`. -/
 noncomputable def cofSet (o : Option V) (α C : V) : V :=
   sep (tow o α) fun a => ∀ X, X ∈ a → ∀ β, β ∈ X → IsOrd β → ∃ γ, γ ∈ X ∧ γ ∈ C ∧ β ⊆ γ
 
-/-- **Exercise 3.7** (`ex:3.7-predense`). Let `C` be a club in the limit ordinal `α` of uncountable
-cofinality. The set of the conditions `a` of `ℙ_{<α}`, or of `ℚ^κ_{<α}`, such that `X ∩ C` is
-cofinal in `X ∩ Ord` for every `X ∈ a`, is predense. -/
-theorem exercise3_7_predense (h : Suits o α) (hc : omega ∈ cof α) {C : V} (hC : IsClubOrd C α) :
+/-- **Exercise 3.7** (`ex:3.7-predense`). Let `C` be a club in the limit ordinal `α`. The set of the
+conditions `a` of `ℙ_{<α}`, or of `ℚ^κ_{<α}`, such that `X ∩ C` is cofinal in `X ∩ Ord` for every `X
+∈ a`, is predense. For `γ ∈ C` with `⋃ a ⊆ V_γ`, the set of the `X ⊆ V_{γ+1}` with `X ∩ ⋃ a ∈ a` and
+`γ ∈ X` is a condition of this kind below `a`, because `γ` is the largest ordinal of `X`. -/
+theorem exercise3_7_predense (h : Suits o α) {C : V} (hC : IsClubOrd C α) :
     Predense (tow o α) (cofSet o α C) := by
-  sorry
+  refine ⟨fun a ha => ((mem_sep).1 ha).1, fun a ha => ?_⟩
+  obtain ⟨β, hβ, hU⟩ := mem_Vs'.1 (sUnion_mem_Vs h.lim (mem_tow.1 ha).1)
+  obtain ⟨γ, hγC, hβγ⟩ := hC.2.1 β hβ
+  have hγ := hC.1 γ hγC
+  have hγO := h.lim.1.mem hγ
+  have hγV : γ ∈ Vs (succ γ) :=
+    (mem_Vs hγO.succ).2 (by rw [rk_ord hγO]; exact mem_succ.2 (.inr rfl))
+  have hUY : sUnion a ⊆ Vs (succ γ) :=
+    Subset.trans (Subset.trans hU (Vs_mono (h.lim.1.mem hβ) hγO hβγ)) (Vs_subset_succ hγO)
+  obtain ⟨h1, h2, h3⟩ := h.lift_mem ha hUY (Vs_mem_Vs h.lim (h.lim.2.2 γ hγ))
+  have hs := (mem_tow.1 h1).2.1
+  obtain ⟨g, hg, h4⟩ := exists_closedSeq_mem hγV
+  rw [← h2] at hg
+  obtain ⟨h5, h6⟩ := hs.club hg
+  have h7 : ∀ X, X ∈ sep (sep (subs o (Vs (succ γ))) fun X => X ∩ sUnion a ∈ a) (ClosedSeq g) →
+      X ∈ (sep (subs o (Vs (succ γ))) fun X => X ∩ sUnion a ∈ a) ∧ ClosedSeq g X :=
+    fun X hX => (mem_sep).1 hX
+  have h8 := mem_tow_of_subset h.lim h1 (fun X hX => (h7 X hX).1) h5 h6
+  refine ⟨_, ?_, _, h8, ?_, h8 |> fun _ => ⟨Subset.refl _, fun X hX => ?_⟩⟩
+  · refine (mem_sep).2 ⟨h8, fun X hX β hβX hβO => ⟨γ, h4 X (h7 X hX).2, hγC, ?_⟩⟩
+    have h9 := (h7 X hX).1
+    rw [mem_sep] at h9
+    have h10 := mem_power.1 (subs_subset o _ X h9.1) β hβX
+    rw [mem_Vs hγO.succ, rk_ord hβO] at h10
+    rcases mem_succ.1 h10 with h10 | rfl
+    · exact hγO.1 β h10
+    · exact Subset.refl _
+  · refine ⟨by rw [h6]; exact h3.1, fun X hX => h3.2 X (h7 X hX).1⟩
+  · rwa [inter_eq_left_of (subset_sUnion hX)]
+
+/-- The condition `{{x}}` is captured by every set that contains it and `x`. So a set `D ⊆ ℙ_{<κ}`
+that contains it is semi-proper. -/
+theorem isSemiProper_of_singleton (hκ : IsBethFixed κ) {x : V} (hD : D ⊆ tow none κ)
+    (hx : upair (upair x x) (upair x x) ∈ D) : IsSemiProper κ D := by
+  have hκL := hκ.isLim
+  have hsub := Vs_subset_succ hκL.1
+  have hpκ := (mem_tow.1 (hD _ hx)).1
+  have hxκ : x ∈ Vs κ := by
+    have hT := isTrans_Vs hκL.1
+    exact hT _ (hT _ hpκ (upair x x) (by simp)) x (by simp)
+  have hDκ := mem_Vs_succ_of_subset hκL.1 fun d hd => (mem_tow.1 (hD d hd)).1
+  obtain ⟨f₁, hf₁, h1⟩ := remark1_2_mem (M := Vs (succ κ)) (nonempty_iff.2 ⟨D, hDκ⟩)
+  obtain ⟨f₂, hf₂, h2⟩ := exists_closedSeq_mem hDκ
+  obtain ⟨f₃, hf₃, h3⟩ := exists_closedSeq_mem (hsub _ hpκ)
+  obtain ⟨f₄, hf₄, h4⟩ := exists_closedSeq_mem (hsub _ hxκ)
+  obtain ⟨g₁, hg₁, h5⟩ := exists_closedSeq_and hf₁ hf₂
+  obtain ⟨g₂, hg₂, h6⟩ := exists_closedSeq_and hf₃ hf₄
+  obtain ⟨g, hg, h7⟩ := exists_closedSeq_and hg₁ hg₂
+  refine ⟨_, isClubIn_clubOf hg, fun X hX => ?_⟩
+  obtain ⟨hX, hXg⟩ := mem_clubOf.1 hX
+  have hXV := (mem_Pk.1 hX).1
+  obtain ⟨h8, h9⟩ := h7 X hXV hXg
+  obtain ⟨h10, h11⟩ := h5 X hXV h8
+  obtain ⟨h12, h13⟩ := h6 X hXV h9
+  have hE := h1 X hXV h10
+  refine mem_sp.2 ⟨mem_Pk.1 hX, hE, h2 X h11, X, hE, Subset.refl _, ⟨Subset.refl _,
+    (inter_eq_left_of (subset_Vs_rk _)).symm⟩, _, hx, h3 X h12, ?_⟩
+  have h14 := h4 X h13
+  rw [mem_upair, or_self]
+  refine ext fun z => ?_
+  simp only [mem_inter, mem_sUnion, mem_upair, or_self, exists_eq_left]
+  exact ⟨fun h => h.2, fun h => ⟨h ▸ h14, h⟩⟩
 
 /-- **Exercise 3.7** (`ex:3.7-false`). The second claim of the exercise, that `κ ∈ C` whenever `D ∩
 ℙ_{<κ}` is semi-proper, is false for the set `D` of the paper: `D ∩ ℙ_{<κ}` is semi-proper for every
-`ℶ`-fixed point `κ < α` and every club `C`. It contains the condition `{{x}}`, where `x = {1}` is
-not an ordinal. -/
-theorem exercise3_7_false (h : Suits none α) (hc : omega ∈ cof α) {C : V} (hC : IsClubOrd C α)
-    (hκ : IsBethFixed κ) (hκα : κ ∈ α) : IsSemiProper κ (cofSet none α C ∩ Vs κ) := by
-  sorry
+`ℶ`-fixed point `κ < α` and every set `C`. It contains the condition `{{x}}`, where `x = {1}` is not
+an ordinal, and every set that contains `x` and `{{x}}` captures this condition. -/
+theorem exercise3_7_false (hα : IsLim α) (C : V) (hκ : IsBethFixed κ) (hκα : κ ∈ α) :
+    IsSemiProper κ (cofSet none α C ∩ Vs κ) := by
+  have hκL := hκ.isLim
+  have h0 : (∅ : V) ∈ Vs κ := ord_mem_Vs hκL (empty_mem_lim hκL)
+  have h1 : (succ ∅ : V) ∈ Vs κ := ord_mem_Vs hκL (hκL.2.2 _ (empty_mem_lim hκL))
+  let x : V := upair (succ ∅) (succ ∅)
+  have hx : x ∈ Vs κ := upair_mem_Vs hκL h1 h1
+  have h2 := upair_mem_Vs hκL hx hx
+  have h3 := upair_mem_Vs hκL h2 h2
+  have hU : sUnion (upair (upair x x) (upair x x)) = upair x x := ext fun z => by
+    simp only [mem_sUnion, mem_upair, or_self, exists_eq_left]
+  have hS : Stat (upair (upair x x) (upair x x)) := by
+    rw [stat_iff, hU]
+    exact ⟨nonempty_iff.2 ⟨x, by simp⟩, fun f hf => ⟨upair x x, by simp, closedSeq_self hf⟩⟩
+  have hsub : Vs κ ⊆ Vs α := isTrans_Vs hα.1 _ (Vs_mem_Vs hα hκα)
+  refine isSemiProper_of_singleton (x := x) hκ (fun d hd => ?_) (mem_inter.2 ⟨?_, h3⟩)
+  · obtain ⟨h4, h5⟩ := mem_inter.1 hd
+    exact mem_tow_none.2 ⟨h5, (mem_tow_none.1 ((mem_sep).1 h4).1).2⟩
+  · refine (mem_sep).2 ⟨mem_tow_none.2 ⟨hsub _ h3, hS⟩, fun X hX β hβ hβO => ?_⟩
+    rw [mem_upair, or_self] at hX
+    rw [hX, mem_upair, or_self] at hβ
+    -- `{1}` is not an ordinal
+    have h6 : (∅ : V) ∈ x := hβ ▸ hβO.1 (succ ∅) (by rw [hβ]; simp [x]) ∅ (by simp)
+    simp only [x, mem_upair, or_self] at h6
+    have h7 : (∅ : V) ∈ succ ∅ := mem_succ.2 (.inr rfl)
+    rw [← h6] at h7
+    exact (notMem_empty ∅ h7).elim
 
-/-- **Exercise 3.7** (`ex:3.7`), corrected: for a club `C` in the limit ordinal `α` of uncountable
-cofinality, some predense `D ⊆ ℙ_{<α}` has the property that `κ ∈ C` for every `ℶ`-fixed point `κ <
-α` such that `D ∩ ℙ_{<κ}` is semi-proper. -/
-theorem exercise3_7 (h : Suits none α) (hc : omega ∈ cof α) {C : V} (hC : IsClubOrd C α) :
+/-- For a club `C` and an antichain `A`, the conditions `d` that are lifts of conditions below an
+element of `A` to a level `V_γ`, `γ ∈ C`, and the conditions that are incompatible with each element
+of `A`. -/
+noncomputable def tagSet (o : Option V) (α C A : V) : V :=
+  sep (tow o α) fun d => (∃ a, a ∈ A ∧ ∃ γ, γ ∈ C ∧ sUnion d = Vs γ ∧ Pr d a) ∨
+    ∀ a, a ∈ A → ¬ ∃ c, c ∈ tow o α ∧ Pr c d ∧ Pr c a
+
+theorem pr_trans {a b c : V} (h1 : Pr a b) (h2 : Pr b c) : Pr a c :=
+  definition1_5_order.2.1 a b c h1 h2
+
+/-- The set `tagSet` is predense. -/
+theorem predense_tagSet (h : Suits o α) {C A : V} (hC : IsClubOrd C α) :
+    Predense (tow o α) (tagSet o α C A) := by
+  refine ⟨fun a ha => ((mem_sep).1 ha).1, fun e he => ?_⟩
+  by_cases h1 : ∃ a, a ∈ A ∧ ∃ c, c ∈ tow o α ∧ Pr c e ∧ Pr c a
+  · obtain ⟨a, ha, c, hc, h2, h3⟩ := h1
+    obtain ⟨β, hβ, hU⟩ := mem_Vs'.1 (sUnion_mem_Vs h.lim (mem_tow.1 hc).1)
+    obtain ⟨γ, hγC, hβγ⟩ := hC.2.1 β hβ
+    have hγ := hC.1 γ hγC
+    obtain ⟨h4, h5, h6⟩ := h.lift_mem hc (Subset.trans hU (Vs_mono (h.lim.1.mem hβ)
+      (h.lim.1.mem hγ) hβγ)) (Vs_mem_Vs h.lim hγ)
+    exact ⟨_, (mem_sep).2 ⟨h4, .inl ⟨a, ha, γ, hγC, h5, pr_trans h6 h3⟩⟩, _, h4, pr_trans h6 h2,
+      definition1_5_order.1 _⟩
+  · push Not at h1
+    exact ⟨e, (mem_sep).2 ⟨he, .inr fun a ha ⟨c, hc, h2, h3⟩ => h1 a ha c hc h2 h3⟩, e, he,
+      definition1_5_order.1 _, definition1_5_order.1 _⟩
+
+/-- Let the antichain `A` contain elements of `V_κ` with arbitrarily large unions, for a limit
+ordinal `κ < α`. If the part of `tagSet` in `V_κ` is predense in the tower of height `κ`, then `κ ∈
+C`. -/
+theorem mem_club_of_predenseIn_tagSet (h : Suits o α) {C A : V} (hC : IsClubOrd C α)
+    (hA : IsAnti (tow o α) A) (hκ : IsLim κ) (hκα : κ ∈ α)
+    (h1 : ∀ ξ, ξ ∈ κ → ∃ a, a ∈ A ∧ a ∈ Vs κ ∧ (∀ γ, o = some γ → Pr a (pkEq γ γ)) ∧
+      ¬ sUnion a ⊆ Vs ξ)
+    (hp : PredenseIn o κ (tagSet o α C A ∩ Vs κ)) : κ ∈ C := by
+  by_contra hκC
+  obtain ⟨ξ, hξ, h2⟩ : ∃ ξ, ξ ∈ κ ∧ ∀ γ, γ ∈ C → γ ∈ κ → γ ⊆ ξ := by
+    by_contra hcon
+    push Not at hcon
+    refine hκC (hC.2.2 κ hκα hκ fun ξ hξ => ?_)
+    obtain ⟨γ, hγ, hγκ, h2⟩ := hcon ξ hξ
+    exact ⟨γ, hγ, hγκ, ((hκ.1.mem hξ).mem_or_subset (hκ.1.mem hγκ)).elim
+      ((hκ.1.mem hγκ).1 ξ) fun h => (h2 h).elim⟩
+  obtain ⟨a, ha, haκ, h3, h4⟩ := h1 ξ hξ
+  have hsub : ∀ {d}, d ∈ tow o κ → d ∈ tow o α := fun hd =>
+    mem_tow.2 ⟨isTrans_Vs h.lim.1 _ (Vs_mem_Vs h.lim hκα) _ (mem_tow.1 hd).1, (mem_tow.1 hd).2⟩
+  obtain ⟨b, hb, d, hd, h5, h6⟩ := hp.2 a (mem_tow.2 ⟨haκ, (mem_tow.1 (hA.1 a ha)).2⟩) h3
+  obtain ⟨hb, hbκ⟩ := mem_inter.1 hb
+  rcases ((mem_sep).1 hb).2 with ⟨a', ha', γ, hγ, h7, h8⟩ | h7
+  · have h9 : a = a' := by
+      by_contra hne
+      exact hA.2 a ha a' ha' hne ⟨d, hsub hd, h5, pr_trans h6 h8⟩
+    subst h9
+    have hγO := h.lim.1.mem (hC.1 γ hγ)
+    have hγκ : γ ∈ κ := by
+      have h10 : Vs γ ∈ Vs κ := h7 ▸ sUnion_mem_Vs hκ hbκ
+      refine hγO.mem_of_subset_of_mem hκ.1 (fun z hz => ?_) ((mem_Vs hκ.1).1 h10)
+      have h11 := hγO.mem hz
+      have h12 := rk_mem (show z ∈ Vs γ from (mem_Vs hγO).2 (by rwa [rk_ord h11]))
+      rwa [rk_ord h11] at h12
+    exact h4 (Subset.trans (h7 ▸ h8.1) (Vs_mono hγO (hκ.1.mem hξ) (h2 γ hγ hγκ)))
+  · exact h7 a ha ⟨d, hsub hd, h6, h5⟩
+
+/-- Two different regular uncountable cardinals are incompatible conditions. -/
+theorem eq_of_pr_reg {l m c : V} (hl : IsCard l) (hω : omega ⊆ l) (hm : IsCard m)
+    (hωm : omega ⊆ m) (hc : Stat c) (h1 : Pr c l) (h2 : Pr c m) : l = m := by
+  have key : ∀ {l m}, IsCard l → omega ⊆ l → IsCard m → omega ⊆ m → Pr c l → Pr c m → l ∉ m := by
+    intro l m hl hω hm hωm h1 h2 hlm
+    have hUl := sUnion_eq_of_isLim (hl.isLim hω)
+    have hUm := sUnion_eq_of_isLim (hm.isLim hωm)
+    rw [Pr, hUl] at h1
+    rw [Pr, hUm] at h2
+    obtain ⟨g, hg, h3⟩ := exists_closedSeq_mem (h2.1 l hlm)
+    obtain ⟨Z, hZ, h4⟩ := (stat_iff.1 hc).2 g hg
+    have h5 := h2.2 Z hZ
+    have h6 := (hm.1.mem h5).1 l (mem_inter.2 ⟨h3 Z h4, hlm⟩)
+    have h7 := h1.2 Z hZ
+    rw [show Z ∩ l = l from ext fun z => by
+      rw [mem_inter]
+      exact ⟨fun h => h.2, fun hz => ⟨(mem_inter.1 (h6 z hz)).1, hz⟩⟩] at h7
+    exact mem_irrefl _ h7
+  rcases hl.1.trichotomy hm.1 with h | h | h
+  · exact (key hl hω hm hωm h1 h2 h).elim
+  · exact h
+  · exact (key hm hωm hl hω h2 h1 h).elim
+
+/-- Below a `ℶ`-fixed point there are arbitrarily large successor cardinals. -/
+theorem IsBethFixed.csucc_mem (hκ : IsBethFixed κ) {x : V} (hx : x ∈ Vs κ) : csucc x ∈ κ := by
+  have hκL := hκ.isLim
+  rcases (isOrd_csucc x).mem_or_subset hκL.1 with h | h
+  · exact h
+  · obtain ⟨μ, hμ, h1⟩ := hκ.sizeLt_of_mem (power_mem_Vs hκL hx)
+    exact (hκ.1.2 μ hμ ((leC_of_subset h).trans
+      ((csucc_leC_iff.2 (not_power_leC x)).trans h1))).elim
+
+/-- **Exercise 3.7** (`ex:3.7`), corrected: for a club `C` in the limit ordinal `α`, some predense
+`D ⊆ ℙ_{<α}` has the property that `κ ∈ C` for every `ℶ`-fixed point `κ < α` such that `D ∩ ℙ_{<κ}`
+is semi-proper.
+
+The set `D` is the set `tagSet` for the antichain of the regular uncountable cardinals below `α`. If
+`κ ∉ C`, then `C ∩ κ` is bounded in `κ`, and a regular cardinal `λ < κ` above the bound is
+incompatible with each element of `D ∩ V_κ`. So `D ∩ V_κ` is not predense in `ℙ_{<κ}`, and by
+Exercise 3.3 it is not semi-proper. -/
+theorem exercise3_7 (h : Suits none α) {C : V} (hC : IsClubOrd C α) :
     ∃ D, Predense (tow none α) D ∧
       ∀ κ, IsBethFixed κ → κ ∈ α → IsSemiProper κ (D ∩ Vs κ) → κ ∈ C := by
-  sorry
+  let A : V := sep α fun l => IsReg l ∧ omega ∈ l
+  have hA : ∀ l, l ∈ A ↔ l ∈ α ∧ IsReg l ∧ omega ∈ l := fun l => by
+    simp only [A]; rw [mem_sep]
+  have hU : ∀ l, l ∈ A → sUnion l = l := fun l hl => sUnion_eq_of_isLim ((hA l).1 hl).2.1.1
+  have hω : ∀ l, l ∈ A → omega ⊆ l := fun l hl =>
+    ((hA l).1 hl).2.1.1.1.1 _ ((hA l).1 hl).2.2
+  have hAnti : IsAnti (tow none α) A := by
+    refine ⟨fun l hl => ?_, fun l hl m hm hne ⟨c, hc, h1, h2⟩ => hne ?_⟩
+    · obtain ⟨h1, h2, h3⟩ := (hA l).1 hl
+      exact mem_tow_none.2 ⟨ord_mem_Vs h.lim h1, (exercise1_14_stat_iff h2.isCard (hω l hl)).2
+        ⟨h2, h3⟩⟩
+    · exact eq_of_pr_reg ((hA l).1 hl).2.1.isCard (hω l hl) ((hA m).1 hm).2.1.isCard (hω m hm)
+        (mem_tow.1 hc).2.1 h1 h2
+  refine ⟨_, predense_tagSet h hC (A := A), fun κ hκ hκα hs => ?_⟩
+  have hκL := hκ.isLim
+  have hD : tagSet none α C A ∩ Vs κ ⊆ tow none κ := fun d hd => by
+    obtain ⟨h1, h2⟩ := mem_inter.1 hd
+    exact mem_tow_none.2 ⟨h2, (mem_tow_none.1 ((mem_sep).1 h1).1).2⟩
+  have hp := exercise3_3 hκ hD hs
+  refine mem_club_of_predenseIn_tagSet h hC hAnti hκL hκα (fun ξ hξ => ?_)
+    ⟨hD, fun a ha _ => hp.2 a ha⟩
+  -- the successor cardinal of `ω ∪ ξ`
+  have hξO := hκL.1.mem hξ
+  have hx : (omega : V) ∪ ξ ∈ Vs κ :=
+    union_mem_Vs hκL (ord_mem_Vs hκL hκ.2.1) (ord_mem_Vs hκL hξ)
+  have h1 : omega ≼ᶜ (omega : V) ∪ ξ := leC_of_subset fun z hz => mem_union.2 (.inl hz)
+  have h2 : ξ ≼ᶜ (omega : V) ∪ ξ := leC_of_subset fun z hz => mem_union.2 (.inr hz)
+  have h3 := hκ.csucc_mem hx
+  have h4 : csucc ((omega : V) ∪ ξ) ∈ A := (hA _).2 ⟨h.lim.1.trans h3 hκα, isReg_csucc h1,
+    mem_csucc.2 ⟨isOrd_omega, h1⟩⟩
+  refine ⟨_, h4, ord_mem_Vs hκL h3, fun _ h' => (by cases h'), fun h5 => ?_⟩
+  rw [hU _ h4] at h5
+  have h6 := h5 ξ (mem_csucc.2 ⟨hξO, h2⟩)
+  rw [mem_Vs hξO, rk_ord hξO] at h6
+  exact mem_irrefl _ h6
 
 /-- **Exercise 3.7** (`ex:3.7-size`), corrected, for the size-`l` tower: this holds if some
 antichain below `[l]^l` is not contained in `V_β` for any `β < α`. -/
