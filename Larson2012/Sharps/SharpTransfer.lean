@@ -60,6 +60,12 @@ variable {n : ℕ} {f g h k : ∀ A : ZModel.{u}, (Fin n → A) → A}
 
 end Uniform
 
+theorem sentences_mono {V : Type u} [L.Structure V] [IsZF V] {A A' : V} (h : A ⊆ A') :
+    sentences A ⊆ sentences A' := fun z hz => by
+  obtain ⟨c, p, hc, hp, rfl⟩ := mem_prod.1 hz
+  exact opair_mem_prod.2 ⟨hc, FinSeq_mono (fun a ha => mem_union.2 ((mem_union.1 ha).imp (h a) id))
+    p hp⟩
+
 end Larson2012
 
 namespace SetModel.EndEmb

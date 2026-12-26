@@ -2,6 +2,8 @@ module
 
 public import Larson2012.ChangModel.ProductForcing
 public import Larson2012.Sharps.BaseChange
+public import Larson2012.Sharps.ForcedSharp
+public import Larson2012.Sharps.WoodinSequences
 public import SetModel.UniversallyBaire.CollapseReduction
 
 /-!
@@ -12,6 +14,9 @@ Let `l` be a limit of Woodin cardinals, `G` a `V`-generic filter for a poset in 
 `Col(ω, <l)` with the same symmetric reals (`exists_symReals_ground`): the products of `G` with the
 restrictions of `H₂` to the partial orders `Col(ω, <α)`, `α < l`, form a chain of generic filters
 over `V`. This is the absorption of small forcing in the Levy collapse, for the reals.
+
+If the sharp of the symmetric reals extends `ℝ^#` (`SymSharp`) both in `V` and in `V[G]`, then the
+sharps of the reals of `V` and of `V[G]` contain the same sentences of `V` (`mem_sharp_chk_iff`).
 -/
 
 @[expose] public section
@@ -172,5 +177,66 @@ theorem exists_symReals_ground {V : Type u} [L.Structure V] [IsZFC V] [Countable
       (G.chkEmb.subset_iff.2 ((hl.isLim.1.mem hβ).1 _ (e.mem_iff.1 (h4 ▸ h3))))
     have h7 := hk.trans h6 h2
     rwa [← G.chkEmb.map_colP] at h7
+
+/-- **The comparison of the sharps of `V` and of a small extension.** Both are compared with the
+sharp of the symmetric reals, which are the same for a filter over `V` and a filter over `V[G]`. -/
+theorem mem_sharp_chk_iff {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {l : V}
+    (hl : IsLimWoodin l) {ℙ : ForcingNotion V} (hP : ℙ.P ∈ Vs l) (hR : ℙ.R ∈ Vs l)
+    (G : Generic ℙ) (h : SymSharp l) (h' : SymSharp (G.chkEmb l)) {B : V} {B' : G.Ext}
+    (hB : IsSharp (Rl V) B) (hB' : IsSharp (Rl G.Ext) B') {z : V} (hz : z ∈ sentences (Rl V)) :
+    z ∈ B ↔ G.chkEmb z ∈ B' := by
+  have : Countable G.Ext := inferInstanceAs (Countable (Quotient _))
+  obtain ⟨H₂, -⟩ := exists_generic (levyCol (G.chkEmb l)) (p := ∅) (empty_mem_colP _)
+  obtain ⟨U, _, _, E₂, H, E, h1, h2, hO⟩ := exists_symReals_ground hl hP hR G H₂
+  obtain ⟨B₁, h3, h4⟩ := h B hB H
+  obtain ⟨B₂, h5, h6⟩ := h' B' hB' H₂
+  have hO' : ∀ β : U, IsOrd β → ∃ γ, E γ = β := fun β hβ => by
+    obtain ⟨β, rfl⟩ := hO β hβ
+    obtain ⟨β, rfl⟩ := H₂.exists_eq_chk_of_isOrd (E₂.isOrd_iff.1 hβ)
+    obtain ⟨β, rfl⟩ := G.exists_eq_chk_of_isOrd (H₂.chkEmb.isOrd_iff.1 (E₂.isOrd_iff.1 hβ))
+    exact ⟨_, h1 β⟩
+  have h7 : E B₁ = E₂ B₂ := sec7_unique (E.isSharp_map hO' h3) (h2 ▸ E₂.isSharp_map hO h5)
+  have hz' : G.chkEmb z ∈ sentences (Rl G.Ext) :=
+    sentences_mono (G.chkEmb.forall_mem.2 fun r hr => G.chkEmb.mem_Rl_iff.2 hr) _
+      (by rw [← G.chkEmb.map_sentences]; exact G.chkEmb.mem_iff.2 hz)
+  rw [h4 z hz, h6 _ hz', ← E.mem_iff, h1, h7, E₂.mem_iff]
+
+/-! ### Sequences of Woodin cardinals in small extensions -/
+
+section Sequences
+
+variable {V : Type u} [L.Structure V] [IsZFC V] {d : V}
+
+/-- The supremum of an increasing sequence of Woodin cardinals is a limit of Woodin cardinals. -/
+theorem IsWoodinSeq.isLimWoodin (hd : IsWoodinSeq d) : IsLimWoodin (supSeq d) where
+  isLim := (isLim_supSeq hd).1
+  woodin α hα := by
+    obtain ⟨i, hi, h1⟩ := (mem_supSeq_iff hd).1 hα
+    exact ⟨app d i, h1, woodinSeq_mem_supSeq hd hi, hd.2.1 i hi⟩
+
+theorem chkEmb_supSeq {ℙ : ForcingNotion V} (G : Generic ℙ) (d : V) :
+    G.chkEmb (supSeq d) = supSeq (G.chkEmb d) := by
+  rw [supSeq, supSeq, G.chkEmb.map_sUnion, G.chkEmb.map_ran]
+
+/-- An increasing sequence of Woodin cardinals remains one in the extension by a poset in `V_δ`, for
+the first element `δ` of the sequence. -/
+theorem IsWoodinSeq.chk (hd : IsWoodinSeq d) {ℙ : ForcingNotion V} (G : Generic ℙ)
+    (hP : ℙ.P ∈ Vs (app d ∅)) (hR : ℙ.R ∈ Vs (app d ∅)) : IsWoodinSeq (G.chkEmb d) := by
+  have h0 : ∀ i, i ∈ (omega : V) → Vs (app d ∅) ⊆ Vs (app d i) := fun i hi => by
+    refine Vs_mono (isOrd_woodinSeq hd empty_mem_omega) (isOrd_woodinSeq hd hi) ?_
+    rcases isOrd_empty.mem_or_subset (isOrd_of_mem_omega hi) with h1 | h1
+    · exact (isOrd_woodinSeq hd hi).1 _ (woodinSeq_mono hd hi _ h1)
+    · rw [eq_empty_iff.2 fun z hz => notMem_empty z (h1 z hz)]; exact Subset.refl _
+  refine ⟨by rw [← G.chkEmb.map_omega]; exact G.chkEmb.isFn_iff.2 hd.1, fun i hi => ?_,
+    fun i hi => ?_⟩ <;>
+  · rw [← G.chkEmb.map_omega] at hi
+    obtain ⟨i, hi', rfl⟩ := G.chkEmb.mem_map.1 hi
+    first
+    | rw [← G.chkEmb.map_app]
+      exact isWoodin_chk G (hd.2.1 i hi') (h0 i hi' _ hP) (h0 i hi' _ hR)
+    | rw [← G.chkEmb.map_succ, ← G.chkEmb.map_app, ← G.chkEmb.map_app, G.chkEmb.mem_iff]
+      exact hd.2.2 i hi'
+
+end Sequences
 
 end Larson2012

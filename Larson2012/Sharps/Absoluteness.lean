@@ -3,6 +3,7 @@ module
 public import Larson2012.Sharps.TheoryOfReals
 public import Larson2012.Sharps.SymmetricReals
 public import Larson2012.Sharps.LimitSharp
+public import Larson2012.Sharps.GroundSymmetric
 public import Larson2012.HomogeneousSets.TreeProduction
 
 /-!
@@ -143,13 +144,86 @@ theorem sec7_limit_sharp (hW : IsWoodin α) (hd : IsWoodinSeq d) (hα : supSeq d
     ![B₀]).2 hB₀, fun r r' _ hr => codeSet_iff_of_sameReal (i := K.chkEmb.comp G.chkEmb) hσ
       (hB' B₀ hB₀) hu (he u) hr⟩
 
+/-- **In the proof of `sec7_sharp`** for a Woodin cardinal `α`. For every `V`-generic filter `H` for
+`Col(ω, <λ)` the sharp of the symmetric reals of `V[H]` contains the same sentences of `V` as `ℝ^#`.
+For a given condition `q`, the filter `H` of `sec7_symmetric` can be chosen with `q ∈ H`. The
+embedding `j : V → N` fixes the sentences of `V`, so by `sec7_limit_sharp` they belong to `ℝ^#` if
+and only if they belong to the sharp of the symmetric reals. -/
+theorem symSharp_of_isWoodin (hd : IsWoodinSeq d) (hα : supSeq d ∈ α) (hW : IsWoodin α) :
+    SymSharp (supSeq d) := fun B hB => symSharp_of_dense fun q hq => by
+  have h : Suits none α := ⟨hW.1.isLim, hW.1.2.1, fun _ h => by cases h⟩
+  obtain ⟨G, hG⟩ := exists_generic (towF none α h) (sec7_condition hd hα (h := h)).1
+  have : Countable G.Ext := inferInstanceAs (Countable (Quotient _))
+  obtain ⟨h', G', N, _, jN, k, hN, m, -⟩ := sec7_limit hd hα G hG
+  have : IsZF N := by
+    have : N ⊨ ZF := (jN.theory_model_iff ZF).1 models_ZF
+    infer_instance
+  obtain ⟨ℚ, hℚ⟩ := hN.exists_symmetric hd hq
+  obtain ⟨p, hp⟩ := ℚ.isPoset.1
+  obtain ⟨K, -⟩ := exists_generic ℚ hp
+  obtain ⟨H, e, R, h1, h2, h3, h4, h5⟩ := hℚ K
+  obtain rfl := h3.eq_symR (isLim_supSeq hd).1
+  obtain ⟨σ, B', h6, h7, h8⟩ := hN.exists_sharps hW hd hα K H e h2 h4 h5
+  refine ⟨H, h1, B', h7, fun z hz => ?_⟩
+  have h9 : σ (jN z) = K.chkEmb (G.chkEmb z) :=
+    map_sentence_eq (i := K.chkEmb.comp G.chkEmb) h6 hz
+  rw [← e.mem_iff, h2, h8 B hB, ← h9, σ.mem_iff]
+  exact (UP.map_iff (P := fun _ c => c 0 ∈ c 1) (by prove_up) jN ![z, B]).symm
+
+/-- The comparison of `ℝ^#` with the sharp of the symmetric reals, for a completely Jónsson cardinal
+`α`, in `V` and in small extensions of `V`. -/
+theorem symSharp_of_isComplJonsson (hd : IsWoodinSeq d) (hα : supSeq d ∈ α)
+    (h : IsComplJonsson α) {ℚ : ForcingNotion V} (hP : ℚ.P ∈ Vs (app d ∅))
+    (hR : ℚ.R ∈ Vs (app d ∅)) (G : Generic ℚ) : SymSharp (supSeq d) ∧
+      SymSharp (supSeq (G.chkEmb d)) ∧ ∃ B, IsSharp (Rl G.Ext) B := by
+  sorry
+
 /-- **Section 7** (`sec7:sharp`). If `α` is a Woodin cardinal or a completely Jónsson cardinal, so
 that `N` is wellfounded enough, and `V[H]` is a generic extension by a partial order of cardinality
 less than `λ`, then `(ℝ^#)^V ⊆ (ℝ^#)^{V[H]}`. -/
 theorem sec7_sharp (hd : IsWoodinSeq d) (hα : supSeq d ∈ α) (h : IsWoodin α ∨ IsComplJonsson α)
     {ℙ : ForcingNotion V} (hP : SizeLt ℙ.P (supSeq d)) (H : Generic ℙ) :
     ∃ B, IsSharp (Rl V) B ∧ ∃ B', IsSharp (Rl H.Ext) B' ∧ ∀ z, z ∈ B → H.chkEmb z ∈ B' := by
-  sorry
+  have hl := hd.isLimWoodin
+  have hαO : IsOrd α := h.elim (fun h => h.1.isLim.1) fun h => h.1.isLim.1
+  -- a copy of the partial order in `V_λ`, and the Woodin cardinals above it
+  obtain ⟨ℚ, hPQ, hQ, hR⟩ := exists_small_copy hl.isLim hP
+  obtain ⟨G, E, hE, hE'⟩ := hPQ.exists_ext H
+  have : Countable G.Ext := inferInstanceAs (Countable (Quotient _))
+  have h1 := (mem_Vs hl.isLim.1).1 (opair_mem_Vs hl.isLim hQ hR)
+  obtain ⟨d₁, hd₁, h2, h3⟩ := exists_woodinSeq hl.isLim.1 hl.woodin h1
+  have hT := isTrans_Vs (isOrd_woodinSeq hd₁ empty_mem_omega)
+  have h4 : upair ℚ.P ℚ.R ∈ Vs (app d₁ ∅) :=
+    hT _ ((mem_Vs (isOrd_woodinSeq hd₁ empty_mem_omega)).2 h2) _ (by simp [opair])
+  have hQ₁ : ℚ.P ∈ Vs (app d₁ ∅) := hT _ h4 _ (by simp)
+  have hR₁ : ℚ.R ∈ Vs (app d₁ ∅) := hT _ h4 _ (by simp)
+  have hα₁ : supSeq d₁ ∈ α := (isOrd_supSeq hd₁).mem_of_subset_of_mem hαO h3 hα
+  have hd₂ := hd₁.chk G hQ₁ hR₁
+  have h5 : SymSharp (supSeq d₁) ∧ SymSharp (G.chkEmb (supSeq d₁)) ∧
+      (∃ B, IsSharp (Rl V) B) ∧ ∃ B', IsSharp (Rl G.Ext) B' := by
+    have h6 : Vs (app d₁ ∅) ⊆ Vs α := Vs_mono (isOrd_woodinSeq hd₁ empty_mem_omega) hαO
+      (Subset.trans (woodinSeq_subset_supSeq hd₁ empty_mem_omega) (hαO.1 _ hα₁))
+    rw [chkEmb_supSeq]
+    rcases h with hW | hJ
+    · have hW' := isWoodin_chk G hW (h6 _ hQ₁) (h6 _ hR₁)
+      obtain ⟨κ, -, -, hκ⟩ := hW.exists_isMeasurable hα
+      obtain ⟨κ', -, -, hκ'⟩ := hW'.exists_isMeasurable (G.chkEmb.mem_iff.2 hα)
+      exact ⟨symSharp_of_isWoodin hd₁ hα₁ hW, symSharp_of_isWoodin hd₂
+        (by rw [← chkEmb_supSeq]; exact G.chkEmb.mem_iff.2 hα₁) hW',
+        sec7_jonsson (theorem2_4 hκ).1, sec7_jonsson (theorem2_4 hκ').1⟩
+    · obtain ⟨h7, h8, h9⟩ := symSharp_of_isComplJonsson hd₁ hα₁ hJ hQ₁ hR₁ G
+      exact ⟨h7, h8, sec7_jonsson hJ, h9⟩
+  obtain ⟨h6, h7, ⟨B, hB⟩, B₁, hB₁⟩ := h5
+  obtain ⟨F, hF, hF'⟩ := exists_inv_of_surjective E hE'
+  have hF₁ : Function.Surjective F := fun x => ⟨E x, hF x⟩
+  have h8 : F (Rl G.Ext) = Rl H.Ext := F.map_Rl_eq fun x _ => hF₁ x
+  refine ⟨B, hB, F B₁, h8 ▸ F.isSharp_map (fun x _ => hF₁ x) hB₁, fun z hz => ?_⟩
+  have h9 : F (G.chkEmb z) = H.chkEmb z := by rw [← hE, hF]
+  rw [← h9, F.mem_iff]
+  have h10 := Vs_mono (isOrd_woodinSeq hd₁ empty_mem_omega) (isOrd_supSeq hd₁)
+    (woodinSeq_subset_supSeq hd₁ empty_mem_omega)
+  exact (mem_sharp_chk_iff hd₁.isLimWoodin (h10 _ hQ₁) (h10 _ hR₁) G h6 h7 hB hB₁
+    (hB.2.1 _ hz)).1 hz
 
 end Limit
 
