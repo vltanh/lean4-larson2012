@@ -1,6 +1,8 @@
 module
 
 public import Larson2012.ForcingApplications.QuotientNames
+public import SetModel.Reflection.WoodinModelTrees
+public import SetModel.StationaryTower.ImageOfTrees
 
 /-!
 # Factoring a forcing notion (Section 4, 4.1 to 4.4)
@@ -334,27 +336,154 @@ theorem exercise4_2 (hσ : IsGenName (cbaF B R hB) (cbaF C S hC) σ) :
 
 end Boolean
 
+omit [Countable V] in
+/-- If a set that does not inject into the infinite set `P` is the union of countably many sets,
+then `P` injects into one of them. -/
+theorem exists_leC_part {P D : V} (hP : omega ≼ᶜ P) (hD : ¬ D ≼ᶜ P) {E : V → V → Prop}
+    (hE : DP fun c : Fin 2 → V => E (c 0) (c 1))
+    (h : ∀ x, x ∈ D → ∃ n, n ∈ (omega : V) ∧ E n x) :
+    ∃ n, n ∈ (omega : V) ∧ P ≼ᶜ sep D (E n) := by
+  have hE' : ∀ n, DP fun c : Fin 1 → V => E n (c 0) := fun n => DP.comp₂ hE (.const n) (.var 0)
+  have hm : ∀ n x, x ∈ sep D (E n) ↔ x ∈ D ∧ E n x := fun n x => mem_sep (hE' n)
+  have hF : DT fun c : Fin 1 → V => sep D (E (c 0)) :=
+    DT.sep (.const D) (DP.comp₂ hE (.var 0) (.var 1))
+  by_contra hcon
+  push Not at hcon
+  have h1 : bigU (omega : V) (fun n => sep D (E n)) ≼ᶜ card P :=
+    bigU_leC_ord (isCard_card P).isOrd (omega_subset_card hP)
+      (leC_of_subset (omega_subset_card hP)) hF fun n hn =>
+        ((leC_total _ _).resolve_left (hcon n hn)).trans (leC_card P)
+  refine hD ((leC_of_subset fun x hx => ?_).trans (h1.trans (card_leC P)))
+  obtain ⟨n, hn, h2⟩ := h x hx
+  exact (mem_bigU hF).2 ⟨n, hn, (hm n x).2 ⟨hx, h2⟩⟩
+
+/-- `f` maps some natural number to each element of `D`. -/
+def EnumOf {U : Type u} [L.Structure U] [IsZF U] (f D : U) : Prop :=
+  ∀ x, x ∈ D → ∃ n, n ∈ (omega : U) ∧ app f n = x
+
+theorem UP.enumOf : UP.{u} fun _ (c : Fin 2 → _) => EnumOf (c 0) (c 1) := by
+  unfold EnumOf; prove_up
+
+/-- `s` is a generic filter that contains the condition `t` with `i(t) = f(n)`, if there is one. -/
+def GenWith {U : Type u} [L.Structure U] [IsZF U] (s P R 𝒟 f i n : U) : Prop :=
+  GenIn P R 𝒟 s ∧ ∀ t, t ∈ P → app i t = app f n → t ∈ s
+
+theorem UP.genWith : UP.{u} fun _ (c : Fin 7 → _) =>
+    GenWith (c 0) (c 1) (c 2) (c 3) (c 4) (c 5) (c 6) := by
+  unfold GenWith GenIn; prove_up
+
+/-- The condition `q` forces `f(n) = x`. -/
+def EnF (ℚ : ForcingNotion V) (f q n x : V) : Prop :=
+  q ∈ ℚ.P ∧ ∀ H : Generic ℚ, q ∈ H → app (H.val f) (H.chkEmb n) = H.chkEmb x
+
+@[defn] protected theorem DP.enF {ℚ : ForcingNotion V} {f : V} {m : ℕ} {q n x : (Fin m → V) → V}
+    (hq : DT q) (hn : DT n) (hx : DT x) : DP fun c => EnF ℚ f (q c) (n c) (x c) := by
+  have hU : UP.{u} fun _ (c : Fin 3 → _) => app (c 0) (c 1) = c 2 := by prove_up
+  exact (hU.forced ℚ).subst (t := ![q, fun _ => f, fun c => chk (n c), fun c => chk (x c)])
+    (Fin.cases hq (Fin.cases (.const f) (Fin.cases (.chk hn) (Fin.cases (.chk hx) (nofun)))))
+
 /-- **Remark 4.3** (`rem:4.3-name`). If `ℙ` and `ℚ` are partial orders, `ℙ` is infinite, and forcing
 with `ℚ` makes `P(ℙ)^V` countable, then there is a `ℚ`-name for a `V`-generic filter on `ℙ` with the
 property that every condition of `ℙ` is forced by some condition of `ℚ` to be in this filter.
 
 The paper does not say that `ℙ` is infinite. If `ℙ` consists of two incompatible conditions and `ℚ`
-is trivial, the conclusion fails (`remark4_3_false_of_finite`). -/
+is trivial, the conclusion fails (`remark4_3_false_of_finite`).
+
+The paper gives no proof. Let `f` be a name for a map from `ω` onto `P(ℙ)^V`. The sets `S_n` of the
+`x` that some condition of `ℚ` forces to be `f(n)` have the union `P(ℙ)`, so there are an `n` and an
+injection `i` of `ℙ` into `S_n`. The filter named by `σ` contains the condition `t` with
+`i(t) = f(n)`, if there is one. -/
 theorem remark4_3_name {ℙ ℚ : ForcingNotion V} (hP : omega ≼ᶜ ℙ.P)
     (hc : ∀ H : Generic ℚ, H.chkEmb (power ℙ.P) ≼ᶜ omega) : ∃ σ, IsGenName ℚ ℙ σ := by
-  sorry
+  -- a name of an enumeration of `P(ℙ)^V`
+  obtain ⟨f, hf⟩ := exists_name_forall ℚ UP.enumOf ![chk (power ℙ.P)] fun H => by
+    obtain ⟨f, -, -, h⟩ := exists_enum_omega ∅ (hc H)
+    exact ⟨f, h⟩
+  have hf : ∀ (H : Generic ℚ) x, x ∈ power ℙ.P → ∃ n, n ∈ (omega : V) ∧
+      app (H.val f) (H.chkEmb n) = H.chkEmb x := fun H x hx => by
+    obtain ⟨n, hn, h⟩ := hf H (H.chkEmb x) (H.chkEmb.mem_iff.2 hx)
+    rw [← H.chkEmb.map_omega] at hn
+    obtain ⟨n, hn', rfl⟩ := H.chkEmb.mem_map.1 hn
+    exact ⟨n, hn', h⟩
+  have hU : UP.{u} fun _ (c : Fin 3 → _) => app (c 0) (c 1) = c 2 := by prove_up
+  obtain ⟨n, hn, i, hi⟩ := exists_leC_part (E := fun n x => ∃ q, EnF ℚ f q n x) hP
+      (not_power_leC ℙ.P) (by prove_def) fun x hx => by
+    obtain ⟨q, hq⟩ := ℚ.isPoset.1
+    obtain ⟨H, -⟩ := exists_generic ℚ hq
+    obtain ⟨n, hn, h⟩ := hf H x hx
+    obtain ⟨q, hq, h1⟩ := hU.exists_forced H ![f, chk n, chk x] h
+    exact ⟨n, hn, q, H.mem_P hq, h1⟩
+  have hPc : ∀ H : Generic ℚ, H.chkEmb ℙ.P ≼ᶜ omega := fun H =>
+    (H.chkEmb.leC (leC_power_self ℙ.P)).trans (hc H)
+  -- the filter contains the condition `t` with `i(t) = f(n)`, if there is one
+  obtain ⟨σ, hσ⟩ := exists_name_forall ℚ UP.genWith
+      ![chk ℙ.P, chk ℙ.R, chk (power ℙ.P), f, chk i, chk n] fun H => by
+    have hp : IsPoset (H.chkEmb ℙ.P) (H.chkEmb ℙ.R) := H.chkEmb.isPoset_iff.2 ℙ.isPoset
+    have h1 := H.chkEmb.isInj_iff.2 hi
+    by_cases h : ∃ t, t ∈ H.chkEmb ℙ.P ∧ app (H.chkEmb i) t = app (H.val f) (H.chkEmb n)
+    · obtain ⟨t, ht, h2⟩ := h
+      obtain ⟨s, hs, h3⟩ := exists_genIn hp (hPc H) (hc H) ht
+      exact ⟨s, h3, fun t' ht' h4 => h1.2 t' t ht' ht (h4.trans h2.symm) ▸ hs⟩
+    · obtain ⟨p, hp'⟩ := hp.1
+      obtain ⟨s, hs, h3⟩ := exists_genIn hp (hPc H) (hc H) hp'
+      exact ⟨s, h3, fun t ht h4 => (h ⟨t, ht, h4⟩).elim⟩
+  refine ⟨σ, fun H => H.chkEmb.genIn_iff.1 (hσ H).1, fun p hp => ?_⟩
+  obtain ⟨q, hq, h⟩ := ((mem_sep).1 (hi.1.app_mem hp)).2
+  refine ⟨q, hq, fun H hH => (hσ H).2 _ (H.chkEmb.mem_iff.2 hp) ?_⟩
+  exact (H.chkEmb.map_app i p).symm.trans (h H hH).symm
 
-/-- **Remark 4.3** (`rem:4.3-name`) fails for finite partial orders. -/
+/-- The partial order on the set `P` in which different elements are incompatible. -/
+noncomputable def discF (P : V) (hP : ∃ p, p ∈ P) : ForcingNotion V where
+  P := P
+  R := sep (prod P P) fun w => pfst w = psnd w
+  isPoset := by
+    have h : ∀ p q, Le P (sep (prod P P) fun w => pfst w = psnd w) p q ↔ p ∈ P ∧ q ∈ P ∧ p = q :=
+      fun p q => le_sep_iff (Q := fun a b => a = b) (by prove_def)
+    exact ⟨hP, fun p hp => (h p p).2 ⟨hp, hp, rfl⟩, fun p q r h1 h2 => by
+      obtain ⟨-, -, rfl⟩ := (h p q).1 h1; exact h2⟩
+
+/-- **Remark 4.3** (`rem:4.3-name`) fails for finite partial orders. The partial order `ℚ` has one
+condition, so that this condition forces both elements of `ℙ` to be in the filter, and these are
+incompatible. -/
 theorem remark4_3_false_of_finite : ∃ ℙ ℚ : ForcingNotion V,
     (∀ H : Generic ℚ, H.chkEmb (power ℙ.P) ≼ᶜ omega) ∧ ¬ ∃ σ, IsGenName ℚ ℙ σ := by
-  sorry
+  have h0 : (∅ : V) ∈ succ (∅ : V) := mem_succ.2 (.inr rfl)
+  have h2 : succ (succ (∅ : V)) ∈ (omega : V) := succ_mem_omega (succ_mem_omega empty_mem_omega)
+  let ℙ : ForcingNotion V := discF (succ (succ ∅)) ⟨∅, mem_succ.2 (.inl h0)⟩
+  let ℚ : ForcingNotion V := discF (succ ∅) ⟨∅, h0⟩
+  refine ⟨ℙ, ℚ, fun H => ?_, ?_⟩
+  · have h1 := H.chkEmb.leC (countable_of_mem_Vs_omega
+      (power_mem_Vs isLim_omega (ord_mem_Vs isLim_omega h2)))
+    rwa [H.chkEmb.map_omega] at h1
+  · rintro ⟨σ, hσ⟩
+    obtain ⟨H, hH⟩ := exists_generic ℚ h0
+    have h3 : ∀ p, p ∈ ℙ.P → p ∈ hσ.names.gen H := fun p hp => by
+      obtain ⟨q, hq, h4⟩ := hσ.forced p hp
+      obtain rfl : q = ∅ := (mem_succ.1 hq).resolve_left (notMem_empty q)
+      exact hσ.names.mem_gen.2 (h4 H hH)
+    obtain ⟨r, -, h4, h5⟩ := (hσ.names.gen H).dir (h3 ∅ (mem_succ.2 (.inl h0)))
+      (h3 (succ ∅) (mem_succ.2 (.inr rfl)))
+    have h6 : ∀ a b, Le ℙ.P ℙ.R a b → a = b := fun a b h =>
+      ((le_sep_iff (Q := fun a b => a = b) (by prove_def)).1 h).2.2
+    exact notMem_empty ∅ (((h6 _ _ h4).symm.trans (h6 _ _ h5)).symm ▸ h0)
 
 /-- **Remark 4.3** (`rem:4.3`). Under the hypotheses of `remark4_3_name`, there is a `ℙ`-name `τ`
-for a partial order such that `ℙ ∗ τ` is forcing equivalent to `ℚ`. -/
+for a partial order such that `ℙ ∗ τ` is forcing equivalent to `ℚ`.
+
+This is the argument of Remark 4.1 for the regular open algebra `B` of `ℚ` and the partial order
+`ℙ` in the place of `C`: `ℚ` and `ℙ ∗ τ` have dense embeddings in `B`. -/
 theorem remark4_3 {ℙ ℚ : ForcingNotion V} (hP : omega ≼ᶜ ℙ.P)
     (hc : ∀ H : Generic ℚ, H.chkEmb (power ℙ.P) ≼ᶜ omega) :
     ∃ A R h, ForcEquiv (iterF ℙ A R h) ℚ := by
-  sorry
+  have hQ := isDenseEmb_ro ℚ
+  obtain ⟨σ, hσ⟩ := remark4_3_name (ℚ := roF ℚ) hP fun H => by
+    obtain ⟨E, hE, -⟩ := hQ.exists_ext_pull H
+    have h1 := E.leC (hc (hQ.pull H))
+    rwa [hE, E.map_omega] at h1
+  obtain ⟨A, Q, A', Q', h⟩ := exists_quo_names hσ.names hσ.exists_mem
+  obtain ⟨K, hK⟩ := exists_classMap_name fun g => (h g).1
+  exact ⟨A', Q', fun g => by rw [(h g).2.1, (h g).2.2]; exact (hK g).1.isPoset_cba, roF ℚ, _, _,
+    isDenseEmb_iter hσ.names hK (fun g => (h g).2.1) (fun g => (h g).2.2) _, hQ⟩
 
 /-- **Remark 4.3** (`rem:4.3-tower`). If `P ∈ V_α` for a limit ordinal `α > ω`, then forcing with
 `ℚ_{<α}` makes `P(P)^V` countable, and so does forcing with `ℙ_{<α}` below the condition
