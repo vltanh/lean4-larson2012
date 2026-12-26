@@ -207,6 +207,22 @@ theorem exists_defBy_mem_code {d : V} (hd : d ∈ Vs (omega : V)) (hl : l ∈ (o
   exact ⟨fun ⟨z, hz, h'⟩ => by obtain ⟨rfl, h6⟩ := (key z hz).1 h'; exact h6,
     fun h' => ⟨y, hy.1, (key y hy.1).2 ⟨rfl, h'⟩⟩⟩
 
+/-- The satisfaction relation of `L_γ(A)`: the pairs of a sentence of the language of `A^#` and a
+finite sequence of ordinals below `γ` that satisfies it. -/
+noncomputable def satRel (A γ : V) : V := sep (prod (sentences A) (FinSeq γ)) fun w =>
+  interp (psnd w) (psnd (pfst w)) ∈ Sat (Lv A γ) (pfst (pfst w))
+
+@[defn] protected theorem DT.satRel {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
+    DT fun c => satRel (f c) (g c) := by unfold Larson2012.satRel; prove_def
+
+theorem opair_mem_satRel (hN : N ∈ (omega : V)) (hu : IsFunc u N γ) (hc : c ∈ Vs (omega : V))
+    (hp : p ∈ FinSeq (A ∪ N)) :
+    opair (opair c p) u ∈ satRel A γ ↔ interp u p ∈ Sat (Lv A γ) c := by
+  rw [satRel, mem_sep (by prove_def), pfst_opair, psnd_opair, pfst_opair, psnd_opair]
+  exact and_iff_right (opair_mem_prod.2 ⟨opair_mem_prod.2 ⟨hc, FinSeq_mono (fun z hz =>
+    mem_union.2 ((mem_union.1 hz).imp id (mem_omega_subset hN z))) _ hp⟩,
+      mem_FinSeq_of_isFunc hN hu⟩)
+
 /-- **Remarkable indiscernibles from a homogeneous set.** If the relation `R_0` is the satisfaction
 relation of `L_γ(A)` for the sentences of the language of `A^#` and `H` is an unbounded subset of
 `γ` that is homogeneous for `R`, then `H` consists of remarkable indiscernibles for `L_γ(A)`.
@@ -216,8 +232,10 @@ sentence and the sequence `x ⌢ e`. If `x < e(m)`, the entries `e(m), e(m+1), �
 be replaced by other elements of `H` that are larger than `x`. -/
 theorem isRem_of_homog (hA : ∀ a, a ∈ A → a ∉ (omega : V)) (hγ : IsOrd γ) (hH : H ⊆ γ)
     (hu : ∀ ξ, ξ ∈ γ → ∃ ι, ι ∈ H ∧ ξ ∈ ι) (h : IsHomog (sentences A) R H)
-    (hR : ∀ N u c p, N ∈ (omega : V) → IsFunc u N γ → c ∈ Vs (omega : V) → p ∈ FinSeq (A ∪ N) →
-      (opair (opair c p) u ∈ app R ∅ ↔ interp u p ∈ Sat (Lv A γ) c)) : IsRem A γ H := by
+    (hR0 : app R ∅ = satRel A γ) : IsRem A γ H := by
+  have hR : ∀ N u c p, N ∈ (omega : V) → IsFunc u N γ → c ∈ Vs (omega : V) → p ∈ FinSeq (A ∪ N) →
+      (opair (opair c p) u ∈ app R ∅ ↔ interp u p ∈ Sat (Lv A γ) c) := fun N u c p hN hu hc hp =>
+    hR0 ▸ opair_mem_satRel hN hu hc hp
   have hsen : ∀ {N c p : V}, N ∈ (omega : V) → c ∈ Vs (omega : V) → p ∈ FinSeq (A ∪ N) →
       opair c p ∈ sentences A := fun hN hc hp => opair_mem_prod.2 ⟨hc, FinSeq_mono (fun z hz =>
         mem_union.2 ((mem_union.1 hz).imp id (mem_omega_subset hN z))) _ hp⟩

@@ -122,21 +122,14 @@ theorem IsMeasOn.exists_isRem (hU : IsMeasOn U κ) (hN : IsNormalOn U κ) (hA : 
   have hE : SizeLt (sentences A) κ := hU.isInacc.sizeLt_of_mem (prod_mem_Vs hU.isLim
     (Vs_mem_Vs hU.isLim hU.omega_mem) (FinSeq_mem_Vs hU.isLim hU.omega_mem
       (union_mem_Vs hU.isLim hA (ord_mem_Vs hU.isLim hU.omega_mem))))
-  obtain ⟨R, X, hX, hXκ, hR0, hR⟩ := hU.exists_homog hN hE
-    (sep (prod (sentences A) (FinSeq κ)) fun w =>
-      interp (psnd w) (psnd (pfst w)) ∈ Sat (Lv A κ) (pfst (pfst w)))
+  obtain ⟨R, X, hX, hXκ, hR0, hR⟩ := hU.exists_homog hN hE (satRel A κ)
   have hu : ∀ ξ, ξ ∈ κ → ∃ ι, ι ∈ X ∧ ξ ∈ ι := fun ξ hξ => by
     have h1 : sep κ (fun ι => ι ∈ X) ∈ U := by
       rwa [show sep κ (fun ι => ι ∈ X) = X from ext fun ι => by
         rw [mem_sep]; exact ⟨fun h => h.2, fun h => ⟨hXκ _ h, h⟩⟩]
     obtain ⟨ι, -, h2⟩ := hU.compl.exists_of_ae (hU.compl.ae_and hU.omega_subset h1 (hU.ae_gt hξ))
     exact ⟨ι, h2⟩
-  refine ⟨X, hX, isRem_of_homog hAω hκO hXκ hu hR fun N u c p hN' hu' hc hp => ?_,
-    ot_eq_of_isReg hU.isReg hXκ hu⟩
-  rw [hR0, mem_sep (by prove_def), pfst_opair, psnd_opair, pfst_opair, psnd_opair]
-  exact and_iff_right (opair_mem_prod.2 ⟨opair_mem_prod.2 ⟨hc, FinSeq_mono (fun z hz =>
-    mem_union.2 ((mem_union.1 hz).imp id (mem_omega_subset hN' z))) _ hp⟩,
-      mem_FinSeq_of_isFunc hN' hu'⟩)
+  exact ⟨X, hX, isRem_of_homog hAω hκO hXκ hu hR hR0, ot_eq_of_isReg hU.isReg hXκ hu⟩
 
 /-- **Existence from a normal measure.** If `U` is a normal measure on `κ`, then for each set
 `A ∈ V_κ` with the properties `IsBase`, the theory of the increasing sequences from a set `X ∈ U` of
