@@ -9,15 +9,16 @@ public import SetModel.Reflection.PrikryTrees
 
 An elementary system (`ElemSys`) assigns a transitive set `M(D)` to each element `D` of a directed
 set `P` of sets, ordered by inclusion, and an elementary embedding `J(D, D') : M(D) → M(D')` to each
-pair `D ⊆ D'`, so that the embeddings commute. Every countable subset of `P` has an upper bound.
+pair `D ⊆ D'`, so that the embeddings commute. The points of the direct limit are the pairs
+`(D, x)` with `x ∈ M(D)`.
 
-* `ElemSys.exists_limit`: under dependent choice the direct limit of the system is well-founded. Its
-  transitive collapse is a transitive set `N` with elementary embeddings `K(D) : M(D) → N` that
-  commute with the maps `J(D, D')`, and every element of `N` is in the range of some `K(D)`.
-
-The points of the direct limit are the pairs `(D, x)` with `x ∈ M(D)`. An infinite descending
-sequence of points would give one in `M(D)`, for a common upper bound `D`. The embeddings `K(D)` are
-elementary by induction on the formulas.
+* `ElemSys.exists_limit`: if the membership relation between the points is well-founded
+  (`ElemSys.WF`), then the transitive collapse of the direct limit is a transitive set `N` with
+  elementary embeddings `K(D) : M(D) → N` that commute with the maps `J(D, D')`, and every element
+  of `N` is in the range of some `K(D)`. The embeddings are elementary by induction on the formulas.
+* `ElemSys.wf_of_countable`: the direct limit is well-founded under dependent choice if every
+  countable subset of `P` has an upper bound. An infinite descending sequence of points would give
+  one in `M(D)`, for a common upper bound `D`.
 -/
 
 @[expose] public section
@@ -82,7 +83,6 @@ structure ElemSys (P : V) (M : V → V) (J : V → V → V) : Prop where
   comp : ∀ D D' D'', D ∈ P → D' ∈ P → D'' ∈ P → D ⊆ D' → D' ⊆ D'' → ∀ x x' x'',
     opair x x' ∈ J D D' → opair x' x'' ∈ J D' D'' → opair x x'' ∈ J D D''
   dir : ∀ D D', D ∈ P → D' ∈ P → D ∪ D' ∈ P
-  ctbl : ∀ f, IsFunc f omega P → ∃ D, D ∈ P ∧ ∀ n, n ∈ (omega : V) → app f n ⊆ D
 
 namespace ElemSys
 
@@ -134,10 +134,16 @@ theorem lt_iff {D₁ D₂ D x₁ x₂ x y : V} (h1 : D₁ ∈ P) (h2 : D₂ ∈ 
   obtain ⟨b, hb, hb'⟩ := key h2 h2D h2' hy hy'
   exact (c1.mem_iff ha hb).2 ((c2.mem_iff ha' hb').1 hxy)
 
-/-- **The direct limit is well-founded.** -/
-theorem exists_minimal (hDC : DC V) {B : V} (hB : ∀ z, z ∈ B → pfst z ∈ P ∧ psnd z ∈ M (pfst z) ∧
-    z = opair (pfst z) (psnd z)) (hne : ∃ z, z ∈ B) :
-    ∃ z, z ∈ B ∧ ∀ w, w ∈ B → ¬ Lt P J w z := by
+omit h in
+/-- The membership relation of the direct limit is well-founded. -/
+def WF (P : V) (M : V → V) (J : V → V → V) : Prop := ∀ B : V, (∀ z, z ∈ B → pfst z ∈ P ∧
+  psnd z ∈ M (pfst z) ∧ z = opair (pfst z) (psnd z)) → (∃ z, z ∈ B) →
+    ∃ z, z ∈ B ∧ ∀ w, w ∈ B → ¬ Lt P J w z
+
+/-- **The direct limit is well-founded** if every countable subset of `P` has an upper bound. -/
+theorem wf_of_countable (hDC : DC V) (hP : ∀ f, IsFunc f omega P → ∃ D, D ∈ P ∧
+    ∀ n, n ∈ (omega : V) → app f n ⊆ D) : WF P M J := by
+  intro B hB hne
   have dM : ∀ {n : ℕ} {f : (Fin n → V) → V}, DT f → DT fun c => M (f c) := fun hf => h.dtM hf
   have dJ : ∀ {n : ℕ} {f g : (Fin n → V) → V}, DT f → DT g → DT fun c => J (f c) (g c) :=
     fun hf hg => h.dtJ hf hg
@@ -148,7 +154,7 @@ theorem exists_minimal (hDC : DC V) {B : V} (hB : ∀ z, z ∈ B → pfst z ∈ 
     (by unfold Lt; prove_def)
   have hPf : IsFunc (lam omega fun n => pfst (app f n)) omega P := (isFn_lam _).isFunc
     fun n hn => by rw [app_lam hn]; exact (hB _ (hf.app_mem hn)).1
-  obtain ⟨D, hD, hDn⟩ := h.ctbl _ hPf
+  obtain ⟨D, hD, hDn⟩ := hP _ hPf
   -- the images of the points in `M(D)`
   have h1 : ∀ n, n ∈ (omega : V) → pfst (app f n) ⊆ D := fun n hn => by
     have := hDn n hn; rwa [app_lam hn] at this
@@ -176,7 +182,7 @@ theorem exists_minimal (hDC : DC V) {B : V} (hB : ∀ z, z ∈ B → pfst z ∈ 
 
 /-- The collapse of the direct limit: the values `C(D, x)` for `x ∈ M(D)` are invariant under the
 maps `J(D, D')`, and `x ↦ C(D, x)` is an embedding for the relation `∈`. -/
-theorem exists_collapse (hDC : DC V) : ∃ c : V,
+theorem exists_collapse (hwf : WF P M J) : ∃ c : V,
     (∀ D x, D ∈ P → x ∈ M D → ∀ u, u ∈ app c (opair D x) → ∃ D' x', D' ∈ P ∧ x' ∈ M D' ∧
       u = app c (opair D' x')) ∧
     (∀ D D' x x', D ∈ P → D' ∈ P → D ⊆ D' → opair x x' ∈ J D D' →
@@ -202,7 +208,7 @@ theorem exists_collapse (hDC : DC V) : ∃ c : V,
   have hTo : ∀ {D x : V}, D ∈ P → x ∈ M D → opair D x ∈ T := fun hD hx =>
     (hT _).2 (by simpa using ⟨hD, hx⟩)
   obtain ⟨c, hc⟩ := SetModel.exists_collapse (S := T) (R := Lt P J) (by unfold Lt; prove_def)
-    fun B hB hne => h.exists_minimal hDC (fun z hz => (hT z).1 (hB z hz)) hne
+    fun B hB hne => hwf B (fun z hz => (hT z).1 (hB z hz)) hne
   have hU : ∀ {D D' : V}, D ⊆ D ∪ D' ∧ D' ⊆ D ∪ D' := fun {D D'} =>
     ⟨fun z hz => mem_union.2 (.inl hz), fun z hz => mem_union.2 (.inr hz)⟩
   have hmem : ∀ D x, D ∈ P → x ∈ M D → ∀ u, u ∈ app c (opair D x) ↔ ∃ D' x', D' ∈ P ∧ x' ∈ M D' ∧
@@ -284,17 +290,17 @@ theorem exists_collapse (hDC : DC V) : ∃ c : V,
       refine ⟨D, x, hD, hx, (h.lt_iff hD hD hD (Subset.refl _) (Subset.refl _) hx₀ hy₀).2 ?_, rfl⟩
       rwa [← h.self hD hx₀, ← h.self hD hy₀]
 
-/-- **The direct limit of an elementary system.** The limit `N` is a transitive set, the maps
-`K(D) : M(D) → N` are elementary embeddings that commute with the maps `J(D, D')`, and every element
-of `N` is in the range of one of them. -/
-theorem exists_limit (hDC : DC V) : ∃ N k : V, IsTrans N ∧
+/-- **The direct limit of an elementary system**, if it is well-founded. The limit `N` is a
+transitive set, the maps `K(D) : M(D) → N` are elementary embeddings that commute with the maps
+`J(D, D')`, and every element of `N` is in the range of one of them. -/
+theorem exists_limit (hwf : WF P M J) : ∃ N k : V, IsTrans N ∧
     (∀ D, D ∈ P → Cor (M D) N (app k D)) ∧
     (∀ D, D ∈ P → ∀ x, x ∈ M D → ∃ y, opair x y ∈ app k D) ∧
     (∀ D D' x x' y, D ∈ P → D' ∈ P → D ⊆ D' → opair x x' ∈ J D D' →
       (opair x y ∈ app k D ↔ opair x' y ∈ app k D')) ∧
     ∀ y, y ∈ N → ∃ D x, D ∈ P ∧ opair x y ∈ app k D := by
   have dM : ∀ {n : ℕ} {f : (Fin n → V) → V}, DT f → DT fun c => M (f c) := fun hf => h.dtM hf
-  obtain ⟨c, h1, hinv, hinj, hmem⟩ := h.exists_collapse hDC
+  obtain ⟨c, h1, hinv, hinj, hmem⟩ := h.exists_collapse hwf
   obtain ⟨N, hN⟩ : ∃ N, ∀ y, y ∈ N ↔ ∃ D x, D ∈ P ∧ x ∈ M D ∧ y = app c (opair D x) := by
     refine ⟨bigU P fun D => repl (M D) fun x => app c (opair D x), fun y => ?_⟩
     rw [mem_bigU (by prove_def)]

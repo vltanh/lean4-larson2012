@@ -8,6 +8,8 @@ public import Larson2012.Sharps.SetsOfReals
 public import Larson2012.Sharps.ChangModel
 public import Larson2012.Sharps.MeasureIndiscernibles
 public import Larson2012.Sharps.JonssonIndiscernibles
+public import Larson2012.Sharps.ConditionsFormula
+public import Larson2012.Sharps.TermModelOfSharp
 
 /-!
 # The basic facts on `A^#` (Section 7)
@@ -186,13 +188,53 @@ there are transitive models `Γ(B, α)` for all countable ordinals `α`.
 The paper states this with a `Δ_0` formula `φ` that says of `(A, {B}, ∈)` that `B` is a complete
 and consistent theory of the right kind, so that the structure `Γ(B, α)` is defined, and requires
 that `Γ(B, α)` is wellfounded for all countable ordinals `α`. Here these conditions on `B` are part
-of the existence of a transitive model `Γ(B, α)`.
+of the existence of a transitive model `Γ(B, α)`. The form with the formula `φ` is `sec7_delta0`.
 
 The model `Γ(B, α)` is the direct limit of the models for the countable subsets of `α`
 (`exists_isEM_of_countable`). -/
 theorem sec7_countable (hA : IsRealsOf A) (hB : B ⊆ sentences A) :
     IsSharp A B ↔ ∀ α, IsOrd α → α ≼ᶜ omega → ∃ β I, IsEM A B β I ∧ ot I = α :=
   (and_iff_right hA).trans (isEMTheory_iff_countable (dc_of_choice V) hA.isBase hB)
+
+/-- **Section 7** (`sec7:delta0`), the second fact. There is a `Δ₀` formula `φ` such that for every
+set of reals `A = ℝ ∩ L(A)` a set `B` of sentences is `A^#` if and only if `φ` holds of `B` and
+`Γ(B, α)` is wellfounded for all countable ordinals `α`.
+
+In the paper `B` is a subset of `A`, because the elements of `A` code the sentences, and `φ` is
+evaluated in `⟨A, {B}, ∈⟩`. Here `B` is a set of sentences with constants for the elements of `A`
+and for the indiscernibles `i_n`. For this reason the parameters of `φ` are `V_ω`, the set
+`FinSeq (A ∪ ω)` of the finite sequences of constants, and `B`: the bounded quantifiers range over
+the hereditarily finite sets, the finite sequences of constants, and the sentences in `B`.
+
+The formula `φ` expresses the conditions `IsThy` (`exists_delta0_isThy`). They say that `B` is a
+truth definition for the terms, that `=` and `∈` between terms are an equality and an extensional
+relation, that the axioms of ZF and `V = L(ℝ)` hold, that the reals are the constants for the
+elements of `A`, and that the `i_n` are remarkable indiscernibles.
+
+The structure `Γ(B, α)` is given by its terms. The term `t = (c, s)` stands for the element that the
+formula with the code `c` defines from the finite sequence `s` of elements of `A` and ordinals below
+`α`, which are the indices of indiscernibles (`sharpTerms A α`). The relation `∈` between terms is
+`TermMem A B α`: the theory `B` says that the element for `t` belongs to the element for `t'`. If
+`Γ(B, α)` has a transitive model, then `TermMem` is the relation `∈` between the elements of this
+model that the terms define (`IsFrame.termMem_iff`). A term that defines no element is not related
+to any term, so it does not affect wellfoundedness, which is stated with minimal elements of
+nonempty sets of terms.
+
+The conditions and the wellfoundedness of `Γ(B, ω)` give a level `L_γ(A)` with remarkable
+indiscernibles that have the theory `B` (`IsThy.exists_isRem`). These are stretched along every
+countable limit ordinal (`IsRem.exists_stretch`), the hulls of the initial segments are the models
+`Γ(B, α)` for countable `α`, and `sec7_countable` applies. The uniqueness is `sec7_unique`. -/
+theorem sec7_delta0 : ∃ φ : L.BoundedFormula Empty 3, IsDelta0 φ ∧
+    ∀ {V : Type u} [L.Structure V] [IsZFC V] {A B : V}, IsRealsOf A → B ⊆ sentences A →
+      (IsSharp A B ↔ φ.Realize Empty.elim ![Vs omega, FinSeq (A ∪ omega), B] ∧
+        ∀ α, IsOrd α → α ≼ᶜ omega → ∀ T, T ⊆ sharpTerms A α → T ≠ ∅ →
+          ∃ t, t ∈ T ∧ ∀ t', t' ∈ T → ¬ TermMem A B α t' t) := by
+  obtain ⟨φ, hφ, h⟩ := exists_delta0_isThy.{u}
+  refine ⟨φ, hφ, fun {V} _ _ {A B} hA hB => ?_⟩
+  rw [← h]
+  refine ⟨fun h1 => ⟨h1.isThy, fun α hα _ T hT hne => h1.exists_minimal_term hα hT
+    (nonempty_iff.1 hne)⟩, fun ⟨h1, h2⟩ => isSharp_of_isThy (dc_of_choice V) hA hB h1
+      fun α hα hc T hT hne => h2 α hα hc T hT (nonempty_iff.2 hne)⟩
 
 /-- **Section 7** (`sec7:sets`), the fourth fact. Every set of reals in `L(A)` is definable from
 `A^#` and a finite sequence of elements of `A`: for some formula with the code `c` and constants

@@ -98,6 +98,26 @@ theorem IsEM.eq_emTh {β : V} (h : IsEM A B β I) (hB : B ⊆ sentences A) (hI :
     rw [pfst_opair] at h2
     exact (h.theory N f c p hN hf hc hp).2 h2
 
+/-- An ordinal that is at most the order type of a set `S` of ordinals is the order type of a subset
+of `S`. -/
+theorem exists_subset_ot (hS : ∀ a, a ∈ S → IsOrd a) (hδ : IsOrd δ) (h : δ ⊆ ot S) :
+    ∃ X, X ⊆ S ∧ ot X = δ := by
+  obtain ⟨e, he, -⟩ := exists_isIncr hS hδ h
+  obtain ⟨X, hX⟩ : ∃ X, ∀ ι, ι ∈ X ↔ ∃ ξ, ξ ∈ δ ∧ ι = app e ξ :=
+    ⟨repl δ (app e), fun ι => mem_repl (by prove_def)⟩
+  have hXS : X ⊆ S := fun ι hι => by
+    obtain ⟨ξ, hξ, rfl⟩ := (hX ι).1 hι; exact he.1.app_mem hξ
+  refine ⟨X, hXS, ?_⟩
+  rw [← ot_of_isOrd hδ]
+  refine (ot_eq_ot (φ := e) (fun a ha => hδ.mem ha) (fun a ha => hS a (hXS a ha))
+    (he.1.isFn.isFunc fun ξ hξ => (hX _).2 ⟨ξ, hξ, rfl⟩) (fun ξ η hξ hη => ?_) fun ι hι => ?_).symm
+  · refine ⟨he.2 ξ η hη, fun h' => ?_⟩
+    rcases (hδ.mem hξ).trichotomy (hδ.mem hη) with h3 | rfl | h3
+    · exact h3
+    · exact (mem_irrefl _ h').elim
+    · exact (mem_asymm h' (he.2 η ξ hξ h3)).elim
+  · obtain ⟨ξ, hξ, rfl⟩ := (hX ι).1 hι; exact ⟨ξ, hξ, rfl⟩
+
 namespace IsRem
 
 variable (h : IsRem A γ I) (hγ : IsOrd γ) (hA : ∀ a, a ∈ A → a ∉ (omega : V))
@@ -330,23 +350,8 @@ sequences from `I` has models `Γ(B, α)` for all ordinals `α`. -/
 theorem isEMTheory (hDC : DC V) (hB : IsBase A) (hZ : IsZFs (Lv A γ))
     (hI : ∀ δ, IsOrd δ → δ ≼ᶜ omega → δ ⊆ ot I) : IsEMTheory A (emTh A γ I) := by
   refine (isEMTheory_iff_countable hDC hB (emTh_subset A γ I)).2 fun δ hδ hδ' => ?_
-  have hIO := h.isOrd_mem hγ
-  obtain ⟨e, he, -⟩ := exists_isIncr hIO hδ (hI δ hδ hδ')
-  obtain ⟨X, hX⟩ : ∃ X, ∀ ι, ι ∈ X ↔ ∃ ξ, ξ ∈ δ ∧ ι = app e ξ :=
-    ⟨repl δ (app e), fun ι => mem_repl (by prove_def)⟩
-  have hXI : X ⊆ I := fun ι hι => by
-    obtain ⟨ξ, hξ, rfl⟩ := (hX ι).1 hι; exact he.1.app_mem hξ
-  obtain ⟨β, J, h1, h2⟩ := h.exists_isEM hγ hB hZ hXI
-  refine ⟨β, J, h1, h2.trans ?_⟩
-  rw [← ot_of_isOrd hδ]
-  refine (ot_eq_ot (φ := e) (fun a ha => hδ.mem ha) (fun a ha => hIO a (hXI a ha))
-    (he.1.isFn.isFunc fun ξ hξ => (hX _).2 ⟨ξ, hξ, rfl⟩) (fun ξ η hξ hη => ?_) fun ι hι => ?_).symm
-  · refine ⟨he.2 ξ η hη, fun h' => ?_⟩
-    rcases (hδ.mem hξ).trichotomy (hδ.mem hη) with h3 | rfl | h3
-    · exact h3
-    · exact (mem_irrefl _ h').elim
-    · exact (mem_asymm h' (he.2 η ξ hξ h3)).elim
-  · obtain ⟨ξ, hξ, rfl⟩ := (hX ι).1 hι; exact ⟨ξ, hξ, rfl⟩
+  obtain ⟨X, hXI, hX⟩ := exists_subset_ot (h.isOrd_mem hγ) hδ (hI δ hδ hδ')
+  exact hX ▸ h.exists_isEM hγ hB hZ hXI
 
 end IsRem
 

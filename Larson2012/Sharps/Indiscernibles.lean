@@ -55,11 +55,12 @@ theorem idR_subset : idR S ⊆ prod S S := fun w hw => by
 
 /-- **Two parallel assignments.** A finite sequence of pairs from the identity on `A` and from an
 order preserving relation `σ` between sets of ordinals consists of the values of one sequence `p` of
-constants under two increasing sequences `e` and `e'`. -/
-theorem exists_interp_pair (hA : ∀ a, a ∈ A → a ∉ (omega : V)) (hS : ∀ a, a ∈ S → IsOrd a)
+constants under two increasing sequences `e` and `e'`. Every value of `e` and `e'` occurs. -/
+theorem exists_interp_pair_onto (hA : ∀ a, a ∈ A → a ∉ (omega : V)) (hS : ∀ a, a ∈ S → IsOrd a)
     (hS' : ∀ a, a ∈ S' → IsOrd a) (hσ : σ ⊆ prod S S') (hm : PresMem σ)
     (hq : q ∈ FinSeq (idR A ∪ σ)) : ∃ N e e' p, N ∈ (omega : V) ∧ IsIncr e N S ∧
-      IsIncr e' N S' ∧ p ∈ FinSeq (A ∪ N) ∧ interp e p = fsq q ∧ interp e' p = snq q := by
+      IsIncr e' N S' ∧ p ∈ FinSeq (A ∪ N) ∧ interp e p = fsq q ∧ interp e' p = snq q ∧
+        ∀ k, k ∈ N → ∃ i, i ∈ dom q ∧ app q i = opair (app e k) (app e' k) := by
   obtain ⟨hd, hq⟩ := mem_FinSeq_dom hq
   obtain ⟨E, hmE⟩ : ∃ E, ∀ ξ, ξ ∈ E ↔ ξ ∈ S ∧ ∃ i, i ∈ dom q ∧ app q i ∈ σ ∧ ξ = pfst (app q i) :=
     ⟨sep S fun ξ => ∃ i, i ∈ dom q ∧ app q i ∈ σ ∧ ξ = pfst (app q i), fun ξ =>
@@ -121,7 +122,7 @@ theorem exists_interp_pair (hA : ∀ a, a ∈ A → a ∉ (omega : V)) (hS : ∀
   refine ⟨ot E, e, e', p, hN, he.mono fun a ha => ((hmE a).1 ha).1,
     ⟨he'.isFunc fun n hn => (opair_mem_prod.1 (hσ _ (h1 n hn))).2, fun i j hj hij => ?_⟩,
     mem_FinSeq_of_isFunc hd ((hp ▸ isFn_lam _ : IsFn p (dom q)).isFunc fun i hi =>
-      mem_union.2 ((key i hi).imp And.left And.left)), ?_, ?_⟩
+      mem_union.2 ((key i hi).imp And.left And.left)), ?_, ?_, fun k hk => ?_⟩
   · have hi := (isOrd_of_mem_omega hN).1 _ hj _ hij
     exact (hm _ _ _ _ (h1 i hi) (h1 j hj)).1 (he.2 i j hj hij)
   · refine (isFn_interp e p).ext (hpd ▸ isFn_lam _) fun i hi => ?_
@@ -136,6 +137,17 @@ theorem exists_interp_pair (hA : ∀ a, a ∈ A → a ∉ (omega : V)) (hS : ∀
     rcases key i hi' with ⟨h2, -, h3⟩ | ⟨h2, -, h3⟩
     · rw [app_interp_real hi (hA _ h2), h3]
     · rw [app_interp_omega hi (mem_omega_subset hN _ h2), h3]
+  · obtain ⟨-, i, hi, h2, h3⟩ := (hmE _).1 (he.1.app_mem hk)
+    obtain ⟨a, b, -, -, h4⟩ := mem_prod.1 (hσ _ h2)
+    rw [h4, pfst_opair] at h3
+    exact ⟨i, hi, h4.trans (h3 ▸ hun a _ _ (h4 ▸ h2) (h3 ▸ h1 _ hk) ▸ rfl)⟩
+
+theorem exists_interp_pair (hA : ∀ a, a ∈ A → a ∉ (omega : V)) (hS : ∀ a, a ∈ S → IsOrd a)
+    (hS' : ∀ a, a ∈ S' → IsOrd a) (hσ : σ ⊆ prod S S') (hm : PresMem σ)
+    (hq : q ∈ FinSeq (idR A ∪ σ)) : ∃ N e e' p, N ∈ (omega : V) ∧ IsIncr e N S ∧
+      IsIncr e' N S' ∧ p ∈ FinSeq (A ∪ N) ∧ interp e p = fsq q ∧ interp e' p = snq q := by
+  obtain ⟨N, e, e', p, h1, h2, h3, h4, h5, h6, -⟩ := exists_interp_pair_onto hA hS hS' hσ hm hq
+  exact ⟨N, e, e', p, h1, h2, h3, h4, h5, h6⟩
 
 /-- The sequence of the pairs of equal entries. -/
 theorem exists_diag {M : V} (hs : s ∈ FinSeq M) :
@@ -220,46 +232,6 @@ theorem IsEM.exists_defBy_below (h : IsEM A B β I) (hA : ∀ a, a ∈ A → a �
   obtain ⟨N, e, c, p, hN, he, hc, hp, h1⟩ := h.remarkable ι hι hl x hx
   exact ⟨c, _, hc, interp_mem hA hN he.1 hp, ord_subset_Lv A h.isOrd _
     (h.isOrd.1 _ (h.subset _ hι) _ hx), h1⟩
-
-/-- An indiscernible with a limit index is the supremum of the smaller indiscernibles. -/
-theorem IsEM.exists_between (h : IsEM A B β I) (hA : ∀ a, a ∈ A → a ∉ (omega : V)) {ι z : V}
-    (hι : ι ∈ I) (hl : IsLim (ot (I ∩ ι))) (hz : z ∈ ι) : ∃ ι', ι' ∈ I ∧ ι' ∈ ι ∧ z ∈ ι' := by
-  by_contra hcon
-  push Not at hcon
-  have hιO := h.isOrd_mem ι hι
-  have hzO := hιO.mem hz
-  have hO : ∀ a, a ∈ I ∩ ι → IsOrd a := fun a ha => h.isOrd_mem a (mem_inter.1 ha).1
-  -- the least upper bound of the smaller indiscernibles
-  obtain ⟨δ, hδ, h1, h2⟩ := hzO.succ.exists_least (P := fun δ => ∀ a, a ∈ I ∩ ι → a ∈ δ) fun a ha =>
-    mem_succ.2 <| by
-      rcases (hO a ha).trichotomy hzO with h' | h' | h'
-      exacts [.inl h', .inr h', (hcon a (mem_inter.1 ha).1 (mem_inter.1 ha).2 h').elim]
-  have hδz : δ ⊆ succ z := (hzO.succ.not_mem_iff hδ).1 fun h3 => h2 _ h3 fun a ha =>
-    mem_succ.2 <| by
-      rcases (hO a ha).trichotomy hzO with h' | h' | h'
-      exacts [.inl h', .inr h', (hcon a (mem_inter.1 ha).1 (mem_inter.1 ha).2 h').elim]
-  have h3 : ∀ x, x ∈ δ → ∃ a, a ∈ I ∩ ι ∧ x ∈ a := fun x hx => by
-    have h4 := h2 x hx
-    push Not at h4
-    obtain ⟨a, ha, hax⟩ := h4
-    obtain ⟨b, hb, hab, -⟩ := exists_mem_above hO hl ha
-    exact ⟨b, hb, (hδ.mem hx).mem_of_subset_of_mem (hO b hb)
-      (((hO a ha).not_mem_iff (hδ.mem hx)).1 hax) hab⟩
-  have hδl : IsLim δ := by
-    obtain ⟨ξ, hξ⟩ := hl.2.1
-    obtain ⟨a, ha, -⟩ := mem_ot.1 hξ
-    refine ⟨hδ, ⟨a, h1 a ha⟩, fun x hx => ?_⟩
-    obtain ⟨b, hb, hxb⟩ := h3 x hx
-    refine (hδ.mem hx).succ.mem_of_subset_of_mem hδ (fun y hy => ?_) (h1 b hb)
-    exact (mem_succ.1 hy).elim ((hO b hb).1 _ hxb y) fun h => h ▸ hxb
-  have hsz : succ z ⊆ ι := fun y hy => (mem_succ.1 hy).elim (hιO.1 _ hz y) fun h => h ▸ hz
-  have hδI : δ ∈ I := h.closed hA (hδ.mem_of_subset_of_mem h.isOrd (Subset.trans hδz hsz)
-    (h.subset _ hι)) hδl fun x hx => by
-      obtain ⟨a, ha, hxa⟩ := h3 x hx
-      exact ⟨a, (mem_inter.1 ha).1, h1 a ha, hxa⟩
-  rcases hδ.mem_or_subset hιO with h4 | h4
-  · exact mem_irrefl _ (h1 δ (mem_inter.2 ⟨hδI, h4⟩))
-  · exact mem_irrefl _ (hδz _ (hδl.2.2 z (h4 z hz)))
 
 /-- The conditions on a model `Γ(B, α)`, with definability from finite sequences of elements of `A`
 and of indiscernibles. -/
