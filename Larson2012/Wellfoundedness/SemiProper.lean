@@ -17,8 +17,8 @@ universe u
 variable {V : Type u} [L.Structure V] [IsZFC V] {o : Option V} {α κ D : V}
 
 /-- **After Definition 3.1** (`rem:3.1-subset`). `ℚ^γ_{<κ} ⊆ ℙ_{<κ}`. -/
-theorem remark3_1_subset (γ κ : V) : tow (some γ) κ ⊆ tow none κ := by
-  sorry
+theorem remark3_1_subset (γ κ : V) : tow (some γ) κ ⊆ tow none κ := fun _ ha =>
+  mem_tow_none.2 ⟨(mem_tow.1 ha).1, (mem_tow.1 ha).2.1⟩
 
 /-- **After Definition 3.1** (`rem:3.1-size`). For `D ⊆ ℚ^γ_{<κ}` and `X ∈ sp(D)` with `|X| ≥ γ`, the
 set `Y` can be chosen of the same size as `X`. The hypothesis `|X| ≥ γ` is needed, because `Y`
