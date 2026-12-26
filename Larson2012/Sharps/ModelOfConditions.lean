@@ -158,8 +158,9 @@ theorem top_of_good {G : V} (hG : ∀ x, x ∈ G → Gd (FinSeq X) B (pfst x) (p
   have h5 := hG _ h2
   rwa [h3, pfst_opair, psnd_opair] at h5
 
-/-- **The model of the theory.** -/
-theorem exists_isTermMod_aux (hwf : ∀ T, T ⊆ prod (Vs omega) (FinSeq X) → (∃ x, x ∈ T) →
+/-- **The collapse of the terms.** For the terms with the numbers in `w`, the relation `Tr` is truth
+in the collapse. -/
+theorem exists_collapse (hwf : ∀ T, T ⊆ prod (Vs omega) (FinSeq X) → (∃ x, x ∈ T) →
       ∃ x, x ∈ T ∧ ∀ y, y ∈ T → ¬ Mem (FinSeq X) B (pfst y) (psnd y) (pfst x) (psnd x)) :
     ∃ M π, IsTrans M ∧
       (∀ c s, c ∈ Vs (omega : V) → s ∈ FinSeq X → Gd (FinSeq X) B c s → app π (opair c s) ∈ M) ∧
@@ -307,6 +308,91 @@ theorem exists_isTermMod_aux (hwf : ∀ T, T ⊆ prod (Vs omega) (FinSeq X) → 
   · simpa only [pfst_opair, psnd_opair] using
       h5 _ _ (hm.2 ⟨⟨hc, hs⟩, k⟩) (hm.2 ⟨⟨hc', hs'⟩, k'⟩)
   · rw [h6 d w hd (hG ▸ hw), h.trW_iff hC hF hq hR hd]
+
+/-- The constants define elements. -/
+theorem gd_const (hx : x ∈ X) : Gd (FinSeq X) B cVar (snoc ∅ x) := by
+  have h0 := empty_mem_FinSeq X
+  have hr := snoc_mem_FinSeq h0 hx
+  have hd : dom (snoc ∅ x) = num 1 := by rw [dom_snoc h0 hx, dom_empty_eq]; rfl
+  by_cases h1 : app (snoc ∅ x) ∅ ∈ Vs (omega : V)
+  · exact Tr₁.gd h (code_mem_Vs _) (h.ord _ hr hd h1)
+  · exact Tr₁.gd h (code_mem_Vs _) (h.real _ hr hd h1).1
+
+/-- **The model of the theory.** The set `M` is the collapse of the terms, and `σ(x)` is the value
+of the term for the constant `x`. -/
+theorem exists_isTermMod (hwf : ∀ T, T ⊆ prod (Vs omega) (FinSeq X) → (∃ x, x ∈ T) →
+      ∃ x, x ∈ T ∧ ∀ y, y ∈ T → ¬ Mem (FinSeq X) B (pfst y) (psnd y) (pfst x) (psnd x)) :
+    ∃ M σ, IsTermMod X B M σ := by
+  obtain ⟨M, π, h1, h2, h3, h4, h5⟩ := h.exists_collapse hwf
+  obtain ⟨G, hG⟩ : ∃ G, G = SetModel.sep (prod (Vs omega) (FinSeq X)) fun x =>
+    Gd (FinSeq X) B (pfst x) (psnd x) := ⟨_, rfl⟩
+  rw [← hG] at h5
+  have hm : ∀ {c s}, opair c s ∈ G ↔ (c ∈ Vs (omega : V) ∧ s ∈ FinSeq X) ∧
+      Gd (FinSeq X) B c s := fun {c s} => by
+    rw [hG, mem_sep (by prove_def), pfst_opair, psnd_opair, opair_mem_prod]
+  have hcH : (cVar : V) ∈ Vs (omega : V) := cEq_mem (omega_subset_Vs_omega _ empty_mem_omega)
+    (omega_subset_Vs_omega _ (num_mem_omega 1))
+  have h0 : ∀ Y : V, ∅ ∈ FinSeq Y := empty_mem_FinSeq
+  have hcG : ∀ {x}, x ∈ X → opair cVar (snoc ∅ x) ∈ G := fun hx =>
+    hm.2 ⟨⟨hcH, snoc_mem_FinSeq (h0 X) hx⟩, h.gd_const hx⟩
+  have hπG : ∀ x, x ∈ G → app π x ∈ M := fun x hx => by
+    have k := hx
+    rw [hG, mem_sep (by prove_def)] at k
+    obtain ⟨c, s, hc, hs, rfl⟩ := mem_prod.1 k.1
+    exact h2 c s hc hs (hm.1 hx).2
+  obtain ⟨σ, hσ, hσ1⟩ : ∃ σ, IsFn σ X ∧ ∀ x, x ∈ X → app σ x = app π (opair cVar (snoc ∅ x)) :=
+    ⟨lam X fun x => app π (opair cVar (snoc ∅ x)), isFn_lam X, fun x hx => app_lam hx⟩
+  have hσF : IsFunc σ X M := hσ.isFunc fun x hx => hσ1 x hx ▸ hπG _ (hcG hx)
+  -- the sequence of the terms for the constants
+  have key : ∀ q, q ∈ FinSeq X → ∃ w, w ∈ FinSeq G ∧ dom w = dom q ∧ assign π w = assign σ q ∧
+      ∀ i, i ∈ dom q → app w i = opair cVar (snoc ∅ (app q i)) := fun q hq => by
+    obtain ⟨hd, hf⟩ := mem_FinSeq_dom hq
+    obtain ⟨w, hw, hw1⟩ : ∃ w, IsFn w (dom q) ∧
+        ∀ i, i ∈ dom q → app w i = opair cVar (snoc ∅ (app q i)) :=
+      ⟨lam (dom q) fun i => opair cVar (snoc ∅ (app q i)), isFn_lam _, fun i hi => app_lam hi⟩
+    have hwG : IsFunc w (dom q) G := hw.isFunc fun i hi => hw1 i hi ▸ hcG (hf.app_mem hi)
+    refine ⟨w, mem_FinSeq_of_isFunc hd hwG, hw.dom_eq, ?_, hw1⟩
+    refine (hw.dom_eq ▸ isFn_assign π w).ext (isFn_assign σ q) fun i hi => ?_
+    rw [app_assign (hw.dom_eq.symm ▸ hi), app_assign hi, hw1 i hi, hσ1 _ (hf.app_mem hi)]
+  have hrep : ∀ {C F q w}, q ∈ FinSeq X → IsTup C F (dom q) → dom C = dom q →
+      (∀ i, i ∈ dom q → app C i = cVar ∧ app F i = snoc ∅ i) → dom w = dom q →
+        (∀ i, i ∈ dom q → app w i = opair cVar (snoc ∅ (app q i))) → Rep C F q w := by
+    intro C F q w hq hT hC hCF hw hw1
+    refine ⟨hC.trans hw.symm, hT, fun i hi => ?_⟩
+    rw [hw] at hi
+    have hqi := (mem_FinSeq_dom hq).2.app_mem hi
+    obtain ⟨k1, k2⟩ := hCF i hi
+    rw [hw1 i hi, pfst_opair, psnd_opair]
+    refine ⟨k1, by rw [k2, dom_snoc (h0 X) hqi, dom_snoc (h0 _) hi], fun j hj => ?_⟩
+    rw [k2, dom_snoc (h0 _) hi, dom_empty_eq] at hj
+    obtain rfl : j = ∅ := (mem_succ.1 hj).resolve_left (notMem_empty j)
+    rw [k2, app_snoc_empty hi, app_snoc_empty hqi]
+  refine ⟨M, σ, h1, hσF, fun d q hd hq => ?_, fun y hy => ?_⟩
+  · -- the theory
+    obtain ⟨C, F, hC, hF, hT, hCd, hCF⟩ := exists_rep_const hq
+    obtain ⟨w, hw, hwd, hw1, hw2⟩ := key q hq
+    rw [h.const C hC F hF q hq hCd.symm ⟨_, omega_subset_Vs_omega _ (mem_FinSeq_dom hq).1, rfl, hT⟩
+      (fun i hi => hCF i (hCd ▸ hi)) d hd, ← hw1,
+      h5 d C F q w hd hC hF hq hw (hrep hq hT hCd hCF hwd hw2)]
+  · -- a term is defined by its formula
+    obtain ⟨c, s, hc, hs, hcs, rfl⟩ := h3 y hy
+    refine ⟨c, s, hc, hs, hy, fun z hz => ?_⟩
+    obtain ⟨c', s', hc', hs', hcs', rfl⟩ := h3 z hz
+    obtain ⟨C, F, hC, hF, hT, hCd, hCF⟩ := exists_rep_const hs
+    obtain ⟨w, hw, hwd, hw1, hw2⟩ := key s hs
+    obtain ⟨C', F', q', hC', hF', hq', k1, k2⟩ := exists_ext hC hF hs hT hc' hs'
+    have hx := hm.2 ⟨⟨hc', hs'⟩, hcs'⟩
+    have hR := (hrep hs hT hCd hCF hwd hw2).ext k1 k2 hw hx
+    rw [← hw1, ← assign_snoc hπG hw hx, h5 c C' F' q' _ hc hC' hF' hq' (snoc_mem_FinSeq hw hx) hR,
+      h4 c' s' c s hc' hs' hc hs hcs' hcs]
+    refine h.defn c hc s hs c' hc' s' hs' hcs hcs' C' hC' F' hF' q' hq' (dom s)
+      (omega_subset_Vs_omega _ (mem_FinSeq_dom hs).1) rfl (k1.1.trans (hCd ▸ rfl))
+      ⟨_, omega_subset_Vs_omega _ (mem_FinSeq_dom hq').1, rfl, k2⟩ (fun i hi => ?_) (hCd ▸ k1.2.2)
+    obtain ⟨l1, l2, l3⟩ := k1.2.1 i (hCd ▸ hi)
+    obtain ⟨m1, m2⟩ := hCF i hi
+    have hd : dom (snoc ∅ i) = succ ∅ := by rw [dom_snoc (h0 _) hi, dom_empty_eq]
+    refine ⟨l1.trans m1, by rw [l2, m2, hd]; rfl, ?_⟩
+    rw [l3 ∅ (by rw [m2, hd]; exact mem_succ.2 (.inr rfl)), m2, app_snoc_empty hi]
 
 end IsThy
 
