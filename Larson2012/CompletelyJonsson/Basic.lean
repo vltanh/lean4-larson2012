@@ -133,7 +133,8 @@ theorem exists_subset_eqC {Z : V} (hl : IsOrd l) (h : l ≼ᶜ Z) : ∃ S, S ⊆
 
 /-- **Remark 2.2** (`rem:2.2-eq`). If `κ` is completely Jónsson, then for every infinite cardinal
 `λ` with `|⋃ a| ≤ λ ≤ κ`, the set of the `X ⊆ V_κ` with `X ∩ ⋃ a ∈ a` and `|X ∩ κ| = λ` is
-stationary. -/
+stationary. The paper states this for any cardinal `λ`. For finite `λ` it is false, for example for
+`a = {{0}}` and `λ = 1` (`remark2_2_eq_false_of_finite`). -/
 theorem remark2_2_eq (hκ : IsComplJonsson κ) {a : V} (ha : a ∈ tow none κ) (hl : IsCard l)
     (hω : omega ⊆ l) (hal : sUnion a ≼ᶜ l) (hlκ : l ⊆ κ) :
     IsStatIn (power (Vs κ)) (Vs κ) (traceSet κ a fun Y => Y ≼ᶜ l ∧ l ≼ᶜ Y) := by
@@ -165,6 +166,31 @@ theorem remark2_2_eq (hκ : IsComplJonsson κ) {a : V} (ha : a ∈ tow none κ) 
   · rw [inter_Vs_inter hκO]
     exact hlS.trans (leC_of_subset fun z hz => mem_inter.2 ⟨hSY z (h2 z hz),
       (mem_inter.1 (hS z hz)).2⟩)
+
+/-- **Remark 2.2** (`rem:2.2-eq`) is false for the condition `{{0}}` and the cardinal `1`: a set
+closed under a suitable function contains all natural numbers. -/
+theorem remark2_2_eq_false_of_finite (hκ : IsComplJonsson κ) :
+    upair (upair ∅ ∅) (upair ∅ ∅) ∈ tow none κ ∧ IsCard (upair (∅ : V) ∅) ∧
+      sUnion (upair (upair ∅ ∅) (upair ∅ ∅)) ≼ᶜ upair (∅ : V) ∅ ∧ upair ∅ ∅ ⊆ κ ∧
+      ¬ IsStatIn (power (Vs κ)) (Vs κ) (traceSet κ (upair (upair ∅ ∅) (upair ∅ ∅)) fun Y =>
+        Y ≼ᶜ upair (∅ : V) ∅ ∧ upair (∅ : V) ∅ ≼ᶜ Y) := by
+  have hs : Suits none κ := ⟨hκ.1.1.1, hκ.1.2.1, fun _ h => by cases h⟩
+  obtain ⟨h1, h2⟩ := remark2_2_le_false_of_finite hs
+  have h3 : (upair ∅ ∅ : V) = succ ∅ := ext fun z => by simp
+  refine ⟨h1, ⟨h3 ▸ isOrd_empty.succ, fun β hβ hinj => ?_⟩, ?_, fun z hz => ?_, fun hst => h2 ?_⟩
+  · rw [mem_upair, or_self] at hβ
+    subst hβ
+    obtain ⟨i, hi, -⟩ := hinj
+    exact notMem_empty (app i ∅) (hi.app_mem (by simp))
+  · rw [show sUnion (upair (upair ∅ ∅) (upair ∅ ∅)) = (upair ∅ ∅ : V) from ext fun z => by simp]
+    exact .refl _
+  · rw [mem_upair, or_self] at hz
+    exact hz ▸ empty_mem_lim hs.lim
+  · obtain ⟨h4, h5, h6⟩ := isStatIn_iff.1 hst
+    refine isStatIn_iff.2 ⟨h4, fun X hX => ((mem_sep (by prove_def)).1 hX).1, fun f hf => ?_⟩
+    obtain ⟨A, hA, h7⟩ := h6 f hf
+    obtain ⟨h8, h9, h10, -⟩ := (mem_sep (by prove_def)).1 hA
+    exact ⟨A, (mem_sep (by prove_def)).2 ⟨h8, h9, h10⟩, h7⟩
 
 /-- **Remark 2.2** (`rem:2.2-local`). The statement "`κ` is completely Jónsson" is computed in
 `V_{κ+1}`: some formula, the same for all models and all ordinals `κ`, is true of `κ` in `V_{κ+1}`
