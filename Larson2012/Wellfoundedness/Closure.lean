@@ -63,7 +63,25 @@ theorem exercise3_9 (_hκ : IsInacc κ) (hχ : χ ∈ κ) {γ : V} (hγ : IsCard
 
 /-- **Theorem 3.10** (`thm:3.10`). Suppose that `δ` is a Woodin cardinal, and let `D_ξ` (`ξ < δ`) be
 predense subsets of `ℙ_{<δ}`. Then there is a measurable cardinal `λ < δ` such that `D_ξ ∩ V_λ` is
-semi-proper for each `ξ < λ`. -/
+semi-proper for each `ξ < λ`.
+
+The proof (`exists_isMeasurable_semiProper`) is that of the paper. Let `f : δ → δ` be a function
+such that, for `ξ < α`, if `D_ξ ∩ V_α` is not semi-proper, then some element of `D_ξ ∩ V_{f(α)}` is
+compatible with the set of the counterexamples at `α` (`IsCaptureFun`). There is an elementary
+embedding `j` with a critical point `λ`, `j(f)(λ) = f(λ)`, `V_{f(λ)+ω} ⊆ M`, and
+`j(D_ξ) ∩ V_{f(λ)} = D_ξ ∩ V_{f(λ)}` for `ξ < λ`. If `D_ξ ∩ V_λ` is not semi-proper, then this holds
+in `M`, and in `M` there is an element `b` of `j(D_ξ) ∩ V_{f(λ)}` that is compatible with the set
+`a` of the counterexamples at `λ`. So `b ∈ D_ξ`, and `b` is compatible with `a` in `V`. For an
+elementary submodel `X` with `X ∩ ⋃ a ∈ a` and `X ∩ ⋃ b ∈ b` that is closed under `j`, a hull
+`Y ∈ M` of `b`, `j(X ∩ V_{λ+1})` and `X ∩ (⋃ a ∪ ⋃ b)` shows that `X ∩ V_{λ+1}` is not a
+counterexample.
+
+Departure from the paper: a Woodin cardinal is given by embeddings `j : V_μ → M` of sets, with
+`λ < μ`, and not by embeddings of `V`. So `j(f)` and `j(D_ξ)` are the images of the restriction of
+`f` to `λ` and of `D_ξ ∩ V_λ`, and `j(δ) = δ` has no meaning. That `M` is closed under sequences of
+length `λ` is not needed, because `X ∩ V_{λ+1}` belongs to `V_μ`. For the elementarity of `j`, the
+clause about `f(α)` is evaluated in `V_{f(α)}`, and `f(α)` is an inaccessible cardinal, where the
+paper asks for a `ℶ`-fixed point. -/
 theorem theorem3_10 (hδ : IsWoodin δ) {D : V}
     (hD : ∀ ξ, ξ ∈ δ → Predense (tow none δ) (app D ξ)) :
     ∃ l, l ∈ δ ∧ IsMeasurable l ∧ ∀ ξ, ξ ∈ l → IsSemiProper l (app D ξ ∩ Vs l) := by
@@ -183,7 +201,9 @@ theorem exercise3_12_false (hδ : IsWoodin δ) :
 
 /-- **Theorem 3.10** for the tower `ℚ^χ_{<δ}` and `δ` many predense sets `D_ξ` (`ξ < δ`), where
 `χ < δ` is an infinite cardinal: there is a measurable cardinal `λ` with `χ < λ < δ` such that
-`D_ξ ∩ V_λ` is semi-proper for each `ξ < λ`. -/
+`D_ξ ∩ V_λ` is semi-proper for each `ξ < λ`. The proof is that of `theorem3_10`, where the
+counterexamples at `α` are the elementary submodels `X` of size `χ` with `|X ∩ χ| = χ` that are not
+in `sp(D_ξ ∩ V_α)`. -/
 theorem theorem3_10_size (hδ : IsWoodin δ) (hχ : IsCard χ) (hω : omega ⊆ χ) (hχδ : χ ∈ δ) {D : V}
     (hD : ∀ ξ, ξ ∈ δ → Predense (tow (some χ) δ) (app D ξ)) :
     ∃ l, l ∈ δ ∧ χ ∈ l ∧ IsMeasurable l ∧
