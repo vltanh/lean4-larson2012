@@ -75,53 +75,53 @@ theorem lemma1_11_3 (G : Generic (towF o α h)) {a : V} (ha : a ∈ tow o α) :
     rwa [show sUnion a ∩ (Y ∩ sUnion b) = Y ∩ sUnion a from ext fun z => by
       simp only [mem_inter]; exact ⟨fun h => ⟨h.2.1, h.1⟩, fun h => ⟨h.2, h.1, hab z h.2⟩⟩] at h3
 
-/-- **Lemma 1.11(4)** (`lem:1.11.4`). For each `β < α`, the set `G ∩ V_β` belongs to
-`Ult(V, G)`. It is the set of the conditions `b ∈ V_β` with `j[⋃ b] ∈ j(b)`; the paper prints
-`j[b] ∈ j(b)`, which fails for `b = P(Z)`. -/
-theorem lemma1_11_4 (G : Generic (towF o α h)) {β : V} (hβ : β ∈ α) :
-    ∃ u : (uf G).Ult, ∀ z, z ∈ u ↔ ∃ b, b ∈ G ∧ b ∈ Vs β ∧ z = wf G b := by
-  have hT : Vs β ∈ Vs α := Vs_mem_Vs h.lim hβ
-  have ht : IsTrans (Vs β) := isTrans_Vs (h.lim.1.mem hβ)
-  -- the set of the conditions in `V_β`
-  let S : V := sep (Vs β) fun b => b ∈ tow o α
-  have hm : ∀ b, b ∈ S ↔ b ∈ Vs β ∧ b ∈ tow o α := fun b => mem_sep
-  have hS : S ∈ Vs α := isTrans_mem_Vs h.lim (fun b hb => ((hm b).1 hb).1) hT
-  -- `j[⋃ b]` is computed from `j[V_β]` and `j(b)`
-  have him : ∀ b, b ∈ S → im G (Vs β) ∩ sUnion ((uf G).j b) = im G (sUnion b) := fun b hb => by
-    have hb' := ((hm b).1 hb).1
-    have hU := sUnion_mem_Vs h.lim (h.mem_Vs_of_mem hb' hT)
-    have h1 : sUnion ((uf G).j b) = (uf G).j (sUnion b) :=
-      ((up_j_iff (P := fun _ c => c 0 = sUnion (c 1)) (by prove_up) (uf G) ![sUnion b, b]).2
-        rfl).symm
-    refine ext fun z => ?_
-    rw [h1, mem_inter, mem_im hT, mem_im hU]
-    constructor
-    · rintro ⟨⟨x, -, rfl⟩, hx⟩; exact ⟨x, j_mem_j_iff.1 hx, rfl⟩
-    · rintro ⟨x, hx, rfl⟩
-      obtain ⟨y, hy, hxy⟩ := mem_sUnion.1 hx
-      exact ⟨⟨x, ht y (ht b hb' y hy) x hxy, rfl⟩, j_mem_j_iff.2 hx⟩
-  refine ⟨repl (sep (im G S) fun v => im G (Vs β) ∩ sUnion v ∈ v) (col (im G (Vs β))),
-    fun z => ?_⟩
-  rw [mem_repl (by prove_def)]
-  constructor
-  · rintro ⟨v, hv, rfl⟩
-    obtain ⟨hv, h1⟩ := (mem_sep (by prove_def)).1 hv
-    obtain ⟨b, hb, rfl⟩ := (mem_im hS).1 hv
-    obtain ⟨h2, h3⟩ := (hm b).1 hb
-    rw [him b hb] at h1
-    exact ⟨b, (lemma1_11_3 G h3).2 h1, h2, (wf_eq hT ht h2).symm⟩
-  · rintro ⟨b, hb, h2, rfl⟩
-    have h3 := gen_mem_tow hb
-    have h4 := (hm b).2 ⟨h2, h3⟩
-    refine ⟨_, (mem_sep (by prove_def)).2 ⟨(j_mem_im hS).2 h4, ?_⟩, wf_eq hT ht h2⟩
-    rw [him b h4]; exact (lemma1_11_3 G h3).1 hb
-
 /-- **Proof of Lemma 1.11(4)** (`lem:1.11.4-restrict`). For each `β < α`, the restriction of `j` to
 `V_β` belongs to `Ult(V, G)`. -/
 theorem lemma1_11_4_restrict (G : Generic (towF o α h)) {β : V} (hβ : β ∈ α) :
     ∃ e : (uf G).Ult, IsFn e (wf G (Vs β)) ∧
       ∀ x, x ∈ Vs β → app e (wf G x) = (uf G).j x :=
   exists_j_restrict (Vs_mem_Vs h.lim hβ)
+
+/-- **Lemma 1.11(4)** (`lem:1.11.4`). For each `β < α`, the set `G ∩ V_β` belongs to
+`Ult(V, G)`. The restriction `e` of `j` to `V_β` belongs to `Ult(V, G)` (`lem:1.11.4-restrict`), and
+`G ∩ V_β` is the set of the conditions `b ∈ V_β` with `e[⋃ b] ∈ e(b)`, that is, with
+`j[⋃ b] ∈ j(b)`, by Lemma 1.11(3). The paper prints `j[b] ∈ j(b)`, which fails for `b = P(Z)`. -/
+theorem lemma1_11_4 (G : Generic (towF o α h)) {β : V} (hβ : β ∈ α) :
+    ∃ u : (uf G).Ult, ∀ z, z ∈ u ↔ ∃ b, b ∈ G ∧ b ∈ Vs β ∧ z = wf G b := by
+  have hT : Vs β ∈ Vs α := Vs_mem_Vs h.lim hβ
+  have ht : IsTrans (Vs β) := isTrans_Vs (h.lim.1.mem hβ)
+  obtain ⟨e, -, he⟩ := lemma1_11_4_restrict G hβ
+  -- the set of the conditions in `V_β`
+  let S : V := sep (Vs β) fun b => b ∈ tow o α
+  have hm : ∀ b, b ∈ S ↔ b ∈ Vs β ∧ b ∈ tow o α := fun b => mem_sep
+  have hS : S ∈ Vs α := isTrans_mem_Vs h.lim (fun b hb => ((hm b).1 hb).1) hT
+  -- `e[⋃ b] = j[⋃ b]`
+  have him : ∀ b, b ∈ Vs β → repl (sUnion (wf G b)) (app e) = im G (sUnion b) := fun b hb => by
+    have hb' := h.mem_Vs_of_mem hb hT
+    refine ext fun z => ?_
+    rw [mem_repl (by prove_def), mem_im (sUnion_mem_Vs h.lim hb')]
+    constructor
+    · rintro ⟨w, hw, rfl⟩
+      obtain ⟨v, hv, hwv⟩ := mem_sUnion.1 hw
+      obtain ⟨y, hy, rfl⟩ := (mem_wf hb').1 hv
+      obtain ⟨x, hx, rfl⟩ := (mem_wf (h.mem_Vs_of_mem hy hb')).1 hwv
+      exact ⟨x, mem_sUnion.2 ⟨y, hy, hx⟩, he x (ht y (ht b hb y hy) x hx)⟩
+    · rintro ⟨x, hx, rfl⟩
+      obtain ⟨y, hy, hxy⟩ := mem_sUnion.1 hx
+      have hyT := ht b hb y hy
+      exact ⟨wf G x, mem_sUnion.2 ⟨wf G y, (mem_wf hb').2 ⟨y, hy, rfl⟩,
+        (mem_wf (h.mem_Vs_of_mem hyT hT)).2 ⟨x, hxy, rfl⟩⟩, (he x (ht y hyT x hxy)).symm⟩
+  refine ⟨sep (wf G S) fun z => repl (sUnion z) (app e) ∈ app e z, fun z => ?_⟩
+  rw [mem_sep (by prove_def), mem_wf hS]
+  constructor
+  · rintro ⟨⟨b, hb, rfl⟩, h1⟩
+    obtain ⟨h2, h3⟩ := (hm b).1 hb
+    rw [him b h2, he b h2] at h1
+    exact ⟨b, (lemma1_11_3 G h3).2 h1, h2, rfl⟩
+  · rintro ⟨b, hb, h2, rfl⟩
+    have h3 := gen_mem_tow hb
+    refine ⟨⟨b, (hm b).2 ⟨h2, h3⟩, rfl⟩, ?_⟩
+    rw [him b h2, he b h2]; exact (lemma1_11_3 G h3).1 hb
 
 /-- **Remark 1.12** (`rem:1.12`). Each `x ∈ V_α` is represented by the function that maps `Y` to the
 image of `x` under the transitive collapse of `T ∩ Y`, on any `a ∈ G` with `T ⊆ ⋃ a`, where `T` is a
