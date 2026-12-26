@@ -152,9 +152,9 @@ theorem IsFiltFn.exists_generic {F : V} (hF : IsFiltFn ℙ X p₀ F) (hX : X ∈
     obtain ⟨d, hd, rfl⟩ := h8 z h12
     exact ⟨d, ((mem_sep).1 (j_mem_j_iff.1 h11)).2, hd, h12⟩
 
-/-- **A name for a generic filter that belongs to the ultrapower.** For every condition `p₀`, the name
-`filtN ℙ α X p₀ F` is a `ℚ_{<α}`-name `σ` for a `V`-generic filter on `ℙ` that contains `p₀`, and
-`σ_G` belongs to `Ult(V, G)`, as a subset of the wellfounded part. -/
+/-- **A name for a generic filter that belongs to the ultrapower.** For every condition `p₀`, the
+name `filtN ℙ α X p₀ F` is a `ℚ_{<α}`-name `σ` for a `V`-generic filter on `ℙ` that contains `p₀`,
+and `σ_G` belongs to `Ult(V, G)`, as a subset of the wellfounded part. -/
 theorem IsFiltFn.exists_name [Countable V] {F : V} (hF : IsFiltFn ℙ X p₀ F) (hX : X ∈ Vs α)
     (ht : IsTrans X) (hω : omega ≼ᶜ X) (hP : power ℙ.P ⊆ X) (hPX : ℙ.P ⊆ X) (h0 : p₀ ∈ ℙ.P) :
     ∃ hσ : NamesGen (towF (some omega) α h) ℙ (filtN ℙ α X p₀ F), (∀ G, p₀ ∈ hσ.gen G) ∧

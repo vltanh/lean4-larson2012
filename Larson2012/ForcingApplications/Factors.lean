@@ -1,8 +1,8 @@
 module
 
-public import Larson2012.ForcingApplications.QuotientNames
+public import Larson2012.ForcingApplications.LiftedGenerics
+public import Larson2012.ForcingApplications.TowerFilters
 public import Larson2012.StationaryTower.CriticalPoints
-public import SetModel.Reflection.WoodinModelTrees
 public import SetModel.StationaryTower.ImageOfTrees
 
 /-!
@@ -14,11 +14,11 @@ In 4.1 and 4.2, `(B, R)` and `(C, S)` are complete Boolean algebras of `V`, and 
 
 @[expose] public section
 
-open FirstOrder FirstOrder.Language SetModel
+open FirstOrder FirstOrder.Language SetModel SetModel.QuotientForcing
 
 namespace Larson2012
 
-universe u
+universe u v w
 
 variable {V : Type u} [L.Structure V] [IsZFC V] [Countable V]
 
@@ -582,17 +582,101 @@ theorem remark4_3_tower {α P : V} (hP : P ∈ Vs α) :
     refine ⟨mem_tow_none.2 ⟨h2.1, h2.2.1⟩, fun G hG => gen_countable hG (h1.symm ▸ Subset.refl _)
       fun A hA => (leC_of_subset fun x hx => (mem_inter.1 hx).1).trans (mem_pkEq.1 hA).2.1⟩
 
+omit [IsZFC V] [Countable V] in
+/-- Two end embeddings of `W`, in `V` and in `U`, give an end embedding in `U` of every transitive
+set of `V` that is contained in the range of the first one. -/
+theorem exists_endEmb_setSub [IsZF V] {W : Type v} {U : Type w} [L.Structure W] [L.Structure U]
+    (e : EndEmb W V) (e' : EndEmb W U) {S : V} (hS : IsTrans S) (h : ∀ x, x ∈ S → ∃ y, x = e y) :
+    Nonempty (EndEmb (setSub S) U) := by
+  choose f hf using fun x : setSub S => h x x.property
+  refine ⟨{ toFun := fun x => e' (f x), mem_iff' := fun x y => ?_, inj := fun x y hxy => ?_,
+            exists_eq' := fun x u hu => ?_ }⟩
+  · rw [e'.mem_iff, ← e.mem_iff, ← hf, ← hf, coe_mem_coe]
+  · have h1 := e'.inj hxy
+    exact Subtype.ext (by rw [hf x, hf y, h1])
+  · obtain ⟨w, hw, rfl⟩ := e'.mem_map.1 hu
+    have h1 : e w ∈ (x : V) := by rw [hf x]; exact e.mem_iff.2 hw
+    exact ⟨⟨e w, hS _ x.property _ h1⟩, congrArg e' (e.inj (hf ⟨e w, _⟩))⟩
+
+omit [Countable V] in
+theorem exists_isLim_mem_Vs (x : V) : ∃ l : V, IsLim l ∧ x ∈ Vs l := by
+  obtain ⟨l, hl, h, -⟩ := exists_add_omega (isOrd_rk x)
+  exact ⟨l, hl, (mem_Vs hl.1).2 h⟩
+
 /-- **Exercise 4.4** (`ex:4.4`). Assume `V = L`. Every set `x` that is generic over `V` exists, in a
 forcing extension of `V[H]`, in a class-sized model of `V = L` that is wellfounded up to any given
 ordinal `β`: the generic ultrapower `Ult(V, G)` for a tower `ℚ_{<α}` with `α > β`. That `x` exists
-in the model means that its transitive closure is isomorphic to a transitive set of the model. -/
+in the model means that its transitive closure is isomorphic to a transitive set of the model.
+
+The argument: for a condition `p₀` of `ℙ` and `X = V_l`, choose for each countable `Y ⊆ X` a filter
+`F(Y)` on `ℙ ∩ Y` that contains `p₀` and meets the dense sets in `Y`. Then `[F]_G` gives a
+`V`-generic filter `σ_G` on `ℙ` that belongs to `Ult(V, G)`. By genericity of `H`, for some `p₀` and
+`F` there is a `p₁ ∈ H` such that each `p ≤ p₁` is forced by some condition of `ℚ_{<α}` to be in
+`σ`. Forcing over `V[H]` with the quotient of `ℚ_{<α}` gives `G` with `σ_G = H`, and `Ult(V, G)`
+evaluates the name of `x` with the filter `H`. -/
 theorem exercise4_4 (hL : ∀ x : V, InL ∅ x) {ℙ : ForcingNotion V} (H : Generic ℙ) (x : H.Ext)
     {β : V} (hβ : IsOrd β) :
     ∃ (α : V) (h : Suits (some omega) α) (G : Generic (towF (some omega) α h)), β ∈ α ∧
       (∀ y : (uf G).Ult, InL ∅ y) ∧ Nonempty (EndEmb (setSub (tc (upair x x))) (uf G).Ult) ∧
       ∃ (𝕋 : ForcingNotion H.Ext) (K : Generic 𝕋) (g : K.Ext),
         ∀ z, z ∈ g ↔ ∃ a, a ∈ G ∧ z = K.chkEmb (H.chkEmb a) := by
-  sorry
+  obtain ⟨τ, rfl⟩ := H.val_surjective x
+  -- the set `X = V_l` contains the subsets of `ℙ` and the name `τ`
+  obtain ⟨l, hl, hωl, hPl, hRl, hτl⟩ : ∃ l : V, IsLim l ∧ omega ∈ l ∧ ℙ.P ∈ Vs l ∧ ℙ.R ∈ Vs l ∧
+    τ ∈ Vs l := by
+    obtain ⟨l, hl, h1⟩ := exists_isLim_mem_Vs (upair omega (upair ℙ.P (upair ℙ.R τ)))
+    have h2 := isTrans_Vs hl.1
+    have h3 := h2 _ h1 (upair ℙ.P (upair ℙ.R τ)) (by simp)
+    have h4 := h2 _ h3 (upair ℙ.R τ) (by simp)
+    exact ⟨l, hl, ord_of_mem_Vs hl isOrd_omega (h2 _ h1 _ (by simp)), h2 _ h3 _ (by simp),
+      h2 _ h4 _ (by simp), h2 _ h4 _ (by simp)⟩
+  obtain ⟨α, hα, hlα, hβα⟩ : ∃ α : V, IsLim α ∧ l ∈ α ∧ β ∈ α := by
+    obtain ⟨α, hα, h1⟩ := exists_isLim_mem_Vs (upair l β)
+    exact ⟨α, hα, ord_of_mem_Vs hα hl.1 (isTrans_Vs hα.1 _ h1 _ (by simp)),
+      ord_of_mem_Vs hα hβ (isTrans_Vs hα.1 _ h1 _ (by simp))⟩
+  have h : Suits (some omega) α := suits_countable hα (hα.1.1 _ hlα _ hωl)
+  have hX : Vs l ∈ Vs α := Vs_mem_Vs hα hlα
+  have ht : IsTrans (Vs l) := isTrans_Vs hl.1
+  have hω : omega ≼ᶜ Vs l := leC_of_subset (ht _ (ord_mem_Vs hl hωl))
+  have hP : power ℙ.P ⊆ Vs l := ht _ (power_mem_Vs hl hPl)
+  have hPX : ℙ.P ⊆ Vs l := ht _ hPl
+  -- a condition in `H` such that each condition below it is forced to be in the filter named by `σ`
+  obtain ⟨p₁, hp₁, p₀, F, h0, hF, hc⟩ := H.meets' (D := fun p₁ => ∃ p₀ F, p₀ ∈ ℙ.P ∧
+      IsFiltFn ℙ (Vs l) p₀ F ∧ ∀ p, Le ℙ.P ℙ.R p p₁ → ∃ q, In (towF (some omega) α h)
+        (filtN ℙ α (Vs l) p₀ F) q p) (by prove_def) fun p₀ h0 => by
+    obtain ⟨F, hF⟩ := exists_isFiltFn (Vs l) h0
+    obtain ⟨hσ, h1, -⟩ := hF.exists_name (h := h) hX ht hω hP hPX h0
+    obtain ⟨a, ha⟩ := (towF (some omega) α h).isPoset.1
+    obtain ⟨G, -⟩ := exists_generic _ ha
+    obtain ⟨p₁, h2, h3, h4⟩ := (hσ.gen G).meets_below (D := fun p₁ =>
+        (∀ p, Le ℙ.P ℙ.R p p₁ → ∃ q, In (towF (some omega) α h) (filtN ℙ α (Vs l) p₀ F) q p) ∨
+        ¬ ∃ q, In (towF (some omega) α h) (filtN ℙ α (Vs l) p₀ F) q p₁) (by prove_def) (h1 G)
+        fun p hp => by
+      by_cases h5 : ∀ p', Le ℙ.P ℙ.R p' p →
+        ∃ q, In (towF (some omega) α h) (filtN ℙ α (Vs l) p₀ F) q p'
+      · exact ⟨p, ℙ.isPoset.refl hp.1, .inl h5⟩
+      · push Not at h5
+        obtain ⟨p', h6, h7⟩ := h5
+        exact ⟨p', h6, .inr fun ⟨q, hq⟩ => h7 q hq⟩
+    obtain ⟨q, -, h5⟩ := exists_in G (hσ.mem_gen.1 h2)
+    exact ⟨p₁, h3, p₀, F, h0, hF, h4.resolve_right fun h6 => h6 ⟨q, h5⟩⟩
+  obtain ⟨hσ, -, h1⟩ := hF.exists_name (h := h) hX ht hω hP hPX h0
+  obtain ⟨G, hG, h2⟩ := hσ.exists_lift H hp₁ hc
+  obtain ⟨u, hu⟩ := h1 G
+  rw [hG] at hu
+  refine ⟨α, h, G, hβα, (up_j_iff (P := fun M (_ : Fin 0 → M) => ∀ y : M, InL ∅ y) (by prove_up)
+    (uf G) ![]).2 hL, ?_, h2⟩
+  -- the value of `τ` belongs to `V_α[H]`, which has an end embedding in the ultrapower
+  have := isZT_Vs h.lim h.omega_mem
+  have hM : IsTrans (Vs α) := isTrans_Vs hα.1
+  have hVs : Vs l ⊆ Vs α := hM _ hX
+  let e := H.setExt hM (hVs _ hPl) (hVs _ hRl)
+  let e' : EndEmb (H.setGen hM (hVs _ hPl) (hVs _ hRl)).Ext (uf G).Ult :=
+    Generic.evEmb (g := u) (wfEmb G) fun q => hu q q.property
+  refine exists_endEmb_setSub e e' (isTrans_tc _) fun y hy => (H.mem_sExt' hM _ _).1 (tc_subset
+    (H.isTrans_sExt hM (hVs _ hPl) (hVs _ hRl)) (fun z hz => ?_) y hy)
+  rw [mem_upair, or_self] at hz
+  exact hz ▸ H.mem_sExt.2 ⟨τ, hVs _ hτl, rfl⟩
 
 /-- **Exercise 4.4** (`ex:4.4-illfounded`). The model must be ill-founded if the set is not in `L`:
 a transitive class of `V[H]` that contains all ordinals and satisfies `V = L` is contained in `V`.
