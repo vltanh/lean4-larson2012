@@ -31,13 +31,14 @@ namespace Larson2012
 
 universe u
 
-variable {V : Type u} [L.Structure V] [IsZFC V]
-
 /-- The model `V[r]`, for an element `r` of an extension `W` of `V` with the embedding `i : V → W`:
 the union of the classes `L(V_α, r)` for the ordinals `α` of `V`. If `r` is a subset of `V`, then it
 is the least transitive class of `W` that contains `V` and `r` and satisfies ZFC. -/
-def adjoin {W : Type u} [L.Structure W] [IsZF W] (i : V → W) (r : W) : L.Substructure W :=
+def adjoin {V : Type u} [L.Structure V] [IsZF V] {W : Type u} [L.Structure W] [IsZF W] (i : V → W)
+    (r : W) : L.Substructure W :=
   classSub fun z => ∃ α, IsOrd α ∧ InL (opair (i (Vs α)) r) z
+
+variable {V : Type u} [L.Structure V] [IsZFC V]
 
 /-- The full tower `ℙ_{<α}` is defined for the limit ordinals `α > ω`. -/
 theorem suits_none {α : V} (hα : IsLim α) (hω : omega ∈ α) : Suits none α :=
@@ -157,12 +158,12 @@ generic over `V[G]` for the value of `τ`. -/
 theorem main_theorem4_5 [Countable V] {δ α T P S Q R : V} (hδ : IsWoodin δ) (hα : α ∈ δ)
     (hP : IsPoset P S) (hPδ : P ∈ Vs δ) (hQ : IsPoset Q R) (hQδ : Q ∈ Vs δ) (hT : T ⊆ Vs omega)
     (hf : ∀ G, IsGen P S G → ∀ (W : Type u) [L.Structure W] [IsZFC W] (i : V → W),
-      IsGenExt G W i → ModelsTh (Vs (i α)) (i T)) :
+      IsGenExt G W i → ∀ c, c ∈ i T → ∅ ∈ Sat (Vs (i α)) c) :
     ∃ A B : V, ∀ G, IsGen Q R G → ∀ (W : Type u) [L.Structure W] [IsZFC W] (i : V → W),
       IsGenExt G W i → ∀ g : W, (∀ w, w ∈ g ↔ ∃ p, p ∈ G ∧ w = i p) →
         IsPoset (ev g (i A)) (ev g (i B)) ∧ ∀ H, IsGen (ev g (i A)) (ev g (i B)) H →
           ∀ (U : Type u) [L.Structure U] [IsZFC U] (k : W → U), IsGenExt H U k →
-            ∃ β : U, IsOrd β ∧ ModelsTh (Vs β) (k (i T)) := by
+            ∃ β : U, IsOrd β ∧ ∀ c, c ∈ k (i T) → ∅ ∈ Sat (Vs β) c := by
   obtain ⟨A, B, h, hK⟩ := theorem4_5 hδ hα (ℙ := ⟨P, S, hP⟩) (ℚ := ⟨Q, R, hQ⟩) hPδ hQδ hT
     fun H => hf _ H.isGen _ _ H.isGenExt
   refine ⟨A, B, fun G hG W _ _ i hW g hg => ?_⟩
@@ -224,7 +225,8 @@ extension `W = V[G]` there is an elementary embedding `e` from the Chang model o
 model of a forcing extension `U = V[K]` of `V` by `Col(ω, <δ)`. Here `U` is a transitive class of
 `V[G]` with the same embedding of `V`, and the restriction of `e` to each set of `V` belongs to
 `V[G]`. -/
-theorem main_theorem6_2 [Countable V] {δ : V} (hδ : IsWoodinLim δ) :
+theorem main_theorem6_2 [Countable V] {δ : V} (hδ : IsWoodin δ)
+    (hl : ∀ α, α ∈ δ → ∃ β, α ∈ β ∧ β ∈ δ ∧ IsWoodin β) :
     ∃ P R : V, IsPoset P R ∧ ∀ G, IsGen P R G →
       ∀ (W : Type u) [L.Structure W] [IsZFC W] (i : V → W), IsGenExt G W i →
         ∃ (K : Set V) (U : L.Substructure W) (_ : IsZFC U) (k : V → U)
@@ -233,7 +235,7 @@ theorem main_theorem6_2 [Countable V] {δ : V} (hδ : IsWoodinLim δ) :
           (∀ x y : W, x ∈ U → y ∈ x → y ∈ U) ∧
           ∀ x : V, ∃ f : W, ∀ z, z ∈ f ↔
             ∃ y : Chang V, (y : V) ∈ x ∧ z = opair (i y) ((e y : U) : W) := by
-  obtain ⟨ℙ, hℙ⟩ := theorem6_2 hδ
+  obtain ⟨ℙ, hℙ⟩ := theorem6_2 ⟨hδ, hl⟩
   refine ⟨ℙ.P, ℙ.R, ℙ.isPoset, fun G hG W _ _ i hW => ?_⟩
   obtain ⟨e, he⟩ := IsGenExt.exists_equiv (G := hG.generic) hW
   obtain rfl : (fun x => e (hG.generic.chkEmb x)) = i := funext he
@@ -271,7 +273,8 @@ theorem rC_chang_iff {W : Type u} [L.Structure W] [IsZF W] (σ : L.Sentence) :
 
 /-- **Remark 6.4.** If `δ` is a Woodin limit of Woodin cardinals, then no forcing of cardinality
 less than `δ` can change the theory of the Chang model. -/
-theorem main_remark6_4 {δ P R : V} (hδ : IsWoodinLim δ) (hP : IsPoset P R) (hPδ : SizeLt P δ)
+theorem main_remark6_4 {δ P R : V} (hδ : IsWoodin δ)
+    (hl : ∀ α, α ∈ δ → ∃ β, α ∈ β ∧ β ∈ δ ∧ IsWoodin β) (hP : IsPoset P R) (hPδ : SizeLt P δ)
     {G : Set V} (hG : IsGen P R G) {W : Type u} [L.Structure W] [IsZFC W] {i : V → W}
     (hW : IsGenExt G W i) : Chang V ≅[L] Chang W := by
   let ℙ : ForcingNotion V := ⟨P, R, hP⟩
@@ -288,7 +291,7 @@ theorem main_remark6_4 {δ P R : V} (hδ : IsWoodinLim δ) (hP : IsPoset P R) (h
         IsPoset (c 1) (c 2) ∧ SizeLt (c 1) (c 0) ∧ c 3 ∈ c 1) ∧ Forces (c 1) (c 2) χ (c 3) ![])
       (.and (by prove_up) ((UP.forces χ (.var 1) (.var 2) (.var 3) (v := ![])
         fun i => i.elim0).congr fun _ _ => iff_of_eq (congrArg _ (Subsingleton.elim _ _))))
-      (up_chang σ) ⟨⟨hδ, hP, hPδ, hG.subset p hp⟩, h1⟩ fun S d _ hd => ?_)
+      (up_chang σ) ⟨⟨⟨hδ, hl⟩, hP, hPδ, hG.subset p hp⟩, h1⟩ fun S d _ hd => ?_)
     obtain ⟨⟨h2, h3, h4, h5⟩, h6⟩ := hd
     let ℚ : ForcingNotion S := ⟨d 1, d 2, h3⟩
     obtain ⟨H, hH⟩ := exists_generic ℚ h5

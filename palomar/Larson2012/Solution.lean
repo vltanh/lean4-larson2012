@@ -72,12 +72,12 @@ theorem theorem4_5 {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {δ α T
     (hδ : IsWoodin δ) (hα : α ∈ δ) (hP : IsPoset P S) (hPδ : P ∈ Vs δ) (hQ : IsPoset Q R)
     (hQδ : Q ∈ Vs δ) (hT : T ⊆ Vs omega)
     (hf : ∀ G, IsGen P S G → ∀ (W : Type u) [L.Structure W] [IsZFC W] (i : V → W),
-      IsGenExt G W i → ModelsTh (Vs (i α)) (i T)) :
+      IsGenExt G W i → ∀ c, c ∈ i T → ∅ ∈ Sat (Vs (i α)) c) :
     ∃ A B : V, ∀ G, IsGen Q R G → ∀ (W : Type u) [L.Structure W] [IsZFC W] (i : V → W),
       IsGenExt G W i → ∀ g : W, (∀ w, w ∈ g ↔ ∃ p, p ∈ G ∧ w = i p) →
         IsPoset (ev g (i A)) (ev g (i B)) ∧ ∀ H, IsGen (ev g (i A)) (ev g (i B)) H →
           ∀ (U : Type u) [L.Structure U] [IsZFC U] (k : W → U), IsGenExt H U k →
-            ∃ β : U, IsOrd β ∧ ModelsTh (Vs β) (k (i T)) :=
+            ∃ β : U, IsOrd β ∧ ∀ c, c ∈ k (i T) → ∅ ∈ Sat (Vs β) c :=
   main_theorem4_5 hδ hα hP hPδ hQ hQδ hT hf
 
 /-- **Lemma 5.1.** Suppose that `δ` is a Woodin cardinal. Let `a` be the set of the `X ≺ V_{δ+1}`
@@ -99,7 +99,7 @@ model of a forcing extension `U = V[K]` of `V` by `Col(ω, <δ)`. Here `U` is a 
 `V[G]` with the same embedding of `V`, and the restriction of `e` to each set of `V` belongs to
 `V[G]`. -/
 theorem theorem6_2 {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {δ : V}
-    (hδ : IsWoodinLim δ) :
+    (hδ : IsWoodin δ) (hl : ∀ α, α ∈ δ → ∃ β, α ∈ β ∧ β ∈ δ ∧ IsWoodin β) :
     ∃ P R : V, IsPoset P R ∧ ∀ G, IsGen P R G →
       ∀ (W : Type u) [L.Structure W] [IsZFC W] (i : V → W), IsGenExt G W i →
         ∃ (K : Set V) (U : L.Substructure W) (_ : IsZFC U) (k : V → U)
@@ -108,15 +108,15 @@ theorem theorem6_2 {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {δ : V}
           (∀ x y : W, x ∈ U → y ∈ x → y ∈ U) ∧
           ∀ x : V, ∃ f : W, ∀ z, z ∈ f ↔
             ∃ y : Chang V, (y : V) ∈ x ∧ z = opair (i y) ((e y : U) : W) :=
-  main_theorem6_2 hδ
+  main_theorem6_2 hδ hl
 
 /-- **Remark 6.4.** If `δ` is a Woodin limit of Woodin cardinals, then no forcing of cardinality
 less than `δ` can change the theory of the Chang model. -/
 theorem remark6_4 {V : Type u} [L.Structure V] [IsZFC V] {δ P R : V}
-    (hδ : IsWoodinLim δ) (hP : IsPoset P R) (hPδ : SizeLt P δ) {G : Set V} (hG : IsGen P R G)
-    {W : Type u} [L.Structure W] [IsZFC W] {i : V → W} (hW : IsGenExt G W i) :
-    Chang V ≅[L] Chang W :=
-  main_remark6_4 hδ hP hPδ hG hW
+    (hδ : IsWoodin δ) (hl : ∀ α, α ∈ δ → ∃ β, α ∈ β ∧ β ∈ δ ∧ IsWoodin β) (hP : IsPoset P R)
+    (hPδ : SizeLt P δ) {G : Set V} (hG : IsGen P R G) {W : Type u} [L.Structure W]
+    [IsZFC W] {i : V → W} (hW : IsGenExt G W i) : Chang V ≅[L] Chang W :=
+  main_remark6_4 hδ hl hP hPδ hG hW
 
 /-- **Section 7**, first paragraph (Woodin). The existence of infinitely many Woodin cardinals below
 a measurable cardinal `κ` implies that the Axiom of Determinacy holds in `L(ℝ)`. The infinitely many
