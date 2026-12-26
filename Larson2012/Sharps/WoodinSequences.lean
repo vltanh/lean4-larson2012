@@ -5,9 +5,9 @@ public import Larson2012.Factoring.Factoring
 /-!
 # Increasing `ω`-sequences of Woodin cardinals
 
-The basic properties of a sequence `d` with `IsWoodinSeq d` and of its supremum `λ = supSeq d`, which
-is a strong limit cardinal of cofinality `ω`, and the existence of such sequences below a limit of
-Woodin cardinals.
+The basic properties of a sequence `d` with `IsWoodinSeq d` and of its supremum `λ = supSeq d`,
+which is a strong limit cardinal of cofinality `ω`, and the existence of such sequences below a
+limit of Woodin cardinals.
 -/
 
 @[expose] public section

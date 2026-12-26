@@ -5,8 +5,8 @@ public import Larson2012.Sharps.Basic
 /-!
 # The theory of `L(ℝ)` and `ℝ^#`
 
-* `exists_card_reflect`: for each formula there is a cardinal `κ > |X|` such that `L_κ(X)` and `L(X)`
-  agree on it.
+* `exists_card_reflect`: for each formula there is a cardinal `κ > |X|` such that `L_κ(X)` and
+  `L(X)` agree on it.
 * `realize_iff_of_isSharp`: a sentence is true in `L(ℝ)` if and only if it belongs to `ℝ^#`.
 * `elementarilyEquivalent_of_isSharp`: two models of which one has a larger `ℝ^#` have the same
   theory of `L(ℝ)`.
@@ -64,8 +64,8 @@ theorem exists_card_reflect (X : V) {n : ℕ} (φ : L.BoundedFormula Empty n) :
       simp only [mem_union]; exact .inr (.inr (.inl hz))
     · rw [Lv_lim h1] at hx
       obtain ⟨α, hα, hx⟩ := (mem_bigU (by prove_def)).1 hx
-      refine (mem_sep (by prove_def)).2 ⟨(mem_Vs h1.1).2 (h1.1.1 _ (key hα (isOrd_rk (Lv X α)) fun z hz => ?_) _
-        (rk_mem hx)), α, h1.1.mem hα, hx⟩
+      refine (mem_sep (by prove_def)).2 ⟨(mem_Vs h1.1).2 (h1.1.1 _
+        (key hα (isOrd_rk (Lv X α)) fun z hz => ?_) _ (rk_mem hx)), α, h1.1.mem hα, hx⟩
       simp only [mem_union]; exact .inr (.inr (.inr hz))
   refine ⟨κ, isCard_of_csucc_closed h1.1 fun α hα => key hα (isOrd_csucc α) fun z hz => ?_,
     ⟨_, h2, leC_csucc X⟩, ?_⟩
