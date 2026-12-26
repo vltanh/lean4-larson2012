@@ -8,6 +8,7 @@ public import Larson2012.External.Solovay.Baire
 public import Larson2012.External.Solovay.Definition
 public import Larson2012.External.Solovay.Measure
 public import Larson2012.External.Solovay.PerfectSet
+public import Larson2012.Sharps.SmallForcingWoodin
 
 /-!
 # Absoluteness for the Chang model (Section 6)
@@ -96,8 +97,10 @@ theorem theorem6_2_ult {δ : V} (hδ : IsWoodin δ) {h : Suits (some omega) δ}
 cardinals, and let `G ⊆ ℚ_{<δ}` be a generic filter. Then some forcing notion `ℚ` of `V[G]` adds a
 `V`-generic filter `H ⊆ Col(ω, <δ)` such that `V[G]` and `V[H]` have the same Chang model, as a
 class of the extension of `V[G]`. Every countable sequence of ordinals of `V[G]` belongs to
-`V[G ∩ ℚ_{<β}]` for some `β < δ`, by Lemma 5.1, and `H` is built from its initial segments, which
-absorb these extensions. -/
+`V[G ∩ ℚ_{<β}]` for some `β < δ`, by Lemma 5.1 in the form of Remark 5.2 for the countable tower,
+and `H` is built from its initial segments, which absorb these extensions. For an initial segment
+`h ∈ V[G ∩ ℚ_{<β}]`, the model `V[G ∩ ℚ_{<β}]` is a generic extension of `V[h]`. This is what
+Remark 4.1 gives for a fixed filter `h`, and the proof takes it from `Generic.exists_quotient`. -/
 theorem theorem6_2_ext {δ : V} (hδ : IsWoodinLim δ) {h : Suits (some omega) δ}
     (G : Generic (towF (some omega) δ h)) : ∃ ℚ : ForcingNotion G.Ext, ∀ K : Generic ℚ,
       ∃ (H : Generic (levyCol δ)) (i : EndEmb H.Ext K.Ext),
@@ -200,24 +203,29 @@ theorem remark6_4_absorption {κ : V} (hκ : IsCard κ) {ℙ : ForcingNotion V} 
   prod_levyCol_forcEquiv hκ hP
 
 /-- **Remark 6.4** (`rem:6.4`). If `δ` is a Woodin limit of Woodin cardinals, then no forcing of
-cardinality less than `δ` can change the theory of the Chang model. By Theorem 6.2, applied in `V`
-and in `V[H]`, the Chang models of `V` and `V[H]` have the theories of those of their extensions by
-`Col(ω, <δ)`, and an extension of `V[H]` by `Col(ω, <δ)` is one of `V` by the absorption of `ℙ`.
-
-Departure from the paper: Theorem 6.2 is applied in the form `relP_chang_iff_levyCol`, for cardinals
-with the strong embeddings of Woodin cardinals. These embeddings lift to `V[H]`. -/
+cardinality less than `δ` can change the theory of the Chang model. The cardinal `δ` remains a
+Woodin limit of Woodin cardinals in `V[H]`. By Theorem 6.2, applied in `V` and in `V[H]`, the Chang
+models of `V` and `V[H]` have the theories of those of their extensions by `Col(ω, <δ)`, and an
+extension of `V[H]` by `Col(ω, <δ)` is one of `V` by the absorption of `ℙ`. -/
 theorem remark6_4 {δ : V} (hδ : IsWoodinLim δ) {ℙ : ForcingNotion V} (hP : SizeLt ℙ.P δ)
     (H : Generic ℙ) : Chang V ≅[L] Chang H.Ext := by
-  have hl : IsLim δ := hδ.1.1.1.1
-  obtain ⟨ℚ, hPQ, hQ, hR⟩ := exists_small_copy hl hP
+  have key : ∀ {W : Type u} [L.Structure W] [IsZFC W] [Countable W] {δ : W}, IsWoodinLim δ →
+      ∃ K : Generic (levyCol δ), Chang W ≅[L] Chang K.Ext := fun h => by
+    obtain ⟨ℙ, hℙ⟩ := theorem6_2 h
+    obtain ⟨H⟩ := ℙ.nonempty_generic
+    obtain ⟨K, -, e, -⟩ := hℙ H
+    exact ⟨K, e.elementarilyEquivalent⟩
+  -- a forcing notion of `V_δ` with the same extensions
+  obtain ⟨ℚ, hPQ, hQ, hR⟩ := exists_small_copy hδ.1.1.1.1 hP
   obtain ⟨H', E, -, hE⟩ := hPQ.exists_ext H
-  refine chang_elementarilyEquivalent fun Φ hΦ => ?_
-  refine (relP_chang_iff_of_mem_Vs hΦ hδ.1.hasStrongEmb (fun ρ hρ => ?_) hQ hR
-    (remark6_4_absorption hδ.1.1.1.isCard ?_) H').trans ?_
-  · obtain ⟨β, h1, h2, h3⟩ := hδ.2 ρ hρ; exact ⟨β, h2, h1, h3.hasStrongEmb⟩
-  · exact hδ.1.1.sizeLt_of_mem hQ
-  · have h1 := relP_chang_iff_of_surjective hΦ E hE ![]
-    rwa [show (fun i => E (![] i)) = ![] from Subsingleton.elim _ _, Iff.comm] at h1
+  have h1 : IsWoodinLim (H'.chkEmb δ) := ⟨isWoodin_chk H' hδ.1 hQ hR,
+    (IsLimWoodin.chk ⟨hδ.1.1.1.1, hδ.2⟩ H' hQ hR).woodin⟩
+  obtain ⟨K, hK⟩ := key hδ
+  obtain ⟨K', hK'⟩ := key h1
+  obtain ⟨K₁, hK₁⟩ := exists_levyCol_of_forcEquiv
+    (remark6_4_absorption hδ.1.1.1.isCard (hδ.1.1.sizeLt_of_mem hQ)) H' K'
+  exact hK.trans ((chang_equiv_levyCol hδ.1.1 K K₁).trans
+    (hK₁.trans (hK'.symm.trans (chang_equiv_of_surjective E hE).symm)))
 
 omit [Countable V] in
 /-- **Exercise 6.5** (`ex:6.5`). Suppose that `⟨δ_α : α ≤ ω⟩` is an increasing sequence of Woodin
