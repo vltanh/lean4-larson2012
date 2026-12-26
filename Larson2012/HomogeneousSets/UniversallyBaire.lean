@@ -2,6 +2,7 @@ module
 
 public import Larson2012.HomogeneousSets.Determinacy
 public import Larson2012.HomogeneousSets.ComplementingTrees
+public import Larson2012.External.MartinSolovay.WeaklyHomogeneous
 
 /-!
 # Universally Baire sets and weakly homogeneously Suslin sets (Section 8, 8.10 to 8.14)
@@ -37,9 +38,20 @@ theorem remark8_12 (hκ : IsCard κ) (hω : omega ⊆ κ) : IsUBIn κ A ↔
     ⟨γ, S, T, hγ, hS, hT, hA, fun _ hP => h.of_extIn hγ hS hT (extIn_colSeq hκ.1 hω hP)⟩⟩
 
 /-- **Theorem 8.13** (`thm:8.13`, Martin and Solovay). If `κ` is a cardinal and `A ⊆ ω^ω` is
-`κ`-weakly homogeneously Suslin, then `A` is `<κ`-universally Baire. -/
-theorem theorem8_13 (hκ : IsCard κ) (hA : IsWHomSuslin κ A) : IsUBLt κ A := by
-  sorry
+`κ`-weakly homogeneously Suslin, then `A` is `<κ`-universally Baire. The paper cites this result.
+For an infinite cardinal `l < κ`, the trees for `Col(ω, l)` are the trees of Martin and Solovay
+(`IsWHomSuslin.isCompl`), and they work for all partial orders of size at most `l` by Remark 8.12.
+A finite partial order adds nothing, and every set of reals has two trees that project to it and to
+its complement in `V`. -/
+theorem theorem8_13 (hκ : IsCard κ) (hA : IsWHomSuslin κ A) : IsUBLt κ A := fun l hl hlc => by
+  rcases hlc.1.mem_or_subset isOrd_omega with h | h
+  · obtain ⟨γ, S, T, hγ, hS, hT, h1, h2⟩ := exists_trees_of_subset hA.1
+    exact ⟨γ, S, T, hγ, hS, hT, h1, fun ℙ hP => complProj_of_finite h hP hγ hS hT h2⟩
+  · have hω : omega ∈ κ := isOrd_omega.mem_of_subset_of_mem hκ.1 h hl
+    have hκl := hκ.isLim (hκ.1.1 _ hω)
+    obtain ⟨S, T, γ, h1⟩ := hA.isCompl (ℙ := colSeq l) hκl hω
+      (FinSeq_mem_Vs hκl hω (ord_mem_Vs hκl hl))
+    exact (remark8_12 hlc h).2 ⟨γ, S, T, h1.isOrd, h1.tree₀, h1.tree₁, h1.proj₀.symm, h1.generic⟩
 
 /-- **Theorem 8.14** (`thm:8.14`, Woodin). Suppose that `δ` is a Woodin cardinal and that `S` and
 `T` are trees on `ω × γ`, for some ordinal `γ`, such that `S` and `T` project to complements in all
