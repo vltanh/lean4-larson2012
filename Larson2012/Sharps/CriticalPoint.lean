@@ -28,6 +28,16 @@ universe u
 
 variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ} {A R r s x y z w α γ γ' δ κ ξ ρ : V}
 
+/-- Let `ρ` be an elementary correspondence onto a transitive set. An element of its domain is fixed
+if all its elements are fixed. -/
+theorem _root_.SetModel.Cor.eq_of_fix {M M' : V} (h : Cor M M' ρ) (hM' : IsTrans M')
+    (honto : ∀ y, y ∈ M' → ∃ x, opair x y ∈ ρ) (hxy : opair x y ∈ ρ)
+    (hf : ∀ z, z ∈ x → opair z z ∈ ρ) : y = x := by
+  refine ext fun z => ⟨fun hz => ?_, fun hz => (h.mem_iff (hf z hz) hxy).1 hz⟩
+  obtain ⟨z', hz'⟩ := honto z (hM' _ (h.snd_mem hxy) z hz)
+  have h1 := (h.mem_iff hz' hxy).2 hz
+  rwa [← (h.eq_iff (hf z' h1) hz').1 rfl]
+
 /-- The set `ρ` is the converse of an elementary embedding `j : L_κ(A) → L_κ(A)` that is the
 identity on `A`, with the critical point `γ` and `γ' = j(γ)`. The range of `j`, which is the domain
 of `ρ`, contains the elements that are definable in `L_κ(A)` from its elements. -/
@@ -79,11 +89,7 @@ theorem base_subset_dom : A ⊆ dom ρ := fun a ha => mem_dom.2 ⟨a, h.fix_base
 /-- A set in the domain is fixed if all its elements are fixed. -/
 theorem fix_of_subset (hx : x ∈ dom ρ) (hf : ∀ z, z ∈ x → opair z z ∈ ρ) : opair x x ∈ ρ := by
   obtain ⟨y, hy⟩ := mem_dom.1 hx
-  suffices y = x by rwa [this] at hy
-  refine ext fun z => ⟨fun hz => ?_, fun hz => (h.cor.mem_iff (hf z hz) hy).1 hz⟩
-  obtain ⟨z', hz'⟩ := h.onto z (isTrans_Lv A κ _ (h.cor.snd_mem hy) z hz)
-  have h1 := (h.cor.mem_iff hz' hy).2 hz
-  rwa [← (h.cor.eq_iff (hf z' h1) hz').1 rfl]
+  rwa [h.cor.eq_of_fix (isTrans_Lv A κ) h.onto hy hf] at hy
 
 theorem fix_opair (hx : opair x x ∈ ρ) (hy : opair y y ∈ ρ) :
     opair (opair x y) (opair x y) ∈ ρ := by
