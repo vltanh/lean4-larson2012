@@ -33,7 +33,7 @@ theorem isSupercompactFor_of_isNormalMeasure (hκ : IsCard κ) (hω : omega ∈ 
   intro θ hθ hκθ hlθ
   have hL := hθ.1
   have hS := hθ.smallCard (hL.1.trans hω hκθ)
-  obtain ⟨c, hc⟩ := exists_isUltMap hU hω (Vs θ)
+  obtain ⟨c, hc⟩ := exists_isMeasureUltMap hU hω (Vs θ)
   have hM := isTrans_Vs hL.1
   have h0 : ∅ ∈ Vs θ := ord_mem_Vs hL (empty_mem_lim hL)
   have hκM : κ ⊆ Vs θ := fun x hx => ord_mem_Vs hL (hL.1.trans hx hκθ)

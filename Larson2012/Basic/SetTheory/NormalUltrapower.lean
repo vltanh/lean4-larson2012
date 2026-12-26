@@ -10,15 +10,16 @@ public import Larson2012.Basic.SetTheory.FiniteSequences
 # The ultrapower of a transitive set by a normal measure
 
 Let `U` be a normal measure on `Pk δ X` and `M` a nonempty transitive set. The ultrapower of `M` by
-`U` consists of the classes of the functions from `Pk δ X` to `M`. `IsUltMap U δ X M c` says that
-`c` is its transitive collapse: `c(f)` is the element of the collapse that the function `f`
+`U` consists of the classes of the functions from `Pk δ X` to `M`. `IsMeasureUltMap U δ X M c` says
+that `c` is its transitive collapse: `c(f)` is the element of the collapse that the function `f`
 represents.
 
-* `exists_isUltMap`: the collapse exists, because `U` is countably complete.
-* `IsUltMap.mem_iff`, `IsUltMap.eq_iff`, `IsUltMap.los`: Łoś's theorem.
-* `IsUltMap.isElemEmb`: the constant functions give an elementary embedding of `M`.
-* `IsUltMap.app_ot`: if `X` is an ordinal, then `s ↦ ot (s ∩ ξ)` represents `ξ`, for `ξ ≤ X`.
-* `IsUltMap.mem_of_isFunc`: in this case, the ultrapower is closed under sequences of length `X`.
+* `exists_isMeasureUltMap`: the collapse exists, because `U` is countably complete.
+* `IsMeasureUltMap.mem_iff`, `IsMeasureUltMap.eq_iff`, `IsMeasureUltMap.los`: Łoś's theorem.
+* `IsMeasureUltMap.isElemEmb`: the constant functions give an elementary embedding of `M`.
+* `IsMeasureUltMap.app_ot`: if `X` is an ordinal, then `s ↦ ot (s ∩ ξ)` represents `ξ`, for `ξ ≤ X`.
+* `IsMeasureUltMap.mem_of_isFunc`: in this case, the ultrapower is closed under sequences of length
+  `X`.
 -/
 
 @[expose] public section
@@ -37,14 +38,14 @@ theorem IsNormalMeasure.ae_congr (hU : IsNormalMeasure U δ X) {P Q : V → Prop
 
 /-- The function `c` on the set of the functions from `Pk δ X` to `M` is the transitive collapse of
 the ultrapower of `M` by `U`. -/
-def IsUltMap (U δ X M c : V) : Prop :=
+def IsMeasureUltMap (U δ X M c : V) : Prop :=
   ∀ f, f ∈ funcs (Pk δ X) M → ∀ z, z ∈ app c f ↔
     ∃ g, g ∈ funcs (Pk δ X) M ∧ AEs U δ X (fun s => app g s ∈ app f s) ∧ z = app c g
 
 /-- The ultrapower of `M` by a normal measure is well-founded, so that it has a transitive
 collapse. -/
-theorem exists_isUltMap (hU : IsNormalMeasure U δ X) (hω : omega ∈ δ) (M : V) :
-    ∃ c, IsUltMap U δ X M c := by
+theorem exists_isMeasureUltMap (hU : IsNormalMeasure U δ X) (hω : omega ∈ δ) (M : V) :
+    ∃ c, IsMeasureUltMap U δ X M c := by
   refine exists_collapse (R := fun g f => AEs U δ X fun s => app g s ∈ app f s) (by prove_def)
     fun B hB h0 => ?_
   by_contra hcon
@@ -99,9 +100,10 @@ theorem lam_dom_snoc {A : V} (ht : t ∈ FinSeq A) (hf : f ∈ A) {F : V → V}
   · rw [app_snoc_of_mem ht hf hi, app_snoc_of_mem h1 (mem_repl_of_mem hf hF) hi, app_lam hi]
   · rw [app_snoc_last ht hf, app_snoc_last h1 (mem_repl_of_mem hf hF)]
 
-namespace IsUltMap
+namespace IsMeasureUltMap
 
-variable (hc : IsUltMap U δ X M c) (hU : IsNormalMeasure U δ X) (hω : omega ∈ δ) (hM : IsTrans M)
+variable (hc : IsMeasureUltMap U δ X M c) (hU : IsNormalMeasure U δ X) (hω : omega ∈ δ)
+  (hM : IsTrans M)
 
 include hU hω hM in
 /-- Functions that differ almost everywhere are separated by the elements of a third function. -/
@@ -434,6 +436,6 @@ theorem mem_of_isFunc (hX : IsOrd X) (hXM : succ X ⊆ M)
     rw [← (hq ξ hξ).2, hc.eq_iff hU hω hM hg (hq ξ hξ).1]
     exact hU.ae_mono (by prove_def) (by prove_def) h3 fun s hs h => by rw [app_lam hs, h]
 
-end IsUltMap
+end IsMeasureUltMap
 
 end SetModel
