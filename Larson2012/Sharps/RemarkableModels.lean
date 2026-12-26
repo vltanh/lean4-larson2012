@@ -1,5 +1,6 @@
 module
 
+public import Larson2012.Sharps.UnboundedIndiscernibles
 public import Larson2012.Sharps.RemarkableIndiscernibles
 
 /-!
@@ -34,15 +35,6 @@ theorem seqPairs_subset {S S' : V} (he : IsIncr e N S) (he' : IsIncr e' N S') :
     seqPairs N e e' ⊆ prod S S' := fun w hw => by
   obtain ⟨k, hk, rfl⟩ := mem_seqPairs.1 hw
   exact opair_mem_prod.2 ⟨he.1.app_mem hk, he'.1.app_mem hk⟩
-
-/-- An increasing sequence of ordinals preserves and reflects the order. -/
-theorem IsIncr.mem_iff {S i j : V} (hN : IsOrd N) (he : IsIncr e N S) (hi : i ∈ N) (hj : j ∈ N) :
-    app e i ∈ app e j ↔ i ∈ j := by
-  refine ⟨fun h => ?_, he.2 i j hj⟩
-  rcases (hN.mem hi).trichotomy (hN.mem hj) with h1 | rfl | h1
-  · exact h1
-  · exact (mem_irrefl _ h).elim
-  · exact (mem_asymm h (he.2 j i hi h1)).elim
 
 theorem presMem_seqPairs {S S' : V} (hN : IsOrd N) (he : IsIncr e N S) (he' : IsIncr e' N S') :
     PresMem (seqPairs N e e') :=

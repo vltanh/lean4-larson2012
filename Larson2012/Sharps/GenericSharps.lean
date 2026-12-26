@@ -397,7 +397,7 @@ theorem isRem : IsRem A' κ I where
 /-- **The sharp of `A'` in the extension** exists: it is the theory of the indiscernibles for
 `L_κ(A)` in `L_κ(A')`. -/
 theorem isEMTheory : IsEMTheory A' (emTh A' κ I) :=
-  h.isRem.isEMTheory h.isOrd (dc_of_choice V) h.base (h.inacc.isZFs_Lv h.mem_Vs') fun δ hδ hδ' =>
+  h.isRem.isEMTheory h.isOrd (dc_of_choice V) h.base (h.inacc.isZFs_Lv h.mem_Vs') fun _ hδ hδ' =>
     h.ot_eq ▸ subset_of_leC_omega h.inacc.1.isCard h.inacc.2.1 hδ hδ'
 
 /-- The sentences of the sharp of `A'` are those that are true in a level of `L(A')` for some
