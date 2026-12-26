@@ -21,6 +21,28 @@ universe u
 
 variable {V : Type u} [L.Structure V] [IsZFC V]
 
+/-- Let `X` contain the ordinal `γ` and not all elements of `γ`. Then `X ∩ β ∈ β` for some
+`β ∈ X`, namely the least element of `X` above the least ordinal that is not in `X`. -/
+theorem exists_gap {W : Type u} [L.Structure W] [IsZF W] {X γ : W} (hγ : IsOrd γ)
+    (hγX : γ ∈ X) (h : ¬ γ ⊆ X) :
+    ∃ β, β ∈ X ∧ IsOrd β ∧ β ⊆ γ ∧ X ∩ β ∈ β := by
+  obtain ⟨z, hz, hzX⟩ : ∃ z, z ∈ γ ∧ z ∉ X := by
+    by_contra hcon; push Not at hcon; exact h hcon
+  obtain ⟨h1, h2, h3⟩ := lst_spec (P := fun x => x ∉ X) (hγ.mem hz) hzX
+  have h4 := lst_subset (P := fun x => x ∉ X) (hγ.mem hz) hzX
+  generalize lst (fun x => x ∉ X) = ξ at h1 h2 h3 h4
+  have h5 : ξ ∈ γ ∧ γ ∈ X := ⟨h1.mem_of_subset_of_mem hγ h4 hz, hγX⟩
+  obtain ⟨h6, ⟨h7, h8⟩, h9⟩ := lst_spec (P := fun x => ξ ∈ x ∧ x ∈ X) hγ h5
+  have h10 := lst_subset (P := fun x => ξ ∈ x ∧ x ∈ X) hγ h5
+  generalize lst (fun x => ξ ∈ x ∧ x ∈ X) = β at h6 h7 h8 h9 h10
+  refine ⟨β, h8, h6, h10, ?_⟩
+  have h11 : X ∩ β = ξ := ext fun y => by
+    rw [mem_inter]
+    refine ⟨fun ⟨hy, hyβ⟩ => ?_, fun hy => ⟨not_not.1 (h3 y hy), h6.trans hy h7⟩⟩
+    refine ((h6.mem hyβ).mem_or_subset h1).resolve_right fun h => h9 y hyβ ⟨?_, hy⟩
+    exact h1.mem_of_subset (h6.mem hyβ) h fun he => h2 (he ▸ hy)
+  rw [h11]; exact h7
+
 /-! ### The embedding of a tower ultrapower -/
 
 section Embedding
@@ -92,6 +114,59 @@ theorem isCritOf_iff_image_mem {l : V} {u : J.Ult} (hl : IsOrd l)
       exact (j_mem J).2 hβ
     · obtain ⟨γ, hγ, rfl⟩ := (hu z).1 (he ▸ hz)
       exact h2 γ hγ rfl
+
+/-- `j(A) = j[A]`: all elements of `j(A)` are in the range of `j`. -/
+def Full (A : V) : Prop := ∀ z, z ∈ J.j A → ∃ x, x ∈ A ∧ z = J.j x
+
+/-- An element of `j(A)` that `j(i)` maps to a point `j(y)` is in `j[A]`, for an injection `i`
+on `A`. -/
+theorem exists_eq_j_of_app {A B i y : V} (hi : IsInj i A B) {z : J.Ult} (hz : z ∈ J.j A)
+    (he : app (J.j i) z = J.j y) : ∃ x, x ∈ A ∧ z = J.j x := by
+  have hj : IsInj (J.j i) (J.j A) (J.j B) :=
+    (up_j_iff (P := fun _ c => IsInj (c 0) (c 1) (c 2)) (by prove_up) J ![i, A, B]).2 hi
+  have h1 : J.j y ∈ ran (J.j i) := mem_ran.2 ⟨z, he ▸ hj.1.opair_app_mem hz⟩
+  have h2 : y ∈ ran i :=
+    (up_j_iff (P := fun _ c => c 0 ∈ ran (c 1)) (by prove_up) J ![y, i]).1 h1
+  obtain ⟨x, hx⟩ := mem_ran.1 h2
+  have hxA : x ∈ A := (opair_mem_prod.1 (hi.1.1 _ hx)).1
+  have h3 : J.j y = app (J.j i) (J.j x) :=
+    (up_j_iff (P := fun _ c => c 0 = app (c 1) (c 2)) (by prove_up) J ![y, i, x]).2
+      ((hi.1.opair_mem_iff hxA).1 hx)
+  exact ⟨x, hxA, hj.2 _ _ hz ((j_mem J).2 hxA) (he.trans h3)⟩
+
+variable {J} in
+/-- If `B` is at least as large as `A` and `j(B) = j[B]`, then `j(A) = j[A]`. -/
+theorem full_of_leC {A B : V} (h : A ≼ᶜ B) (hB : Full J B) : Full J A := fun z hz => by
+  obtain ⟨i, hi⟩ := h
+  have hj : IsFunc (J.j i) (J.j A) (J.j B) :=
+    (up_j_iff (P := fun _ c => IsFunc (c 0) (c 1) (c 2)) (by prove_up) J ![i, A, B]).2 hi.1
+  obtain ⟨y, -, he⟩ := hB _ (hj.app_mem hz)
+  exact exists_eq_j_of_app J hi hz he
+
+/-- If `j[δ]` is an element of the ultrapower and `j(δ) ≠ j[δ]`, for an ordinal `δ`, then `j` has a
+critical point `l ≤ δ`. In the ultrapower, `j(l)` is the least element of `j[δ] ∪ {j(δ)}` above the
+least ordinal that is not in `j[δ]`. -/
+theorem exists_isCritOf {δ : V} {u : J.Ult} (hδ : IsOrd δ)
+    (hu : ∀ z, z ∈ u ↔ ∃ x, x ∈ δ ∧ z = J.j x) (h : ¬ Full J δ) :
+    ∃ l, l ⊆ δ ∧ IsCritOf J.j l := by
+  have hX : ∀ z, z ∈ u ∪ upair (J.j δ) (J.j δ) ↔ z ∈ u ∨ z = J.j δ := fun z => by simp
+  obtain ⟨β, h1, h2, h3, h4⟩ := exists_gap ((j_isOrd J).2 hδ) ((hX _).2 (.inr rfl)) fun h' => by
+    refine h fun z hz => (hu z).1 (((hX z).1 (h' z hz)).resolve_right fun he => ?_)
+    exact mem_irrefl _ (he ▸ hz)
+  obtain ⟨l, hl, rfl⟩ : ∃ l, l ⊆ δ ∧ β = J.j l := by
+    rcases (hX β).1 h1 with h | h
+    · obtain ⟨l, hl, rfl⟩ := (hu β).1 h
+      exact ⟨l, hδ.1 l hl, rfl⟩
+    · exact ⟨δ, Subset.refl δ, h⟩
+  refine ⟨l, hl, (isCritOf_iff_image_mem J ((j_isOrd J).1 h2) fun z => ?_).1 h4⟩
+  rw [mem_inter, hX]
+  constructor
+  · rintro ⟨h5 | rfl, h6⟩
+    · obtain ⟨x, -, rfl⟩ := (hu z).1 h5
+      exact ⟨x, (j_mem J).1 h6, rfl⟩
+    · exact (mem_irrefl _ (h3 _ h6)).elim
+  · rintro ⟨x, hx, rfl⟩
+    exact ⟨.inl ((hu _).2 ⟨x, hl x hx, rfl⟩), (j_mem J).2 hx⟩
 
 end Embedding
 
@@ -300,27 +375,6 @@ theorem exists_closed_small (ha : Stat a) (hSM : sUnion a ⊆ M) (hf : IsFunc f 
       exact ⟨fun h => ⟨hX2 z h.1, h.2⟩, fun h => ⟨hX1 z (by simp [h]), h.2⟩⟩
     rw [h4]; exact hYa
 
-/-- Let `X` contain the ordinal `γ` and not all of its elements. Then `X ∩ β ∈ β` for some
-`β ∈ X`, namely the least element of `X` above the least ordinal that is not in `X`. -/
-theorem exists_gap {X γ : V} (hγ : IsOrd γ) (hγX : γ ∈ X) (h : ¬ γ ⊆ X) :
-    ∃ β, β ∈ X ∧ IsOrd β ∧ β ⊆ γ ∧ X ∩ β ∈ β := by
-  obtain ⟨z, hz, hzX⟩ : ∃ z, z ∈ γ ∧ z ∉ X := by
-    by_contra hcon; push Not at hcon; exact h hcon
-  obtain ⟨h1, h2, h3⟩ := lst_spec (P := fun x => x ∉ X) (hγ.mem hz) hzX
-  have h4 := lst_subset (P := fun x => x ∉ X) (hγ.mem hz) hzX
-  generalize lst (fun x => x ∉ X) = ξ at h1 h2 h3 h4
-  have h5 : ξ ∈ γ ∧ γ ∈ X := ⟨h1.mem_of_subset_of_mem hγ h4 hz, hγX⟩
-  obtain ⟨h6, ⟨h7, h8⟩, h9⟩ := lst_spec (P := fun x => ξ ∈ x ∧ x ∈ X) hγ h5
-  have h10 := lst_subset (P := fun x => ξ ∈ x ∧ x ∈ X) hγ h5
-  generalize lst (fun x => ξ ∈ x ∧ x ∈ X) = β at h6 h7 h8 h9 h10
-  refine ⟨β, h8, h6, h10, ?_⟩
-  have h11 : X ∩ β = ξ := ext fun y => by
-    rw [mem_inter]
-    refine ⟨fun ⟨hy, hyβ⟩ => ?_, fun hy => ⟨not_not.1 (h3 y hy), h6.trans hy h7⟩⟩
-    refine ((h6.mem hyβ).mem_or_subset h1).resolve_right fun h => h9 y hyβ ⟨?_, hy⟩
-    exact h1.mem_of_subset (h6.mem hyβ) h fun he => h2 (he ▸ hy)
-  rw [h11]; exact h7
-
 end Skolem
 
 /-! ### The proof of Lemma 1.17 -/
@@ -339,6 +393,20 @@ theorem csucc_mem_of_isBethFixed (hκ : IsBethFixed κ) (hx : x ∈ Vs κ) : csu
     lst_subset (P := fun μ => ¬ μ ≼ᶜ x) hμ.1 fun h => not_power_leC x (h2.trans h)
   refine ((isOrd_csucc x).mem_or_subset hl.1).resolve_right fun h => ?_
   exact h1 (power_mem_Vs hl hx) ((leC_of_subset (Subset.trans h h4)).trans h3)
+
+/-- If the limit ordinal `α > ω` is not a `ℶ`-fixed point, then `|α| ≤ |V_β|` for some `β < α`. -/
+theorem exists_leC_Vs {α : V} (h : Suits none α) (hα : ¬ IsBethFixed α) :
+    ∃ β, β ∈ α ∧ α ≼ᶜ Vs β := by
+  by_contra hcon
+  push Not at hcon
+  have hO := h.lim.1
+  have hω : omega ⊆ α := hO.1 _ h.omega_mem
+  refine hα ⟨⟨hO, fun β hβ hle => hcon β hβ (hle.trans (leC_of_subset fun z hz =>
+    (mem_Vs (hO.mem hβ)).2 (by rwa [rk_ord ((hO.mem hβ).mem hz)])))⟩, h.omega_mem, ?_⟩
+  refine (leC_of_subset fun z hz => ?_).trans (bigU_leC_ord hO hω (.refl α) (F := Vs)
+    (by prove_def) fun β hβ => (leC_total _ _).resolve_right (hcon β hβ))
+  exact (mem_bigU (by prove_def)).2 ⟨succ (rk z), h.lim.2.2 _ ((mem_Vs hO).1 hz),
+    mem_Vs_succ_rk z⟩
 
 /-- The relations whose Skolem functions are used in the proof of Lemma 1.17. The first three give
 the closure under `0`, the successor and the predecessor. The next two choose a function that shows
@@ -552,37 +620,59 @@ theorem sep_mem_iff (hc : c ∈ G) {P : ∀ A : ZModel.{u}, (Fin 2 → A) → Pr
     (sep_mem_or G hc (hD hP)).resolve_right fun h2 => ?_⟩
   exact key hP.not h2.1 h2.2 h1
 
-/-- If `j(δ) ≠ j[δ]` for an ordinal `δ < α`, then `j` has a critical point `l ≤ δ`. In the generic
-ultrapower let `γ` be the least ordinal that is not in `j[δ]`. Then `j(l)` is the least element of
-`j[δ] ∪ {j(δ)}` above `γ`, and `j[δ] ∩ j(l) = γ`. -/
-theorem exists_isCritOf {δ : V} (hδ : δ ∈ α) {z : (uf G).Ult} (hz : z ∈ (uf G).j δ)
-    (hz' : ∀ γ, γ ∈ δ → z ≠ (uf G).j γ) : ∃ l, l ⊆ δ ∧ IsCritOf (uf G).j l := by
-  have hδO : IsOrd δ := h.lim.1.mem hδ
-  have hV : δ ∈ Vs α := ord_mem_Vs h.lim hδ
-  have hjO := (j_isOrd (uf G)).2 hδO
-  have hu := lemma1_11_1_im G hV
-  have hzu : z ∉ im G δ := fun h => by
-    obtain ⟨γ, hγ, rfl⟩ := (hu z).1 h; exact hz' γ hγ rfl
-  obtain ⟨h1, h2, h3⟩ := lst_spec (P := fun x => x ∉ im G δ) (hjO.mem hz) hzu
-  have h4 := lst_subset (P := fun x => x ∉ im G δ) (hjO.mem hz) hzu
-  generalize lst (fun x => x ∉ im G δ) = γ at h1 h2 h3 h4
-  have h5 : γ ∈ (uf G).j δ := h1.mem_of_subset_of_mem hjO h4 hz
-  have h6 : γ ∈ (uf G).j δ ∧ ((uf G).j δ ∈ im G δ ∨ (uf G).j δ = (uf G).j δ) := ⟨h5, .inr rfl⟩
-  obtain ⟨h7, h8, h9⟩ :=
-    lst_spec (P := fun x => γ ∈ x ∧ (x ∈ im G δ ∨ x = (uf G).j δ)) hjO h6
-  generalize lst (fun x => γ ∈ x ∧ (x ∈ im G δ ∨ x = (uf G).j δ)) = β at h7 h8 h9
-  obtain ⟨l, hl, rfl⟩ : ∃ l, l ⊆ δ ∧ β = (uf G).j l := by
-    rcases h8.2 with h | h
-    · obtain ⟨l, hl, rfl⟩ := (hu β).1 h
-      exact ⟨l, hδO.1 l hl, rfl⟩
-    · exact ⟨δ, Subset.refl δ, h⟩
-  have h10 : im G δ ∩ (uf G).j l = γ := ext fun y => by
-    rw [mem_inter]
-    refine ⟨fun ⟨hy, hyl⟩ => ?_, fun hy => ⟨not_not.1 (h3 y hy), h7.trans hy h8.1⟩⟩
-    refine ((h7.mem hyl).mem_or_subset h1).resolve_right fun h => h9 y hyl ⟨?_, .inl hy⟩
-    exact h1.mem_of_subset (h7.mem hyl) h fun he => h2 (he ▸ hy)
-  refine ⟨l, hl, (isCritOf_iff_image_mem _ ((j_isOrd _).1 h7) (mem_im_inter G hV hl)).1 ?_⟩
-  rw [h10]; exact h8.1
+/-- If `j` has no critical point, then `j(V_β) = j[V_β]` for all `β < α`. -/
+theorem full_Vs_of_forall_not (hn : ∀ l, ¬ IsCritOf (uf G).j l) {β : V} (hβ : β ∈ α) :
+    Full (uf G) (Vs β) := by
+  obtain ⟨θ, hθ, h1, i, hi⟩ := exists_card (Vs β)
+  refine full_of_leC h1 (by_contra fun hF => ?_)
+  -- `j[θ]` is the set of the elements of `j(θ)` that `j(i)` maps into `j[V_β]`
+  have him := lemma1_11_1_im G (Vs_mem_Vs h.lim hβ)
+  have hu : ∀ z, z ∈ sep ((uf G).j θ) (fun z => app ((uf G).j i) z ∈ im G (Vs β)) ↔
+      ∃ x, x ∈ θ ∧ z = (uf G).j x := fun z => by
+    rw [mem_sep (by prove_def), him]
+    constructor
+    · rintro ⟨hz, y, -, he⟩
+      exact exists_eq_j_of_app _ hi hz he
+    · rintro ⟨x, hx, rfl⟩
+      exact ⟨(j_mem _).2 hx, app i x, hi.1.app_mem hx,
+        ((up_j_iff (P := fun _ c => c 0 = app (c 1) (c 2)) (by prove_up) (uf G)
+          ![app i x, i, x]).2 rfl).symm⟩
+  obtain ⟨l, -, hl⟩ := exists_isCritOf (uf G) hθ.1 hu hF
+  exact hn l hl
+
+/-- Below every condition `a` of the full tower there is a condition `c` none of whose elements
+contains `V_β`, for some `β < α` with `V_β ⊆ ⋃ c`: the elements of `c` are smaller than `V_β`. -/
+theorem exists_not_Vs_subset (h : Suits none α) (ha : a ∈ tow none α) :
+    ∃ c β, c ∈ tow none α ∧ Pr c a ∧ β ∈ α ∧ Vs β ⊆ sUnion c ∧ ∀ X, X ∈ c → ¬ Vs β ⊆ X := by
+  obtain ⟨haα, hast⟩ := mem_tow_none.1 ha
+  let ρ : V := rk (sUnion a) ∪ omega
+  have hρα : ρ ∈ α :=
+    h.lim.1.union_mem ((mem_Vs h.lim.1).1 (sUnion_mem_Vs h.lim haα)) h.omega_mem
+  have hρ : IsOrd ρ := h.lim.1.mem hρα
+  have hωT : omega ⊆ Vs ρ := fun n hn => (mem_Vs hρ).2 (by
+    rw [rk_ord (isOrd_omega.mem hn)]; exact mem_union.2 (.inr hn))
+  have haT : sUnion a ⊆ Vs ρ := fun z hz =>
+    (mem_Vs hρ).2 (mem_union.2 (.inl (rk_mem hz)))
+  have hTM : Vs ρ ⊆ Vs (succ ρ) := Vs_mono hρ hρ.succ fun z hz => mem_succ.2 (.inl hz)
+  have h0 : ∅ ∈ Vs (succ ρ) := hTM _ (hωT _ empty_mem_omega)
+  have hc : ∀ X, X ∈ sep (power (Vs (succ ρ))) (fun X => X ≼ᶜ Vs ρ ∧ X ∩ sUnion a ∈ a) ↔
+      X ⊆ Vs (succ ρ) ∧ X ≼ᶜ Vs ρ ∧ X ∩ sUnion a ∈ a :=
+    fun X => (mem_sep (by prove_def)).trans (and_congr_left fun _ => mem_power)
+  obtain ⟨δ, hδ, hTδ, hδT⟩ := exists_card (Vs ρ)
+  have hωδ : omega ⊆ δ := (hδ.1.mem_or_subset isOrd_omega).resolve_left fun h =>
+    isCard_omega.2 δ h ((leC_of_subset hωT).trans hTδ)
+  obtain ⟨hcU, hcst⟩ := stat_of_forall (nonempty_iff.2 ⟨_, h0⟩) (fun X hX => ((hc X).1 hX).1)
+    fun f hf => by
+      obtain ⟨X, hX, hfX, -, h3, h4⟩ := exists_closed_small hast (Subset.trans haT hTM) hf h0
+        hδ.1 hωδ ((leC_of_subset haT).trans hTδ)
+      exact ⟨X, (hc X).2 ⟨hX, h4.trans hδT, h3⟩, hfX⟩
+  have hsα := h.lim.2.2 ρ hρα
+  refine ⟨_, succ ρ, mem_tow_none.2 ⟨isTrans_mem_Vs h.lim (fun X hX =>
+    mem_power.2 ((hc X).1 hX).1) (power_mem_Vs h.lim (Vs_mem_Vs h.lim hsα)), hcst⟩,
+    ⟨by rw [hcU]; exact Subset.trans haT hTM, fun X hX => ((hc X).1 hX).2.2⟩, hsα,
+    by rw [hcU]; exact Subset.refl _, fun X hX hVX => ?_⟩
+  refine not_power_leC (Vs ρ) (LeC.trans (leC_of_subset ?_) ((hc X).1 hX).2.1)
+  rw [← Vs_succ hρ]; exact hVX
 
 /-- **Lemma 1.16**, second part, for an ordinal `l ≤ κ⁺`: `j[κ⁺] ∩ j(l) = j[l]` is an element of
 `j(l)` if and only if `l` is the critical point. -/

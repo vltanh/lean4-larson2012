@@ -65,9 +65,9 @@ theorem lemma1_16_size {h : Suits (some κ) α} (G : Generic (towF (some κ) α 
 /-- **Lemma 1.17** (`lem:1.17`). If `κ` is a `ℶ`-fixed point and `G ⊆ ℙ_{<κ}` is a generic filter,
 then some uncountable regular cardinal `λ < κ` belongs to `G`.
 
-The proof is that of the paper (`Crit.exists_le_reg`). For the condition `b` of the paper to be below
-`a`, the set `⋃ a` must be a subset of `V_{γ⁺}`. So the cardinal `γ` is chosen above `|V_ρ|`, where
-`ρ` is the rank of `⋃ a`, and not only above `|⋃ a|`. -/
+The proof is that of the paper, and its main step is `Crit.exists_le_reg`. Departure from the paper:
+the cardinal `γ` is chosen above `|V_ρ|`, where `ρ` is the maximum of `ω` and the rank of `⋃ a`, and
+not only above `|⋃ a|`. The condition `b` of the paper is below `a` only if `⋃ a ⊆ V_{γ⁺}`. -/
 theorem lemma1_17 (hκ : IsBethFixed κ) {h : Suits none κ} (G : Generic (towF none κ h)) :
     ∃ l, l ∈ κ ∧ IsReg l ∧ omega ∈ l ∧ l ∈ G := by
   obtain ⟨c, hc, l, hl, hr, hω, hcl⟩ := G.meets'
@@ -82,10 +82,23 @@ theorem lemma1_17 (hκ : IsBethFixed κ) {h : Suits none κ} (G : Generic (towF 
 /-! ### Exercises on the critical point -/
 
 /-- **Exercise 1.18** (`ex:1.18`). The generic elementary embedding induced by `ℙ_{<α}` always has a
-critical point. -/
+critical point. If there is none, then `j(V_β) = j[V_β]` for all `β < α`. By genericity some
+condition in `G` has only elements that do not contain `V_β`, for some `β < α`, and it forces that
+`j(V_β)` is not contained in `j[V_β]`. -/
 theorem exercise1_18 {h : Suits none α} (G : Generic (towF none α h)) :
     ∃ l, IsCritOf (uf G).j l := by
-  sorry
+  by_contra hcon
+  push Not at hcon
+  obtain ⟨c, hc, β, hβ, hU, h1⟩ := G.meets'
+    (D := fun c => ∃ β, β ∈ α ∧ Vs β ⊆ sUnion c ∧ ∀ X, X ∈ c → ¬ Vs β ⊆ X) (by prove_def)
+    fun a ha => by
+      obtain ⟨c, β, hc, hca, h1⟩ := Crit.exists_not_Vs_subset h ha
+      exact ⟨c, le_towF.2 ⟨hc, ha, hca⟩, β, h1⟩
+  have h2 := (up_j_iff (P := fun _ c => ∀ X, X ∈ c 0 → ¬ c 1 ⊆ X) (by prove_up) (uf G)
+    ![c, Vs β]).2 h1 _ ((lemma1_11_3 G (G.mem_P hc)).1 hc)
+  refine h2 fun z hz => ?_
+  obtain ⟨x, hx, rfl⟩ := Crit.full_Vs_of_forall_not G hcon hβ z hz
+  exact (lemma1_11_1_im G (Crit.sUnion_mem_Vs_of_mem G hc) _).2 ⟨x, hU x hx, rfl⟩
 
 /-- **Exercise 1.19** (`ex:1.19`). For a generic filter `G ⊆ ℚ^κ_{<α}`, with `κ⁺ < α`, there is an
 ordinal `λ ≤ κ⁺` such that the set of the `X ∈ [κ⁺]^κ` with `X ∩ λ ∈ λ` belongs to `G`, as a
@@ -105,8 +118,8 @@ theorem exercise1_19 {h : Suits (some κ) α} (G : Generic (towF (some κ) α h)
     push Not at hcon
     rw [Crit.j_csucc] at hcon
     exact Crit.not_csucc_leC _ ((leC_of_subset hcon).trans h1.2.1)
-  obtain ⟨l, hl, hc⟩ := Crit.exists_isCritOf G hα hz fun γ hγ he =>
-    hz' ((lemma1_11_1_im G hV z).2 ⟨γ, hγ, he⟩)
+  obtain ⟨l, hl, hc⟩ := Crit.exists_isCritOf _ (Crit.isOrd_csucc κ) (lemma1_11_1_im G hV) fun hF =>
+    hz' ((lemma1_11_1_im G hV z).2 (hF z hz))
   exact ⟨l, hc.1, hl, (Crit.onLevel_iff_isCritOf G hG hc.1 hl hα).2 hc⟩
 
 /-- **Exercise 1.20** (`ex:1.20`). Forcing with `ℚ^κ_{<α}` below the condition `κ⁺ ∖ κ` adds
@@ -143,6 +156,33 @@ theorem extraCredit1_23 (h : Suits none α) (hα : ¬ IsBethFixed α) :
     ∃ β, β ∈ α ∧ upair (Vs β) (Vs β) ∈ tow none α ∧
       ∀ G : Generic (towF none α h), upair (Vs β) (Vs β) ∈ G →
         (∀ γ, γ ∈ α → (uf G).j γ = wf G γ) ∧ ∀ l, IsCritOf (uf G).j l → α ⊆ l := by
-  sorry
+  obtain ⟨β, hβ, hle⟩ := Crit.exists_leC_Vs h hα
+  have hV0 : Vs β ≠ ∅ := by
+    obtain ⟨i, hi⟩ := hle
+    exact nonempty_iff.2 ⟨_, hi.1.app_mem h.omega_mem⟩
+  have hU : sUnion (upair (Vs β) (Vs β)) = Vs β := ext fun z => by simp
+  have hV := Vs_mem_Vs h.lim hβ
+  refine ⟨β, hβ, mem_tow_none.2 ⟨upair_mem_Vs h.lim hV hV, remark1_10_stat hV0⟩, fun G hG => ?_⟩
+  have h1 : im G (Vs β) = (uf G).j (Vs β) := by
+    have h2 := (lemma1_11_3 G (G.mem_P hG)).1 hG
+    rw [hU] at h2
+    exact (up_j_iff (P := fun _ c => ∀ X, X ∈ c 0 → X = c 1) (by prove_up) (uf G)
+      ![upair (Vs β) (Vs β), Vs β]).2 (fun X hX => by
+        change X ∈ upair (Vs β) (Vs β) at hX
+        simpa using hX) _ h2
+  have h3 : Crit.Full (uf G) (Vs β) := fun z hz => (lemma1_11_1_im G hV z).1 (h1 ▸ hz)
+  have h4 : ∀ γ, γ ∈ α → Crit.Full (uf G) γ := fun γ hγ =>
+    Crit.full_of_leC ((leC_of_subset (h.lim.1.1 γ hγ)).trans hle) h3
+  refine ⟨fun γ hγ => ?_, fun l hl => (hl.1.mem_or_subset h.lim.1).resolve_left fun hlα => ?_⟩
+  · have hγO := h.lim.1.mem hγ
+    have hγV := ord_mem_Vs h.lim hγ
+    have h5 : im G γ = (uf G).j γ := ext fun z => by
+      rw [lemma1_11_1_im G hγV]
+      exact ⟨fun ⟨x, hx, he⟩ => he ▸ (Crit.j_mem _).2 hx, h4 γ hγ z⟩
+    rw [← (lemma1_11_2_collapse G hγV hγO.1).1, h5]
+    exact (col_eq_self ((Crit.j_isOrd _).2 hγO).1 (Subset.refl _) (Subset.refl _)).symm
+  · obtain ⟨-, -, z, hz, h5⟩ := hl
+    obtain ⟨x, hx, he⟩ := h4 l hlα z hz
+    exact h5 x hx he
 
 end Larson2012
