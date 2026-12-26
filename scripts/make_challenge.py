@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
 """Write the Challenge from its template and the library's definitions.
 
-The Challenge may not import the library, so it repeats every definition that its statements use. This script copies them word for word from the
-library and from the package `SetModel`, in dependency order, into the template `palomar/Larson2012/Challenge.lean.in`, at the line `-- DEFINITIONS`, and writes
-`palomar/Larson2012/Challenge.lean`. The list of definitions is `.lake/challenge_defs.tsv`, which `scripts/ChallengeDefs.lean` writes.
+The Challenge may not import the library, so it repeats every definition that its statements use.
+This script copies them word for word from the library and from the package `SetModel`, in dependency
+order, into the template `palomar/Larson2012/Challenge.lean.in`, at the line `-- DEFINITIONS`, and
+writes `palomar/Larson2012/Challenge.lean`. The list of definitions is `.lake/challenge_defs.tsv`,
+which `scripts/ChallengeDefs.lean` writes.
+
+Of the variables of a section, a definition keeps only those that it uses, and neighboring
+definitions with the same variables share a section. The docstrings of `DOCSTRINGS` replace those of
+the source.
 
     python3 scripts/make_challenge.py           # write the Challenge
     python3 scripts/make_challenge.py --check   # exit 1 if the Challenge is not up to date
@@ -11,6 +17,7 @@ library and from the package `SetModel`, in dependency order, into the template 
 
 import re
 import sys
+import textwrap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -18,10 +25,51 @@ TEMPLATE = ROOT / 'palomar/Larson2012/Challenge.lean.in'
 CHALLENGE = ROOT / 'palomar/Larson2012/Challenge.lean'
 LIST = ROOT / '.lake/challenge_defs.tsv'
 
-DECL = re.compile(r'^(?:@\[[^\]]*\]\s*)?(?:noncomputable )?(def|structure|class|inductive|instance)\s+(\S+)')
+DECL = re.compile(r'^(?:@\[[^\]]*\]\s*)?(?:noncomputable )?(def|abbrev|structure|class|inductive|instance)\s+(\S+)')
 NOTATION = re.compile(r'^@\[inherit_doc\] scoped (?:infix|prefix|notation)\S* ".*" => (\S+)$')
+# A binder: `{x y : T}`, `(x : T)`, `[C V]`.
+BINDER = re.compile(r'\{[^{}]*\}|\([^()]*\)|\[[^\[\]]*(?:\[[^\[\]]*\][^\[\]]*)*\]')
 # The directory of the modules of each root.
 ROOTS = {'Larson2012': ROOT, 'SetModel': ROOT / '.lake/packages/SetModel'}
+
+# Docstrings for definitions of the package `SetModel`, for a reader who has only the Challenge.
+DOCSTRINGS = {
+    'SetModel.DP': 'The predicate `P` is definable over `V` by a formula with parameters.',
+    'SetModel.instMembership': 'Membership in a structure for the language of set theory.',
+    'SetModel.instHasSubset': '`x ⊆ y`, for elements `x` and `y` of `V`.',
+    'SetModel.instEmptyCollection': 'The empty set of `V`.',
+    'SetModel.instUnion': 'The union `x ∪ y` of two sets of `V`.',
+    'SetModel.instInter': 'The intersection `x ∩ y` of two sets of `V`.',
+    'SetModel.instSDiff': 'The difference `x \\ y` of two sets of `V`.',
+    'SetModel.Pr': 'The order `c ≤ a` of the stationary towers: `⋃ a ⊆ ⋃ c`, and `x ∩ ⋃ a ∈ a` for '
+        'all `x ∈ c`.',
+    'SetModel.chk': 'The name of the element `x` of the ground model: its value is `x`.',
+    'SetModel.nm': 'The name given by a set `τ` of pairs of a name and a condition. For a generic '
+        'filter `g`, its value is the set of the values of the names `c` with `⟨c, s⟩ ∈ τ` for some '
+        '`s ∈ g`.',
+    'SetModel.ev': 'The value of the name `t` for the set `g` of conditions: `x` for `t = chk x`, '
+        'the set of the values of the `c` with `⟨c, s⟩ ∈ τ` for some `s ∈ g` for `t = nm τ`, and `∅` '
+        'if `t` is not a name.',
+    'SetModel.SatStep': '`s` satisfies the formula coded by `c` in `(M, ∈)`, where `g` gives the '
+        'assignments that satisfy its parts. The codes `⟨0, ⟨i, j⟩⟩`, `⟨1, ⟨i, j⟩⟩`, `⟨2, ⟨a, b⟩⟩` '
+        'and `⟨3, a⟩` stand for `x_i = x_j`, `x_i ∈ x_j`, `a → b` and `∀ x_n, a`, where `n` is the '
+        'length of `s`.',
+    'SetModel.Lv': 'The level `L_α(X)` of the constructible hierarchy over `X`: the union of the '
+        'transitive closure of `{X}` and of the sets of definable subsets of `L_β(X)` for `β < α`.',
+    'SetModel.InL': '`x` belongs to the class `L(X)`, the union of the levels `L_α(X)`: the least '
+        'transitive class that contains the ordinals and `X` and satisfies ZF.',
+    'SetModel.colP': 'The conditions of `Col(ω, <δ)`: the finite partial functions `p` from `δ × ω` '
+        'to `δ` with `p(α, n) < α`.',
+    'SetModel.colR': 'The order of `Col(ω, <δ)`: `q ≤ p` if `p ⊆ q`.',
+    'SetModel.towerRel': 'The order `Pr` on the set `P` of conditions of a stationary tower.',
+    'SetModel.Predense': '`A` is a predense subset of the set `P` of conditions of a stationary '
+        'tower: every condition is compatible with an element of `A`.',
+    'SetModel.IsFnOn': '`f` is a function of `V` whose domain belongs to `J`.',
+    'SetModel.ultM': 'The collapse `M ⊆ W` of the generic ultrapower: the class of the values of '
+        '`π` at the functions with domain in `J`.',
+    'SetModel.IsJ': '`y` is the image `j(x)` of `x` under the generic embedding `j : V → M`: the '
+        'value of `π` at a function with the constant value `x` on an element of `J`.',
+}
 
 SCOPE = re.compile(r'^(?:noncomputable )?(namespace|section)\b\s*(\S*)')
 
@@ -95,6 +143,34 @@ def declarations(module: str, wanted: set[str]):
     return out
 
 
+def used_context(ctx: list[str], text: str) -> tuple[str, ...]:
+    """The part of the context `ctx` that the definition `text` uses, in at most two lines.
+
+    The definitions bind their implicit arguments other than `V` themselves, and none of them needs
+    that `V` is countable. The Challenge does not compile if this is wrong for one of them.
+    """
+    opens = [name for c in ctx if c.startswith('open') for name in c.split()[1:]
+             if not name.startswith('FirstOrder')]
+    binders = [b for c in ctx if c.startswith('variable') for b in BINDER.findall(c)]
+    code = re.sub(r'/-.*?-/', '', text, flags=re.S)
+    kept: list[str] = []
+    for b in binders:
+        names, colon, kind = b[1:-1].partition(' : ')
+        if b[0] == '[' and b != '[Countable V]' or names == 'V':
+            kept.append(b)
+        elif b[0] == '(':
+            names = [x for x in names.split() if re.search(rf'(?<![\w.]){re.escape(x)}(?!\w)', code)]
+            if names:
+                kept.append(f'({" ".join(names)}{colon}{kind})')
+    return tuple((['open ' + ' '.join(dict.fromkeys(opens))] if opens else [])
+                 + (['variable ' + ' '.join(kept)] if kept else []))
+
+
+def docstring(text: str) -> str:
+    """A docstring with the lines filled to at most 100 characters."""
+    return textwrap.fill(f'/-- {text} -/', 100, break_long_words=False, break_on_hyphens=False)
+
+
 def notations() -> dict[str, str]:
     """The notations of the library, by the name of the definition that they abbreviate."""
     out = {}
@@ -122,12 +198,15 @@ def definitions() -> str:
         if missing:
             sys.exit(f'{module}: no source found for {sorted(missing)}')
         for full, ns, ctx, text in found:
-            head = (ns, tuple(ctx))
+            head = (ns, used_context(ctx, text))
             if head != last:
                 if last is not None:
-                    out += ['end', ''] if last[0] == ns else ['end', '', f'end {last[0]}', '']
-                out += ([] if last is not None and last[0] == ns else [f'namespace {ns}', '']) + ['section', '', *ctx, '']
+                    out += ['end', ''] if last[0] == ns else ['end', f'end {last[0]}', '']
+                out += [] if last is not None and last[0] == ns else [f'namespace {ns}']
+                out += ['section', *head[1], '']
                 last = head
+            if full in DOCSTRINGS:
+                text = docstring(DOCSTRINGS[full]) + '\n' + re.sub(r'\A/--.*?-/\n', '', text, flags=re.S)
             out += [text, '']
             symbol = symbols.get(full.removeprefix(f'{ns}.'))
             if symbol:
