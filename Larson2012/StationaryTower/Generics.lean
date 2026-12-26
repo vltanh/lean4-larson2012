@@ -15,9 +15,14 @@ General facts on a generic filter `G` on the tower `towF o α h`, and on the cla
 * `liftTo o a X`: the lift of `a` to a set `X ⊇ ⋃ a`. If `a ∈ G`, then it belongs to `G`
   (`gen_lift`).
 * `gen_sep`: if a property holds for the projections to `⋃ a` of the elements of some `c ∈ G`, then
-  the set of the elements of `a` with this property belongs to `G`, with the same union.
-* `gen_club`, `gen_fine`, `gen_app`: almost all elements of `a ∈ G` are closed under a given
-  function, contain a given element of `⋃ a`, are closed under a given function of one variable.
+  it holds for almost all elements of `a`: the set of the elements of `a` with this property belongs
+  to `G` as a stationary subset of `P(⋃ a)`.
+* `gen_club`, `gen_app`, `gen_fine`, `gen_subset_of_countable`: almost all elements of `a ∈ G` are
+  closed under a given function on finite sequences, are closed under a given function of one
+  variable, contain a given element of `⋃ a`, contain a given countable subset of `⋃ a`.
+* `gen_meet_iff`: the same for a property of the traces on `⋃ a ∪ ⋃ b`, for `a, b ∈ G`.
+* `gen_subs_of_fits`: the sets `P(X)` and `[X]^κ` belong to `G`, for the size-`κ` tower if
+  `MeetsSize G` holds.
 * `cl_mem_iff`, `cl_eq_iff`, `up_cl_iff`: Łoś's theorem in terms of one element of `G`, and
   `cl_mem_iff_sep`, `cl_eq_iff_sep`, `up_cl_iff_sep` in terms of the set of the arguments where the
   property holds, for functions with the same domain.
@@ -174,6 +179,20 @@ theorem exists_seq_of_app (hX : X ≠ ∅) (h : ∀ x, x ∈ Z → x ∈ X → a
   rw [app_lam h2] at h4
   exact h4 hxZ (hA x hx) ▸ hcl _ h3
 
+/-- If `S` injects into `T`, then some function on `T` has all elements of `S` as values. -/
+theorem exists_onto_of_leC {S T : V} (hX : X ≠ ∅) (hS : S ⊆ X) (hST : S ≼ᶜ T) :
+    ∃ g, (∀ t, t ∈ T → app g t ∈ X) ∧ ∀ s, s ∈ S → ∃ t, t ∈ T ∧ app g t = s := by
+  obtain ⟨i, hi, hinj⟩ := hST
+  obtain ⟨x₀, hx₀⟩ := nonempty_iff.1 hX
+  obtain ⟨g, -, h1⟩ := exists_fn (R := fun t y => y ∈ X ∧ ∀ s, s ∈ S → app i s = t → y = s) T
+    fun t _ => by
+      by_cases ht : ∃ s, s ∈ S ∧ app i s = t
+      · obtain ⟨s, hs, rfl⟩ := ht
+        exact ⟨s, hS s hs, fun s' hs' h' => hinj _ _ hs hs' h'.symm⟩
+      · exact ⟨x₀, hx₀, fun s hs h' => (ht ⟨s, hs, h'⟩).elim⟩
+  exact ⟨g, fun t ht => (h1 t ht).1, fun s hs =>
+    ⟨_, hi.app_mem hs, (h1 _ (hi.app_mem hs)).2 s hs rfl⟩⟩
+
 section Generic
 
 variable {h : Suits o α} {G : Generic (towF o α h)}
@@ -220,7 +239,7 @@ theorem gen_of_pr (ha : a ∈ G) (hab : Pr a b) (h0 : sUnion b ≠ ∅)
 
 /-- The same with the union of `b` given: `b` is a set of elements of `subs o X`. -/
 theorem gen_of_inter (ha : a ∈ G) (h0 : X ≠ ∅) (hX : X ⊆ sUnion a) (hb : b ⊆ subs o X)
-    (hab : ∀ A, A ∈ a → A ∩ X ∈ b) : b ∈ G ∧ sUnion b = X := by
+    (hab : ∀ A, A ∈ a → A ∩ X ∈ b) : OnLevel G X b := by
   have h1 := sUnion_eq_of_pr hX (Subset.trans hb (subs_subset o X)) hab
   exact ⟨gen_of_pr ha (by rw [Pr, h1]; exact ⟨hX, hab⟩) (h1 ▸ h0) (by rwa [h1]), h1⟩
 
@@ -250,7 +269,7 @@ theorem gen_exists_ge (ha : a ∈ G) {S : V} (hS : S ∈ Vs α) :
 elements have the right size. -/
 theorem gen_proj (ha : a ∈ G) (h0 : X ≠ ∅) (hX : X ⊆ sUnion a)
     (hs : ∀ A, A ∈ a → A ∩ X ∈ subs o X) :
-    repl a (fun A => A ∩ X) ∈ G ∧ sUnion (repl a fun A => A ∩ X) = X :=
+    OnLevel G X (repl a fun A => A ∩ X) :=
   gen_of_inter ha h0 hX (fun B hB => by
     obtain ⟨A, hA, rfl⟩ := (mem_repl (by prove_def)).1 hB
     exact hs A hA) fun A hA => (mem_repl (by prove_def)).2 ⟨A, hA, rfl⟩
@@ -259,7 +278,7 @@ theorem gen_proj (ha : a ∈ G) (h0 : X ≠ ∅) (hX : X ⊆ sUnion a)
 of the elements of `a` with this property belongs to `G`. -/
 theorem gen_sep (ha : a ∈ G) (hc : c ∈ G) (hca : Pr c a) {P : V → Prop}
     (hP : ∀ A, A ∈ c → P (A ∩ sUnion a)) (hd : DP fun c : Fin 1 → V => P (c 0) := by prove_def) :
-    sep a P ∈ G ∧ sUnion (sep a P) = sUnion a :=
+    OnLevel G (sUnion a) (sep a P) :=
   gen_of_inter hc (gen_fits ha).1 hca.1
     (fun A hA => gen_subset ha A ((mem_sep hd).1 hA).1)
     fun A hA => (mem_sep hd).2 ⟨hca.2 A hA, hP A hA⟩
@@ -267,8 +286,7 @@ theorem gen_sep (ha : a ∈ G) (hc : c ∈ G) (hca : Pr c a) {P : V → Prop}
 /-- The part of `a` with a given property belongs to `G`, or the part without it does. -/
 theorem gen_sep_or (ha : a ∈ G) {P : V → Prop}
     (hd : DP fun c : Fin 1 → V => P (c 0) := by prove_def) :
-    (sep a P ∈ G ∧ sUnion (sep a P) = sUnion a) ∨
-      (sep a (fun A => ¬ P A) ∈ G ∧ sUnion (sep a fun A => ¬ P A) = sUnion a) := by
+    OnLevel G (sUnion a) (sep a P) ∨ OnLevel G (sUnion a) (sep a fun A => ¬ P A) := by
   obtain ⟨c, hc, h1, h2⟩ := (uf G).ultra a ha (sep a P)
   have h3 : ∀ A, A ∈ c → (A ∩ sUnion a ∈ sep a P ↔ P (A ∩ sUnion a)) := fun A hA => by
     rw [mem_sep hd, and_iff_right (h1.2 A hA)]
@@ -276,22 +294,20 @@ theorem gen_sep_or (ha : a ∈ G) {P : V → Prop}
   · exact .inl (gen_sep ha hc h1 (fun A hA => (h3 A hA).1 (h2 A hA)) hd)
   · exact .inr (gen_sep ha hc h1 (fun A hA h' => h2 A hA ((h3 A hA).2 h')) hd.not)
 
-/-- A property holds almost everywhere on `a ∈ G` if the part of `a` where it fails is not a
-stationary set with the same union. -/
+/-- A property holds almost everywhere on `a ∈ G` if it does not fail almost everywhere. -/
 theorem gen_sep_of_not (ha : a ∈ G) {P : V → Prop}
-    (hn : ¬ (Stat (sep a fun A => ¬ P A) ∧ sUnion (sep a fun A => ¬ P A) = sUnion a))
+    (hn : ¬ OnLevel G (sUnion a) (sep a fun A => ¬ P A))
     (hd : DP fun c : Fin 1 → V => P (c 0) := by prove_def) :
-    sep a P ∈ G ∧ sUnion (sep a P) = sUnion a :=
-  (gen_sep_or ha hd).resolve_right fun h' => hn ⟨gen_stat h'.1, h'.2⟩
+    OnLevel G (sUnion a) (sep a P) :=
+  (gen_sep_or ha hd).resolve_right hn
 
 /-- **Relative clubs.** Almost all elements of `a ∈ G` have a trace on `X ⊆ ⋃ a` that is closed
 under a given function on the finite sequences of elements of `X`. -/
 theorem gen_club (ha : a ∈ G) (hX : X ⊆ sUnion a) (hf : IsFunc f (FinSeq X) X) :
-    sep a (fun A => ClosedSeq f (A ∩ X)) ∈ G ∧
-      sUnion (sep a fun A => ClosedSeq f (A ∩ X)) = sUnion a := by
+    OnLevel G (sUnion a) (sep a fun A => ClosedSeq f (A ∩ X)) := by
   refine gen_sep_of_not ha fun ⟨h1, h2⟩ => ?_
   obtain ⟨g, hg, h3⟩ := exists_extend_seq hf hX
-  obtain ⟨-, h4⟩ := stat_iff.1 h1
+  obtain ⟨-, h4⟩ := stat_iff.1 (gen_stat h1)
   rw [h2] at h4
   obtain ⟨A, hA, hcl⟩ := h4 g hg
   rw [mem_sep] at hA
@@ -299,7 +315,7 @@ theorem gen_club (ha : a ∈ G) (hX : X ⊆ sUnion a) (hf : IsFunc f (FinSeq X) 
 
 /-- **Fineness.** Almost all elements of `a ∈ G` contain a given element of `⋃ a`. -/
 theorem gen_fine (ha : a ∈ G) {x : V} (hx : x ∈ sUnion a) :
-    sep a (fun A => x ∈ A) ∈ G ∧ sUnion (sep a fun A => x ∈ A) = sUnion a := by
+    OnLevel G (sUnion a) (sep a fun A => x ∈ A) := by
   refine gen_sep_of_not ha fun ⟨_, h2⟩ => ?_
   rw [← h2] at hx
   obtain ⟨A, hA, hxA⟩ := mem_sUnion.1 hx
@@ -308,8 +324,7 @@ theorem gen_fine (ha : a ∈ G) {x : V} (hx : x ∈ sUnion a) :
 
 /-- Almost all elements of `a ∈ G` are closed under a given function of one variable. -/
 theorem gen_app (ha : a ∈ G) (hg : ∀ x, x ∈ Z → x ∈ sUnion a → app g x ∈ sUnion a) :
-    sep a (fun A => ∀ x, x ∈ A → x ∈ Z → app g x ∈ A) ∈ G ∧
-      sUnion (sep a fun A => ∀ x, x ∈ A → x ∈ Z → app g x ∈ A) = sUnion a := by
+    OnLevel G (sUnion a) (sep a fun A => ∀ x, x ∈ A → x ∈ Z → app g x ∈ A) := by
   obtain ⟨f, hf, h1⟩ := exists_seq_of_app (gen_fits ha).1 hg
   obtain ⟨h2, h3⟩ := gen_club ha (Subset.refl _) hf
   refine gen_sep ha h2 (.of_subset (fun A hA => ?_) h3) fun A hA => ?_
@@ -322,39 +337,43 @@ theorem gen_app (ha : a ∈ G) (hg : ∀ x, x ∈ Z → x ∈ sUnion a → app g
 /-- Almost all elements of `a ∈ G` that contain `T` contain a given subset `S` of `⋃ a` that injects
 into `T`. -/
 theorem gen_subset_of_leC (ha : a ∈ G) {S T : V} (hS : S ⊆ sUnion a) (hST : S ≼ᶜ T) :
-    sep a (fun A => T ⊆ A → S ⊆ A) ∈ G ∧ sUnion (sep a fun A => T ⊆ A → S ⊆ A) = sUnion a := by
-  obtain ⟨i, hi, hinj⟩ := hST
-  obtain ⟨x₀, hx₀⟩ := nonempty_iff.1 (gen_fits ha).1
-  obtain ⟨g, hg, h1⟩ := exists_fn (R := fun t y => y ∈ sUnion a ∧
-    ∀ s, s ∈ S → app i s = t → y = s) T fun t _ => by
-      by_cases ht : ∃ s, s ∈ S ∧ app i s = t
-      · obtain ⟨s, hs, rfl⟩ := ht
-        exact ⟨s, hS s hs, fun s' hs' h' => hinj _ _ hs hs' h'.symm⟩
-      · exact ⟨x₀, hx₀, fun s hs h' => (ht ⟨s, hs, h'⟩).elim⟩
-  obtain ⟨h2, h3⟩ := gen_app ha (g := g) (Z := T) fun t ht _ => (h1 t ht).1
-  refine gen_sep ha h2 (.of_subset (fun A hA => ?_) h3) fun A hA hT s hs => ?_
+    OnLevel G (sUnion a) (sep a fun A => T ⊆ A → S ⊆ A) := by
+  obtain ⟨g, h1, h2⟩ := exists_onto_of_leC (gen_fits ha).1 hS hST
+  obtain ⟨h3, h4⟩ := gen_app ha (g := g) (Z := T) fun t ht _ => h1 t ht
+  refine gen_sep ha h3 (.of_subset (fun A hA => ?_) h4) fun A hA hT s hs => ?_
   · rw [mem_sep] at hA; exact hA.1
   · rw [mem_sep] at hA
     rw [inter_eq_left_of (subset_sUnion hA.1)] at hT ⊢
-    have h4 := hi.app_mem hs
-    rw [← (h1 _ h4).2 s hs rfl]
-    exact hA.2 _ (hT _ h4) h4
+    obtain ⟨t, ht, rfl⟩ := h2 s hs
+    exact hA.2 _ (hT _ ht) ht
 
 /-- Almost all elements of `a ∈ G` contain a given countable subset of `⋃ a`. -/
 theorem gen_subset_of_countable (ha : a ∈ G) {S : V} (hS : S ⊆ sUnion a) (hc : S ≼ᶜ omega) :
-    sep a (fun A => S ⊆ A) ∈ G ∧ sUnion (sep a fun A => S ⊆ A) = sUnion a := by
-  sorry
+    OnLevel G (sUnion a) (sep a fun A => S ⊆ A) := by
+  obtain ⟨g, h1, h2⟩ := exists_onto_of_leC (gen_fits ha).1 hS hc
+  obtain ⟨f, hf, h3⟩ := exists_closedSeq_all (X := sUnion a)
+    (F := fun i => lam (FinSeq (sUnion a)) fun _ => app g i) (by prove_def)
+    fun i hi => (isFn_lam _).isFunc fun s hs => by rw [app_lam hs]; exact h1 i hi
+  obtain ⟨h4, h5⟩ := gen_club ha (Subset.refl _) hf
+  refine gen_sep ha h4 (.of_subset (fun A hA => ?_) h5) fun A hA s hs => ?_
+  · rw [mem_sep] at hA; exact hA.1
+  · rw [mem_sep] at hA
+    have h6 := subset_sUnion hA.1
+    rw [inter_eq_left_of h6] at hA ⊢
+    obtain ⟨i, hi, rfl⟩ := h2 s hs
+    have h7 := app_empty_mem (h3 A h6 hA.2 i hi)
+    rwa [app_lam (empty_mem_FinSeq _)] at h7
 
 /-- **Finite intersections** at a fixed level. -/
 theorem gen_inter (ha : a ∈ G) (hb : b ∈ G) (hab : sUnion a = sUnion b) :
-    a ∩ b ∈ G ∧ sUnion (a ∩ b) = sUnion a := by
+    OnLevel G (sUnion a) (a ∩ b) := by
   obtain ⟨c, hc, h1, h2⟩ := gen_dir ha hb
   exact gen_of_inter hc (gen_fits ha).1 h1.1 (fun A hA => gen_subset ha A (mem_inter.1 hA).1)
     fun A hA => mem_inter.2 ⟨h1.2 A hA, by rw [hab]; exact h2.2 A hA⟩
 
 /-- A larger set of elements of `subs o (⋃ a)` belongs to `G`. -/
 theorem gen_mono (ha : a ∈ G) (hab : a ⊆ b) (hb : b ⊆ subs o (sUnion a)) :
-    b ∈ G ∧ sUnion b = sUnion a :=
+    OnLevel G (sUnion a) b :=
   gen_of_inter ha (gen_fits ha).1 (Subset.refl _) hb fun A hA => by
     rw [inter_eq_left_of (subset_sUnion hA)]; exact hab A hA
 
@@ -366,6 +385,75 @@ theorem gen_sUnion_subs (hX : subs o X ∈ G) : sUnion (subs o X) = X := by
     obtain ⟨A, hA, hz⟩ := mem_sUnion.1 hz
     exact mem_power.1 (subs_subset o X A hA) z hz
   exact h.sUnion_subs ((gen_fits hX).mono h1)
+
+theorem meet_subset_subs (ha : a ∈ G) (hb : b ∈ G) :
+    meet a b ⊆ subs o (sUnion a ∪ sUnion b) := fun A hA => by
+  rw [meet, mem_sep, mem_power] at hA
+  obtain ⟨h1, h2, h3⟩ := hA
+  have h4 := gen_subset ha _ h2
+  have h5 := gen_subset hb _ h3
+  cases o with
+  | none => exact mem_power.2 h1
+  | some κ =>
+    obtain ⟨h6, h7, -⟩ := h.size κ rfl
+    obtain ⟨-, h8, h9⟩ := mem_pkEq.1 h4
+    refine mem_pkEq.2 ⟨h1, (leC_of_subset fun z hz => ?_).trans
+      (union_leC_ord h6.1 h7 h8 (mem_pkEq.1 h5).2.1),
+      h9.trans (leC_of_subset fun z hz => (mem_inter.1 hz).1)⟩
+    rcases mem_union.1 (h1 z hz) with h10 | h10
+    · exact mem_union.2 (.inl (mem_inter.2 ⟨hz, h10⟩))
+    · exact mem_union.2 (.inr (mem_inter.2 ⟨hz, h10⟩))
+
+/-- A property of the traces on `⋃ a ∪ ⋃ b` holds for all elements of some element of `G` below `a`
+and `b` if and only if it holds for almost all elements of `meet a b`. -/
+theorem gen_meet_iff (ha : a ∈ G) (hb : b ∈ G) {P : V → Prop}
+    (hP : ∀ A, P (A ∩ (sUnion a ∪ sUnion b)) ↔ P A)
+    (hd : DP fun c : Fin 1 → V => P (c 0) := by prove_def) :
+    (∃ c, c ∈ G ∧ Pr c a ∧ Pr c b ∧ ∀ A, A ∈ c → P A) ↔
+      OnLevel G (sUnion a ∪ sUnion b) (sep (meet a b) P) := by
+  have h1 : sUnion a ⊆ sUnion a ∪ sUnion b := fun z hz => mem_union.2 (.inl hz)
+  have h2 : sUnion b ⊆ sUnion a ∪ sUnion b := fun z hz => mem_union.2 (.inr hz)
+  constructor
+  · rintro ⟨c, hc, h3, h4, h5⟩
+    refine gen_of_inter hc ((gen_fits ha).mono h1).1 (fun z hz => ?_)
+      (fun A hA => meet_subset_subs ha hb A ((mem_sep hd).1 hA).1) fun A hA => ?_
+    · exact (mem_union.1 hz).elim (h3.1 z) (h4.1 z)
+    · rw [mem_sep hd, meet, mem_sep, mem_power, inter_inter_of h1, inter_inter_of h2]
+      exact ⟨⟨fun z hz => (mem_inter.1 hz).2, h3.2 A hA, h4.2 A hA⟩, (hP A).2 (h5 A hA)⟩
+  · rintro ⟨h3, h4⟩
+    have h5 : ∀ A, A ∈ sep (meet a b) P → (A ∩ sUnion a ∈ a ∧ A ∩ sUnion b ∈ b) ∧ P A :=
+      fun A hA => by
+        rw [mem_sep hd, meet, mem_sep] at hA; exact ⟨hA.1.2, hA.2⟩
+    exact ⟨_, h3, ⟨h4 ▸ h1, fun A hA => (h5 A hA).1.1⟩, ⟨h4 ▸ h2, fun A hA => (h5 A hA).1.2⟩,
+      fun A hA => (h5 A hA).2⟩
+
+/-- **Remark 1.7** for `P(X)` and `[X]^κ`: they belong to every generic filter that satisfies
+`MeetsSize G`, if `|X| ≥ κ`. If `[Z]^κ ∈ G`, where `|Z| = κ`, then almost all `A` are closed under
+an injection of `Z` in `X`, so that `A ∩ X` has size `κ`. -/
+theorem gen_subs_of_fits (hG : MeetsSize G) (hX : X ∈ Vs α) (hF : Fits o X) : subs o X ∈ G := by
+  cases o with
+  | none =>
+    obtain ⟨a, ha⟩ := G.exists_mem
+    obtain ⟨b, hb, -, h1⟩ := gen_exists_ge ha hX
+    exact (gen_of_inter hb hF.1 (h1 ▸ fun z hz => mem_union.2 (.inr hz)) (Subset.refl _)
+      fun A _ => mem_power.2 fun z hz => (mem_inter.1 hz).2).1
+  | some κ =>
+    obtain ⟨Z, h1, h2⟩ := hG κ rfl
+    obtain ⟨i, hi, hinj⟩ := h1.trans (hF.2 κ rfl)
+    obtain ⟨b, hb, h3, h4⟩ := gen_exists_ge h2 hX
+    have h5 : sUnion (pkEq Z κ) = Z := gen_sUnion_subs (o := some κ) h2
+    have h6 : X ⊆ sUnion b := h4 ▸ fun z hz => mem_union.2 (.inr hz)
+    obtain ⟨h7, h8⟩ := gen_app hb (g := i) (Z := Z) fun x hx _ => h6 _ (hi.app_mem hx)
+    refine (gen_of_inter h7 hF.1 (h8 ▸ h6) (Subset.refl _) fun A hA => ?_).1
+    rw [mem_sep] at hA
+    have h9 := h3.2 A hA.1
+    rw [h5] at h9
+    refine mem_pkEq.2 ⟨fun z hz => (mem_inter.1 hz).2, (leC_of_subset fun z hz =>
+      (mem_inter.1 hz).1).trans (mem_pkEq.1 (gen_subset hb A hA.1)).2.1,
+      (mem_pkEq.1 h9).2.2.trans (leC_of (F := app i) (fun x hx => ?_) fun x y hx hy => ?_)⟩
+    · obtain ⟨hx, hxZ⟩ := mem_inter.1 hx
+      exact mem_inter.2 ⟨hA.2 x hx hxZ, hi.app_mem hxZ⟩
+    · exact hinj x y (mem_inter.1 hx).2 (mem_inter.1 hy).2
 
 /-! ### The classes of functions -/
 
@@ -407,8 +495,8 @@ theorem up_cl_iff {k : ℕ} {P : ∀ A : ZModel.{u}, (Fin k → A) → Prop} (hP
 /-- **Łoś's theorem** for functions with the same domain `a ∈ G`. -/
 theorem up_cl_iff_sep {k : ℕ} {P : ∀ A : ZModel.{u}, (Fin k → A) → Prop} (hP : UP.{u} P)
     {f : Fin k → V} (ha : a ∈ G) (hf : ∀ i, IsFn (f i) a) :
-    P ⟨(uf G).Ult⟩ (fun i => cl G (f i)) ↔ sep a (fun A => P ⟨V⟩ fun i => app (f i) A) ∈ G ∧
-      sUnion (sep a fun A => P ⟨V⟩ fun i => app (f i) A) = sUnion a := by
+    P ⟨(uf G).Ult⟩ (fun i => cl G (f i)) ↔
+      OnLevel G (sUnion a) (sep a fun A => P ⟨V⟩ fun i => app (f i) A) := by
   have hd : DP fun c : Fin 1 → V => P ⟨V⟩ fun i => app (f i) (c 0) :=
     (hP.dp ⟨V⟩).subst (t := fun i c => app (f i) (c 0)) fun i => by prove_def
   refine (up_cl_iff hP (fun _ => ha) hf).trans ⟨?_, fun h1 => ?_⟩
@@ -440,14 +528,12 @@ theorem cl_eq_iff (ha : a ∈ G) (hb : b ∈ G) (hf : IsFn f a) (hg : IsFn g b) 
   rfl
 
 theorem cl_mem_iff_sep (ha : a ∈ G) (hf : IsFn f a) (hg : IsFn g a) :
-    cl G f ∈ cl G g ↔ sep a (fun A => app f A ∈ app g A) ∈ G ∧
-      sUnion (sep a fun A => app f A ∈ app g A) = sUnion a :=
+    cl G f ∈ cl G g ↔ OnLevel G (sUnion a) (sep a fun A => app f A ∈ app g A) :=
   up_cl_iff_sep (P := fun _ c => c 0 ∈ c 1) (by prove_up) (f := ![f, g]) ha
     (by intro i; fin_cases i <;> assumption)
 
 theorem cl_eq_iff_sep (ha : a ∈ G) (hf : IsFn f a) (hg : IsFn g a) :
-    cl G f = cl G g ↔ sep a (fun A => app f A = app g A) ∈ G ∧
-      sUnion (sep a fun A => app f A = app g A) = sUnion a :=
+    cl G f = cl G g ↔ OnLevel G (sUnion a) (sep a fun A => app f A = app g A) :=
   up_cl_iff_sep (P := fun _ c => c 0 = c 1) (by prove_up) (f := ![f, g]) ha
     (by intro i; fin_cases i <;> assumption)
 
