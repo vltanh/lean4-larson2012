@@ -1,6 +1,7 @@
 module
 
 public import Larson2012.Wellfoundedness.ClosedSequences
+public import Larson2012.Wellfoundedness.CollapseClosure
 
 /-!
 # Closure of the generic ultrapower (Section 3, 3.8 to 3.15)
@@ -66,6 +67,16 @@ theorem theorem3_10 (hδ : IsWoodin δ) {D : V}
   exact ⟨l, h1, h2, fun ξ hξ => h3 ξ hξ ⟨(hD ξ (hδl.1.trans hξ h1)).1, fun a ha _ =>
     (hD ξ (hδl.1.trans hξ h1)).2 a ha⟩⟩
 
+private theorem isLimJonsson_of_isWoodin (hδ : IsWoodin δ) : IsLimJonsson δ :=
+  ⟨hδ.1.1.1, fun _ hβ =>
+    let ⟨l, hl, h1, h2, _⟩ := exists_isMeasurable_semiProper (o := none) (D := ∅) hδ
+      (fun _ h => by cases h) hβ
+    ⟨l, hl, h1, (theorem2_4 h2).1⟩⟩
+
+theorem isInacc_j_iff {o : Option V} {h : Suits o δ} {G : Generic (towF o δ h)} :
+    IsInacc ((uf G).j κ) ↔ IsInacc κ :=
+  up_j_iff (P := fun _ c => IsInacc (c 0)) (by unfold IsInacc; prove_up) (uf G) ![κ]
+
 /-- **Corollary 3.11** (`cor:3.11`). Suppose that `δ` is a Woodin cardinal, `G ⊆ ℙ_{<δ}` is a
 generic filter and `j : V → M` is the corresponding elementary embedding. Then `j(δ) = δ`, `M` is
 closed under sequences of length less than `δ`, and `V_δ^M = V_δ^{V[G]}`. Here `M` is the image of
@@ -75,13 +86,40 @@ theorem corollary3_11 (hδ : IsWoodin δ) {h : Suits none δ} (G : Generic (towF
       (∀ γ, γ ∈ δ → ∀ s : G.Ext, IsFn s (G.chkEmb γ) →
         (∀ y, y ∈ ran s → ∃ u, y = π u) → ∃ u, s = π u) ∧
       ∀ x, x ∈ Vs (G.chkEmb δ) ↔ ∃ u, u ∈ Vs ((uf G).j δ) ∧ x = π u := by
-  sorry
+  have hδL := h.lim
+  have hc : ∀ γ, γ ∈ δ → ClosedUnderSeq G γ := fun γ hγ =>
+    closedUnderSeq_of_isWoodin hδ (meetsSize_full G) hγ fun _ h => by cases h
+  obtain ⟨π, hπ⟩ := (hc _ h.omega_mem).exists_isCollOf
+  have hj := theorem2_5_reg (isLimJonsson_of_isWoodin hδ) hδ.1.1 G
+  have hπj : π ((uf G).j δ) = G.chkEmb δ := ext fun z => by
+    rw [G.chkEmb.mem_map]
+    constructor
+    · intro hz
+      obtain ⟨u, rfl⟩ := hπ.trans _ _ hz
+      obtain ⟨γ, hγ, rfl⟩ := (hj u).1 ((hπ.mem_iff _ _).1 hz)
+      exact ⟨γ, hγ, hπ.map_wf (ord_mem_Vs hδL hγ)⟩
+    · rintro ⟨γ, hγ, rfl⟩
+      rw [← hπ.map_wf (ord_mem_Vs hδL hγ), hπ.mem_iff]
+      exact (hj _).2 ⟨γ, hγ, rfl⟩
+  have hI : IsInacc ((uf G).j δ) := isInacc_j_iff.2 hδ.1
+  refine ⟨hc, π, hπ, hπj, fun γ hγ s hs hv => hπ.exists_eq_of_isFn (hc γ hγ) hγ hs hv,
+    fun x => ?_⟩
+  rw [← hπj]
+  constructor
+  · intro hx
+    obtain ⟨u, rfl⟩ := hπ.exists_eq_of_mem_Vs hc (fun γ hγ => by
+      obtain ⟨μ', hμ', h1⟩ := hI.sizeLt_Vs ((hj _).2 ⟨γ, hγ, rfl⟩)
+      obtain ⟨μ, hμ, rfl⟩ := (hj _).1 hμ'
+      exact ⟨μ, hμ, h1⟩) (hπj ▸ hx)
+    exact ⟨u, (hπ.mem_Vs_iff hI.1.1.1).1 hx, rfl⟩
+  · rintro ⟨u, hu, rfl⟩
+    exact (hπ.mem_Vs_iff hI.1.1.1).2 hu
 
 /-- **Proof of Corollary 3.11** (`cor:3.11-inacc`). For a Woodin cardinal `δ` and a generic filter
 `G ⊆ ℙ_{<δ}`, the ordinal `δ` is strongly inaccessible in `Ult(V, G)`: it is `j(δ)`. -/
 theorem corollary3_11_inacc (hδ : IsWoodin δ) {h : Suits none δ} (G : Generic (towF none δ h)) :
-    IsInacc ((uf G).j δ) ∧ IsOrdOf G ((uf G).j δ) δ := by
-  sorry
+    IsInacc ((uf G).j δ) ∧ IsOrdOf G ((uf G).j δ) δ :=
+  ⟨isInacc_j_iff.2 hδ.1, theorem2_5_reg (isLimJonsson_of_isWoodin hδ) hδ.1.1 G⟩
 
 /-- The set of the elements of `A` that are compatible with `b` in the tower `tow o δ`. -/
 noncomputable def compatSet (o : Option V) (δ A b : V) : V :=

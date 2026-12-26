@@ -251,6 +251,16 @@ theorem capturesAll_of_isSemiProperFor (h : Suits o κ) {l a D : V} (hlκ : l �
     rw [hD' hζ] at hb
     exact ⟨b, (mem_inter.1 hb).1, h4⟩
 
+/-- If `χ < κ`, then a generic filter with `MeetsSize G` contains a condition below `[χ]^χ`. -/
+theorem exists_mem_pr_pkEq (hG : MeetsSize G) (ho : ∀ χ, o = some χ → χ ∈ κ) :
+    ∃ a, a ∈ G ∧ ∀ χ, o = some χ → Pr a (pkEq χ χ) := by
+  cases o with
+  | none => obtain ⟨a, ha⟩ := G.exists_mem; exact ⟨a, ha, fun _ h => by cases h⟩
+  | some χ =>
+    exact ⟨pkEq χ χ, gen_subs_of_fits hG (X := χ) (ord_mem_Vs h.lim (ho χ rfl))
+      ⟨nonempty_iff.2 ⟨_, (h.size χ rfl).2.1 _ empty_mem_omega⟩, fun χ' h =>
+        Option.some.inj h ▸ .refl _⟩, fun χ' h => Option.some.inj h ▸ .refl _⟩
+
 /-- **Lemma 3.8** for both kinds of towers and an ordinal `γ < κ`: if for every family `D_ξ`
 (`ξ < γ`) of predense sets there is a `ℶ`-fixed point `l < κ` such that the sets `D_ξ ∩ V_l` are
 semi-proper, then the generic ultrapower is closed under sequences of length `γ`. The sets `D_ξ` are
@@ -263,13 +273,7 @@ theorem closedUnderSeq_of_semiProper (hγ : IsOrd γ) (hγκ : γ ∈ κ) (hG : 
   by_cases h0 : γ = ∅
   · exact h0 ▸ closedUnderSeq_empty G
   obtain ⟨ξ₀, hξ₀⟩ := nonempty_iff.1 h0
-  obtain ⟨a₀, ha₀, ha₀χ⟩ : ∃ a₀, a₀ ∈ G ∧ ∀ χ, o = some χ → Pr a₀ (pkEq χ χ) := by
-    cases o with
-    | none => obtain ⟨a, ha⟩ := G.exists_mem; exact ⟨a, ha, fun _ h => by cases h⟩
-    | some χ =>
-      refine ⟨pkEq χ χ, gen_subs_of_fits hG (X := χ) (ord_mem_Vs h.lim (ho χ rfl).1)
-        ⟨nonempty_iff.2 ⟨_, (h.size χ rfl).2.1 _ empty_mem_omega⟩, fun χ' h =>
-          Option.some.inj h ▸ .refl _⟩, fun χ' h => Option.some.inj h ▸ .refl _⟩
+  obtain ⟨a₀, ha₀, ha₀χ⟩ := exists_mem_pr_pkEq hG fun χ h => (ho χ h).1
   refine closedUnderSeq_of_capturesAll hγ ha₀ fun D hD0 a ha haa => ?_
   let ρ := succ (rk a) ∪ γ
   have hrO := (isOrd_rk a).succ
@@ -389,5 +393,17 @@ theorem capturesAll_of_isWoodin (hκ : IsWoodin κ) (hγκ : γ ∈ κ)
       mem_union.2 (.inl (hχβ χ h z hz)), (ho χ h).2.2.2, haχ χ h⟩) ha
     ((mem_Vs hlO).2 (h2 _ (isOrd_rk a) fun z hz => mem_union.2 (.inr (mem_union.2 (.inr hz)))))
     (fun ζ hζ => (hD ζ hζ).1) fun ζ hζ => hs ζ (hlO.trans hζ hγl) (hD ζ hζ)
+
+/-- **Corollary 3.11 and Exercise 3.13**, the closure of the generic ultrapower: for a Woodin
+cardinal `κ` the ultrapower by the full tower `ℙ_{<κ}` is closed under sequences of length less than
+`κ`, and the ultrapower by the size-`χ` tower under sequences of length `χ`. -/
+theorem closedUnderSeq_of_isWoodin (hκ : IsWoodin κ) (hG : MeetsSize G) (hγκ : γ ∈ κ)
+    (ho : ∀ χ, o = some χ → χ ∈ κ ∧ γ ≼ᶜ χ) : ClosedUnderSeq G γ := by
+  obtain ⟨a₀, ha₀, ha₀χ⟩ := exists_mem_pr_pkEq hG fun χ h => (ho χ h).1
+  refine closedUnderSeq_of_capturesAll (h.lim.1.mem hγκ) ha₀ fun D hD a ha haa =>
+    capturesAll_of_isWoodin hκ hγκ (fun χ h' => ⟨(h.size χ h').1, (h.size χ h').2.1, ho χ h'⟩)
+      (fun ξ hξ => ⟨(hD ξ hξ).1, fun b hb _ => ?_⟩) ha fun χ h => haa.trans (ha₀χ χ h)
+  obtain ⟨d, hd, hdb⟩ := (hD ξ hξ).2.1 b hb
+  exact ⟨d, hd, d, (hD ξ hξ).1 d hd, hdb, .refl d⟩
 
 end Larson2012
