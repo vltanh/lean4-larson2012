@@ -2,7 +2,9 @@ module
 
 public import Larson2012.Basic.SetTheory.StationaryOrdinals
 public import Larson2012.ForcingApplications.Factors
+public import Larson2012.ForcingApplications.IterationExtensions
 public import Larson2012.Wellfoundedness.CollapseMap
+public import SetModel.Reflection.CompareTrees
 public import SetModel.Suslin.TreeTypes
 
 /-!
@@ -18,22 +20,178 @@ open FirstOrder FirstOrder.Language SetModel
 
 namespace Larson2012
 
-universe u
+universe u v
 
 variable {V : Type u} [L.Structure V] [IsZFC V]
 
 /-- `(M, ∈) ⊨ T`, for a set `T` of codes of sentences. -/
 def ModelsTh (M T : V) : Prop := ∀ c, c ∈ T → ∅ ∈ Sat M c
 
+section
+
+theorem up_modelsTh : UP.{u} fun _ (c : Fin 2 → _) => ∀ x, x ∈ c 1 → ∅ ∈ Sat (Vs (c 0)) x := by
+  prove_up
+
+/-- The levels of the cumulative hierarchy are preserved by an isomorphism with a transitive class
+that contains the elements of the level. -/
+theorem map_Vs_of_forall {W : Type u} {U : Type v} [L.Structure W] [L.Structure U] [IsZF W]
+    [IsZF U] (E : EndEmb W U) {β : W} (hβ : IsOrd β) (h : ∀ x, x ∈ Vs (E β) → ∃ w, x = E w) :
+    E (Vs β) = Vs (E β) := E.eq_of fun u =>
+  ⟨fun hu => by obtain ⟨w, rfl⟩ := h u hu; exact ⟨w, (E.mem_Vs_iff hβ).1 hu, rfl⟩,
+    fun ⟨w, hw, h1⟩ => h1 ▸ (E.mem_Vs_iff hβ).2 hw⟩
+
+theorem ModelsTh.map {W : Type u} {U : Type v} [L.Structure W] [L.Structure U] [IsZFC W]
+    [IsZFC U] (E : EndEmb W U) {M T : W} (h : ModelsTh M T) : ModelsTh (E M) (E T) :=
+  E.forall_mem.2 fun c hc => by
+    rw [← E.map_Sat, ← E.map_empty, E.mem_iff]
+    exact h c hc
+
+/-- The embedding of the extension of a transitive class `W` of `U`, by the trace of a generic
+filter over `U`. Its range contains the values of the names in `W`. -/
+theorem exists_pullEmb_val {W : Type u} {U : Type v} [L.Structure W] [L.Structure U] [IsZF W]
+    [IsZF U] (e : EndEmb W U) {ℙ : ForcingNotion W} (K : Generic (e.mapF ℙ)) :
+    ∃ E : EndEmb (K.pull e).Ext K.Ext, ∀ a, E ((K.pull e).val a) = K.val (e a) :=
+  ⟨Generic.evEmb (G := K.pull e) (K.chkEmb.comp e) (g := K.gen) fun q => by
+    rw [EndEmb.comp_apply]
+    exact K.chk_mem_gen, fun a => (Generic.evEmb_val (G := K.pull e) (K.chkEmb.comp e) _ a).trans
+      (K.ev_gen _)⟩
+
+variable {δ α T : V}
+
+/-- The Woodin cardinal `δ` is regular in `V[G]`: it is regular in `M`, since `j(δ) = δ`, and `M`
+contains the functions of `V[G]` from smaller ordinals to `δ`. -/
+theorem isReg_chk_tower (hδ : IsWoodin δ) {h : Suits none δ} (G : Generic (towF none δ h)) :
+    IsReg (G.chkEmb δ) := by
+  obtain ⟨-, π, hπ, h1, h2, -⟩ := corollary3_11 hδ G
+  refine ⟨G.chkEmb.isLim_iff.2 h.lim, G.chkEmb.forall_mem.2 fun γ hγ f hf => ?_⟩
+  obtain ⟨u, rfl⟩ := h2 γ hγ f hf.isFn fun y hy => by
+    obtain ⟨x, hx⟩ := mem_ran.1 hy
+    have h3 := (opair_mem_prod.1 (hf.1 _ hx)).2
+    rw [← h1, ← hπ.emb_apply] at h3
+    obtain ⟨w, -, rfl⟩ := hπ.emb.mem_map.1 h3
+    exact ⟨w, rfl⟩
+  have h4 : IsReg ((uf G).j δ) :=
+    (up_j_iff (P := fun _ c => IsReg (c 0)) (by prove_up) (uf G) ![δ]).2 hδ.1.1
+  rw [← h1, ← hπ.map_wf (ord_mem_Vs h.lim hγ)] at hf
+  have h5 : wf G γ ∈ (uf G).j δ := by
+    rw [← hπ.mem_iff, hπ.map_wf (ord_mem_Vs h.lim hγ), h1]; exact G.chkEmb.mem_iff.2 hγ
+  obtain ⟨β, hβ, h6⟩ := h4.2 _ h5 u (hπ.emb.isFunc_iff.1 hf)
+  refine ⟨π β, by rw [← h1]; exact (hπ.mem_iff _ _).2 hβ, ?_⟩
+  rw [← hπ.map_wf (ord_mem_Vs h.lim hγ)]
+  exact hπ.emb.forall_mem.2 fun ξ hξ => by
+    have h7 := hπ.emb.mem_iff.2 (h6 ξ hξ)
+    rwa [hπ.emb.map_app] at h7
+
+variable [Countable V]
+
+/-- **Proof of Theorem 4.5** (`thm:4.5-image`). If `ℙ ∈ V_δ` forces `V_α ⊨ T`, then in `V[G]` the
+partial order `j(ℙ)` forces `V_{j(α)} ⊨ T`. It forces this in `M`, and every element of rank less
+than `j(α)` of an extension of `V[G]` by `j(ℙ)` has a name in `V_δ^{V[G]} = V_δ^M`. -/
+theorem forces_modelsTh_image (hδ : IsWoodin δ) (hα : α ∈ δ) {ℙ : ForcingNotion V}
+    (hP : ℙ.P ∈ Vs δ) (hT : T ⊆ Vs omega)
+    (hf : ∀ H : Generic ℙ, ModelsTh (Vs (H.chkEmb α)) (H.chkEmb T)) {h : Suits none δ}
+    (G : Generic (towF none δ h)) : ∃ 𝕊 : ForcingNotion G.Ext, ∀ K : Generic 𝕊,
+      ∃ β, IsOrd β ∧ ModelsTh (Vs β) (K.chkEmb (G.chkEmb T)) := by
+  obtain ⟨-, π, hπ, h1, -, h2⟩ := corollary3_11 hδ G
+  have hαO := h.lim.1.mem hα
+  obtain ⟨χ, hχ⟩ := up_modelsTh.{u}
+  -- the ultrapower satisfies that `j(ℙ)` forces `V_{j(α)} ⊨ T`
+  have h3 : PosetForces χ ⟨V⟩ (Fin.cons ℙ.P (Fin.cons ℙ.R ![α, T])) :=
+    posetForces_iff.2 ⟨ℙ.isPoset, fun H => (hχ ⟨H.Ext⟩ fun i => H.chkEmb (![α, T] i)).1 (hf H)⟩
+  have h4 := (up_j_iff (up_posetForces χ) (uf G) _).2 h3
+  have : Countable (uf G).Ult := by
+    have h5 : Function.Surjective (cl G) := fun u =>
+      let ⟨_, f, _, _, h⟩ := exists_cl u; ⟨f, h.symm⟩
+    exact h5.countable
+  obtain ⟨h5, h6⟩ := (posetForces_iff (U := (uf G).Ult) (a := (uf G).j ℙ.P) (r := (uf G).j ℙ.R)
+    (v := ![(uf G).j α, (uf G).j T])).1 (by
+      convert h4 using 1
+      funext i
+      fin_cases i <;> rfl)
+  let 𝕊 : ForcingNotion (uf G).Ult := ⟨_, _, h5⟩
+  refine ⟨hπ.emb.mapF 𝕊, fun K => ?_⟩
+  obtain ⟨E, hE⟩ := exists_pullEmb_val hπ.emb K
+  have h7 : ModelsTh (Vs ((K.pull hπ.emb).chkEmb ((uf G).j α)))
+    ((K.pull hπ.emb).chkEmb ((uf G).j T)) := (hχ ⟨(K.pull hπ.emb).Ext⟩ _).2 (h6 (K.pull hπ.emb))
+  have hjα : IsOrd ((uf G).j α) :=
+    (up_j_iff (P := fun _ c => IsOrd (c 0)) (by prove_up) (uf G) ![α]).2 hαO
+  have hE' : ∀ x, E ((K.pull hπ.emb).chkEmb x) = K.chkEmb (π x) := fun x => by
+    rw [Generic.chkEmb_apply, hE, EndEmb.map_chk]; rfl
+  have hT' : π ((uf G).j T) = G.chkEmb T := by
+    rw [j_eq_wf_of_subset_Vs_omega hT, hπ.map_wf (isTrans_mem_Vs h.lim hT
+      (Vs_mem_Vs h.lim h.omega_mem))]
+  have hL : IsLim (G.chkEmb δ) := G.chkEmb.isLim_iff.2 h.lim
+  have h8 : π ((uf G).j α) ∈ G.chkEmb δ := by rw [← h1, hπ.mem_iff]; exact j_mem_j_iff.2 hα
+  have hV : ∀ {x}, x ∈ Vs δ → π ((uf G).j x) ∈ Vs (G.chkEmb δ) := fun {x} hx =>
+    (h2 _).2 ⟨_, (up_j_iff (P := fun _ c => c 0 ∈ Vs (c 1)) (by prove_up) (uf G) ![x, δ]).2 hx, rfl⟩
+  -- the elements of `V_{j(α)}` in the extension by `K` have names in `M`
+  have h9 : ∀ x, x ∈ Vs (E ((K.pull hπ.emb).chkEmb ((uf G).j α))) → ∃ w, x = E w := fun x hx => by
+    have h10 : x ∈ Vs (K.chkEmb (G.chkEmb δ)) := by
+      rw [hE'] at hx
+      have h11 := K.chkEmb.mem_iff.2 h8
+      have hO := K.chkEmb.isOrd_iff.2 hL.1
+      exact Vs_mono (hO.mem h11) hO (hO.1 _ h11) x hx
+    obtain ⟨c, hc, rfl⟩ := K.exists_name_of_isReg (isReg_chk_tower hδ G) (hV hP) h10
+    obtain ⟨u, -, rfl⟩ := (h2 c).1 hc
+    exact ⟨_, (hE u).symm⟩
+  have h10 := h7.map E
+  rw [map_Vs_of_forall E (EndEmb.isOrd_iff _ |>.2 hjα) h9, hE', hE', hT'] at h10
+  exact ⟨_, K.chkEmb.isOrd_iff.2 (hL.1.mem h8), h10⟩
+
+end
+
 /-- **Theorem 4.5** (`thm:4.5`). Suppose that `δ` is a Woodin cardinal, `α < δ`, `ℙ` and `ℚ` are
 partial orders in `V_δ`, and `ℙ` forces that `V_α ⊨ T`, for some theory `T`. Then there is a
 `ℚ`-name `τ` for a partial order such that in the `ℚ ∗ τ`-extension there is an ordinal `β` with
-`V_β ⊨ T`. -/
+`V_β ⊨ T`.
+
+Departure from the paper: Remark 4.3 needs an infinite partial order, and it is applied to `ℚ × ω`,
+which has a dense embedding in `ℚ`. An extension by `ℚ ∗ τ₀` is an extension `V[G]` by `ℙ_{<δ}`
+below the condition `[P(ℚ × ω)]^{ℵ₀}`, and there `j(ℙ)` forces `V_{j(α)} ⊨ T`
+(`forces_modelsTh_image`). -/
 theorem theorem4_5 [Countable V] {δ α T : V} (hδ : IsWoodin δ) (hα : α ∈ δ) {ℙ ℚ : ForcingNotion V}
     (hP : ℙ.P ∈ Vs δ) (hQ : ℚ.P ∈ Vs δ) (hT : T ⊆ Vs omega)
     (hf : ∀ H : Generic ℙ, ModelsTh (Vs (H.chkEmb α)) (H.chkEmb T)) :
     ∃ A R h, ∀ K : Generic (iterF ℚ A R h), ∃ β, IsOrd β ∧ ModelsTh (Vs β) (K.chkEmb T) := by
-  sorry
+  have hL : IsLim δ := hδ.1.1.1
+  have hω : omega ∈ δ := hδ.1.2.1
+  let h : Suits none δ := ⟨hL, hω, fun _ h => by cases h⟩
+  have hU : UP.{u} fun _ (c : Fin 1 → _) =>
+      ∃ β, IsOrd β ∧ ∀ x, x ∈ c 0 → ∅ ∈ Sat (Vs β) x := by prove_up
+  obtain ⟨χ, hχ⟩ := hU
+  have hχ' : ∀ {U : Type u} [L.Structure U] [IsZFC U] {c : Fin 1 → U},
+      χ.Realize Empty.elim c ↔ ∃ β, IsOrd β ∧ ModelsTh (Vs β) (c 0) := fun {U} _ _ {c} =>
+    (hχ ⟨U⟩ c).symm
+  -- the forcing notion `ℙ_{<δ}` below the condition `[P(ℚ × ω)]^{ℵ₀}`
+  have hQ' : (copiesF ℚ).P ∈ Vs δ := prod_mem_Vs hL hQ (ord_mem_Vs hL hω)
+  have hQω := omega_leC_copiesF ℚ
+  obtain ⟨hb, hb'⟩ := (remark4_3_tower hQ').2 (hQω.trans (leC_power_self _)) h
+  let 𝔻 := belowF (towF none δ h) hb
+  have hO : IsOpenPart 𝔻 (towF none δ h) := isOpenPart_belowF hb
+  obtain ⟨A, R, hA, hE⟩ := remark4_3 (ℚ := 𝔻) hQω fun D => by
+    obtain ⟨E, hE, hE'⟩ := hO.exists_ext D
+    have h1 := hb' (hO.lift D) (mem_lift_belowF hb D)
+    rw [← hE] at h1
+    exact (up_iff_of_surjective (P := fun _ c => c 0 ≼ᶜ omega) (by prove_up) E hE'
+      ![D.chkEmb (power (copiesF ℚ).P)]).1 h1
+  have h1 : ∀ K : Generic (iterF (copiesF ℚ) A R hA), HasForcing χ K.Ext fun i =>
+      K.chkEmb (![T] i) := fun K => by
+    obtain ⟨D, E, h2, h3⟩ := hE.exists_ext K
+    obtain ⟨F, h4, h5⟩ := hO.exists_ext D
+    refine .map_inv (F.comp E) (h5.comp h3) (k := (hO.lift D).chkEmb) (fun x => ?_) ?_
+    · rw [EndEmb.comp_apply, h2, h4]
+    · obtain ⟨𝕊, h6⟩ := forces_modelsTh_image hδ hα hP hT hf (hO.lift D)
+      exact ⟨𝕊, fun K => hχ'.2 (h6 K)⟩
+  have h2 : ∀ H : Generic (copiesF ℚ), HasForcing χ H.Ext fun i => H.chkEmb (![T] i) := fun H => by
+    obtain ⟨A', R', hA', h3⟩ := exists_iterF_forall (χ := χ) ⟨H.val A, H.val R, hA H⟩
+      (fun i => H.chkEmb (![T] i)) fun L => by
+        obtain ⟨K, -, E, h3, h4⟩ := exists_iterF_generic hA H L
+        exact .map_inv (i := fun x => L.chkEmb (H.chkEmb x)) E h4 h3 (h1 K)
+    exact ⟨_, h3⟩
+  obtain ⟨A', R', hA', h3⟩ := exists_iterF_forall (χ := χ) ℚ ![T] fun H => by
+    obtain ⟨E, h3, h4⟩ := (isDenseEmb_copiesF ℚ).exists_ext_pull H
+    simpa only [h3] using (h2 _).map E h4
+  exact ⟨A', R', hA', fun K => hχ'.1 (h3 K)⟩
 
 /-- The condition `b` of Example 4.6: the set of the ordinals `ξ < λ` of cofinality `γ`. -/
 noncomputable def cofPts (l γ : V) : V := sep l fun ξ => cof ξ = γ

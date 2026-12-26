@@ -15,11 +15,11 @@ public import SetModel.Forcing.UniformRelation
   filter on the partial order, with the same extension.
 * `belowF ℙ b`: the conditions below `b`. `copiesF ℙ`: an infinite partial order with a dense
   embedding in `ℙ`.
-* `exists_iterF_generic`: for a generic filter `H` on `ℙ` and an `H`-generic filter `H'` on the value
-  of `τ` there is a generic filter `K` on `ℙ ∗ τ` with `V[H][H'] = V[K]`.
-* `HasForcing χ U v`: some partial order of the model `U` forces the formula `χ` of the elements `v`.
-  `exists_iterF_forall`: if this holds in all extensions by `ℙ`, then some iteration `ℙ ∗ τ` forces
-  `χ`.
+* `exists_iterF_generic`: for a generic filter `H` on `ℙ` and an `H`-generic filter `H'` on the
+  value of `τ` there is a generic filter `K` on `ℙ ∗ τ` with `V[H][H'] = V[K]`.
+* `HasForcing χ U v`: some partial order of the model `U` forces the formula `χ` of the elements
+  `v`. `exists_iterF_forall`: if this holds in all extensions by `ℙ`, then some iteration `ℙ ∗ τ`
+  forces `χ`.
 -/
 
 @[expose] public section
@@ -53,8 +53,8 @@ theorem surjective_of_gen {M : Type u} [L.Structure M] [IsZF M] {ℙ : ForcingNo
 theorem up_iff_of_surjective {P : ∀ A : ZModel.{u}, (Fin n → A) → Prop} (hP : UP.{u} P)
     {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U] (E : EndEmb W U)
     (h : Function.Surjective E) (c : Fin n → W) : P ⟨U⟩ (fun i => E (c i)) ↔ P ⟨W⟩ c :=
-  hP.map_iff (equivOfMem (Equiv.ofBijective E ⟨E.inj, h⟩) fun _ _ => E.mem_iff).toElementaryEmbedding
-    c
+  hP.map_iff
+    (equivOfMem (Equiv.ofBijective E ⟨E.inj, h⟩) fun _ _ => E.mem_iff).toElementaryEmbedding c
 
 end
 
@@ -307,10 +307,19 @@ theorem HasForcing.map {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W] [
   funext i
   refine Fin.cases rfl (fun i => Fin.cases rfl (fun i => rfl) i) i
 
+/-- `HasForcing.map` for the inverse of an isomorphism `E`. -/
+theorem HasForcing.map_inv {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U]
+    [Countable W] [Countable U] {X : Type*} {v : Fin n → X} {i : X → W} {k : X → U}
+    (E : EndEmb W U) (hE : Function.Surjective E) (h : ∀ x, E (i x) = k x)
+    (h1 : HasForcing χ U fun m => k (v m)) : HasForcing χ W fun m => i (v m) := by
+  obtain ⟨F, hF, -⟩ := exists_inv_of_surjective E hE
+  have h2 := h1.map F fun x => ⟨E x, hF x⟩
+  simpa only [← h, hF] using h2
+
 /-- **Iterations.** If all extensions by `ℙ` contain a partial order that forces the formula `χ` of
-some elements of `V`, then some iteration `ℙ ∗ τ` forces `χ`. The names for the partial order and its
-relation are given by the maximal principle. If an extension `V[K]` does not satisfy `χ`, then some
-`(p, s) ∈ K` forces this, but `(p, s) ∈ K'` for some `K'` with `V[K'] = V[H][H']`. -/
+some elements of `V`, then some iteration `ℙ ∗ τ` forces `χ`. The names for the partial order and
+its relation are given by the maximal principle. If an extension `V[K]` does not satisfy `χ`, then
+some `(p, s) ∈ K` forces this, but `(p, s) ∈ K'` for some `K'` with `V[K'] = V[H][H']`. -/
 theorem exists_iterF_forall (ℙ : ForcingNotion V) (v : Fin n → V)
     (h : ∀ H : Generic ℙ, HasForcing χ H.Ext fun i => H.chkEmb (v i)) :
     ∃ A R hA, ∀ K : Generic (iterF ℙ A R hA),
