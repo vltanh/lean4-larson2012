@@ -18,7 +18,8 @@ absolute.
   orders.
 * `extIn_colSeq`: for an ordinal `l`, `|ℙ| ≤ |l|` and `Col(ω, l)`.
 * `extIn_levyCol`: for `|ℙ| < κ` and `Col(ω, <κ)`.
-* `complProj_of_finite`: the extensions by finite partial orders are equal to `V`.
+* `complProj_of_finite`, `complProj_colSeq_of_subset_one`: the extensions by finite partial orders,
+  and those by `Col(ω, κ)` for `κ ≤ 1`, are equal to `V`.
 * `exists_trees_of_subset`: every set of reals has two trees that project to it and to its
   complement in `V`.
 -/
@@ -159,14 +160,15 @@ theorem exists_atom_of_finite {l p : V} (hl : l ∈ (omega : V)) (hP : ℙ.P ≼
     fun n m hn hm h => by_contra fun hnm => hF' n m hn hm hnm (h ▸ comp_self (hF n hn).1)
   exact isCard_omega.2 l hl (h1.trans hP)
 
-/-- Two trees that project to complements in `V` do so after forcing with a finite partial
-order. A generic filter on it contains a condition whose extensions are pairwise compatible, so that
-the filter belongs to `V`. -/
-theorem complProj_of_finite {l : V} (hl : l ∈ (omega : V)) (hP : ℙ.P ≼ᶜ l) (hγ : IsOrd γ)
+/-- Two trees that project to complements in `V` do so after forcing with a partial order in which
+there is, below each condition, a condition whose extensions are pairwise compatible. A generic
+filter contains such a condition, so that it belongs to `V`. -/
+theorem complProj_of_atoms (hP : ∀ p, p ∈ ℙ.P → ∃ a, Le ℙ.P ℙ.R a p ∧
+      ∀ q r, Le ℙ.P ℙ.R q a → Le ℙ.P ℙ.R r a → Comp ℙ q r) (hγ : IsOrd γ)
     (hS : IsTreeOn S γ) (hT : IsTreeOn T γ) (h : proj S γ = Rl V \ proj T γ) :
     ComplProj ℙ S T γ := fun G => by
   obtain ⟨a, ha, ha'⟩ := G.meets' (D := fun a => ∀ q r, Le ℙ.P ℙ.R q a → Le ℙ.P ℙ.R r a →
-    Comp ℙ q r) (by unfold Comp; prove_def) fun p hp => exists_atom_of_finite hl hP hp
+    Comp ℙ q r) (by unfold Comp; prove_def) hP
   have hg : ∀ q, EndEmb.id V q ∈ sep ℙ.P (fun q => ∃ r, Le ℙ.P ℙ.R r q ∧ Le ℙ.P ℙ.R r a) ↔
       q ∈ G := fun q => by
     refine (mem_sep).trans ⟨fun ⟨hq, r, h1, h2⟩ => ?_, fun hq => ⟨G.mem_P hq, ?_⟩⟩
@@ -186,6 +188,24 @@ theorem complProj_of_finite {l : V} (hl : l ∈ (omega : V)) (hP : ℙ.P ≼ᶜ 
   have hE : ∀ x, E (G.chkEmb x) = x := Generic.evEmb_chk (EndEmb.id V) hg
   refine complProj_down E (G.chkEmb.isOrd_iff.2 hγ) (G.chkEmb.isTreeOn hS) (G.chkEmb.isTreeOn hT) ?_
   rw [hE, hE, hE]; exact h
+
+/-- Two trees that project to complements in `V` do so after forcing with a finite partial
+order. -/
+theorem complProj_of_finite {l : V} (hl : l ∈ (omega : V)) (hP : ℙ.P ≼ᶜ l) (hγ : IsOrd γ)
+    (hS : IsTreeOn S γ) (hT : IsTreeOn T γ) (h : proj S γ = Rl V \ proj T γ) :
+    ComplProj ℙ S T γ :=
+  complProj_of_atoms (fun _ hp => exists_atom_of_finite hl hP hp) hγ hS hT h
+
+/-- Two trees that project to complements in `V` do so after forcing with `Col(ω, κ)` for `κ ≤ 1`:
+its conditions are pairwise compatible. -/
+theorem complProj_colSeq_of_subset_one {κ : V} (hκ : κ ⊆ succ ∅) (hγ : IsOrd γ)
+    (hS : IsTreeOn S γ) (hT : IsTreeOn T γ) (h : proj S γ = Rl V \ proj T γ) :
+    ComplProj (colSeq κ) S T γ := by
+  have h0 : ∀ x, x ∈ κ → x = ∅ := fun x hx =>
+    (mem_succ.1 (hκ x hx)).resolve_left (notMem_empty x)
+  exact complProj_of_atoms (fun p hp => ⟨p, (colSeq κ).isPoset.refl hp, fun q r hq hr =>
+    comp_colSeq_of_forall_eq (fun x y hx hy => (h0 x hx).trans (h0 y hy).symm) hq.1 hr.1⟩)
+    hγ hS hT h
 
 /-- The condition of the tree on `ω × X` that searches for a real and copies of it. -/
 def CondCopy (k s t : V) : Prop := s = rst (app t ∅) (succ k)
