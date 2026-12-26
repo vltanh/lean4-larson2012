@@ -2,6 +2,9 @@ module
 
 public import Larson2012.Sharps.SharpTransfer
 public import Larson2012.Sharps.LimitCollapse
+public import Larson2012.Sharps.SmallForcingWoodin
+public import Larson2012.Sharps.ChainExtensions
+public import Larson2012.CompletelyJonsson.WoodinLimit
 
 /-!
 # The sharp of the reals of the limit model
@@ -110,5 +113,26 @@ theorem codeSet_iff_of_sameReal [IsZF U] {i : EndEmb V U} {σ : EndEmb N U} {e :
     (hu : IsEnumHF u) {u' : W} (hu' : e u' = i u) {r : W} {r' : N}
     (hr : SameReal i j (e r) r') : r ∈ codeSet u' B ↔ r' ∈ codeSet (j u) B' := by
   rw [← e.mem_codeSet_iff, ← σ.mem_codeSet_iff, hr.map_eq hσ, hB, hu', map_enumHF_eq hσ hu]
+
+/-! ### Existence of the sharp in small extensions -/
+
+section Existence
+
+variable {V : Type u} [L.Structure V] [IsZFC V]
+
+theorem exists_isSharp_of_isComplJonsson {A κ : V} (hκ : IsComplJonsson κ) (hA : IsRealsOf A) :
+    ∃ B, IsSharp A B := by
+  sorry
+
+/-- **Sharps in small extensions.** If `α` is a Woodin cardinal, then every set of reals of an
+extension of `V` by a partial order of `V_α` that contains the reals of `L(A)` has a sharp in this
+extension, because `α` remains a Woodin cardinal and there are measurable cardinals below it. -/
+theorem exists_isSharp_of_isWoodin {α : V} (hα : IsWoodin α) {ℙ : ForcingNotion V} (G : Generic ℙ)
+    (hP : ℙ.P ∈ Vs α) (hR : ℙ.R ∈ Vs α) {A : G.Ext} (hA : IsRealsOf A) : ∃ B, IsSharp A B := by
+  have h1 := isWoodin_chk G hα hP hR
+  obtain ⟨κ, -, h2, -⟩ := h1.exists_isMeasurable (empty_mem_lim h1.1.isLim)
+  exact exists_isSharp_of_isComplJonsson (theorem2_4 h2).1 hA
+
+end Existence
 
 end Larson2012
