@@ -1,6 +1,9 @@
 module
 
 public import Larson2012.Sharps.Defs
+public import Larson2012.Sharps.Definability
+public import Larson2012.Sharps.Height
+public import Larson2012.Sharps.Stretching
 
 /-!
 # The basic facts on `A^#` (Section 7)
@@ -19,13 +22,31 @@ universe u
 /-! ### Definability in `L(ℝ)` -/
 
 /-- **Section 7** (`sec7:definable`). In `L(ℝ)` every set is definable from a finite set of reals
-and ordinals. The finite set of reals is given as a finite sequence. -/
+and ordinals. The finite set of reals is given as a finite sequence. The proof is by induction on
+the levels of `L(ℝ)`: an element of the next level is defined from a formula, the level and finitely
+many sets that are definable from reals and ordinals, and one real codes finitely many reals. -/
 theorem sec7_definable {V : Type u} [L.Structure V] [IsZF V] (z : classSub (InL (Rl V))) :
     ∃ r, r ∈ FinSeq (Rl (classSub (InL (Rl V)))) ∧ IsOD r z := by
-  sorry
+  have key : ∀ (P : V → Prop) [IsZF (classSub P)], P = InL (opair ∅ (Rl V)) →
+      ∀ z : classSub P, ∃ r, r ∈ FinSeq (Rl (classSub P)) ∧ IsOD r z := by
+    rintro _ _ rfl z
+    obtain ⟨r, hr, h⟩ := InL.isODR (fun _ h => (notMem_empty _ h).elim) z
+    have h0 : InL.set (∅ : V) = ∅ := (InL.emb (opair ∅ (Rl V))).inj (by
+      rw [EndEmb.map_empty]; rfl)
+    refine ⟨snoc ∅ r, snoc_mem_FinSeq (empty_mem_FinSeq _) hr, IsOD.trans ?_ h⟩
+    have h1 : app (snoc ∅ r) ∅ = r :=
+      app_snoc_last (M := Rl _) ⟨fun _ h => (notMem_empty _ h).elim,
+        fun _ h => (notMem_empty _ h).elim⟩ hr
+    have h2 : IsOD (snoc ∅ r) r := by
+      conv => arg 2; rw [← h1]
+      exact .app (.self _) .empty
+    exact .opair (by rw [h0]; exact .empty) h2
+  exact key _ inL_rl_eq_pair z
 
 /-- **Section 7** (`sec7:od`). For each fixed finite set of reals `a`, the class of the sets that
-are ordinal definable from `a` has a definable wellordering, given by one formula for all `a`. -/
+are ordinal definable from `a` has a definable wellordering, given by one formula for all `a`. By
+reflection each such set is defined in some `V_α` by a formula with a number `n` from `a` and an
+ordinal `β`, and the triples `(α, β, n)` are ordered lexicographically. -/
 theorem sec7_od : ∃ φ : L.BoundedFormula Empty 3,
     ∀ {V : Type u} [L.Structure V] [IsZF V] (a : V),
       (∀ x : V, IsOD a x → ¬ φ.Realize Empty.elim ![a, x, x]) ∧
@@ -33,7 +54,14 @@ theorem sec7_od : ∃ φ : L.BoundedFormula Empty 3,
         φ.Realize Empty.elim ![a, y, z] → φ.Realize Empty.elim ![a, x, z]) ∧
       ∀ S : V, (∃ x, x ∈ S ∧ IsOD a x) → ∃ x, x ∈ S ∧ IsOD a x ∧
         ∀ y, y ∈ S → IsOD a y → y ≠ x → φ.Realize Empty.elim ![a, x, y] := by
-  sorry
+  obtain ⟨φ, hφ⟩ := up_oDLt.{u}
+  refine ⟨φ, fun {V} _ _ a => ?_⟩
+  have h : ∀ x y : V, φ.Realize Empty.elim ![a, x, y] ↔ ODLt a x y := fun x y =>
+    (hφ ⟨V⟩ ![a, x, y]).symm
+  simp only [h]
+  refine ⟨fun _ _ => ODLt.irrefl, fun _ _ _ _ _ _ => ODLt.trans, fun S hS => ?_⟩
+  obtain ⟨x, hx, h1, h2⟩ := exists_oDLt_least hS
+  exact ⟨x, hx, h1, fun y hy _ => h2 y hy⟩
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {A B B' : V}
 
@@ -45,7 +73,10 @@ exactly the elements of `A`. That they satisfy ZF (`IsZFs.isZF`) is part of the 
 theorem sec7_models (hB : IsSharp A B) {β I : V} (h : IsEM A B β I) [IsZF (setSub (Lv A β))] :
     (∀ z : setSub (Lv A β), InL (Rl (setSub (Lv A β))) z) ∧
       ∀ z : setSub (Lv A β), z ∈ Rl (setSub (Lv A β)) ↔ z.val ∈ A := by
-  sorry
+  refine ⟨fun z => ?_, hB.1.mem_Rl_iff h.isOrd h.isZF⟩
+  have h1 := h.isZF.inL h.isOrd (self_mem_Lv A β) z
+  rwa [show (⟨A, self_mem_Lv A β⟩ : setSub (Lv A β)) = Rl (setSub (Lv A β)) from
+    Subtype.ext (hB.1.coe_Rl h.isOrd h.isZF).symm] at h1
 
 /-- **Section 7** (`sec7:measure`), the first fact. If `U` is a normal uniform measure on a cardinal
 `κ`, then there is a set `X ∈ U` such that for each `N < ω` any two increasing `N`-tuples from `X`
@@ -67,9 +98,11 @@ enough for the existence of `ℝ^#`. -/
 theorem sec7_jonsson {κ : V} (hκ : IsComplJonsson κ) : ∃ B, IsSharp (Rl V) B := by
   sorry
 
-/-- **Section 7** (`sec7:unique`), the second fact: `A^#` is unique. -/
-theorem sec7_unique (h : IsSharp A B) (h' : IsSharp A B') : B = B' := by
-  sorry
+/-- **Section 7** (`sec7:unique`), the second fact: `A^#` is unique. For `κ = |A|⁺` the models
+`Γ(B, κ)` and `Γ(B', κ)` are both `L_κ(A)`, and their sets of indiscernibles are closed and
+unbounded in `κ`. The increasing sequences from the intersection decide both theories. -/
+theorem sec7_unique (h : IsSharp A B) (h' : IsSharp A B') : B = B' :=
+  IsEMTheory.unique h.1.notMem_omega h.1.omega_leC h.2 h'.2
 
 /-- **Section 7** (`sec7:countable`), the second fact: a set `B` of sentences is `A^#` as soon as
 there are transitive models `Γ(B, α)` for all countable ordinals `α`.
@@ -77,19 +110,25 @@ there are transitive models `Γ(B, α)` for all countable ordinals `α`.
 The paper states this with a `Δ_0` formula `φ` that says of `(A, {B}, ∈)` that `B` is a complete
 and consistent theory of the right kind, so that the structure `Γ(B, α)` is defined, and requires
 that `Γ(B, α)` is wellfounded for all countable ordinals `α`. Here these conditions on `B` are part
-of the existence of a transitive model `Γ(B, α)`. -/
+of the existence of a transitive model `Γ(B, α)`.
+
+The model `Γ(B, α)` is the direct limit of the models for the countable subsets of `α`
+(`exists_isEM_of_countable`). -/
 theorem sec7_countable (hA : IsRealsOf A) (hB : B ⊆ sentences A) :
-    IsSharp A B ↔ ∀ α, IsOrd α → α ≼ᶜ omega → ∃ β I, IsEM A B β I ∧ ot I = α := by
-  sorry
+    IsSharp A B ↔ ∀ α, IsOrd α → α ≼ᶜ omega → ∃ β I, IsEM A B β I ∧ ot I = α :=
+  (and_iff_right hA).trans (isEMTheory_iff_countable (dc_of_choice V) hA.isBase hB)
 
 /-- **Section 7** (`sec7:height`), the third fact. For all cardinals `κ > |A|`, the ordinal height
 of `Γ(A^#, κ)` is `κ`, and `κ` is an indiscernible of `Γ(A^#, α)` for all `α > κ`. That the
 indiscernibles of `Γ(A^#, α)` form a club of order type `α`, for limit ordinals `α`, is part of the
-definition `IsEM`. -/
+definition `IsEM`. The ordinals below the indiscernible with a limit index `ξ < κ` are definable
+from elements of `A` and indiscernibles with an index below `ξ`, so there are fewer than `κ`. -/
 theorem sec7_height (hB : IsSharp A B) {κ : V} (hκ : IsCard κ) (hA : SizeLt A κ) :
     (∀ β I, IsEM A B β I → ot I = κ → β = κ) ∧
       ∀ β I, IsEM A B β I → κ ∈ ot I → κ ∈ I := by
-  sorry
+  have hω := omega_mem_of_sizeLt hB.1.omega_leC hκ hA
+  have hAω := hB.1.notMem_omega
+  exact ⟨fun _ _ h => h.height_eq hAω hκ hA hω, fun _ _ h => h.card_mem hAω hκ hA hω⟩
 
 /-- **Section 7** (`sec7:sets`), the fourth fact. Every set of reals in `L(A)` is definable from
 `A^#` and a finite sequence of elements of `A`: for some formula with the code `c` and constants

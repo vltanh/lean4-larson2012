@@ -76,7 +76,11 @@ of `I`:
 * `B` is the theory of the finite increasing sequences of elements of `I` in `L_β(A)`;
 * every element of `L_β(A)` is definable from a finite set of elements of `A` and `I`;
 * the indiscernibles are remarkable: if `ι ∈ I` and the order type of `I ∩ ι` is a limit ordinal,
-  then every ordinal below `ι` is definable from a finite set of elements of `A` and `I ∩ ι`. -/
+  then every ordinal below `ι` is definable from a finite set of elements of `A` and `I ∩ ι`.
+
+The paper only sketches this definition and does not mention remarkability. The last condition is
+part of the usual definition, and without it the theory `B` is not unique: there can be a second
+theory, with models `Γ(B, α)` for all `α`, that says that the first indiscernible is singular. -/
 structure IsEM (A B β I : V) : Prop where
   isOrd : IsOrd β
   isZF : IsZFs (Lv A β)
