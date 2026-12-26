@@ -74,7 +74,9 @@ of `I`:
 * `L_β(A)` is a model of ZF;
 * `I` is closed in `β`, and unbounded if its order type is a limit ordinal;
 * `B` is the theory of the finite increasing sequences of elements of `I` in `L_β(A)`;
-* every element of `L_β(A)` is definable from a finite set of elements of `A` and `I`. -/
+* every element of `L_β(A)` is definable from a finite set of elements of `A` and `I`;
+* the indiscernibles are remarkable: if `ι ∈ I` and the order type of `I ∩ ι` is a limit ordinal,
+  then every ordinal below `ι` is definable from a finite set of elements of `A` and `I ∩ ι`. -/
 structure IsEM (A B β I : V) : Prop where
   isOrd : IsOrd β
   isZF : IsZFs (Lv A β)
@@ -85,16 +87,22 @@ structure IsEM (A B β I : V) : Prop where
     (opair c p ∈ B ↔ interp e p ∈ Sat (Lv A β) c)
   definable : ∀ x, x ∈ Lv A β → ∃ N e c p, N ∈ (omega : V) ∧ IsIncr e N I ∧ c ∈ Vs (omega : V) ∧
     p ∈ FinSeq (A ∪ N) ∧ ∀ z, z ∈ Lv A β → (snoc (interp e p) z ∈ Sat (Lv A β) c ↔ z = x)
+  remarkable : ∀ ι, ι ∈ I → IsLim (ot (I ∩ ι)) → ∀ x, x ∈ ι → ∃ N e c p, N ∈ (omega : V) ∧
+    IsIncr e N (I ∩ ι) ∧ c ∈ Vs (omega : V) ∧ p ∈ FinSeq (A ∪ N) ∧
+      ∀ z, z ∈ Lv A β → (snoc (interp e p) z ∈ Sat (Lv A β) c ↔ z = x)
 
 theorem isEM_iff {A B β I : V} : IsEM A B β I ↔ IsOrd β ∧ IsZFs (Lv A β) ∧ I ⊆ β ∧
     (∀ γ, γ ∈ β → IsLim γ → (∀ ξ, ξ ∈ γ → ∃ ι, ι ∈ I ∧ ι ∈ γ ∧ ξ ∈ ι) → γ ∈ I) ∧
     (IsLim (ot I) → ∀ γ, γ ∈ β → ∃ ι, ι ∈ I ∧ γ ∈ ι) ∧
     (∀ N e c p, N ∈ (omega : V) → IsIncr e N I → c ∈ Vs (omega : V) → p ∈ FinSeq (A ∪ N) →
       (opair c p ∈ B ↔ interp e p ∈ Sat (Lv A β) c)) ∧
-    ∀ x, x ∈ Lv A β → ∃ N e c p, N ∈ (omega : V) ∧ IsIncr e N I ∧ c ∈ Vs (omega : V) ∧
-      p ∈ FinSeq (A ∪ N) ∧ ∀ z, z ∈ Lv A β → (snoc (interp e p) z ∈ Sat (Lv A β) c ↔ z = x) :=
-  ⟨fun h => ⟨h.1, h.2, h.3, h.4, h.5, h.6, h.7⟩,
-    fun ⟨h1, h2, h3, h4, h5, h6, h7⟩ => ⟨h1, h2, h3, h4, h5, h6, h7⟩⟩
+    (∀ x, x ∈ Lv A β → ∃ N e c p, N ∈ (omega : V) ∧ IsIncr e N I ∧ c ∈ Vs (omega : V) ∧
+      p ∈ FinSeq (A ∪ N) ∧ ∀ z, z ∈ Lv A β → (snoc (interp e p) z ∈ Sat (Lv A β) c ↔ z = x)) ∧
+    ∀ ι, ι ∈ I → IsLim (ot (I ∩ ι)) → ∀ x, x ∈ ι → ∃ N e c p, N ∈ (omega : V) ∧
+      IsIncr e N (I ∩ ι) ∧ c ∈ Vs (omega : V) ∧ p ∈ FinSeq (A ∪ N) ∧
+        ∀ z, z ∈ Lv A β → (snoc (interp e p) z ∈ Sat (Lv A β) c ↔ z = x) :=
+  ⟨fun h => ⟨h.1, h.2, h.3, h.4, h.5, h.6, h.7, h.8⟩,
+    fun ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ => ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩⟩
 
 /-- `A` is the set of the reals of `L(A)`. -/
 def IsRealsOf (A : V) : Prop := A ⊆ Rl V ∧ ∀ r, r ∈ Rl V → InL A r → r ∈ A
