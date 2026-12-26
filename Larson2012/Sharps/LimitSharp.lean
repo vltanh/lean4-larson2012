@@ -1,5 +1,6 @@
 module
 
+public import Larson2012.Sharps.JonssonIndiscernibles
 public import Larson2012.Sharps.SharpTransfer
 public import Larson2012.Sharps.LimitCollapse
 public import Larson2012.Sharps.SmallForcingWoodin
@@ -117,10 +118,6 @@ theorem codeSet_iff_of_sameReal [IsZF U] {i : EndEmb V U} {σ : EndEmb N U} {e :
 section Existence
 
 variable {V : Type u} [L.Structure V] [IsZFC V]
-
-theorem exists_isSharp_of_isComplJonsson {A κ : V} (hκ : IsComplJonsson κ) (hA : IsRealsOf A) :
-    ∃ B, IsSharp A B := by
-  sorry
 
 /-- **Sharps in small extensions.** If `α` is a Woodin cardinal, then every set of reals of an
 extension of `V` by a partial order of `V_α` that contains the reals of `L(A)` has a sharp in this
