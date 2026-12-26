@@ -210,7 +210,8 @@ theorem mem_sp {κ D X : V} : X ∈ sp κ D ↔ (X ⊆ Vs (succ κ) ∧ SizeLt X
 /-- **Definition 3.1.** `D` is **semi-proper**: `sp(D)` contains a club of `[V_{κ+1}]^{<κ}`.
 
 The paper prints "`sp(D)` is club in `[V_κ]^{<κ}`". The elements of `sp(D)` are subsets of
-`V_{κ+1}`, and the companion notes (Definition 4.7) say "contains a club". -/
+`V_{κ+1}`, and Definition 4.7 of P. B. Larson, *Notes on getting presaturation from collapsing a
+Woodin cardinal*, says "contains a club". -/
 def IsSemiProper (κ D : V) : Prop :=
   ∃ c, IsClubIn (Pk κ (Vs (succ κ))) (Vs (succ κ)) c ∧ c ⊆ sp κ D
 

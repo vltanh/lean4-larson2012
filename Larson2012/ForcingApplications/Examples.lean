@@ -33,7 +33,8 @@ universe u v
 
 variable {V : Type u} [L.Structure V] [IsZFC V]
 
-/-- `(M, ∈) ⊨ T`, for a set `T` of codes of sentences. -/
+/-- `(M, ∈) ⊨ T`, for a set `T` of codes of sentences: the empty assignment satisfies every element
+of `T` in `(M, ∈)`. -/
 def ModelsTh (M T : V) : Prop := ∀ c, c ∈ T → ∅ ∈ Sat M c
 
 section
