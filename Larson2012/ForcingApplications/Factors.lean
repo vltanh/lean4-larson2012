@@ -2,7 +2,7 @@ module
 
 public import Larson2012.ForcingApplications.LiftedGenerics
 public import Larson2012.ForcingApplications.TowerFilters
-public import Larson2012.StationaryTower.CriticalPoints
+public import Larson2012.StationaryTower.ConstructibleUltrapower
 public import SetModel.StationaryTower.ImageOfTrees
 
 /-!
@@ -559,9 +559,11 @@ theorem suits_countable {α : V} (hl : IsLim α) (hω : omega ∈ α) : Suits (s
   exact not_power_leC omega ((leC_of_subset fun x hx => (isTrans_Vs hl.1) _ (power_mem_Vs hl
     (ord_mem_Vs hl hω)) x hx).trans h)
 
+omit [Countable V] in
 /-- **Remark 4.3** (`rem:4.3-tower`). If `P ∈ V_α` for a limit ordinal `α > ω`, then forcing with
 `ℚ_{<α}` makes `P(P)^V` countable, and so does forcing with `ℙ_{<α}` below the condition
-`[P(P)]^{ℵ_0}`.
+`[P(P)]^{ℵ_0}`. The second claim is stated for infinite `P(P)`: otherwise `[P(P)]^{ℵ_0}` is empty,
+and it is not a condition.
 
 Departure from the paper: the paper refers to Exercise 1.20 or to the last part of Exercise 1.13.
 The first needs `ω₁ < α`, and the second gives only that the ordinals below `α` are countable in
@@ -586,13 +588,13 @@ theorem remark4_3_tower {α P : V} (hP : P ∈ Vs α) :
 
 omit [IsZFC V] [Countable V] in
 /-- Two end embeddings of `W`, in `V` and in `U`, give an end embedding in `U` of every transitive
-set of `V` that is contained in the range of the first one. -/
+set of `V` that is contained in the range of the first one. It commutes with them. -/
 theorem exists_endEmb_setSub [IsZF V] {W : Type v} {U : Type w} [L.Structure W] [L.Structure U]
     (e : EndEmb W V) (e' : EndEmb W U) {S : V} (hS : IsTrans S) (h : ∀ x, x ∈ S → ∃ y, x = e y) :
-    Nonempty (EndEmb (setSub S) U) := by
+    ∃ i : EndEmb (setSub S) U, ∀ w (hw : e w ∈ S), i ⟨e w, hw⟩ = e' w := by
   choose f hf using fun x : setSub S => h x x.property
   refine ⟨{ toFun := fun x => e' (f x), mem_iff' := fun x y => ?_, inj := fun x y hxy => ?_,
-            exists_eq' := fun x u hu => ?_ }⟩
+            exists_eq' := fun x u hu => ?_ }, fun w hw => congrArg e' (e.inj (hf ⟨e w, hw⟩)).symm⟩
   · rw [e'.mem_iff, ← e.mem_iff, ← hf, ← hf, coe_mem_coe]
   · have h1 := e'.inj hxy
     exact Subtype.ext (by rw [hf x, hf y, h1])
@@ -607,19 +609,32 @@ theorem exists_isLim_mem_Vs (x : V) : ∃ l : V, IsLim l ∧ x ∈ Vs l := by
 
 /-- **Exercise 4.4** (`ex:4.4`). Assume `V = L`. Every set `x` that is generic over `V` exists, in a
 forcing extension of `V[H]`, in a class-sized model of `V = L` that is wellfounded up to any given
-ordinal `β`: the generic ultrapower `Ult(V, G)` for a tower `ℚ_{<α}` with `α > β`. That `x` exists
-in the model means that its transitive closure is isomorphic to a transitive set of the model.
+ordinal `β`: the generic ultrapower `Ult(V, G)` for a tower `ℚ_{<α}` with `α > β`, whose wellfounded
+part contains `V_α` by Lemma 1.11(2).
+
+That `x` exists in the model means that the transitive closure of `{x}` is isomorphic to a
+transitive set of the model, by a map `e` of the following form. It sends each `y ∈ V` to `wf G y`,
+the element of the wellfounded part that is identified with `y`, so that for example a real `x` goes
+to the same real. It is given by a function `s ∈ V[H]` whose values are functions of `V` that
+represent the values of `e`, as in `IllFounded`, so that it can be computed in the forcing extension
+of `V[H]` that contains `G`.
 
 The argument: for a condition `p₀` of `ℙ` and `X = V_l`, choose for each countable `Y ⊆ X` a filter
 `F(Y)` on `ℙ ∩ Y` that contains `p₀` and meets the dense sets in `Y`. Then `[F]_G` gives a
 `V`-generic filter `σ_G` on `ℙ` that belongs to `Ult(V, G)`. By genericity of `H`, for some `p₀` and
 `F` there is a `p₁ ∈ H` such that each `p ≤ p₁` is forced by some condition of `ℚ_{<α}` to be in
 `σ`. Forcing over `V[H]` with the quotient of `ℚ_{<α}` gives `G` with `σ_G = H`, and `Ult(V, G)`
-evaluates the name of `x` with the filter `H`. -/
+evaluates the name of `x` with the filter `H`. By Łoś's theorem, the value of a name `t ∈ X` is
+represented by the function that maps `Y` to the value of the collapsed name for the collapse of
+`F(Y)`. -/
 theorem exercise4_4 (hL : ∀ x : V, InL ∅ x) {ℙ : ForcingNotion V} (H : Generic ℙ) (x : H.Ext)
     {β : V} (hβ : IsOrd β) :
     ∃ (α : V) (h : Suits (some omega) α) (G : Generic (towF (some omega) α h)), β ∈ α ∧
-      (∀ y : (uf G).Ult, InL ∅ y) ∧ Nonempty (EndEmb (setSub (tc (upair x x))) (uf G).Ult) ∧
+      (∀ y : (uf G).Ult, InL ∅ y) ∧
+      (∃ e : EndEmb (setSub (tc (upair x x))) (uf G).Ult,
+        (∀ (y : V) (hy : H.chkEmb y ∈ tc (upair x x)), e ⟨H.chkEmb y, hy⟩ = wf G y) ∧
+        ∃ s : H.Ext, IsFn s (tc (upair x x)) ∧ ∀ (y : H.Ext) (hy : y ∈ tc (upair x x)),
+          ∃ a f, a ∈ G ∧ IsFn f a ∧ app s y = H.chkEmb f ∧ e ⟨y, hy⟩ = cl G f) ∧
       ∃ (𝕋 : ForcingNotion H.Ext) (K : Generic 𝕋) (g : K.Ext),
         ∀ z, z ∈ g ↔ ∃ a, a ∈ G ∧ z = K.chkEmb (H.chkEmb a) := by
   obtain ⟨τ, rfl⟩ := H.val_surjective x
@@ -664,30 +679,60 @@ theorem exercise4_4 (hL : ∀ x : V, InL ∅ x) {ℙ : ForcingNotion V} (H : Gen
     exact ⟨p₁, h3, p₀, F, h0, hF, h4.resolve_right fun h6 => h6 ⟨q, h5⟩⟩
   obtain ⟨hσ, -, h1⟩ := hF.exists_name (h := h) hX ht hω hP hPX h0
   obtain ⟨G, hG, h2⟩ := hσ.exists_lift H hp₁ hc
-  obtain ⟨u, hu⟩ := h1 G
+  obtain ⟨u, hu, hval⟩ := h1 G
   rw [hG] at hu
   refine ⟨α, h, G, hβα, (up_j_iff (P := fun M (_ : Fin 0 → M) => ∀ y : M, InL ∅ y) (by prove_up)
     (uf G) ![]).2 hL, ?_, h2⟩
-  -- the value of `τ` belongs to `V_α[H]`, which has an end embedding in the ultrapower
+  -- every element of `tc {x}` is the value of a name in `V_l`
+  have hy : ∀ y, y ∈ tc (upair (H.val τ) (H.val τ)) → ∃ a, a ∈ Vs l ∧ y = H.val a := fun y hy => by
+    have := isZT_Vs hl hωl
+    refine H.mem_sExt.1 (tc_subset (H.isTrans_sExt ht hPl hRl) (fun z hz => ?_) y hy)
+    rw [mem_upair, or_self] at hz
+    exact hz ▸ H.mem_sExt.2 ⟨τ, hτl, rfl⟩
+  -- the model `V_α[H]` has an end embedding in the ultrapower
   have := isZT_Vs h.lim h.omega_mem
   have hM : IsTrans (Vs α) := isTrans_Vs hα.1
   have hVs : Vs l ⊆ Vs α := hM _ hX
-  let e := H.setExt hM (hVs _ hPl) (hVs _ hRl)
-  let e' : EndEmb (H.setGen hM (hVs _ hPl) (hVs _ hRl)).Ext (uf G).Ult :=
+  let H₀ := H.setGen hM (hVs _ hPl) (hVs _ hRl)
+  let i := H.setExt hM (hVs _ hPl) (hVs _ hRl)
+  let i' : EndEmb H₀.Ext (uf G).Ult :=
     Generic.evEmb (g := u) (wfEmb G) fun q => hu q q.property
-  refine exists_endEmb_setSub e e' (isTrans_tc _) fun y hy => (H.mem_sExt' hM _ _).1 (tc_subset
-    (H.isTrans_sExt hM (hVs _ hPl) (hVs _ hRl)) (fun z hz => ?_) y hy)
-  rw [mem_upair, or_self] at hz
-  exact hz ▸ H.mem_sExt.2 ⟨τ, hVs _ hτl, rfl⟩
+  have hi : ∀ a (ha : a ∈ Vs α), i (H₀.val ⟨a, ha⟩) = H.val a := fun a ha =>
+    H.setExt_val hM (hVs _ hPl) (hVs _ hRl) ⟨a, ha⟩
+  obtain ⟨e, he⟩ := exists_endEmb_setSub i i' (isTrans_tc _) fun y h3 => by
+    obtain ⟨a, ha, h4⟩ := hy y h3
+    exact ⟨H₀.val ⟨a, hVs _ ha⟩, h4.trans (hi _ _).symm⟩
+  refine ⟨e, fun y h3 => ?_, ?_⟩
+  · obtain ⟨a, ha, h4⟩ := hy _ h3
+    have h5 := H.val_mem_Vs hl.1 ha
+    rw [← h4, H.chkEmb.mem_Vs_iff hl.1] at h5
+    have h6 : i (H₀.val (chk ⟨y, hVs _ h5⟩)) = H.chkEmb y := Generic.evEmb_chk _ _ _
+    have h7 := he (H₀.val (chk ⟨y, hVs _ h5⟩)) (h6 ▸ h3)
+    simp only [h6] at h7
+    exact h7.trans (Generic.evEmb_chk _ _ _)
+  · let Φ : V := lam (Vs l) (valFn ℙ (Vs l) p₀ F)
+    obtain ⟨s, hs, h3⟩ := exists_fn (R := fun y z => ∃ a, a ∈ H.chkEmb (Vs l) ∧ y = ev H.gen a ∧
+        z = app (H.chkEmb Φ) a) (tc (upair (H.val τ) (H.val τ))) fun y h3 => by
+      obtain ⟨a, ha, h4⟩ := hy y h3
+      exact ⟨_, H.chkEmb a, H.chkEmb.mem_iff.2 ha, h4.trans (H.ev_gen a).symm, rfl⟩
+    refine ⟨s, hs, fun y h4 => ?_⟩
+    obtain ⟨a, ha, h5, h6⟩ := h3 y h4
+    obtain ⟨a, ha', rfl⟩ := H.chkEmb.mem_map.1 ha
+    rw [H.ev_gen] at h5
+    subst h5
+    rw [← H.chkEmb.map_app, show app Φ a = valFn ℙ (Vs l) p₀ F a from app_lam ha'] at h6
+    have h7 := he (H₀.val ⟨a, hVs _ ha'⟩) ((hi a _).symm ▸ h4)
+    simp only [hi] at h7
+    exact ⟨_, _, (onLevel_cntAt hX hω (hPX _ h0) G).1, isFn_lam _, h6, h7.trans (hval a ha')⟩
 
+omit [Countable V] in
 /-- **Exercise 4.4** (`ex:4.4-illfounded`). The model must be ill-founded if the set is not in `L`:
-a transitive class of `V[H]` that contains all ordinals and satisfies `V = L` is contained in `V`.
-The levels `L_β` are the same in the class, in `V[H]` and in `V`, and `V[H]` has the ordinals of
-`V`. -/
-theorem exercise4_4_illfounded (_hL : ∀ x : V, InL ∅ x) {ℙ : ForcingNotion V} (H : Generic ℙ)
-    {M : H.Ext → Prop} (hM : ∀ x y, M x → y ∈ x → M y) (_hO : ∀ β, IsOrd β → M β)
-    [IsZF (classSub M)] (hML : ∀ y : classSub M, InL ∅ y) (x : H.Ext) (hx : M x) :
-    ∃ y, x = H.chkEmb y := by
+a transitive class of `V[H]` that satisfies `V = L` is contained in `V`. The levels `L_β` are the
+same in the class, in `V[H]` and in `V`, and `V[H]` has the ordinals of `V`. The argument does not
+use that `V` satisfies `V = L`, and the class need not contain all ordinals. -/
+theorem exercise4_4_illfounded {ℙ : ForcingNotion V} (H : Generic ℙ) {M : H.Ext → Prop}
+    (hM : ∀ x y, M x → y ∈ x → M y) [IsZF (classSub M)] (hML : ∀ y : classSub M, InL ∅ y)
+    (x : H.Ext) (hx : M x) : ∃ y, x = H.chkEmb y := by
   obtain ⟨α, hα, h1⟩ := hML ⟨x, hx⟩
   have h2 := (classEmb hM).mem_iff.2 h1
   rw [(classEmb hM).map_Lv, (classEmb hM).map_empty] at h2
@@ -696,36 +741,40 @@ theorem exercise4_4_illfounded (_hL : ∀ x : V, InL ∅ x) {ℙ : ForcingNotion
   exact ⟨_, (classEmb hM).isOrd_iff.2 hα, h2⟩
 
 omit [Countable V] in
-/-- The critical point of the embedding of the countable tower is `ω₁`, if `ω₁ < α`: the ordinals
-below `ω₁` are countable, so that `j` is the identity on them, and `ω₁` belongs to `j(ω₁)` by
-Exercise 1.13. -/
-theorem isCritOf_omega1 {ω₁ α : V} (h1 : IsOmega1 ω₁) (hα : ω₁ ∈ α)
-    {h : Suits (some omega) α} (G : Generic (towF (some omega) α h)) : IsCritOf (uf G).j ω₁ := by
-  have h2 : ∀ {y β : V}, β ∈ ω₁ → y ⊆ β → ∀ z, z ∈ (uf G).j y → ∃ w, w ∈ y ∧ z = (uf G).j w :=
-    fun {y β} hβ hy z hz => by
-      have hy' : y ∈ Vs α :=
-        isTrans_mem_Vs h.lim (Subset.trans hy (h1.1.1 β hβ)) (ord_mem_Vs h.lim hα)
-      rw [← im_eq_j_of_leC hy' (ord_mem_Vs h.lim h.omega_mem) im_omega
-        ((leC_of_subset hy).trans ((h1.2 β).1 hβ).2)] at hz
-      exact (mem_im hy').1 hz
-  have h3 : csucc omega = ω₁ := (isOmega1_iff.1 h1).symm
-  refine ⟨h1.1, fun β hβ => h2 hβ (Subset.refl β), wf G ω₁, by
-    have := exercise1_13_succ G (δ := ω₁) hα; rwa [h3] at this,
-    fun γ hγ h4 => ?_⟩
-  have hγα := h.lim.1.1 _ hα γ hγ
-  have h5 : (uf G).j γ = wf G γ := j_eq_wf (ord_mem_Vs h.lim hγα) fun y hy => h2 hγ (by
-    have h6 : y ∈ succ γ := tc_subset (h1.1.mem hγ).succ.1 (fun z hz => by
-      rw [mem_upair, or_self] at hz; exact hz ▸ mem_succ.2 (.inr rfl)) y hy
-    exact (mem_succ.1 h6).elim ((h1.1.mem hγ).1 y) fun h7 => h7 ▸ Subset.refl _)
-  rw [h5, wf_eq_wf_iff (ord_mem_Vs h.lim hα) (ord_mem_Vs h.lim hγα)] at h4
-  exact mem_irrefl γ (h4 ▸ hγ)
-
 /-- **Exercise 4.4** (`ex:4.4-omega1`). The `ω₁` of a generic ultrapower of `L` by a partial order
-of the form `ℚ_{<α}` is ill-founded, by Remark 1.22 for the critical point `ω₁`. -/
-theorem exercise4_4_omega1 (hL : ∀ x : V, InL ∅ x) {ω₁ α : V} (h1 : IsOmega1 ω₁) (hα : ω₁ ∈ α)
+of the form `ℚ_{<α}` is ill-founded.
+
+The argument is that of Remark 1.22, for a new subset `u` of `ω` that is found without the
+hypothesis `ω₁ < α`: the set of the `j(x)` with `x ⊆ ω` is a countable element of `Ult(V, G)`,
+because `Y ↦ P(ω) ∩ Y` represents it, so some `u ⊆ ω` in `Ult(V, G)` is no `j(x)`. In `Ult(V, G)`
+it is constructed before `j(ω₁)`. If `j(ω₁)` is wellfounded, then `u` is constructed in `V[G]`, and
+so it is in `V`. -/
+theorem exercise4_4_omega1 (hL : ∀ x : V, InL ∅ x) {ω₁ α : V} (h1 : IsOmega1 ω₁)
     {h : Suits (some omega) α} (G : Generic (towF (some omega) α h)) :
     IllFounded G ((uf G).j ω₁) := by
   obtain rfl := isOmega1_iff.1 h1
-  exact (remark1_22 hL G isReg_omega.isCard (Subset.refl _) (isCritOf_omega1 h1 hα G)).2.2
+  have hωα : (omega : V) ∈ Vs α := ord_mem_Vs h.lim h.omega_mem
+  have hP : power (omega : V) ∈ Vs α := power_mem_Vs h.lim hωα
+  have hF : Crit.Full (uf G) omega := fun z hz => (mem_im hωα).1 (im_omega (G := G) ▸ hz)
+  obtain ⟨u, hu, h2⟩ : ∃ u : (uf G).Ult, u ⊆ (uf G).j omega ∧ ∀ x, u ≠ (uf G).j x := by
+    by_contra hcon
+    push Not at hcon
+    obtain ⟨a, ha, h3⟩ := gen_exists_subset G hP
+    -- otherwise the power set of `ω` in the ultrapower is countable there
+    have h4 : im G (power omega) ≼ᶜ (uf G).j omega := by
+      rw [im_eq ha h3, ← cl_const ha]
+      exact up_lam_of (P := fun _ (c : Fin 2 → _) => c 0 ≼ᶜ c 1) (by prove_up) ha
+        (F := ![fun Y => power omega ∩ Y, fun _ => omega])
+        (Fin.cases (by simp; prove_def) (Fin.cases (.const _) nofun)) fun Y hY =>
+          (leC_of_subset fun x hx => (mem_inter.1 hx).2).trans (mem_pkEq.1 (gen_subset ha Y hY)).2.1
+    refine not_power_leC _ ((leC_of_subset fun u hu => ?_).trans h4)
+    obtain ⟨x, rfl⟩ := hcon u (mem_power.1 hu)
+    exact (j_mem_im hP).2 (mem_power.2 (j_subset_j_iff.1 (mem_power.1 hu)))
+  by_contra hwf
+  obtain ⟨A, g, r, hA⟩ := (up_j_iff (P := fun _ c => ∀ x, x ⊆ c 0 →
+    ∃ A g r, Crit.IsCodedModel (c 0) x A g r) (by unfold Crit.IsCodedModel; prove_up) (uf G)
+    ![omega]).2 (fun x hx => Crit.exists_coded_model hL isOrd_omega (Subset.refl _) hx) u hu
+  obtain ⟨x, hx⟩ := Crit.exists_eq_j_of_isCodedModel isOrd_omega hF hu hA hwf
+  exact h2 x hx
 
 end Larson2012
