@@ -2,7 +2,7 @@ module
 
 public import Larson2012.StationaryTower.CriticalPoints
 public import Larson2012.CompletelyJonsson.ElementaryTraces
-public import Larson2012.Basic.SetTheory.DependentChoice
+public import Larson2012.External.Presat.NormalMeasure
 
 /-!
 # Completely Jónsson cardinals (Section 2, 2.1 to 2.7)
@@ -28,9 +28,6 @@ theorem sUnion_subset_Vs_of_mem {a : V} (hα : IsOrd α) (ha : a ∈ Vs α) : sU
   fun z hz => by
     obtain ⟨A, hA, hz⟩ := mem_sUnion.1 hz
     exact isTrans_Vs hα A (isTrans_Vs hα a ha A hA) z hz
-
-theorem ord_subset_Vs_self (hα : IsOrd α) : α ⊆ Vs α := fun β hβ =>
-  (mem_Vs hα).2 (by rwa [rk_ord (hα.mem hβ)])
 
 theorem inter_sUnion_of_mem_Vs {X a : V} (hα : IsOrd α) (ha : a ∈ Vs α) :
     X ∩ Vs α ∩ sUnion a = X ∩ sUnion a :=
@@ -344,27 +341,216 @@ theorem exercise2_3_cof (hκ : IsLim κ) (hm : ∀ β, β ∈ κ → ∃ m, m �
       fun z hz => ?_).trans h3)))
     exact mem_inter.2 ⟨hsub _ (succ_mem_omega hn) z (mem_inter.1 hz).1, (mem_inter.1 hz).2⟩
 
+/-- **Theorem 2.4** (`thm:2.4`), the first part: by the end-extension property of elementary
+submodels, measurable cardinals are completely Jónsson. -/
+theorem isComplJonsson_of_isMeasurable (hκ : IsMeasurable κ) : IsComplJonsson κ := by
+  obtain ⟨U, hU⟩ := isMeasurable_iff.1 hκ
+  have hI := hU.isInacc
+  have hκO := hU.card.1
+  refine ⟨hI, fun a ha => ?_⟩
+  obtain ⟨haκ, hst⟩ := mem_tow_none.1 ha
+  refine (isStatIn_jonssonSet_iff hκO haκ).2 fun p => ?_
+  obtain ⟨l, g, hl, hc, hB⟩ := exists_isAlg_mem (opair (opair p U) (sUnion a))
+  have h2 := (mem_of_opair_mem_Vs hl hc).2
+  obtain ⟨X, hX, hXa, hXs⟩ := exists_isElem_trace hB hst (isTrans_Vs hl.1 _ h2)
+  have hUa := sUnion_mem_Vs hU.isLim haκ
+  have h3 : SizeLt (sUnion a ∪ omega) κ :=
+    hI.smallCard.union (hI.sizeLt_of_mem hUa) ⟨omega, hU.omega_mem, .refl _⟩
+  have hXκ : SizeLt X κ := .mono (hXs _ (leC_of_subset fun _ hz => mem_union.2 (.inr hz))
+    (leC_of_subset fun _ hz => mem_union.2 (.inl hz))) h3
+  have h4 := hX.pfst_mem hB hX.const_mem
+  have hext : IsExtendable l g _ κ U X :=
+    ⟨hl, hB, hX, hU, by simpa using hX.psnd_mem hB h4, hXκ⟩
+  obtain ⟨α, hα, hXα⟩ := hXκ
+  obtain ⟨Y, hY, hYX, -, hYκ, -⟩ := hext.exists_endExt_size hU.card hU.omega_subset
+    (Subset.refl _) (hXα.trans (leC_of_subset (hκO.1 α hα)))
+  refine ⟨l, g, _, Y, hl, hB, hY, hYX.1 p (by simpa using hX.pfst_mem hB h4), ?_, hYκ⟩
+  rwa [endExt_inter_eq hU.isLim hl hB hX hYX (by simpa using hX.psnd_mem hB hX.const_mem) hUa]
+
+/-- **Theorem 2.4** (`thm:2.4`), the second part, for a normal ultrafilter `U` on `κ`: almost all
+ordinals are completely Jónsson cardinals. Otherwise choose for almost all `ξ` a condition `a_ξ` and
+a function `f_ξ` that show that `ξ` is not completely Jónsson. By normality `a_ξ` is a fixed set `a`
+for almost all `ξ`, and `f_ξ` is the restriction of a fixed function `f`. Since `κ` is completely
+Jónsson, some `X` is closed under `f`, with `X ∩ ⋃ a ∈ a` and `|X ∩ κ| = κ`, and for almost all `ξ`
+the set `X ∩ V_ξ` contradicts the choice of `a_ξ` and `f_ξ`. This is the argument that `κ` is
+completely Jónsson in the ultrapower of the universe by `U`, because this is computed in
+`V_{κ+1}`. -/
+theorem IsMeasOn.ae_isComplJonsson {U : V} (hU : IsMeasOn U κ) (hN : IsNormalOn U κ) :
+    sep κ IsComplJonsson ∈ U := by
+  have hκO := hU.card.1
+  have hκI := hU.isInacc
+  have hω := hU.omega_subset
+  refine (hU.compl.ae_or_not _).resolve_right fun h1 => ?_
+  replace h1 := hU.compl.ae_and hω h1 (hU.ae_isInacc hN)
+  obtain ⟨G, -, hG⟩ := exists_fn (R := fun s y => ¬ IsComplJonsson s ∧ IsInacc s →
+      pfst y ∈ tow none s ∧ IsFunc (psnd y) (FinSeq (Vs s)) (Vs s) ∧
+        ∀ X, X ∈ jonssonSet s (pfst y) → ¬ ClosedSeq (psnd y) X) κ fun s _ => by
+    by_cases h2 : ¬ IsComplJonsson s ∧ IsInacc s
+    · have h3 : ¬ ∀ a, a ∈ tow none s →
+          IsStatIn (power (Vs s)) (Vs s) (jonssonSet s a) := fun h3 => h2.1 ⟨h2.2, h3⟩
+      push Not at h3
+      obtain ⟨a, ha, h3⟩ := h3
+      rw [isStatIn_iff] at h3
+      push Not at h3
+      obtain ⟨f, hf, h4⟩ := h3 (nonempty_iff.2 ⟨a, (mem_tow_none.1 ha).1⟩)
+        fun X hX => ((mem_sep (by prove_def)).1 hX).1
+      refine ⟨opair a f, fun _ => ?_⟩
+      simp only [pfst_opair, psnd_opair]
+      exact ⟨ha, hf, fun X hX => h4 X hX ((mem_sep (by prove_def)).1 hX).1⟩
+    · exact ⟨∅, fun h3 => (h2 h3).elim⟩
+  -- the condition does not depend on the ordinal
+  obtain ⟨a, haκ, h2⟩ := hU.exists_const_Vs hN (F := fun s => pfst (app G s))
+    (hU.compl.ae_mono h1 fun s hs h2 => (mem_tow_none.1 (hG s hs h2).1).1)
+  replace h1 := hU.compl.ae_and hω h1 h2
+  have ha : a ∈ tow none κ := by
+    obtain ⟨s, hs, h3, h4⟩ := hU.compl.exists_of_ae h1
+    exact mem_tow_none.2 ⟨haκ, h4 ▸ (mem_tow_none.1 (hG s hs h3).1).2⟩
+  -- the function is the restriction of one function
+  obtain ⟨H, hH, hH'⟩ := exists_fn (R := fun t y => y ∈ Vs κ ∧
+      sep κ (fun s => app (psnd (app G s)) t = y) ∈ U) (FinSeq (Vs κ)) fun t ht => by
+    have h3 : sep κ (fun s => t ∈ Vs s) ∈ U := hU.compl.ae_mono
+      (hU.ae_gt ((mem_Vs hκO).1 (FinSeq_subset_Vs hU.isLim t ht))) fun s hs h3 =>
+        (mem_Vs (hκO.mem hs)).2 h3
+    exact hU.exists_const_Vs hN (F := fun s => app (psnd (app G s)) t)
+      (hU.compl.ae_mono (hU.compl.ae_and hω h1 h3) fun s hs ⟨⟨h4, _⟩, h5⟩ =>
+        (hG s hs h4).2.1.app_mem (mem_FinSeq_Vs h4.2.1.1 ht h5))
+  obtain ⟨X, hX, -, hXcl⟩ := (isStatIn_iff.1
+    ((isComplJonsson_of_isMeasurable (isMeasurable_iff.2 ⟨U, hU⟩)).2 a ha)).2.2 H
+    (hH.isFunc fun t ht => (hH' t ht).1)
+  obtain ⟨hXκ, hXa, i, hi, hinj⟩ := (mem_sep (by prove_def)).1 hX
+  have h3 := hU.ae_diag hN (R := fun x s => (x ∈ FinSeq (Vs κ) → app (psnd (app G s)) x = app H x) ∧
+      (IsOrd x → app i x ∈ s)) fun x hx => by
+    refine hU.compl.ae_and hω ?_ ?_
+    · by_cases h3 : x ∈ FinSeq (Vs κ)
+      · exact hU.compl.ae_mono (hH' x h3).2 fun s _ hs _ => hs
+      · exact hU.compl.ae_of_forall fun s _ h => (h3 h).elim
+    · by_cases h3 : IsOrd x
+      · have h4 := (mem_inter.1 (hi.app_mem (ord_of_mem_Vs hU.isLim h3 hx))).2
+        exact hU.compl.ae_mono (hU.ae_gt h4) fun s _ hs _ => hs
+      · exact hU.compl.ae_of_forall fun s _ h => (h3 h).elim
+  obtain ⟨s, hs, ⟨h4, h5⟩, h6⟩ := hU.compl.exists_of_ae (hU.compl.ae_and hω h1 h3)
+  obtain ⟨h7, h8, h9⟩ := hG s hs h4
+  rw [h5] at h7 h9
+  have hsO := h4.2.1.1.1
+  refine h9 (X ∩ Vs s) ((mem_sep (by prove_def)).2 ⟨mem_power.2 fun z hz => (mem_inter.1 hz).2,
+    ?_, leC_of (F := app i) (fun ξ hξ => ?_) fun ξ η hξ hη h => ?_⟩) fun t ht => ?_
+  · rwa [inter_sUnion_of_mem_Vs hsO (mem_tow_none.1 h7).1]
+  · have h10 := (h6 ξ (ord_subset_Vs_self hsO ξ hξ)).2 (hsO.mem hξ)
+    exact mem_inter.2 ⟨mem_inter.2 ⟨(mem_inter.1 (hi.app_mem (hκO.trans hξ hs))).1,
+      ord_subset_Vs_self hsO _ h10⟩, h10⟩
+  · exact hinj ξ η (hκO.trans hξ hs) (hκO.trans hη hs) h
+  · have h10 := SetModel.FinSeq_subset (fun z hz => (mem_inter.1 hz).2) t ht
+    have h11 := SetModel.FinSeq_subset (fun z hz => (mem_inter.1 hz).1) t ht
+    have h12 := (h6 t (FinSeq_subset_Vs h4.2.1.1 t h10)).1
+      (SetModel.FinSeq_subset (mem_power.1 hXκ) t h11)
+    exact mem_inter.2 ⟨h12 ▸ hXcl t h11, h8.app_mem h10⟩
+
 /-- **Theorem 2.4** (`thm:2.4`). Measurable cardinals are completely Jónsson, and are limits of
 completely Jónsson cardinals. -/
 theorem theorem2_4 (hκ : IsMeasurable κ) :
     IsComplJonsson κ ∧ ∀ β, β ∈ κ → ∃ l, l ∈ κ ∧ β ∈ l ∧ IsComplJonsson l := by
-  sorry
+  refine ⟨isComplJonsson_of_isMeasurable hκ, fun β hβ => ?_⟩
+  obtain ⟨U, hU⟩ := isMeasurable_iff.1 hκ
+  obtain ⟨D, hD, hN⟩ := hU.exists_isNormalOn
+  obtain ⟨l, hl, h1, h2⟩ := hD.compl.exists_of_ae (hD.compl.ae_and hD.omega_subset (hD.ae_gt hβ)
+    (hD.ae_isComplJonsson hN))
+  exact ⟨l, hl, h1, h2⟩
 
 /-- `κ` is a limit of completely Jónsson cardinals. -/
 def IsLimJonsson (κ : V) : Prop :=
   IsLim κ ∧ ∀ β, β ∈ κ → ∃ l, l ∈ κ ∧ β ∈ l ∧ IsComplJonsson l
 
+/-- For a completely Jónsson cardinal `l < κ` and a condition `a ∈ V_l`, the set `jonssonSet l a` is
+a condition of `ℙ_{<κ}` below `a`. -/
+theorem jonssonSet_mem_tow (hκ : IsLim κ) (hl : IsComplJonsson l) (hlκ : l ∈ κ) {a : V}
+    (ha : a ∈ tow none l) : jonssonSet l a ∈ tow none κ ∧ sUnion (jonssonSet l a) = Vs l ∧
+      Pr (jonssonSet l a) a := by
+  have h1 := hl.2 a ha
+  have hU := stat_sUnion h1
+  have hlO := hl.1.1.1.1
+  have hal := (mem_tow_none.1 ha).1
+  refine ⟨mem_tow_none.2 ⟨isTrans_mem_Vs hκ (fun X hX => ((mem_sep (by prove_def)).1 hX).1)
+    (power_mem_Vs hκ (Vs_mem_Vs hκ hlκ)), by unfold Stat; rwa [hU]⟩, hU,
+    hU.symm ▸ sUnion_subset_Vs_of_mem hlO hal, fun X hX => ?_⟩
+  exact ((mem_sep (by prove_def)).1 hX).2.1
+
+/-- If `|X ∩ l| = l` for a cardinal `l`, then the order type of `X ∩ l` is `l`. -/
+theorem ot_inter_eq {X : V} (hl : IsCard l) (h : l ≼ᶜ X ∩ l) : ot (X ∩ l) = l := by
+  have h1 : X ∩ l ⊆ l := fun z hz => (mem_inter.1 hz).2
+  have hO : ∀ x, x ∈ X ∩ l → IsOrd x := fun x hx => hl.1.mem (h1 x hx)
+  refine Subset.antisymm ?_ (hl.subset_of_leC (isOrd_ot hO) (h.trans (leC_ot hO)))
+  have h2 := ot_mono (fun x hx => hl.1.mem hx) h1
+  rwa [ot_eq_self hl.1.1] at h2
+
 /-- **Theorem 2.5** (`thm:2.5`). If `κ` is a limit of completely Jónsson cardinals and `j` is a
 generic elementary embedding derived from forcing with `ℙ_{<κ}`, then `j(λ) = λ` for cofinally many
-`λ < κ`. -/
+`λ < κ`. By genericity, for cofinally many completely Jónsson `λ < κ` some element of `G` consists
+of sets `X` with `|X ∩ λ| = λ`, and then `ot(X ∩ λ) = λ`, so that `j(λ) = λ` by Exercise 1.13. -/
 theorem theorem2_5 (hκ : IsLimJonsson κ) {h : Suits none κ} (G : Generic (towF none κ h)) :
     ∀ β, β ∈ κ → ∃ l, l ∈ κ ∧ β ∈ l ∧ (uf G).j l = wf G l := by
-  sorry
+  intro β hβ
+  obtain ⟨p, hp⟩ := G.exists_mem
+  obtain ⟨c, hc, -, l, hl, hβl, h1, h2, h3⟩ := gen_dense hp (D := fun c => ∃ l, l ∈ κ ∧ β ∈ l ∧
+      IsCard l ∧ l ⊆ sUnion c ∧ ∀ X, X ∈ c → l ≼ᶜ X ∩ l) fun b hb _ => by
+    obtain ⟨hbκ, hst⟩ := mem_tow_none.1 hb
+    obtain ⟨l, hl, h1, h2⟩ := hκ.2 _ (hκ.1.1.union_mem hβ ((mem_Vs hκ.1.1).1 hbκ))
+    have hlO := h2.1.1.1.1
+    have h3 : b ∈ tow none l := mem_tow_none.2 ⟨(mem_Vs hlO).2 ((isOrd_rk b).mem_of_subset_of_mem
+      hlO (fun z hz => mem_union.2 (.inr hz)) h1), hst⟩
+    obtain ⟨h4, h5, h6⟩ := jonssonSet_mem_tow hκ.1 h2 hl h3
+    refine ⟨_, h4, h6, l, hl, (hκ.1.1.mem hβ).mem_of_subset_of_mem hlO
+      (fun z hz => mem_union.2 (.inl hz)) h1, h2.1.1.isCard, h5 ▸ ord_subset_Vs_self hlO,
+      fun X hX => ((mem_sep (by prove_def)).1 hX).2.2⟩
+  refine ⟨l, hl, hβl, (j_wf_iff_onLevel hc h1.1 h2).2.1.2 ?_⟩
+  rw [show sep c (fun X => l = ot (X ∩ l)) = c from ext fun X => ⟨fun hX => ((mem_sep).1 hX).1,
+    fun hX => (mem_sep).2 ⟨hX, (ot_inter_eq h1 (h3 X hX)).symm⟩⟩]
+  exact ⟨hc, rfl⟩
 
-/-- **Theorem 2.5** (`thm:2.5-reg`). If moreover `κ` is regular, then `j(κ) = κ`. -/
+/-- A regular limit of completely Jónsson cardinals is strongly inaccessible. -/
+theorem IsLimJonsson.isInacc (hκ : IsLimJonsson κ) (hr : IsReg κ) : IsInacc κ := by
+  refine ⟨hr, ?_, fun γ hγ => ?_⟩
+  · obtain ⟨l, hl, -, h1⟩ := hκ.2 _ (empty_mem_lim hκ.1)
+    exact hκ.1.1.trans h1.1.2.1 hl
+  · obtain ⟨l, hl, h1, h2⟩ := hκ.2 _ hγ
+    obtain ⟨μ, hμ, h3⟩ := h2.1.2.2 γ h1
+    exact ⟨μ, hκ.1.1.trans hμ hl, h3⟩
+
+/-- **Theorem 2.5** (`thm:2.5-reg`). If moreover `κ` is regular, then `j(κ) = κ`: an element of
+`j(κ)` is represented by a function from a condition to `κ`, which is bounded, so it is less than
+`j(λ) = λ` for some `λ < κ`. -/
 theorem theorem2_5_reg (hκ : IsLimJonsson κ) (hr : IsReg κ) {h : Suits none κ}
     (G : Generic (towF none κ h)) : IsOrdOf G ((uf G).j κ) κ := by
-  sorry
+  have hI := hκ.isInacc hr
+  intro u
+  constructor
+  · intro hu
+    obtain ⟨a, f, ha, hf, rfl⟩ := exists_cl u
+    have hc : ∀ x : V, IsFn (lam a fun _ => x) a := fun x => isFn_lam a
+    have h1 : ∀ x : V, cl G f ∈ (uf G).j x ↔ OnLevel G (sUnion a) (sep a fun A => app f A ∈ x) :=
+      fun x => by
+        rw [← cl_const ha x, cl_mem_iff_sep ha hf (hc x)]
+        rw [show sep a (fun A => app f A ∈ app (lam a fun _ => x) A) =
+          sep a fun A => app f A ∈ x from ext fun A => by
+            rw [mem_sep, mem_sep]
+            exact and_congr_right fun hA => by rw [app_lam hA] ]
+    have h2 := (h1 κ).1 hu
+    obtain ⟨β, hβ, h3⟩ := hI.smallCard.bounded (hI.sizeLt_of_mem (gen_mem_Vs h2.1)) (F := app f)
+      (by prove_def) fun A hA => ((mem_sep).1 hA).2
+    obtain ⟨l, hl, hβl, h4⟩ := theorem2_5 hκ G β hβ
+    have h5 : cl G f ∈ (uf G).j l := by
+      refine (h1 l).2 ?_
+      rwa [show sep a (fun A => app f A ∈ l) = sep a fun A => app f A ∈ κ from ext fun A => by
+        rw [mem_sep, mem_sep]
+        exact and_congr_right fun hA => ⟨fun h6 => hκ.1.1.trans h6 hl, fun h6 =>
+          (hκ.1.1.mem hl).trans (h3 A ((mem_sep).2 ⟨hA, h6⟩)) hβl⟩]
+    rw [h4] at h5
+    obtain ⟨γ, hγ, h6⟩ := (isOrdOf_wf hl _).1 h5
+    exact ⟨γ, hκ.1.1.trans hγ hl, h6⟩
+  · rintro ⟨γ, hγ, rfl⟩
+    obtain ⟨l, hl, hγl, h4⟩ := theorem2_5 hκ G γ hγ
+    refine j_subset_j_iff.2 (hκ.1.1.1 l hl) _ ?_
+    rw [h4]
+    exact (isOrdOf_wf hl _).2 ⟨γ, hγl, rfl⟩
 
 /-- **Remark 2.6** (`rem:2.6`). If `κ` is a limit of completely Jónsson cardinals and
 `G ⊆ ℙ_{<κ}` is a generic filter, then `V_κ` is not an element of `Ult(V, G)`. -/

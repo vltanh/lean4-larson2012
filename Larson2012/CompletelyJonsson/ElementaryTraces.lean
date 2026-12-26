@@ -26,6 +26,28 @@ universe u
 
 variable {V : Type u} [L.Structure V] [IsZFC V]
 
+/-- Finite subsets of `V_l` belong to `V_l`, for limit ordinals `l`. -/
+theorem fins_subset_Vs {l : V} (hl : IsLim l) : fins (Vs l) ⊆ Vs l := fun s h => by
+  refine fins_induction (P := fun s => s ∈ Vs l) (ord_mem_Vs hl (empty_mem_lim hl))
+    (fun s x _ hx ih => ?_) h
+  exact union_mem_Vs hl ih (upair_mem_Vs hl hx hx)
+
+/-- Finite sequences of elements of `V_l` belong to `V_l`, for limit ordinals `l`. -/
+theorem FinSeq_subset_Vs {l : V} (hl : IsLim l) : FinSeq (Vs l) ⊆ Vs l := fun s h => by
+  have hω : ∀ n, n ∈ (omega : V) → n ∈ l := fun n hn =>
+    omega_induction (P := fun n => n ∈ l) (by prove_def) (empty_mem_lim hl)
+      (fun n _ ih => hl.2.2 n ih) hn
+  refine fins_subset_Vs hl _ (fins_mono (fun z hz => ?_) _ ((mem_sep).1 h).1)
+  obtain ⟨a, b, ha, hb, rfl⟩ := mem_prod.1 hz
+  exact opair_mem_Vs hl (ord_mem_Vs hl (hω a ha)) hb
+
+/-- A finite sequence that belongs to `V_l` is a sequence of elements of `V_l`. -/
+theorem mem_FinSeq_Vs {l s T : V} (hl : IsLim l) (hs : s ∈ FinSeq T) (h : s ∈ Vs l) :
+    s ∈ FinSeq (Vs l) := by
+  obtain ⟨n, hn, hs⟩ := mem_FinSeq.1 hs
+  refine mem_FinSeq.2 ⟨n, hn, hs.isFn.isFunc fun i hi => ?_⟩
+  exact (mem_of_opair_mem_Vs hl (isTrans_Vs hl.1 _ h _ ((hs.opair_mem_iff hi).2 rfl))).2
+
 /-- **Remark 1.2** for the elementary submodels `IsElem B g c`: a set that is closed under a
 suitable function is an elementary submodel. -/
 theorem exists_closedSeq_isElem {B g c : V} (hB : IsAlg B g c) : ∃ f, IsFunc f (FinSeq B) B ∧
