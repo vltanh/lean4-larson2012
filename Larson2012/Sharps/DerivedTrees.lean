@@ -108,7 +108,7 @@ theorem _root_.SetModel.HullPair.mem_cY_Rl
 /-- The reals of the collapse of `Y` are the reals of a symmetric extension of each extension `X[G]`
 by a small poset for a filter `G` that belongs to one of the extensions of the chain. -/
 theorem _root_.SetModel.HullPair.exists_symReals_ext [Countable A]
-    (hinc : ∀ n, n ∈ (omega : A) → app δ n ∈ app δ (succ n)) (hl : IsWoodinLim P.lX)
+    (hinc : ∀ n, n ∈ (omega : A) → app δ n ∈ app δ (succ n)) (hl : IsLimWoodin P.lX)
     {ℙ : ForcingNotion P.X} (hP : ℙ.P ∈ Vs P.lX) (hR : ℙ.R ∈ Vs P.lX) (G : Generic ℙ)
     (e : EndEmb G.Ext N) (he : ∀ w, e (G.chkEmb w) = P.cX w)
     (hG : ∃ n, n ∈ (omega : N) ∧ InExt P.cX (app P.g n) (e G.gen)) :
@@ -154,7 +154,7 @@ theorem _root_.SetModel.HullPair.firstBad_iff [Countable A]
   have hsupX : ∀ ξ, ξ ∈ P.lX ↔ ∃ k, k ∈ (omega : P.X) ∧ ξ ∈ app P.δX k :=
     (UP.map_iff (P := fun B (c : Fin 2 → B) => ∀ ξ, ξ ∈ c 1 ↔ ∃ n, n ∈ (omega : B) ∧
       ξ ∈ app (c 0) n) (by prove_up) (Sub.inc P.X) ![P.δX, P.lX]).1 hsup
-  have hlX := isWoodinLim_of_sup hδX hincX hsupX
+  have hlX := isLimWoodin_of_sup hδX hincX hsupX
   have h0 := empty_mem_omega (V := P.X)
   have hsub : Vs (app P.δX ∅) ⊆ Vs P.lX :=
     Vs_mono (hδX _ h0).1.1.1.1 hlX.isLim.1 fun ξ hξ => (hsupX ξ).2 ⟨_, h0, hξ⟩

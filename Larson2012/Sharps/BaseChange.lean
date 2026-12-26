@@ -22,7 +22,7 @@ namespace Larson2012
 universe u
 
 /-- Every set is countable in some generic extension. -/
-theorem exists_countable_ext {W : Type u} [L.Structure W] [IsZFC W] [Countable W] (x : W) :
+theorem exists_ext_leC_omega {W : Type u} [L.Structure W] [IsZFC W] [Countable W] (x : W) :
     ∃ (U : Type u) (_ : L.Structure U) (_ : IsZFC U) (_ : Countable U) (E : EndEmb W U),
       E x ≼ᶜ omega := by
   obtain ⟨κ, hκ, h1, -⟩ := exists_card x
@@ -73,7 +73,7 @@ theorem exists_cofinal_omega {U : Type u} [L.Structure U] [IsZFC U] {l : U} (hl 
 a generic filter for `Col(ω, <l)` and `G` its restriction to `Col(ω, <η)`. In a larger model, the
 reals of the symmetric extension of `V` by `H` are the reals of a symmetric extension of `V[G]`. -/
 theorem exists_symReals_base {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {l η : V}
-    (hl : IsWoodinLim l) (H : Generic (levyCol l)) (hη : η ∈ l) :
+    (hl : IsLimWoodin l) (H : Generic (levyCol l)) (hη : η ∈ l) :
     ∃ (G : Generic (levyCol η)) (U : Type u) (_ : L.Structure U) (_ : IsZFC U)
       (E : EndEmb H.Ext U) (H₂ : Generic (levyCol (G.chkEmb l))) (E₂ : EndEmb H₂.Ext U),
       (∀ a, E₂ (H₂.chkEmb (G.chkEmb a)) = E (H.chkEmb a)) ∧ E₂ (symReals H₂) = E (symReals H) ∧
@@ -84,7 +84,7 @@ theorem exists_symReals_base {V : Type u} [L.Structure V] [IsZFC V] [Countable V
   let E₀ := hG.emb
   have hE₀ : ∀ a, E₀ (G.chkEmb a) = H.chkEmb a := hG.emb_chk
   obtain ⟨U, _, _, _, E, hc⟩ :=
-    exists_countable_ext (power (H.chkEmb (colP l)) ∪ H.chkEmb l)
+    exists_ext_leC_omega (power (H.chkEmb (colP l)) ∪ H.chkEmb l)
   let e := E.comp H.chkEmb
   let E₁ := E.comp E₀
   have hlU : IsLim (e l) := e.isLim_iff.2 hl.isLim
