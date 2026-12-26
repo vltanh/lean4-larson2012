@@ -7,6 +7,29 @@ public import SetModel.StationaryTower.EndExtension
 /-!
 # End-extensions of elementary submodels at a measurable cardinal
 
+Let `U` be a `κ`-complete nonprincipal ultrafilter on the uncountable cardinal `κ`, and let `X` be an
+elementary submodel of `V_Λ` of size less than `κ` with `U ∈ X`. A seed of `X` is an element `γ` of
+`⋂ (X ∩ U)`. The hull `X[γ]` of `X` and `γ` is an elementary submodel that end-extends `X` below `κ`,
+and `γ` is above all elements of `X ∩ κ`. This is Theorem 1.20 of P. B. Larson, *Notes on getting
+presaturation from collapsing a Woodin cardinal*, where the ultrafilter is normal
+(`presat_theorem1_20`). The end-extension property needs only the completeness of `U`.
+
+Elementary submodels are the sets `X` with `IsElem (Vs Λ) g c X`: they are closed under the Skolem
+functions of `(V_Λ, ∈, g, c)`, where `Λ` is a limit ordinal, `g` is a choice function, and `c` is an
+arbitrary element, which can code finitely many parameters. `IsExtendable Λ g c κ U X` lists the
+assumptions on `X`. The end-extension is expressed by `EndExt κ Y X`: `X ⊆ Y`, and `X` and `Y` have
+the same elements of rank less than `dl κ X = sup (X ∩ κ)`. In particular `Y ∩ Z = X ∩ Z` for each
+`Z ∈ X ∩ V_κ` (`endExt_inter_eq`).
+
+* `IsSeed.endExt`: the hull end-extends `X` below `κ`. `IsSeed.dl_eq`: it does not change the
+  suprema below regular cardinals above `κ`.
+* `hullChain`: the chain of the iterated hulls of `X`, with unions at limit ordinals, and
+  `IsExtendable.chain`: all its stages up to `κ` are elementary submodels that end-extend the earlier
+  stages.
+* `IsExtendable.exists_endExt_size`, `IsExtendable.exists_endExt_ot`: end-extensions `Y` with a
+  prescribed size or order type of `Y ∩ κ`.
+* `IsExtendable.exists_endExt_dl_mem`, `IsExtendable.exists_endExt_dl_mem_leC`: end-extensions with
+  `sup (Y ∩ κ)` in a prescribed stationary subset of `κ`, in the second case of a prescribed size.
 -/
 
 @[expose] public section
@@ -303,6 +326,52 @@ theorem presat_theorem1_20 (hU : IsMeasOn U κ) (hN : IsNormalOn U κ) (hΛ : Is
     IsSeed.inter_eq hγ hΛ.1 hB hX hU hUX hN⟩
 
 end HullZFC
+
+/-! ### The parts of end-extensions of small rank -/
+
+section Traces
+
+variable [IsZF V] {Λ g c X Y κ : V} (hκ : IsLim κ) (hΛ : IsLim Λ) (hB : IsAlg (Vs Λ) g c)
+  (hX : IsElem (Vs Λ) g c X)
+
+include hκ hΛ hB hX
+
+theorem rk_mem_dl {z : V} (hz : z ∈ X) (hzκ : z ∈ Vs κ) : rk z ∈ dl κ X :=
+  mem_sUnion.2 ⟨succ (rk z), mem_inter.2 ⟨hX.succ_mem hΛ hB (hX.rk_mem hΛ hB hz),
+    hκ.2.2 _ ((mem_Vs hκ.1).1 hzκ)⟩, by simp⟩
+
+/-- An end-extension of `X` below `κ` has the same elements as `X` in each set of `X ∩ V_κ`. -/
+theorem endExt_inter_eq (h : EndExt κ Y X) {Z : V} (hZ : Z ∈ X) (hZκ : Z ∈ Vs κ) :
+    Y ∩ Z = X ∩ Z := ext fun z => by
+  rw [mem_inter, mem_inter]
+  refine and_congr_left fun hz => (h.mem_iff ((mem_Vs (isOrd_dl hκ.1 X)).2 ?_)).symm
+  exact (isOrd_dl hκ.1 X).trans (rk_mem hz) (rk_mem_dl hκ hΛ hB hX hZ hZκ)
+
+/-- An end-extension of `X` below `κ` has the same elements as `X` in `V_β`, for `β ∈ X ∩ κ`. -/
+theorem endExt_inter_Vs_eq (h : EndExt κ Y X) {β : V} (hβ : β ∈ X) (hβκ : β ∈ κ) :
+    Y ∩ Vs β = X ∩ Vs β :=
+  endExt_inter_eq hκ hΛ hB hX h (hX.Vs_mem hΛ hB (hκ.1.mem hβκ) hβ) (Vs_mem_Vs hκ hβκ)
+
+/-- The rank of `X ∩ V_κ` is `sup (X ∩ κ)`. -/
+theorem rk_inter_Vs : rk (X ∩ Vs κ) = dl κ X := by
+  refine Subset.antisymm (rk_subset (isOrd_dl hκ.1 X) fun z hz =>
+    rk_mem_dl hκ hΛ hB hX (mem_inter.1 hz).1 (mem_inter.1 hz).2) fun ξ hξ => ?_
+  obtain ⟨y, hy, hξ⟩ := mem_sUnion.1 hξ
+  obtain ⟨hyX, hyκ⟩ := mem_inter.1 hy
+  have h1 := rk_mem (mem_inter.2 ⟨hyX, ord_mem_Vs hκ hyκ⟩ : y ∈ X ∩ Vs κ)
+  rw [rk_ord (hκ.1.mem hyκ)] at h1
+  exact (isOrd_rk _).trans hξ h1
+
+/-- For elementary submodels the two notions of end-extension agree: `Y ∩ V_κ` end-extends
+`X ∩ V_κ`. -/
+theorem endExtends_of_endExt (h : EndExt κ Y X) : EndExtends (Y ∩ Vs κ) (X ∩ Vs κ) := by
+  refine ⟨fun z hz => mem_inter.2 ⟨h.1 z (mem_inter.1 hz).1, (mem_inter.1 hz).2⟩, ext fun z => ?_⟩
+  rw [rk_inter_Vs hκ hΛ hB hX]
+  simp only [mem_inter]
+  refine ⟨fun ⟨h1, h2⟩ => ⟨⟨h.1 z h1, h2⟩, (mem_Vs (isOrd_dl hκ.1 X)).2
+    (rk_mem_dl hκ hΛ hB hX h1 h2)⟩, fun ⟨⟨h1, h2⟩, h3⟩ => ⟨(h.mem_iff h3).2 h1, h2⟩⟩
+
+end Traces
 
 /-! ### Chains of end-extensions -/
 
