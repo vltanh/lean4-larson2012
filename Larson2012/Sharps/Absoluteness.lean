@@ -1,7 +1,7 @@
 module
 
 public import Larson2012.Sharps.TheoryOfReals
-public import Larson2012.Sharps.WoodinSequences
+public import Larson2012.Sharps.LimitModel
 public import Larson2012.HomogeneousSets.TreeProduction
 
 /-!
@@ -30,10 +30,7 @@ section Limit
 
 variable {d α : V}
 
-/-- The condition of Section 7: the countable elements of the set of Exercise 5.3. -/
-noncomputable def ctblGenSeq (d : V) : V :=
-  selfGenSeq (some omega) d ∩ pkEq (Vs (succ (supSeq d))) omega
-
+omit [Countable V] in
 /-- **Section 7** (`sec7:condition`). Let `λ` be the limit of an increasing sequence of Woodin
 cardinals `⟨δ_i : i < ω⟩`, and let `α > λ` be a limit ordinal. The set `a` of the countable
 `X ≺ V_{λ+1}` that are generic for all `ℚ_{<δ_i}` is a condition of `ℙ_{<α}`, and it forces that
@@ -42,22 +39,31 @@ theorem sec7_condition (hd : IsWoodinSeq d) (hα : supSeq d ∈ α) {h : Suits n
     ctblGenSeq d ∈ tow none α ∧ ∀ G : Generic (towF none α h), ctblGenSeq d ∈ G →
       ∀ i, i ∈ (omega : V) → IsGen (tow (some omega) (app d i))
         (towerRel (tow (some omega) (app d i))) {b | b ∈ G ∧ b ∈ tow (some omega) (app d i)} := by
-  sorry
+  have h1 := isLim_supSeq hd
+  have hZ : Vs (succ (supSeq d)) ∈ Vs α := Vs_mem_Vs h.lim (h.lim.2.2 _ hα)
+  obtain ⟨h2, h3⟩ := mem_tow_of_isStatIn h.lim hZ (fun X hX => (mem_inter.1 hX).2)
+    (exercise5_3_countable hd)
+  have h4 : ctblGenSeq d ∈ tow none α := tow_some_subset_none α _ h2
+  refine ⟨h4, fun G hG i hi => ?_⟩
+  have h5 := woodinSeq_mem_supSeq hd hi
+  have h6 : app d i ∈ α := h.lim.1.1 _ hα _ h5
+  have h7 : tow (some omega) (app d i) ⊆ tow none α := fun b hb =>
+    tow_some_subset_none α _ (tow_subset_tow h.lim.1 h6 _ hb)
+  have h8 : Vs (app d i) ⊆ Vs (succ (supSeq d)) :=
+    Vs_mono (isOrd_woodinSeq hd hi) h1.1.succ fun z hz => mem_succ.2 (.inl (h1.1.1 _ h5 _ hz))
+  have h9 : ∀ D, Predense (tow (some omega) (app d i)) D → D ⊆ Vs (app d i) := fun D hD b hb =>
+    (mem_tow.1 (hD.1 b hb)).1
+  refine (isGen_restrict_iff G (suits_woodinSeq hd hi) h7).2 fun D hD => ?_
+  refine (mem_gen_iff_meets G h4 hG h3 h3
+    (fun X => ⟨fun hX => ⟨hX, fun D hD h10 => ?_⟩, fun h => h.1⟩)
+    fun D _ hD b hb => ⟨h7 b (hD.1 b hb), h8 b (h9 D hD b hb), Subset.trans
+      (isTrans_Vs (isOrd_woodinSeq hd hi) _ (sUnion_mem_Vs_of_mem_tow (isLim_woodinSeq hd hi)
+        (hD.1 b hb))) h8⟩).1 hG D ?_ hD
+  · exact ((mem_sep).1 (mem_inter.1 hX).1).2.2.2 i hi D hD h10
+  · rw [Vs_succ h1.1, mem_power]
+    exact Subset.trans (h9 D hD) (Vs_mono (isOrd_woodinSeq hd hi) h1.1 (h1.1.1 _ h5))
 
-/-- `N` is the limit model of Section 7 for the generic filter `G`: the direct limit of the generic
-ultrapowers `M_i` that are induced by the filters `G_i = G ∩ ℚ_{<δ_i}`, under the factor embeddings
-of Remark 5.4. The map `k i` is the embedding of `M_i` in `N`, and `jN` the embedding of `V`. -/
-structure IsLimModel {h : Suits none α} (G : Generic (towF none α h))
-    (h' : ∀ i, i ∈ (omega : V) → Suits (some omega) (app d i))
-    (G' : ∀ i hi, Generic (towF (some omega) (app d i) (h' i hi)))
-    (N : Type u) [L.Structure N] (jN : V ↪ₑ[L] N) (k : ∀ i hi, (uf (G' i hi)).Ult ↪ₑ[L] N) :
-    Prop where
-  trace : ∀ i hi b, b ∈ G' i hi ↔ b ∈ G ∧ b ∈ tow (some omega) (app d i)
-  comm : ∀ i hi x, k i hi ((uf (G' i hi)).j x) = jN x
-  factor : ∀ i l hi hl f b, i ⊆ l → b ∈ G' i hi → IsFn f b →
-    k l hl (cl (G' l hl) f) = k i hi (cl (G' i hi) f)
-  surj : ∀ u, ∃ i hi v, u = k i hi v
-
+omit [Countable V] in
 /-- **Section 7** (`sec7:limit`). The generic filter `G` gives a sequence of embeddings `j_i : V →
 M_i`, each induced by `G ∩ ℚ_{<δ_i}`, with factor embeddings and a limit model `N`, and `N` embeds
 in the generic ultrapower of `V` by `G`. -/
@@ -69,15 +75,11 @@ theorem sec7_limit (hd : IsWoodinSeq d) (hα : supSeq d ∈ α) {h : Suits none 
       (k : ∀ i hi, (uf (G' i hi)).Ult ↪ₑ[L] N), IsLimModel G h' G' N jN k ∧
       ∃ m : N ↪ₑ[L] (uf G).Ult, ∀ i hi f b, b ∈ G' i hi → IsFn f b →
         m (k i hi (cl (G' i hi) f)) = cl G f := by
-  sorry
-
-/-- The element `r'` of `N` is the real `r` of an extension `W` of `V`: they are functions from `ω`
-to `ω` with the same values. The maps `i : V → W` and `j : V → N` give the natural numbers of `W`
-and of `N`. -/
-def SameReal {W N : Type u} [L.Structure W] [IsZF W] [L.Structure N] [IsZF N] (i : V → W)
-    (j : V → N) (r : W) (r' : N) : Prop :=
-  r ∈ Rl W ∧ r' ∈ Rl N ∧ ∀ k m, k ∈ (omega : V) → m ∈ (omega : V) →
-    (app r (i k) = i m ↔ app r' (j k) = j m)
+  have h1 := (sec7_condition hd hα).2 G hG
+  let G' : ∀ i hi, Generic (towF (some omega) (app d i) (suits_woodinSeq hd hi)) := fun i hi =>
+    IsGen.generic (h1 i hi)
+  obtain ⟨N, _, jN, k, h2, h3⟩ := exists_limModel hd G G' fun i hi b => Iff.rfl
+  exact ⟨_, G', N, _, jN, k, h2, h3⟩
 
 /-- **Section 7** (`sec7:symmetric`). One can force over `V[G]` to find a `V`-generic filter
 `H ⊆ Col(ω, <λ)` such that the reals of `N` are the reals of the models `V[H ∩ Col(ω, <γ)]` for
