@@ -256,8 +256,12 @@ theorem isStatIn_selfGen_size (hδ : IsWoodin δ) (hκ : IsCard κ) (hω : omega
 /-- **Remark 5.2** (`rem:5.2-size`). For an infinite cardinal `κ < δ`, `ℙ_{<α}` can be replaced by
 `ℚ^κ_{<α}` if `ℚ_{<δ}` is replaced by `ℚ^κ_{<δ}`: the set `a` of the self-generic submodels of
 `V_{δ+1}` of size `κ` is stationary, and it belongs to `G` if and only if `G ∩ ℚ^κ_{<δ}` is
-`V`-generic. For an uncountable `κ` the filter `G` contains no element of `ℚ_{<δ}`, because the
-elements of the conditions in `G` have size `κ`.
+`V`-generic.
+
+The paper replaces only `ℙ_{<α}`. For an uncountable `κ` this is false (`remark5_2_size_false`): the
+elements of the conditions in `G` have size `κ`, so that `G` contains no element of `ℚ_{<δ}`. The
+hypothesis `κ < δ` is the condition of Definition 1.6 for `ℚ^κ_{<δ}`, which is defined for
+`κ < |V_δ|`, and `|V_δ| = δ`.
 
 The stationarity is `isStatIn_selfGen_size`, and `remark5_2_size_compatible` is the compatibility
 with the elements of `ℚ^κ_{<δ}`. The equivalence has the proof of the second part of Lemma 5.1,
@@ -288,6 +292,68 @@ theorem remark5_2_size (hδ : IsWoodin δ) (hα : δ ∈ α) (hκδ : κ ∈ δ)
   obtain ⟨h6, h7, -⟩ := gen_lift hd hZ (Subset.trans (sUnion_subset_Vs hδO (mem_tow.1 hdδ).1)
     (Vs_subset_succ hδO))
   exact h7 ▸ gen_subs h6
+
+/-- The conditions of `ℚ_{<δ}` whose union contains a given set `S ∈ V_δ` form a predense set. -/
+theorem predense_subset_sUnion {S : V} (h : Suits o δ) (hS : S ∈ Vs δ) :
+    Predense (tow o δ) (sep (tow o δ) fun d => S ⊆ sUnion d) := by
+  refine ⟨fun d hd => ((mem_sep).1 hd).1, fun p hp => ?_⟩
+  obtain ⟨h1, h2, h3⟩ := h.lift hp (union_mem_Vs h.lim (sUnion_mem_Vs_of_mem_tow h.lim hp) hS)
+    fun z hz => mem_union.2 (.inl hz)
+  exact ⟨_, (mem_sep).2 ⟨h1, h2.symm ▸ fun z hz => mem_union.2 (.inr hz)⟩, _, h1, h3, .refl _⟩
+
+/-- **Remark 5.2** (`rem:5.2-size-false`) is false for `ℚ^κ_{<α}` with an uncountable cardinal
+`κ < δ`, if `ℚ_{<δ}` is not replaced by `ℚ^κ_{<δ}`. Let `a` be the set of the `X ≺ V_{δ+1}` of size
+`κ` that are generic for `ℚ_{<δ}`, as in Lemma 5.1.
+
+* No generic filter `G` on `ℚ^κ_{<α}` contains an element of `ℚ_{<δ}`, because the elements of the
+  conditions in `G` have size `κ`.
+* So the two claims of Lemma 5.1 contradict each other: if `a` is stationary, then some `G` contains
+  `a`, and `G ∩ ℚ_{<δ} = ∅` is not generic.
+* The set of the `X ∈ a` with an uncountable trace `X ∩ κ` is not stationary in `[V_{δ+1}]^κ`. The
+  set `D` of the `d ∈ ℚ_{<δ}` with `κ ⊆ ⋃ d` is predense in `ℚ_{<δ}`. If `D ∈ X` and `X ∩ ⋃ d ∈ d`
+  for some `d ∈ D`, then `X ∩ κ` is countable, as a subset of `X ∩ ⋃ d`.
+
+The last claim uses the condition on the trace. Some sets `X` of size `κ` that are closed under a
+given function on the finite sequences of elements of `V_{δ+1}` have a countable trace on `κ`: an
+example is an end-extension of a countable elementary submodel at a measurable cardinal between `κ`
+and `δ` (`IsExtendable.exists_endExt_size`). -/
+theorem remark5_2_size_false [Countable V] (hδ : IsWoodin δ) (hα : δ ∈ α) (hκδ : κ ∈ δ)
+    (hκ : omega ∈ κ) {h : Suits (some κ) α} :
+    (∀ (G : Generic (towF (some κ) α h)) (d : V), d ∈ G → d ∉ tow (some omega) δ) ∧
+    ¬ (IsStatIn (pkEq (Vs (succ δ)) κ) (Vs (succ δ))
+        (selfGen (some omega) δ ∩ pkEq (Vs (succ δ)) κ) ∧
+      ∀ G : Generic (towF (some κ) α h), selfGen (some omega) δ ∩ pkEq (Vs (succ δ)) κ ∈ G ↔
+        IsGen (tow (some omega) δ) (towerRel (tow (some omega) δ))
+          {d | d ∈ G ∧ d ∈ tow (some omega) δ}) ∧
+    ¬ IsStatIn (pkEq (Vs (succ δ)) κ) (Vs (succ δ))
+      (sep (selfGen (some omega) δ ∩ pkEq (Vs (succ δ)) κ) fun X => ¬ X ∩ κ ≼ᶜ omega) := by
+  obtain ⟨hκc, -, -⟩ := h.size κ rfl
+  have h1 : Suits (some omega) δ :=
+    suits_some_of_isInacc hδ.1 isCard_omega (Subset.refl _) hδ.1.2.1
+  have hδO := h1.lim.1
+  have h2 : ∀ (G : Generic (towF (some κ) α h)) (d : V), d ∈ G → d ∉ tow (some omega) δ :=
+    fun G d hd hd' => by
+      obtain ⟨X, hX⟩ := gen_ne_empty hd
+      exact hκc.2 omega hκ (((mem_tow_some.1 (gen_mem_tow hd)).2.2 X hX).2.trans
+        ((mem_tow_some.1 hd').2.2 X hX).1)
+  refine ⟨h2, fun ⟨h3, h4⟩ => ?_, fun h3 => ?_⟩
+  · have hZ : Vs (succ δ) ∈ Vs α := Vs_mem_Vs h.lim (h.lim.2.2 _ hα)
+    obtain ⟨h5, -⟩ := mem_tow_of_isStatIn h.lim hZ (fun X hX => (mem_inter.1 hX).2) h3
+    obtain ⟨G, hG⟩ := exists_generic (towF (some κ) α h) h5
+    obtain ⟨d, -, hd, hd'⟩ := ((h4 G).1 hG).meets (tow (some omega) δ) fun p hp =>
+      ⟨p, hp, le_towerRel.2 ⟨hp, hp, .refl p⟩⟩
+    exact h2 G d hd hd'
+  · have hD := predense_subset_sUnion h1 (ord_mem_Vs h1.lim hκδ)
+    obtain ⟨f, hf, h4⟩ := exists_closedSeq_const (X := Vs (succ δ)) (by
+      rw [Vs_succ hδO, mem_power]
+      exact fun d hd => (mem_tow.1 (hD.1 d hd)).1 :
+      sep (tow (some omega) δ) (fun d => κ ⊆ sUnion d) ∈ _)
+    obtain ⟨X, hX, -, h5⟩ := (isStatIn_iff.1 h3).2.2 f hf
+    obtain ⟨hX, h6⟩ := (mem_sep).1 hX
+    obtain ⟨d, -, hd, h7⟩ := (mem_selfGen.1 (mem_inter.1 hX).1).2 _ (h4 X h5) hD
+    obtain ⟨h8, h9⟩ := (mem_sep).1 hd
+    exact h6 ((leC_of_subset fun z hz => mem_inter.2 ⟨(mem_inter.1 hz).1,
+      h9 z (mem_inter.1 hz).2⟩).trans ((mem_tow_some.1 h8).2.2 _ h7).1)
 
 /-- `d` enumerates an increasing `ω`-sequence of Woodin cardinals. -/
 def IsWoodinSeq (d : V) : Prop := IsFn d omega ∧ (∀ i, i ∈ (omega : V) → IsWoodin (app d i)) ∧

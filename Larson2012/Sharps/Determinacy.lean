@@ -51,15 +51,15 @@ theorem sec7_ad {d κ : V} (hd : IsWoodinSeq d) (hκ : supSeq d ∈ κ) (h : IsM
 
 /-- **Section 8, last paragraph** (`sec8:derived`). If `λ` is a limit of Woodin cardinals, then the
 `Col(ω, <λ)`-extension contains an inner model that satisfies determinacy: the model `L(ℝ*)`, for
-the set `ℝ*` of the symmetric reals. The definition of the first undetermined set of `L(ℝ*)` has a
-real parameter `x`. If `λ` has cofinality `ω` and `x` is in `V`, then this definition also gives an
-undetermined set of reals in `V`. The Tree Production Lemma (Theorem 8.15), applied to the Woodin
-cardinals below `λ`, gives trees that make this set of `V` `<λ`-universally Baire, hence
-homogeneously Suslin and determined.
+the set `ℝ*` of the symmetric reals.
 
-The paper gives no argument for the limits `λ` of uncountable cofinality. The proof reduces singular
-limits to cofinality `ω` by a collapse below `λ`, whose extension also contains `x`, and regular
-limits to singular ones by reflection to a smaller limit of Woodin cardinals. -/
+The paper names only the Tree Production Lemma (Theorem 8.15). The definition of the first
+undetermined set of `L(ℝ*)` has a real parameter `x`. If `λ` has cofinality `ω` and `x` is in `V`,
+then this definition also gives an undetermined set of reals in `V`. The Tree Production Lemma,
+applied to the Woodin cardinals below `λ`, gives trees that make this set of `V` `<λ`-universally
+Baire, hence homogeneously Suslin and determined. Singular limits are reduced to cofinality `ω` by a
+collapse below `λ`, whose extension also contains `x`, and regular limits to singular ones by
+reflection to a smaller limit of Woodin cardinals. -/
 theorem sec8_derived {l : V} (hl : IsOrd l) (h0 : l ≠ ∅)
     (hW : ∀ α, α ∈ l → ∃ δ, α ∈ δ ∧ δ ∈ l ∧ IsWoodin δ) (H : Generic (levyCol l)) :
     ∃ R : H.Ext, IsSymReals H R ∧ AD (classSub (InL R)) := by

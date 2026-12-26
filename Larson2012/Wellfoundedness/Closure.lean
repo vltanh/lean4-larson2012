@@ -35,10 +35,11 @@ because the set `c` that it defines from `λ` has to be a condition of `ℙ_{<κ
 For names `τ_ξ` (`ξ < γ`) of elements of `Ult(V, G)`, let `D_ξ` be the set of the conditions that
 decide a function representing `τ_ξ`, or that have no extension of this kind. Below a condition `a`,
 let `c` be the set of the `X` with `X ∩ ⋃ a ∈ a` that capture an element of `D_ξ` for each
-`ξ ∈ X ∩ γ`. It is stationary, because by Lemma 3.5 the captures can be iterated `γ` times
-(`stat_captureSet`). The functions given by the captured conditions form a function on `c` that
-represents the sequence of the `τ_ξ`, by normality (`closedUnderSeq_of_capturesAll`). Here `c` is a
-set of subsets of `V_λ`, and not of elementary submodels of a larger `V_δ`.
+`ξ ∈ X ∩ γ`. It is stationary, because by Lemma 3.5 the captures can be iterated along `X ∩ γ`, for
+a first elementary submodel `X` (`stat_captureSet`). The functions given by the captured conditions
+form a function on `c` that represents the sequence of the `τ_ξ`, by normality
+(`closedUnderSeq_of_capturesAll`). Here `c` is a set of subsets of `V_λ`, and not of elementary
+submodels of a larger `V_δ`.
 
 The paper does not treat the limit steps of the iteration. There the union must have size less than
 `λ`. For a singular `λ` this holds because the sizes of all extensions have a common bound below `λ`
@@ -60,8 +61,9 @@ paper has `γ ≤ χ`. The proof is that of Lemma 3.8. It iterates the captures 
 `X` of size `χ`, so that all sets in the iteration have size `χ`. The hypothesis that `κ` is
 strongly inaccessible is not used.
 
-The hypothesis on the predense sets asks for `χ < λ`. If `2^λ < χ`, then every set is semi-proper
-for `ℚ^χ_{<λ}`, because `[V_{λ+1}]^χ` is empty. -/
+The hypothesis on the predense sets asks for `χ < λ`, because `ℚ^χ_{<λ}` is defined only for
+`χ < |V_λ| = λ` (Definition 1.6). For larger `χ` the hypothesis can be trivial: if `2^λ < χ`, then
+every set is semi-proper for `ℚ^χ_{<λ}`, because `[V_{λ+1}]^χ` is empty. -/
 theorem exercise3_9 (_hκ : IsInacc κ) {γ : V} (hγκ : γ ∈ κ)
     (hD : ∀ D, (∀ ξ, ξ ∈ γ → Predense (tow (some χ) κ) (app D ξ)) →
       ∃ l, l ∈ κ ∧ χ ∈ l ∧ IsBethFixed l ∧
@@ -91,7 +93,9 @@ Departure from the paper: a Woodin cardinal is given by embeddings `j : V_μ →
 `f` to `λ` and of `D_ξ ∩ V_λ`, and `j(δ) = δ` has no meaning. That `M` is closed under sequences of
 length `λ` is not needed, because `X ∩ V_{λ+1}` belongs to `V_μ`. For the elementarity of `j`, the
 clause about `f(α)` is evaluated in `V_{f(α)}`, and `f(α)` is an inaccessible cardinal, where the
-paper asks for a `ℶ`-fixed point. -/
+paper asks for a `ℶ`-fixed point. Two things in the paper are left out, because its argument does
+not use them: the clause that each `D_ξ` with `ξ < f(α)` is predense in `ℙ_{<f(α)}`, and `a` among
+the generators of the hull `Y`. -/
 theorem theorem3_10 (hδ : IsWoodin δ) {D : V}
     (hD : ∀ ξ, ξ ∈ δ → Predense (tow none δ) (app D ξ)) :
     ∃ l, l ∈ δ ∧ IsMeasurable l ∧ ∀ ξ, ξ ∈ l → IsSemiProper l (app D ξ ∩ Vs l) := by
@@ -238,7 +242,11 @@ sets of size less than `δ`. The paper prints `V_δ^M = V_δ^{V[G]}`, which is f
 The closure follows from Exercise 3.9, whose hypothesis is given by Exercise 3.13. The equation
 `j(χ⁺) = δ` follows from the version of Exercise 3.12 for the size-`χ` tower (`isOrdOf_j_csucc`),
 and the last claim from the closure, by induction along the relation `∈`
-(`IsCollOf.hereditarily_iff`). -/
+(`IsCollOf.hereditarily_iff`).
+
+For `j(χ⁺) = δ` the paper has `χ` many antichains, which are enough if `j(χ) = χ`. But `j(χ) > χ` if
+`G` contains a condition whose elements `X` satisfy `|X ∩ χ| < χ`. So the proof takes `μ` many
+antichains, for an ordinal `μ < δ` such that `j(χ)` injects into `μ`. -/
 theorem exercise3_13_closed (hδ : IsWoodin δ) (hχδ : χ ∈ δ) {h : Suits (some χ) δ}
     (G : Generic (towF (some χ) δ h)) :
     (∀ γ, γ ∈ δ → ClosedUnderSeq G γ) ∧ ∃ π, IsCollOf G π ∧
