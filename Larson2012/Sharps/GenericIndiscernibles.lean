@@ -259,17 +259,7 @@ theorem iff_of_isIncr {Φ : ∀ B : ZModel.{u}, B → B → B → B → Prop} (h
     IsPowBase.diag_mem hC hZ hZ' hAρ hx
   have h2 := IsPowBase.diag_mem_FinSeq hC hZ hZ' hAρ hp
   have h3 := diag_mem_corCl hC hZ hZ' hc
-  have h4 : opair (opair c p) (opair c p) ∈
-      corCl (Lv A β) (Lv A β') (idR A ∪ seqPairs N e e') := by
-    have h5 := opair_mem_corCl_of_up hC hZ hZ' (P := fun _ v => v 2 = opair (v 0) (v 1))
-      (by prove_up) (v := ![⟨c, hC.corCl.fst_mem h3⟩, ⟨p, hC.corCl.fst_mem h2⟩])
-      (v' := ![⟨c, hC.corCl.snd_mem h3⟩, ⟨p, hC.corCl.snd_mem h2⟩])
-      (fun i => by fin_cases i <;> [exact h3; exact h2]) (x := opair _ _) (x' := opair _ _)
-      (fun z => Iff.rfl) fun z => Iff.rfl
-    rwa [show ((opair ⟨c, hC.corCl.fst_mem h3⟩ ⟨p, hC.corCl.fst_mem h2⟩ : setSub (Lv A β)) : V) =
-      opair c p from (setEmb hZ.1).map_opair _ _, show ((opair ⟨c, hC.corCl.snd_mem h3⟩
-        ⟨p, hC.corCl.snd_mem h2⟩ : setSub (Lv A β')) : V) = opair c p from
-          (setEmb hZ'.1).map_opair _ _] at h5
+  have h4 := opair_opair_mem_corCl hC hZ hZ' h3 h2
   have h5 := opair_mem_corCl_of_seqs hC hZ hZ' hN he.1.isFn he'.1.isFn fun k hk =>
     hC.subset_corCl _ (mem_union.2 (.inr (opair_mem_seqPairs hk)))
   rw [h.iff_exists_forces hΦ hF' hE.isOrd hZ ⟨w, hC.corCl.fst_mem (h1 w hw)⟩

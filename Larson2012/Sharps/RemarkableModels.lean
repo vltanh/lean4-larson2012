@@ -62,6 +62,37 @@ theorem opair_mem_corCl_of_interp {M M' ρ : V} (hA : ∀ a, a ∈ A → a ∉ (
   obtain ⟨q, hq, h1, h2⟩ := exists_interp_eq hA hAρ hN hρ hp
   exact opair_mem_corCl.2 ⟨c, q, hc, hq, h1 ▸ hx, h2 ▸ hx'⟩
 
+/-- A finite sequence of pairs of equal elements of `A` and of pairs of the values of `e` and `e'`
+consists of the assignments that one sequence of constants gives under `e` and `e'`. -/
+theorem exists_interp_of_seqPairs {q : V} (hA : ∀ a, a ∈ A → a ∉ (omega : V))
+    (hN : N ∈ (omega : V)) (hq : q ∈ FinSeq (idR A ∪ seqPairs N e e')) :
+    ∃ p, p ∈ FinSeq (A ∪ N) ∧ interp e p = fsq q ∧ interp e' p = snq q := by
+  obtain ⟨hd, hq⟩ := mem_FinSeq_dom hq
+  obtain ⟨p, hp, h1⟩ := exists_fn_of_mem_omega (R := fun i t =>
+    (t ∈ A ∧ app q i = opair t t) ∨ (t ∈ N ∧ app q i = opair (app e t) (app e' t))) hd
+      fun i hi => by
+        rcases mem_union.1 (hq.app_mem hi) with h1 | h1
+        · obtain ⟨a, b, -, -, h2⟩ := mem_prod.1 (idR_subset _ h1)
+          obtain ⟨ha, rfl⟩ := opair_mem_idR.1 (h2 ▸ h1)
+          exact ⟨_, .inl ⟨ha, h2⟩⟩
+        · obtain ⟨k, hk, h2⟩ := mem_seqPairs.1 h1
+          exact ⟨k, .inr ⟨hk, h2⟩⟩
+  have hp' : p ∈ FinSeq (A ∪ N) := mem_FinSeq_of_isFunc hd (hp.isFunc fun i hi =>
+    mem_union.2 ((h1 i hi).imp (fun h => h.1) fun h => h.1))
+  have h2 : ∀ f : V, IsFn (interp f p) (dom q) := fun f => hp.dom_eq ▸ isFn_interp f p
+  refine ⟨p, hp', (h2 e).ext (isFn_fsq q) fun i hi => ?_, (h2 e').ext (isFn_snq q) fun i hi => ?_⟩
+  all_goals
+    have hi' : i ∈ dom p := hp.dom_eq.symm ▸ hi
+    first
+      | rw [app_fsq_of_mem hi]
+        rcases h1 i hi with ⟨h2, h3⟩ | ⟨h2, h3⟩
+        · rw [app_interp_real hi' (hA _ h2), h3, pfst_opair]
+        · rw [app_interp_omega hi' (mem_omega_subset hN _ h2), h3, pfst_opair]
+      | rw [app_snq_of_mem hi]
+        rcases h1 i hi with ⟨h2, h3⟩ | ⟨h2, h3⟩
+        · rw [app_interp_real hi' (hA _ h2), h3, psnd_opair]
+        · rw [app_interp_omega hi' (mem_omega_subset hN _ h2), h3, psnd_opair]
+
 /-- Every element that is defined from the values of `e` corresponds to an element that is defined
 from the values of `e'`. -/
 theorem _root_.SetModel.Cor.exists_image_of_interp {M M' ρ : V} (hC : Cor M M' ρ)

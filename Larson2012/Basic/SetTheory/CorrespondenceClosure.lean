@@ -68,6 +68,35 @@ theorem opair_mem_corCl_of_up (h : Cor M M' ρ) (hZ : IsZFs M) (hZ' : IsZFs M') 
   · rw [h2]; exact h1 M hZ v x hx
   · rw [h3]; exact h1 M' hZ' v' x' hx'
 
+/-- An element that is defined by a uniformly definable property from the first sides of
+corresponding pairs corresponds to an element of `M'`. -/
+theorem exists_image_of_up (h : Cor M M' ρ) (hZ : IsZFs M) [IsZF (setSub M)]
+    {P : ∀ M : ZModel.{u}, (Fin (n + 1) → M) → Prop} (hP : UP P) {v v' : Fin n → V}
+    (hv : ∀ i, opair (v i) (v' i) ∈ corCl M M' ρ) (hvM : ∀ i, v i ∈ M) {x : setSub M}
+    (hx : ∀ z : setSub M, P ⟨setSub M⟩ (Fin.snoc (fun i => ⟨v i, hvM i⟩) z) ↔ z = x) :
+    ∃ x', opair (x : V) x' ∈ corCl M M' ρ := by
+  obtain ⟨c, hc, h1⟩ := Larson2012.exists_defBy_of_up.{u} (V := V) hP
+  obtain ⟨h2, -⟩ := fsq_snq_sq (corCl_subset M M' ρ) hv
+  obtain ⟨x', -, h4⟩ := h.corCl.exists_image hc (q := SetModel.sq fun i => opair (v i) (v' i))
+    (sq_mem_FinSeq hv) (x := x) (by rw [h2]; exact h1 M hZ _ x hx)
+  exact ⟨x', opair_mem_corCl_of_corCl h h4⟩
+
+/-- Pairs of corresponding elements correspond. -/
+theorem opair_opair_mem_corCl (h : Cor M M' ρ) (hZ : IsZFs M) (hZ' : IsZFs M')
+    (hx : opair x x' ∈ corCl M M' ρ) (hy : opair y y' ∈ corCl M M' ρ) :
+    opair (opair x y) (opair x' y') ∈ corCl M M' ρ := by
+  have := hZ.isZF
+  have := hZ'.isZF
+  have h5 := opair_mem_corCl_of_up h hZ hZ' (P := fun _ v => v 2 = opair (v 0) (v 1))
+    (by prove_up) (v := ![⟨x, h.corCl.fst_mem hx⟩, ⟨y, h.corCl.fst_mem hy⟩])
+    (v' := ![⟨x', h.corCl.snd_mem hx⟩, ⟨y', h.corCl.snd_mem hy⟩])
+    (fun i => by fin_cases i <;> [exact hx; exact hy]) (x := opair _ _) (x' := opair _ _)
+    (fun z => Iff.rfl) fun z => Iff.rfl
+  rwa [show ((opair ⟨x, h.corCl.fst_mem hx⟩ ⟨y, h.corCl.fst_mem hy⟩ : setSub M) : V) =
+    opair x y from (setEmb hZ.1).map_opair _ _, show ((opair ⟨x', h.corCl.snd_mem hx⟩
+      ⟨y', h.corCl.snd_mem hy⟩ : setSub M') : V) = opair x' y' from
+        (setEmb hZ'.1).map_opair _ _] at h5
+
 /-- The two sides of a finite sequence of corresponding pairs correspond. -/
 theorem fsq_snq_mem_corCl (h : Cor M M' ρ) (hZ : IsZFs M) (hZ' : IsZFs M')
     (hq : q ∈ FinSeq (corCl M M' ρ)) : opair (fsq q) (snq q) ∈ corCl M M' ρ := by
