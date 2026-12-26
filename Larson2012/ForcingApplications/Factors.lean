@@ -150,7 +150,14 @@ theorem isQuoName_iff (hσ : IsGenName (cbaF B R hB) (cbaF C S hC) σ) {A Q : V}
 /-- **Remark 4.1** (`rem:4.1`). If `B` and `C` are complete Boolean algebras and `σ` is a `B`-name
 for a `V`-generic filter on `C` such that `[[Ǎ ∈ σ]] ≠ 0` for each nonzero `A ∈ C`, then there is a
 `C`-name `τ` for a complete Boolean algebra, the quotient of `B` by the image of the complement of
-the generic filter, such that `B` is forcing equivalent to `C ∗ τ`. -/
+the generic filter, such that `B` is forcing equivalent to `C ∗ τ`. The paper omits "nonzero", and
+`[[0 ∈ σ]] = 0` for every such name `σ`.
+
+The forcing equivalence is given by a dense embedding of `C ∗ τ` in `B` (`isDenseEmb_iter`). Its
+value at `(D, s)` is the least upper bound of the elements `E ∧ π(D')`, for `D' ≤ D` and `E ∈ B`
+such that `D'` forces `s = ρ_E`, where `ρ_E` is a name for the class of `E`. At a condition that is
+given by a pair `(D, ρ_E)` it has the value `ν(D, ρ_E) = E ∧ π(D)` of the paper
+(`iterVal_eq_nu`). -/
 theorem remark4_1 (hσ : IsGenName (cbaF B R hB) (cbaF C S hC) σ) :
     ∃ A Q A' Q', IsQuoName hB hC σ A Q ∧
       (∀ g : Generic (cbaF C S hC), g.val A' = cbaP (g.val A) (g.val Q) ∧

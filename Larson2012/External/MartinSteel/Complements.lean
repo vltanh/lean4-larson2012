@@ -7,7 +7,10 @@ public import SetModel.Determinacy.HomogeneousUB
 /-!
 # Complements of weakly homogeneously Suslin sets
 
-D. A. Martin, J. R. Steel, *A proof of projective determinacy*, J. Amer. Math. Soc. 2 (1989).
+* D. A. Martin, J. R. Steel, *A proof of projective determinacy*, J. Amer. Math. Soc. 2 (1989).
+* I. Neeman, *Determinacy in L(ℝ)*, Handbook of Set Theory, Section 5.
+
+The theorem is that of Martin and Steel, and the proof follows Neeman's Section 5.
 
 * `exists_homSys_compl_of_measures`: let `σ` be a sequence of `κ`-complete ultrafilters on a set `W`
   of finite sequences, for `κ > δ` and a Woodin cardinal `δ`, and let `T` be a tree with

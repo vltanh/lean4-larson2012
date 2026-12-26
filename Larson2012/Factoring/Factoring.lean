@@ -46,7 +46,13 @@ theorem captures_inter_Vs_succ {Y D : V} (hδ : IsOrd δ) (hD : D ⊆ tow o δ) 
 /-- **Lemma 5.1** (`lem:5.1-stat`). Suppose that `δ` is a Woodin cardinal. Let `a` be the set of the
 `X ≺ V_{δ+1}` such that for every predense `D ⊆ ℚ_{<δ}` in `X` there is `d ∈ X ∩ D` with `X ∩ ⋃ d ∈
 d`. Then `a` is stationary, and it is compatible with every element of `ℚ_{<δ}`. The countable
-elements of `a` suffice for this. -/
+elements of `a` suffice for this.
+
+The construction of the sets `X_i` and the ordinals `ξ_i` is `exists_selfGeneric`, and each step is
+Lemma 3.5. The set `X_0` contains a function `J`, whose value at a predense set `D` and an ordinal
+`ξ < δ` is a cardinal `λ > ξ` such that `D ∩ V_λ` is semi-proper, with a function that witnesses
+this. So the ordinal `ξ_{i+1}` can be found in `X_i`. The cardinals `λ` come from the version of
+Theorem 3.10 for the tower `ℚ_{<δ}` (Exercise 3.13), where the paper refers to Theorem 3.10. -/
 theorem lemma5_1_stat (hδ : IsWoodin δ) :
     IsStatIn (power (Vs (succ δ))) (Vs (succ δ)) (selfGen (some omega) δ) ∧
     ∀ b, b ∈ tow (some omega) δ → IsStatIn (pkEq (Vs (succ δ)) omega) (Vs (succ δ))
