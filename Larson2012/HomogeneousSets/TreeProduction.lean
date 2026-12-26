@@ -1,7 +1,7 @@
 module
 
 public import Larson2012.HomogeneousSets.UniversallyBaire
-public import Larson2012.HomogeneousSets.IntermediateModels
+public import Larson2012.External.Woodin.TreeProduction
 
 /-!
 # The Tree Production Lemma (Section 8, 8.15)
@@ -44,7 +44,14 @@ cardinal. Let `φ` and `ψ` be binary formulas, let `x` and `y` be sets, and ass
 condition in `ℚ_{<δ}` forces that for each real number `r`, `M ⊨ φ(r, j(y))` if and only if
 `V[r] ⊨ ψ(r, x)`, where `j : V → M` is the induced embedding. Then there are trees `S` and `T` on
 `ω × γ`, for some ordinal `γ`, such that `p[S] = {r ∈ ℝ : φ(r, y)}`, and `S` and `T` project to
-complements in any forcing extension by `Col(ω, <δ)`. -/
+complements in any forcing extension by `Col(ω, <δ)`.
+
+The proof follows the argument of J. R. Steel, *The derived model theorem*, Section 4. One formula
+with a parameter in `V` expresses `V[r] ⊨ ψ(r, x)` in all extensions by partial orders in `V_δ`, so
+that it is correct for the countable tower. The countable subsets of `V_{ρ+1}`, for `ρ < δ`, that
+are missed by this formula or by its negation are then not stationary, and the trees that search for
+countable sets that are not missed project to complements. Of the cardinal `δ` only the strong
+inaccessibility is used. -/
 theorem theorem8_15 {δ : V} (hδ : IsWoodin δ) {h : Suits (some omega) δ}
     (φ ψ : L.BoundedFormula Empty 2) (x y : V)
     (H : ∀ (G : Generic (towF (some omega) δ h)) (r : G.Ext) (r' : (uf G).Ult), IsRealOf G r r' →
@@ -53,6 +60,29 @@ theorem theorem8_15 {δ : V} (hδ : IsWoodin δ) {h : Suits (some omega) δ}
     ∃ γ S T, IsOrd γ ∧ IsTreeOn S γ ∧ IsTreeOn T γ ∧
       proj S γ = sep (Rl V) (fun r => φ.Realize Empty.elim ![r, y]) ∧
       ComplProj (levyCol δ) S T γ := by
-  sorry
+  have hl := h.lim
+  have hω := h.omega_mem
+  have h1 : ∀ (G : Generic (towF (some omega) δ h)) (r : G.Ext) (r' : (uf G).Ult),
+      IsRealOf G r r' → (HoldsAt φ r' ((uf G).j y) ↔ AdjSat G ψ r x) := fun G r r' hr =>
+    (H G r r' hr ⟨r, inAdj_self G r⟩ ⟨_, inAdj_chk G r x⟩ rfl rfl).trans
+      (adjSat_iff (r₀ := ⟨r, inAdj_self G r⟩) (x₀ := ⟨_, inAdj_chk G r x⟩) rfl rfl).symm
+  -- in `V` the two formulas define the same set of reals
+  have h2 : ∀ r, r ∈ Rl V → (HoldsAt φ r y ↔ HoldsAt atF.{u} r (satCode ψ x δ)) := fun r hr => by
+    obtain ⟨p, hp⟩ := (towF (some omega) δ h).isPoset.1
+    obtain ⟨G, -⟩ := exists_generic (towF (some omega) δ h) hp
+    have h3 : IsRealOf G (G.chkEmb r) ((uf G).j r) := by
+      refine ⟨G.chkEmb.mem_Rl_iff.2 hr,
+        (up_j_iff (P := fun A c => c 0 ∈ Rl A) (by prove_up) (uf G) ![r]).2 hr, fun k m _ _ => ?_⟩
+      rw [← G.chkEmb.map_app, G.chkEmb.eq_iff, ← j_app, j_eq_j_iff]
+    rw [holdsAt_atF_iff_holdsAt hl hω hr, ← adjSat_chk_iff (G := G) (ψ := ψ), ← h1 G _ _ h3]
+    exact (up_j_iff (P := fun _ c => HoldsAt φ (c 0) (c 1)) (by prove_up) (uf G) ![r, y]).symm
+  have h3 : TowerCorrect h atF.{u} (satCode ψ x δ) := fun G ℙ K E r z hP hR hE hr hz => by
+    rw [holdsAt_atF_iff hl hω K hP hR hr, ← adjSat_map_iff E hE, ← h1 G _ _ hz]
+    exact (up_j_iff (P := fun A c => ∀ r, r ∈ Rl A → (HoldsAt φ r (c 0) ↔ HoldsAt atF.{u} r (c 1)))
+      (by prove_up) (uf G) ![y, satCode ψ x δ]).2 h2 z hz.2.1
+  obtain ⟨γ, S, T, hγ, hS, hT, h4, h5⟩ := exists_trees_of_correct hδ.1 h3
+  refine ⟨γ, S, T, hγ, hS, hT, h4.trans (ext fun r => ?_), h5⟩
+  exact (mem_sep (P := fun r => HoldsAt atF.{u} r (satCode ψ x δ))).trans
+    ((and_congr_right fun hr => (h2 r hr).symm).trans (mem_sep (P := fun r => HoldsAt φ r y)).symm)
 
 end Larson2012

@@ -10,7 +10,8 @@ public import SetModel.UniversallyBaire.MissedNames
 Let `r` be a real of a generic extension `V[G]`, and let `ψ` be a formula.
 
 * `AdjSat G ψ r x`: the formula `ψ` holds in `V[r]` at `r` and `x ∈ V`. `adjSat_map_iff`: the model
-  `V[r]` is the same in all generic extensions of `V` that contain `r`.
+  `V[r]` is the same in all generic extensions of `V` that contain `r`. `adjSat_chk_iff`: for
+  `r ∈ V` it is `V`.
 * `SatF ψ x P R τ p`: the condition `p` belongs to a value `b` of the subalgebra that is generated
   by the values `[[z ∈ τ]]`, and `b` forces, for this subalgebra, that `ψ` holds at the real of `τ`
   and at `x`. This is definable in the variables `P`, `R`, `τ`, `p`. `adjSat_rdn_iff`: the formula
@@ -18,8 +19,9 @@ Let `r` be a real of a generic extension `V[G]`, and let `ψ` be a formula.
   property.
 * `satCode ψ x δ`: the set of the tuples `(P, R, P(P), τ, p)` with this property, for partial orders
   `(P, R) ∈ V_δ`. The formula `AtCode` says that the real `r` is given by a tuple of this set and a
-  filter that meets all dense sets of `V`. `atCode_iff`: in the extensions by the partial orders in
-  `V_δ` it says that `ψ` holds in `V[r]` at `r` and `x`.
+  filter that meets all dense sets of `V`. `holdsAt_atF_iff`: in the extensions by the partial
+  orders in `V_δ` it says that `ψ` holds in `V[r]` at `r` and `x`. `holdsAt_atF_iff_holdsAt`: in `V`
+  it says that `ψ` holds at `r` and `x`.
 -/
 
 @[expose] public section
@@ -32,7 +34,8 @@ universe u
 
 section Truth
 
-variable {V : Type u} [L.Structure V] [IsZFC V] {ℙ ℚ : ForcingNotion V} {ψ : L.BoundedFormula Empty 2}
+variable {V : Type u} [L.Structure V] [IsZFC V] {ℙ ℚ : ForcingNotion V}
+  {ψ : L.BoundedFormula Empty 2}
 
 /-! ### The truth in `V[r]` -/
 
@@ -75,6 +78,28 @@ theorem adjSat_map_iff {G : Generic ℙ} {H : Generic ℚ} (E : EndEmb H.Ext G.E
   let x₀ : Adj H r := ⟨H.chkEmb x, inAdj_chk H r x⟩
   rw [adjSat_iff (r₀ := r₀) (x₀ := x₀) rfl rfl, adjSat_iff (r₀ := e r₀) (x₀ := e x₀) rfl (hE x)]
   rw [HoldsAt, HoldsAt, ← realize_equiv e]
+  exact iff_of_eq (congrArg (ψ.Realize Empty.elim) (by ext i; fin_cases i <;> rfl))
+
+/-- For `r ∈ V`, the model `V[r]` is `V`. -/
+theorem adjSat_chk_iff {G : Generic ℙ} {r x : V} :
+    AdjSat G ψ (G.chkEmb r) x ↔ HoldsAt ψ r x := by
+  let M : G.Ext → Prop := fun z => ∃ y, z = G.chkEmb y
+  let e₀ : V ≃[L] classSub M :=
+    equivOfMem (Equiv.ofBijective (fun y => ⟨G.chkEmb y, y, rfl⟩)
+      ⟨fun _ _ h => G.chkEmb.inj (congrArg Subtype.val h), fun z =>
+        z.property.imp fun _ h => Subtype.ext h.symm⟩) fun _ _ =>
+      coe_mem_coe.symm.trans G.chkEmb.mem_iff
+  have : IsZF (classSub M) := .of_equiv e₀
+  have h1 : ∀ z, InAdj G (G.chkEmb r) z → M z := fun z hz =>
+    hz.of_isZF (M := M) (fun u v ⟨y, hy⟩ hv => by
+      obtain ⟨w, -, hw⟩ := G.chkEmb.mem_map.1 (hy ▸ hv)
+      exact ⟨w, hw⟩) (fun y => ⟨y, rfl⟩) ⟨r, rfl⟩
+  let e : V ≃[L] Adj G (G.chkEmb r) :=
+    equivOfMem (Equiv.ofBijective (fun y => ⟨G.chkEmb y, inAdj_chk G _ y⟩)
+      ⟨fun _ _ h => G.chkEmb.inj (congrArg Subtype.val h), fun z =>
+        (h1 z z.property).imp fun _ h => Subtype.ext h.symm⟩) fun _ _ =>
+      coe_mem_coe.symm.trans G.chkEmb.mem_iff
+  rw [adjSat_iff (r₀ := e r) (x₀ := e x) rfl rfl, HoldsAt, HoldsAt, ← realize_equiv e]
   exact iff_of_eq (congrArg (ψ.Realize Empty.elim) (by ext i; fin_cases i <;> rfl))
 
 /-! ### Definability in the partial order -/
@@ -332,6 +357,34 @@ theorem holdsAt_atF_iff (hδ : IsLim δ) (hω : omega ∈ δ) (G : Generic ℙ) 
       exact opair_mem_Vs hδ hP (opair_mem_Vs hδ hR (opair_mem_Vs hδ (power_mem_Vs hδ hP)
         (opair_mem_Vs hδ hτV (isTrans_Vs hδ.1 _ hP p (G.mem_P hp)))))
     · exact G.mem_gen
+
+omit [Countable V] in
+/-- The orders `Col(ω, <β)`, for `β < δ`, belong to `V_δ`. -/
+theorem colR_mem_Vs {β : V} (hl : IsLim δ) (hω : omega ∈ δ) (hβ : β ∈ δ) : colR β ∈ Vs δ := by
+  have h1 := colP_mem_Vs hl hω hβ
+  exact isTrans_mem_Vs hl (fun z hz => ((mem_sep (by prove_def)).1 hz).1) (prod_mem_Vs hl h1 h1)
+
+/-- **The code of the truths, in `V`.** The formula `atF` with the parameter `satCode ψ x δ` defines
+the set of the reals `r` with `ψ(r, x)`. -/
+theorem holdsAt_atF_iff_holdsAt (hδ : IsLim δ) (hω : omega ∈ δ) {r : V} (hr : r ∈ Rl V) :
+    HoldsAt atF.{u} r (satCode ψ x δ) ↔ HoldsAt ψ r x := by
+  -- the extension by a partial order with one element is `V`
+  have h0 := empty_mem_lim hδ
+  have hP := colP_mem_Vs hδ hω h0
+  have hR := colR_mem_Vs hδ hω h0
+  obtain ⟨p, hp⟩ := (levyCol (∅ : V)).isPoset.1
+  obtain ⟨G, hG⟩ := exists_generic (levyCol ∅) hp
+  have hg : ∀ q, EndEmb.id V q ∈ colP (∅ : V) ↔ q ∈ G := fun q =>
+    ⟨fun hq => by rw [show q = p from (eq_empty_of_mem_colP hq).trans
+      (eq_empty_of_mem_colP hp).symm]; exact hG, fun hq => G.mem_P hq⟩
+  let E : EndEmb G.Ext V := Generic.evEmb (EndEmb.id V) hg
+  have hE : ∀ y, E (G.chkEmb y) = y := Generic.evEmb_chk (EndEmb.id V) hg
+  let e : V ≃[L] G.Ext := equivOfMem (Equiv.ofBijective G.chkEmb
+    ⟨fun _ _ h => G.chkEmb.inj h, fun y => ⟨E y, E.inj (hE _)⟩⟩) fun _ _ => G.chkEmb.mem_iff
+  rw [← adjSat_chk_iff (G := G) (ψ := ψ) (x := x),
+    ← holdsAt_atF_iff hδ hω G hP hR (G.chkEmb.mem_Rl_iff.2 hr),
+    HoldsAt, HoldsAt, ← realize_equiv e]
+  exact iff_of_eq (congrArg (atF.Realize Empty.elim) (by ext i; fin_cases i <;> rfl))
 
 end Main
 
