@@ -1,5 +1,6 @@
 module
 
+public import Larson2012.External.Martin.CoanalyticSets
 public import Larson2012.External.Martin.HomogeneousGames
 
 /-!
@@ -20,8 +21,8 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {κ δ A : V}
 
 /-- **Theorem 8.7** (`thm:8.7`, Martin). If `κ` is a measurable cardinal, then coanalytic sets are
 `κ`-homogeneously Suslin. -/
-theorem theorem8_7 (hκ : IsMeasurable κ) (hA : IsCoanalytic A) : IsHomSuslin κ A := by
-  sorry
+theorem theorem8_7 (hκ : IsMeasurable κ) (hA : IsCoanalytic A) : IsHomSuslin κ A :=
+  isHomSuslin_of_isCoanalytic hκ hA
 
 /-- **Theorem 8.8** (`thm:8.8`, Martin). Homogeneously Suslin subsets of `ω^ω` are determined. -/
 theorem theorem8_8 {ω₁ : V} (h1 : IsOmega1 ω₁) (hA : IsHomSuslin ω₁ A) : IsDet omega evs A :=
