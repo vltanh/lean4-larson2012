@@ -67,7 +67,7 @@ theorem Data.isEMTheory_map [IsZFC U] [IsZFC N] (E : EndEmb U N)
       by rw [← h.fn.map E, h.eq], fun y hy => by
         obtain ⟨y, hy', rfl⟩ := E.mem_map.1 hy
         obtain ⟨τ, hτ, rfl⟩ := h.names y hy'
-        exact ⟨E τ, E.mem_iff.2 hτ, E.map_ev _ _⟩, hB', hμ, hA, hA', hJ, hot⟩
+        exact ⟨E τ, E.mem_iff.2 hτ, E.map_ev _ _⟩, hB', hμ, hA', hJ, hot⟩
   suffices h1 : ∀ z, z ∈ sentences (E A') → (z ∈ emTh (E A') β J ↔ z ∈ E (emTh A' κ I)) by
     have h2 : emTh (E A') β J = E (emTh A' κ I) := ext fun z =>
       ⟨fun hz => (h1 z (emTh_subset _ _ _ z hz)).1 hz, fun hz => (h1 z (E.map_sentences A' ▸

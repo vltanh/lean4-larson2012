@@ -49,9 +49,6 @@ variable {n : ℕ} {f g h k : ∀ A : ZModel.{u}, (Fin n → A) → A}
 @[defnu] protected theorem UP.isSharp (hf : UT f) (hg : UT g) :
     UP fun A c => IsSharp (f A c) (g A c) := by unfold Larson2012.IsSharp; prove_up
 
-@[defnu] protected theorem UP.isEnumHF (hf : UT f) : UP fun A c => IsEnumHF (f A c) := by
-  unfold Larson2012.IsEnumHF; prove_up
-
 @[defnu] protected theorem UT.decode (hf : UT f) (hg : UT g) :
     UT fun A c => decode (f A c) (g A c) := by unfold Larson2012.decode; prove_up
 
@@ -113,6 +110,14 @@ theorem isEnumHF_map {u : W} (h : IsEnumHF u) : IsEnumHF (e u) := by
   obtain ⟨c, hc', rfl⟩ := e.mem_map.1 hc
   obtain ⟨k, hk, rfl⟩ := h.2 c hc'
   exact ⟨e k, e.mem_omega_iff.2 hk, (e.map_app u k).symm⟩
+
+/-- An enumeration of `V_ω` of a larger model that belongs to the smaller model is one there. -/
+theorem isEnumHF_of_map {u : W} (h : IsEnumHF (e u)) : IsEnumHF u := by
+  refine ⟨e.isFunc_iff.1 (by rw [e.map_omega, e.map_Vs_omega]; exact h.1), fun c hc => ?_⟩
+  obtain ⟨k, hk, h1⟩ := h.2 (e c) (by rw [← e.map_Vs_omega]; exact e.mem_iff.2 hc)
+  rw [← e.map_omega] at hk
+  obtain ⟨m, hm, rfl⟩ := e.mem_map.1 hk
+  exact ⟨m, hm, e.inj (by rw [e.map_app, h1])⟩
 
 @[simp] theorem map_decode (u x : W) : e (decode u x) = decode (e u) (e x) := by
   unfold decode

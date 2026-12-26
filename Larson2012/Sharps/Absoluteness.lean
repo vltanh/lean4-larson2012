@@ -2,7 +2,8 @@ module
 
 public import Larson2012.Sharps.TheoryOfReals
 public import Larson2012.Sharps.SymmetricReals
-public import Larson2012.Sharps.LimitSharp
+public import Larson2012.Sharps.LimitComparison
+public import Larson2012.Sharps.JonssonExtensions
 public import Larson2012.Sharps.SymmetricSharps
 public import Larson2012.Sharps.ChangSharp
 public import Larson2012.Sharps.GroundSymmetric
@@ -13,6 +14,22 @@ public import Larson2012.HomogeneousSets.TreeProduction
 
 /-!
 # Generic absoluteness of `ℝ^#` (Section 7, and the last paragraphs of Section 8)
+
+* `sec7_woodinLimit`: below a Woodin limit of Woodin cardinals, by the Chang model.
+* `sec7_condition`, `sec7_limit`, `sec7_symmetric`: for the limit `λ` of an increasing sequence of
+  Woodin cardinals `δ_i`, the condition that makes `G ∩ ℚ_{<δ_i}` generic for each `i`, the limit
+  model `N` of the ultrapowers, and the filter for `Col(ω, <λ)` whose symmetric reals are the reals
+  of `N`.
+* `sec7_limit_wf`, `sec7_limit_wf_jonsson`, `sec7_limit_sharp`: the limit model is wellfounded
+  enough, and `(ℝ^#)^N = (ℝ^N)^#`.
+* `sec7_sharp`: small forcing preserves the elements of `ℝ^#`. The steps of the proof are in
+  `symSharp_of_limitSharpEq` and in the results for a Woodin cardinal, for a completely Jónsson
+  cardinal and for the small extensions of the latter (`symSharp_of_isStatIn`).
+* `sharp_ext_of_isEMTheory`: the same conclusion from the existence of theories of indiscernibles
+  below an inaccessible cardinal.
+* `remark6_4_reals`: the consequence for the theory of `L(ℝ)`.
+* `sec8_hypotheses`, `sec8_sharp_ub`, `sec8_sets`: the Tree Production Lemma applied to `ℝ^#`, and
+  the consequences for the sets of reals of `L(ℝ)`.
 -/
 
 @[expose] public section
@@ -109,23 +126,37 @@ theorem sec7_limit (hd : IsWoodinSeq d) (hα : supSeq d ∈ α) {h : Suits none 
 
 /-- **Section 7** (`sec7:symmetric`). One can force over `V[G]` to find a `V`-generic filter
 `H ⊆ Col(ω, <λ)` such that the reals of `N` are the reals of the models `V[H ∩ Col(ω, <γ)]` for
-`γ < λ`. The paper prints `Col(ω, λ)`. As in the proof of Theorem 6.2, the conditions are the
-`V`-generic filters for `Col(ω, <γ)`, `γ < λ`, that belong to some `V[G_i]`, ordered by
-extension. -/
+`γ < λ`. The paper prints `Col(ω, λ)`. As in the proof of Theorem 6.2, the conditions of the partial
+order are the `V`-generic filters `s` for `Col(ω, <γ)`, `γ < λ`, ordered by extension, and `H` is
+the union of the filters in the generic filter `K`. The filters `s` are those that belong to some
+`V[G_i]`, and not all those of `V[G]`: the reals of `N` are the reals of the models `V[G_i]`, and
+`V[G]` can have other reals. -/
 theorem sec7_symmetric (hd : IsWoodinSeq d) {h : Suits none α}
     (G : Generic (towF none α h))
     {h' : ∀ i, i ∈ (omega : V) → Suits (some omega) (app d i)}
     {G' : ∀ i hi, Generic (towF (some omega) (app d i) (h' i hi))} {N : Type u} [L.Structure N]
     [IsZF N] {jN : V ↪ₑ[L] N} {k : ∀ i hi, (uf (G' i hi)).Ult ↪ₑ[L] N}
-    (hN : IsLimModel G h' G' N jN k) : ∃ ℚ : ForcingNotion G.Ext, ∀ K : Generic ℚ,
-      ∃ (H : Generic (levyCol (supSeq d))) (e : EndEmb H.Ext K.Ext) (R : H.Ext),
+    (hN : IsLimModel G h' G' N jN k) : ∃ ℚ : ForcingNotion G.Ext,
+      (∀ z, z ∈ ℚ.P ↔ ∃ γ, γ ∈ supSeq d ∧ ∃ (f : Generic (levyCol γ)) (s : G.Ext),
+        z = opair (G.chkEmb γ) s ∧ IsImg G.chkEmb f s ∧
+          ∃ i hi g, IsImg G.chkEmb (G' i hi) g ∧ InExt G.chkEmb g s) ∧
+      (∀ z z', Le ℚ.P ℚ.R z' z ↔
+        z' ∈ ℚ.P ∧ z ∈ ℚ.P ∧ pfst z ⊆ pfst z' ∧ psnd z ⊆ psnd z') ∧
+      ∀ K : Generic ℚ, ∃ (H : Generic (levyCol (supSeq d))) (e : EndEmb H.Ext K.Ext) (R : H.Ext),
+        (∀ p, p ∈ H ↔ ∃ z, z ∈ K ∧ G.chkEmb p ∈ psnd z) ∧
         (∀ x, e (H.chkEmb x) = K.chkEmb (G.chkEmb x)) ∧ IsSymReals H R ∧
         (∀ r, r ∈ e R → ∃ r', SameReal (fun x => K.chkEmb (G.chkEmb x)) jN r r') ∧
         ∀ r', r' ∈ Rl N → ∃ r, r ∈ e R ∧ SameReal (fun x => K.chkEmb (G.chkEmb x)) jN r r' := by
-  obtain ⟨ℚ, hℚ⟩ := hN.exists_symmetric hd (empty_mem_colP _)
-  refine ⟨ℚ, fun K => ?_⟩
-  obtain ⟨H, e, R, -, h1⟩ := hℚ K
-  exact ⟨H, e, R, h1⟩
+  obtain ⟨ℚ, h1, h2, h3⟩ := hN.exists_symmetric hd (empty_mem_colP _)
+  refine ⟨ℚ, fun z => (h1 z).trans ?_, h2, fun K => ?_⟩
+  · refine exists_congr fun γ => and_congr_right fun _ => exists₂_congr fun f s =>
+      and_congr_right fun _ => and_congr_right fun _ => and_iff_right ?_
+    obtain ⟨p, hp⟩ := f.exists_mem
+    have h4 : (∅ : V) ∩ colS γ = ∅ := ext fun z => by simp [mem_inter]
+    rw [h4]
+    exact f.up hp (le_colR.2 ⟨f.mem_P hp, empty_mem_colP _, fun z hz => by simp at hz⟩)
+  · obtain ⟨H, e, R, -, h4⟩ := h3 K
+    exact ⟨H, e, R, h4⟩
 
 omit [Countable V] in
 /-- **Section 7** (`sec7:limit-wf`). If `α` is a Woodin cardinal, then the limit model `N` is
@@ -142,14 +173,50 @@ theorem sec7_limit_wf (hW : IsWoodin α) (hd : IsWoodinSeq d) {h : Suits none α
   exact ⟨σ, σ.mem_iff', σ.exists_eq'⟩
 
 omit [Countable V] in
-/-- **Section 7** (`sec7:limit-sharp`). If `α` is a Woodin cardinal, then `(ℝ^#)^N = (ℝ^N)^#`: the
-sharp of the reals in the sense of the limit model `N` is the sharp, in `V[H]`, of the set `R` of
-the reals of `N`. Here `V[H]` and `V[G]` are transitive classes of `V[G][K]`, and `R` is a set of
-`V[H]` with the same reals as `N`, such as the set of the symmetric reals in `sec7_symmetric`. The
-two sharps are given as sets of reals. Both `N` and `V[H]` contain all ordinals, so both sharps are
-`R^#` in `V[G][K]`. -/
-theorem sec7_limit_sharp (hW : IsWoodin α) (hd : IsWoodinSeq d) (hα : supSeq d ∈ α)
+/-- **Section 7** (`sec7:limit-wf`), for a completely Jónsson cardinal `α`. The limit model `N` is
+wellfounded below `j_N(ζ)` for every `ζ < α`: the level `V_{j_N(ζ)}` of `N` is isomorphic to a
+transitive set `T` of `V[G]`. The generic embedding `j` maps the ordinals below `α` to ordinals
+below `α`, by the normality of the nonstationary ideal (`j_mem_of_isComplJonsson`), and `N` embeds
+in `Ult(V, G)`, whose wellfounded part contains `V_α`. -/
+theorem sec7_limit_wf_jonsson (hJ : IsComplJonsson α) (hd : IsWoodinSeq d) (hα : supSeq d ∈ α)
     {h : Suits none α} (G : Generic (towF none α h))
+    {h' : ∀ i, i ∈ (omega : V) → Suits (some omega) (app d i)}
+    {G' : ∀ i hi, Generic (towF (some omega) (app d i) (h' i hi))} {N : Type u} [L.Structure N]
+    [IsZF N] {jN : V ↪ₑ[L] N} {k : ∀ i hi, (uf (G' i hi)).Ult ↪ₑ[L] N}
+    (hN : IsLimModel G h' G' N jN k) {ζ : V} (hζ : ζ ∈ α) : ∃ (π : N → G.Ext) (T : G.Ext),
+      IsTrans T ∧ (∀ x y, x ∈ jN (Vs ζ) → y ∈ jN (Vs ζ) → (π x ∈ π y ↔ x ∈ y)) ∧
+        ∀ u, u ∈ T ↔ ∃ x, x ∈ jN (Vs ζ) ∧ u = π x :=
+  hN.exists_level_iso hd hJ.1 (Subset.refl _) hα (fun _ hη => j_mem_of_isComplJonsson hJ G hη) hζ
+
+omit [Countable V] in
+/-- Below a completely Jónsson cardinal `α` the sets `V_{η+1} ∖ ω` have theories of remarkable
+indiscernibles. -/
+theorem IsComplJonsson.exists_isEMTheory_Vs (h : IsComplJonsson α) {η : V} (hη : η ∈ α)
+    (hω : omega ⊆ η) : ∃ S, IsEMTheory (Vs (succ η) \ omega) S :=
+  h.exists_isEMTheory (mem_Vs'.2 ⟨_, h.1.1.1.2.2 _ hη, fun _ hz => (mem_sdiff.1 hz).1⟩)
+    (isBase_Vs_succ (h.1.1.1.1.mem hη) hω)
+
+omit [Countable V] in
+/-- `(ℝ^#)^N = (ℝ^N)^#` for the limit models of the generic filters on `ℙ_{<α}`, if `α` is a Woodin
+cardinal or a completely Jónsson cardinal. -/
+theorem limitSharpEq (hW : IsWoodin α ∨ IsComplJonsson α) (hd : IsWoodinSeq d)
+    (hα : supSeq d ∈ α) {h : Suits none α} (G : Generic (towF none α h)) : LimitSharpEq d G :=
+  hW.elim (fun hW => limitSharpEq_of_isWoodin hW hd hα G) fun hJ =>
+    limitSharpEq_of_j_mem hd hJ.1 (Subset.refl _) hα (fun _ hη hω => hJ.exists_isEMTheory_Vs hη hω)
+      fun _ hζ => j_mem_of_isComplJonsson hJ G hζ
+
+omit [Countable V] in
+/-- **Section 7** (`sec7:limit-sharp`). If `α` is a Woodin cardinal or a completely Jónsson
+cardinal, then `(ℝ^#)^N = (ℝ^N)^#`: the sharp of the reals in the sense of the limit model `N` is
+the sharp, in `V[H]`, of the set `R` of the reals of `N`. Here `V[H]` and `V[G]` are transitive
+classes of `V[G][K]`, and `R` is a set of `V[H]` with the same reals as `N`, such as the set of the
+symmetric reals in `sec7_symmetric`. The two sharps are given as sets of reals. For a Woodin
+cardinal `α` both `N` and `V[H]` contain all ordinals, so both sharps are `R^#` in `V[G][K]`. For a
+completely Jónsson cardinal `α` the model `N` has a wellfounded level that contains `(ℝ^#)^N`, and
+both sharps are decided by the truths of `L(R)` about finite sequences of inaccessible cardinals
+that `N` and `V[H]` have in common (`limitSharpEq_of_j_mem`). -/
+theorem sec7_limit_sharp (hW : IsWoodin α ∨ IsComplJonsson α) (hd : IsWoodinSeq d)
+    (hα : supSeq d ∈ α) {h : Suits none α} (G : Generic (towF none α h))
     {h' : ∀ i, i ∈ (omega : V) → Suits (some omega) (app d i)}
     {G' : ∀ i hi, Generic (towF (some omega) (app d i) (h' i hi))} {N : Type u} [L.Structure N]
     [IsZF N] {jN : V ↪ₑ[L] N} {k : ∀ i hi, (uf (G' i hi)).Ult ↪ₑ[L] N}
@@ -161,101 +228,119 @@ theorem sec7_limit_sharp (hW : IsWoodin α) (hd : IsWoodinSeq d) (hα : supSeq d
     ∃ (B : H.Ext) (B' : N), IsSharp R B ∧ IsSharp (Rl N) B' ∧
       ∀ r r', r ∈ R → SameReal (fun x => K.chkEmb (G.chkEmb x)) jN (e r) r' →
         (r ∈ codeSet (H.chkEmb u) B ↔ r' ∈ codeSet (jN u) B') := by
-  obtain ⟨σ, B, hσ, hB, hB'⟩ := hN.exists_sharps hW hd hα K H e he h1 h2
-  obtain ⟨κ, -, -, hκ⟩ := hW.exists_isMeasurable hα
-  obtain ⟨B₀, hB₀⟩ := exists_isSharp_Rl (.inl hW) hα
+  obtain ⟨B₀, hB₀⟩ := exists_isSharp_Rl hW hα
+  obtain ⟨B, hB, -, h3⟩ := limitSharpEq hW hd hα G hN K H e he h1 h2 hB₀
   exact ⟨B, jN B₀, hB, (UP.map_iff (P := fun A c => IsSharp (Rl A) (c 0)) (by prove_up) jN
-    ![B₀]).2 hB₀, fun r r' _ hr => codeSet_iff_of_sameReal (i := K.chkEmb.comp G.chkEmb) hσ
-      (hB' B₀ hB₀) hu (he u) hr⟩
+    ![B₀]).2 hB₀, fun r r' _ hr => h3 u hu r r' hr⟩
 
-/-- **In the proof of `sec7_sharp`** for a Woodin cardinal `α`. For every `V`-generic filter `H` for
-`Col(ω, <λ)` the sharp of the symmetric reals of `V[H]` contains the same sentences of `V` as `ℝ^#`.
-For a given condition `q`, the filter `H` of `sec7_symmetric` can be chosen with `q ∈ H`. The
-embedding `j : V → N` fixes the sentences of `V`, so by `sec7_limit_sharp` they belong to `ℝ^#` if
-and only if they belong to the sharp of the symmetric reals. -/
-theorem symSharp_of_isWoodin (hd : IsWoodinSeq d) (hα : supSeq d ∈ α) (hW : IsWoodin α) :
+/-- **In the proof of `sec7_sharp`**: from the limit model to the symmetric reals. Suppose that a
+condition `a` of `ℙ_{<β}` forces that `G ∩ ℚ_{<δ_i}` is generic for each `i` and that
+`(ℝ^#)^N = (ℝ^N)^#` for the limit model `N`. Then for every `V`-generic filter `H` for `Col(ω, <λ)`
+the sharp of the symmetric reals of `V[H]` contains the same sentences of `V` as `ℝ^#`. For a given
+condition `q`, the filter `H` of `sec7_symmetric` can be chosen with `q ∈ H`. The embedding
+`j : V → N` fixes the sentences of `V`, so they belong to `ℝ^#` if and only if they belong to
+`(ℝ^#)^N`, which is the sharp of the symmetric reals. -/
+theorem symSharp_of_limitSharpEq (hd : IsWoodinSeq d) {β : V} (hβ : supSeq d ∈ β)
+    {h : Suits none β} {a : V} (ha : a ∈ tow none β)
+    (hG : ∀ G : Generic (towF none β h), a ∈ G → ctblGenSeq d ∈ G ∧ LimitSharpEq d G) :
     SymSharp (supSeq d) := fun B hB => symSharp_of_dense fun q hq => by
-  have h : Suits none α := ⟨hW.1.isLim, hW.1.2.1, fun _ h => by cases h⟩
-  obtain ⟨G, hG⟩ := exists_generic (towF none α h) (sec7_condition hd hα (h := h)).1
+  obtain ⟨G, haG⟩ := exists_generic (towF none β h) ha
+  obtain ⟨hdG, hE⟩ := hG G haG
   have : Countable G.Ext := inferInstanceAs (Countable (Quotient _))
-  obtain ⟨h', G', N, _, jN, k, hN, m, -⟩ := sec7_limit hd hα G hG
+  obtain ⟨h', G', N, _, jN, k, hN, -⟩ := sec7_limit hd hβ G hdG
   have : IsZF N := by
     have : N ⊨ ZF := (jN.theory_model_iff ZF).1 models_ZF
     infer_instance
-  obtain ⟨ℚ, hℚ⟩ := hN.exists_symmetric hd hq
+  obtain ⟨ℚ, -, -, hℚ⟩ := hN.exists_symmetric hd hq
   obtain ⟨p, hp⟩ := ℚ.isPoset.1
   obtain ⟨K, -⟩ := exists_generic ℚ hp
-  obtain ⟨H, e, R, h1, h2, h3, h4, h5⟩ := hℚ K
+  obtain ⟨H, e, R, h1, -, h2, h3, h4, h5⟩ := hℚ K
   obtain rfl := h3.eq_symReals hd.isLim_supSeq.1.1
-  obtain ⟨σ, B', h6, h7, h8⟩ := hN.exists_sharps hW hd hα K H e h2 h4 h5
-  refine ⟨H, h1, B', h7, fun z hz => ?_⟩
-  have h9 : σ (jN z) = K.chkEmb (G.chkEmb z) :=
-    map_sentence_eq (i := K.chkEmb.comp G.chkEmb) h6 hz
-  rw [← e.mem_iff, h2, h8 B hB, ← h9, σ.mem_iff]
-  exact (UP.map_iff (P := fun _ c => c 0 ∈ c 1) (by prove_up) jN ![z, B]).symm
+  obtain ⟨B', h6, h7, -⟩ := hE hN K H e h2 h4 h5 hB
+  exact ⟨H, h1, B', h6, fun z hz => (h7 z hz).symm⟩
 
-/-- **In the proof of `sec7_sharp`** for a completely Jónsson cardinal `α`: the comparison of `ℝ^#`
-with the sharp of the symmetric reals, in `V` and in small extensions of `V`. The sets
-`V_{η+1} ∖ ω`, `η < α`, have theories of remarkable indiscernibles, and these give the theories for
-the sets of constants of the extension. -/
-theorem symSharp_of_isComplJonsson (hd : IsWoodinSeq d) (hα : supSeq d ∈ α)
-    (h : IsComplJonsson α) {ℚ : ForcingNotion V} (hP : ℚ.P ∈ Vs (app d ∅))
-    (hR : ℚ.R ∈ Vs (app d ∅)) (G : Generic ℚ) : SymSharp (supSeq d) ∧
-      SymSharp (supSeq (G.chkEmb d)) ∧ ∃ B, IsSharp (Rl G.Ext) B := by
-  have : Countable G.Ext := inferInstanceAs (Countable (Quotient _))
-  have hκ := h.1
-  have hL := hκ.1.1
-  have hE : ∀ η, η ∈ α → omega ⊆ η → ∃ S, IsEMTheory (Vs (succ η) \ omega) S := fun η hη hωη =>
-    h.exists_isEMTheory (mem_Vs'.2 ⟨_, hL.2.2 _ hη, fun z hz => (mem_sdiff.1 hz).1⟩)
-      (isBase_Vs_succ (hL.1.mem hη) hωη)
-  have h1 : Vs (app d ∅) ⊆ Vs α := Vs_mono (isOrd_woodinSeq hd empty_mem_omega) hL.1
-    (Subset.trans (woodinSeq_subset_supSeq hd empty_mem_omega) (hL.1.1 _ hα))
-  have hκ' := G.isInacc_chk hκ (h1 _ hP)
-  have hE' := fun {A : G.Ext} => exists_isEMTheory_ext (A := A) hκ hE (h1 _ hP) (h1 _ hR) G
-  refine ⟨symSharp_of_isEMTheory hd hκ hα hE, symSharp_of_isEMTheory (hd.chk G hP hR) hκ'
-    (chkEmb_supSeq G d ▸ G.chkEmb.mem_iff.2 hα) fun η hη hωη => hE' (mem_Vs'.2 ⟨_,
-      hκ'.1.1.2.2 _ hη, fun z hz => (mem_sdiff.1 hz).1⟩) (isBase_Vs_succ (hκ'.1.1.1.mem hη) hωη),
-    ?_⟩
-  have h2 := ord_mem_Vs hκ'.1.1 hκ'.2.1
+/-- **In the proof of `sec7_sharp`**: the comparison of `ℝ^#` with the sharp of the symmetric reals,
+for a Woodin cardinal or a completely Jónsson cardinal `α`. -/
+theorem symSharp_of_isWoodin_or_isComplJonsson (hd : IsWoodinSeq d) (hα : supSeq d ∈ α)
+    (h : IsWoodin α ∨ IsComplJonsson α) : SymSharp (supSeq d) := by
+  have hI : IsInacc α := h.elim (fun h => h.1) fun h => h.1
+  have hs : Suits none α := ⟨hI.isLim, hI.2.1, fun _ h => by cases h⟩
+  exact symSharp_of_limitSharpEq hd hα (h := hs) (sec7_condition hd hα (h := hs)).1 fun G hG =>
+    ⟨hG, limitSharpEq h hd hα G⟩
+
+/-- **In the proof of `sec7_sharp`**: the comparison of `ℝ^#` with the sharp of the symmetric reals,
+for an inaccessible cardinal `α`, if the set of the `X ⊆ V_α` with `|X ∩ α| = α` and with trace in
+the condition of `sec7_condition` is stationary. This set is a condition of the taller tower
+`ℙ_{<α+ω}` below the condition of `sec7_condition`, and it forces `j(α) = α`
+(`j_mem_of_jonssonSet_mem`). So `j` maps `α` into `α`, and the limit model is wellfounded enough. -/
+theorem symSharp_of_isStatIn (hd : IsWoodinSeq d) (hα : supSeq d ∈ α) (hI : IsInacc α)
+    (hE : ∀ η, η ∈ α → omega ⊆ η → ∃ S, IsEMTheory (Vs (succ η) \ omega) S)
+    (hT : IsStatIn (power (Vs α)) (Vs α) (jonssonSet α (ctblGenSeq d))) :
+    SymSharp (supSeq d) := by
+  have hαO := hI.1.1.1
+  obtain ⟨β, hβ, hαβ, -⟩ := exists_add_omega hαO
+  have hdβ : supSeq d ∈ β := hβ.1.trans hα hαβ
+  have hs : Suits none β := ⟨hβ, hβ.1.trans hI.2.1 hαβ, fun _ h => by cases h⟩
+  obtain ⟨h1, hU⟩ := mem_tow_of_isStatIn_Vs hβ hαβ
+    (fun X hX => ((mem_sep (by prove_def)).1 hX).1) hT
+  have hUd : sUnion (ctblGenSeq d) = Vs (succ (supSeq d)) :=
+    stat_sUnion (exercise5_3_countable hd).to_power
+  refine symSharp_of_limitSharpEq hd hdβ (h := hs) h1 fun G hG => ⟨?_, ?_⟩
+  · refine gen_up hG (sec7_condition hd hdβ (h := hs)).1 ⟨?_, fun X hX =>
+      ((mem_sep (by prove_def)).1 hX).2.1⟩
+    rw [hU, hUd]
+    exact Vs_mono (hαO.mem hα).succ hαO (hαO.1 _ (hI.1.1.2.2 _ hα))
+  · exact limitSharpEq_of_j_mem hd hI (hβ.1.1 _ hαβ) hα hE
+      (j_mem_of_jonssonSet_mem hI.1.isCard hαβ G hG hU).2
+
+omit [Countable V] in
+/-- If the sets `V_{η+1} ∖ ω`, `η < α`, have theories of remarkable indiscernibles, then `ℝ^#`
+exists in the extensions by partial orders of `V_α`. -/
+theorem exists_isSharp_Rl_ext (hI : IsInacc α)
+    (hE : ∀ η, η ∈ α → omega ⊆ η → ∃ S, IsEMTheory (Vs (succ η) \ omega) S) {ℚ : ForcingNotion V}
+    (hP : ℚ.P ∈ Vs α) (hR : ℚ.R ∈ Vs α) (G : Generic ℚ) : ∃ B, IsSharp (Rl G.Ext) B := by
   have hRl : IsRealsOf (Rl G.Ext) := ⟨Subset.refl _, fun _ hx _ => hx⟩
-  obtain ⟨B, hB⟩ := hE' (isTrans_mem_Vs hκ'.1.1 (fun x hx => mem_power.2 (mem_Rl.1 hx).1)
-    (power_mem_Vs hκ'.1.1 (prod_mem_Vs hκ'.1.1 h2 h2))) hRl.isBase
+  obtain ⟨B, hB⟩ := exists_isEMTheory_ext hI hE hP hR G
+    ((G.isInacc_chk hI hP).mem_Vs_of_subset_Rl (Subset.refl _)) hRl.isBase
   exact ⟨B, isSharp_iff.2 ⟨hRl, hB⟩⟩
 
 /-- In `V` and in the extensions by partial orders of `V_{δ_0}`, the sharp of the reals exists and
-agrees with the sharp of the symmetric reals. -/
+agrees with the sharp of the symmetric reals. A Woodin cardinal remains one in these extensions. For
+a completely Jónsson cardinal the hypothesis of `symSharp_of_isStatIn` is true in them
+(`isStatIn_jonssonSet_chk`). -/
 theorem symSharp_chk (hd : IsWoodinSeq d) (hα : supSeq d ∈ α)
     (h : IsWoodin α ∨ IsComplJonsson α) {ℚ : ForcingNotion V} (hP : ℚ.P ∈ Vs (app d ∅))
     (hR : ℚ.R ∈ Vs (app d ∅)) (G : Generic ℚ) : SymSharp (supSeq d) ∧
       SymSharp (G.chkEmb (supSeq d)) ∧ ∃ B, IsSharp (Rl G.Ext) B := by
   have : Countable G.Ext := inferInstanceAs (Countable (Quotient _))
+  have hI : IsInacc α := h.elim (fun h => h.1) fun h => h.1
+  have h1 : Vs (app d ∅) ⊆ Vs α := Vs_mono (isOrd_woodinSeq hd empty_mem_omega) hI.1.1.1
+    (Subset.trans (woodinSeq_subset_supSeq hd empty_mem_omega) (hI.1.1.1.1 _ hα))
+  have hα' := G.chkEmb.mem_iff.2 hα
+  refine ⟨symSharp_of_isWoodin_or_isComplJonsson hd hα h, ?_⟩
+  rw [chkEmb_supSeq] at hα' ⊢
   rcases h with hW | hJ
-  · have hαO : IsOrd α := hW.1.isLim.1
-    have h1 : Vs (app d ∅) ⊆ Vs α := Vs_mono (isOrd_woodinSeq hd empty_mem_omega) hαO
-      (Subset.trans (woodinSeq_subset_supSeq hd empty_mem_omega) (hαO.1 _ hα))
-    have hW' := isWoodin_chk G hW (h1 _ hP) (h1 _ hR)
-    have hα' := G.chkEmb.mem_iff.2 hα
-    refine ⟨symSharp_of_isWoodin hd hα hW, ?_, exists_isSharp_Rl (.inl hW') hα'⟩
-    rw [chkEmb_supSeq] at hα' ⊢
-    exact symSharp_of_isWoodin (hd.chk G hP hR) hα' hW'
-  · rw [chkEmb_supSeq]
-    exact symSharp_of_isComplJonsson hd hα hJ hP hR G
+  · have hW' := isWoodin_chk G hW (h1 _ hP) (h1 _ hR)
+    exact ⟨symSharp_of_isWoodin_or_isComplJonsson (hd.chk G hP hR) hα' (.inl hW'),
+      exists_isSharp_Rl (.inl hW') hα'⟩
+  · have hE := fun η (hη : η ∈ α) (hω : omega ⊆ η) => hJ.exists_isEMTheory_Vs hη hω
+    have hI' := G.isInacc_chk hI (h1 _ hP)
+    exact ⟨symSharp_of_isStatIn (hd.chk G hP hR) hα' hI' (fun η hη hω =>
+      exists_isEMTheory_ext hI hE (h1 _ hP) (h1 _ hR) G (mem_Vs'.2 ⟨_, hI'.1.1.2.2 _ hη,
+        fun z hz => (mem_sdiff.1 hz).1⟩) (isBase_Vs_succ (hI'.1.1.1.mem hη) hω))
+      (isStatIn_jonssonSet_chk hd hα hJ hP hR G), exists_isSharp_Rl_ext hI hE (h1 _ hP) (h1 _ hR) G⟩
 
-/-- **Section 7** (`sec7:sharp`). If `α` is a Woodin cardinal or a completely Jónsson cardinal, and
-`V[H]` is a generic extension by a partial order of cardinality less than `λ`, then
-`(ℝ^#)^V ⊆ (ℝ^#)^{V[H]}`. For a Woodin cardinal `α` the limit model `N` is wellfounded enough, and
-`(ℝ^#)^N = (ℝ^N)^#` (`symSharp_of_isWoodin`).
-
-Departure from the paper: the paper gives no argument that `N` is wellfounded enough when `α` is
-completely Jónsson. In this case the generic embedding is replaced by the collapses of two countable
-elementary submodels `X ≺ Y` of a level of `V`, where `X` captures the predense sets of the towers
-`ℚ_{<δ_i}` as in the condition of `sec7_condition` (`symSharp_of_isEMTheory`). -/
-theorem sec7_sharp (hd : IsWoodinSeq d) (hα : supSeq d ∈ α) (h : IsWoodin α ∨ IsComplJonsson α)
+/-- **The last step in the proof of `sec7_sharp`.** The partial order of size less than `λ` has a
+copy in `V_{δ_i}` for some `i`, and the sequence of the Woodin cardinals can be replaced by one
+above it. The sharps of the reals of `V` and of `V[H]` are both compared with the sharp of the
+symmetric reals, and these are the same for `V` and for `V[H]` (`mem_sharp_chk_iff`). -/
+theorem sharp_ext_of_symSharp (hd : IsWoodinSeq d) (hB : ∃ B, IsSharp (Rl V) B)
+    (hS : ∀ {d₁ : V}, IsWoodinSeq d₁ → supSeq d₁ ⊆ supSeq d → ∀ {ℚ : ForcingNotion V},
+      ℚ.P ∈ Vs (app d₁ ∅) → ℚ.R ∈ Vs (app d₁ ∅) → ∀ G : Generic ℚ, SymSharp (supSeq d₁) ∧
+        SymSharp (G.chkEmb (supSeq d₁)) ∧ ∃ B, IsSharp (Rl G.Ext) B)
     {ℙ : ForcingNotion V} (hP : SizeLt ℙ.P (supSeq d)) (H : Generic ℙ) :
     ∃ B, IsSharp (Rl V) B ∧ ∃ B', IsSharp (Rl H.Ext) B' ∧ ∀ z, z ∈ B → H.chkEmb z ∈ B' := by
   have hl := hd.isLimWoodin
-  have hαO : IsOrd α := h.elim (fun h => h.1.isLim.1) fun h => h.1.isLim.1
-  -- a copy of the partial order in `V_λ`, and the Woodin cardinals above it
   obtain ⟨ℚ, G, F, hQ, hR, hF, hF'⟩ := exists_small_ext hl.isLim hP H
   have h1 := (mem_Vs hl.isLim.1).1 (opair_mem_Vs hl.isLim hQ hR)
   obtain ⟨d₁, hd₁, h2, h3⟩ := exists_woodinSeq hl.isLim.1 hl.woodin h1
@@ -264,15 +349,88 @@ theorem sec7_sharp (hd : IsWoodinSeq d) (hα : supSeq d ∈ α) (h : IsWoodin α
     hT _ ((mem_Vs (isOrd_woodinSeq hd₁ empty_mem_omega)).2 h2) _ (by simp [opair])
   have hQ₁ : ℚ.P ∈ Vs (app d₁ ∅) := hT _ h4 _ (by simp)
   have hR₁ : ℚ.R ∈ Vs (app d₁ ∅) := hT _ h4 _ (by simp)
-  have hα₁ : supSeq d₁ ∈ α := hd₁.isLim_supSeq.1.1.mem_of_subset_of_mem hαO h3 hα
-  obtain ⟨h6, h7, B₁, hB₁⟩ := symSharp_chk hd₁ hα₁ h hQ₁ hR₁ G
-  obtain ⟨B, hB⟩ := exists_isSharp_Rl h hα
+  obtain ⟨h6, h7, B₁, hB₁⟩ := hS hd₁ h3 hQ₁ hR₁ G
+  obtain ⟨B, hB⟩ := hB
   refine ⟨B, hB, F B₁, F.isSharp_Rl_of_surjective hF' hB₁, fun z hz => ?_⟩
   rw [← hF, F.mem_iff]
   have h10 := Vs_mono (isOrd_woodinSeq hd₁ empty_mem_omega) hd₁.isLim_supSeq.1.1
     (woodinSeq_subset_supSeq hd₁ empty_mem_omega)
   exact (mem_sharp_chk_iff hd₁.isLimWoodin (h10 _ hQ₁) (h10 _ hR₁) G h6 h7 hB hB₁
     (hB.2.1 _ hz)).1 hz
+
+/-- **Section 7** (`sec7:sharp`). If `α` is a Woodin cardinal or a completely Jónsson cardinal, and
+`V[H]` is a generic extension by a partial order of cardinality less than `λ`, then
+`(ℝ^#)^V ⊆ (ℝ^#)^{V[H]}`. In both models the sharp of the reals is compared with the sharp of the
+symmetric reals of an extension by `Col(ω, <λ)`, through the limit model `N`: the reals of `N` are
+symmetric reals (`sec7_symmetric`), the model `N` is wellfounded enough (`sec7_limit_wf`,
+`sec7_limit_wf_jonsson`), and so `(ℝ^#)^N = (ℝ^N)^#` (`sec7_limit_sharp`).
+
+Departure from the paper: the paper does not say why its argument applies in `V[H]` if `α` is
+completely Jónsson in `V`, and `α` is not known to be completely Jónsson in `V[H]`. The proof uses
+that in `V[H]` the set of Definition 2.1 is stationary for the condition of `sec7_condition`
+(`isStatIn_jonssonSet_chk`), and it takes a generic filter on the tower `ℙ_{<α+ω}` of `V[H]` that
+contains this set, in place of one on `ℙ_{<α}`. Then `j(α) = α`, and the argument for the limit
+model is the same (`symSharp_of_isStatIn`). -/
+theorem sec7_sharp (hd : IsWoodinSeq d) (hα : supSeq d ∈ α) (h : IsWoodin α ∨ IsComplJonsson α)
+    {ℙ : ForcingNotion V} (hP : SizeLt ℙ.P (supSeq d)) (H : Generic ℙ) :
+    ∃ B, IsSharp (Rl V) B ∧ ∃ B', IsSharp (Rl H.Ext) B' ∧ ∀ z, z ∈ B → H.chkEmb z ∈ B' := by
+  have hαO : IsOrd α := h.elim (fun h => h.1.isLim.1) fun h => h.1.isLim.1
+  exact sharp_ext_of_symSharp hd (exists_isSharp_Rl h hα) (fun hd₁ h1 _ hQ hR G => symSharp_chk hd₁
+    (hd₁.isLim_supSeq.1.1.mem_of_subset_of_mem hαO h1 hα) h hQ hR G) hP H
+
+/-- If the sets `V_{η+1} ∖ ω`, `η < α`, have theories of remarkable indiscernibles, then `ℝ^#`
+exists. This is `exists_isSharp_Rl_ext` for a partial order with one element, whose extension adds
+no sets. -/
+theorem exists_isSharp_Rl_of_isEMTheory (hI : IsInacc α)
+    (hE : ∀ η, η ∈ α → omega ⊆ η → ∃ S, IsEMTheory (Vs (succ η) \ omega) S) :
+    ∃ B, IsSharp (Rl V) B := by
+  have h1 := levyCol_mem_Vs hI.1.1 hI.2.1 (empty_mem_lim hI.1.1)
+  obtain ⟨G, hG⟩ := exists_generic (levyCol (∅ : V)) (p := ∅) (empty_mem_colP _)
+  obtain ⟨B, hB⟩ := exists_isSharp_Rl_ext hI hE h1.1 h1.2 G
+  have h2 : G.chkEmb (upair ∅ ∅) = G.gen := ext fun x => by
+    rw [G.mem_gen, G.chkEmb.map_upair, mem_upair, or_self]
+    refine ⟨fun hx => ?_, fun ⟨p, hp, hx⟩ => ?_⟩
+    · exact ⟨∅, hG, hx⟩
+    · obtain rfl : p = ∅ := eq_empty_iff.2 fun z hz => by
+        obtain ⟨a, b, -, hb, -⟩ := mem_prod.1 ((mem_fins.1 (mem_colP.1 (G.mem_P hp)).1).1 z hz)
+        simp at hb
+      exact hx
+  have h3 : Function.Surjective G.chkEmb := fun x => by
+    obtain ⟨w, rfl⟩ := G.val_surjective x
+    exact ⟨ev (upair ∅ ∅) w, by rw [G.chkEmb.map_ev, h2, G.ev_gen]⟩
+  obtain ⟨F, hF, -⟩ := exists_inv_of_surjective G.chkEmb h3
+  exact ⟨F B, F.isSharp_Rl_of_surjective (fun x => ⟨_, hF x⟩) hB⟩
+
+/-- **The conclusion of `sec7_sharp` from theories of indiscernibles.** Let `α` be an inaccessible
+cardinal above the limit `λ` of an increasing sequence of Woodin cardinals, such that the sets
+`V_{η+1} ∖ ω`, `η < α`, have theories of remarkable indiscernibles. If `V[H]` is a generic extension
+by a partial order of cardinality less than `λ`, then `(ℝ^#)^V ⊆ (ℝ^#)^{V[H]}`. The hypothesis is
+weaker than that `α` is completely Jónsson, and it is true in the small extensions as well.
+
+This is not the proof of the paper, which is the proof of `sec7_sharp`. There is no generic
+embedding and no limit model here: the sharp of the reals and the sharp of the symmetric reals are
+compared in the transitive collapses of two countable elementary submodels `X ≺ Y` of a level of an
+elementary extension of `V`, where `X` captures the predense sets of the towers `ℚ_{<δ_i}`
+(`symSharp_of_isEMTheory`). -/
+theorem sharp_ext_of_isEMTheory (hd : IsWoodinSeq d) (hα : supSeq d ∈ α) (hI : IsInacc α)
+    (hE : ∀ η, η ∈ α → omega ⊆ η → ∃ S, IsEMTheory (Vs (succ η) \ omega) S)
+    {ℙ : ForcingNotion V} (hP : SizeLt ℙ.P (supSeq d)) (H : Generic ℙ) :
+    ∃ B, IsSharp (Rl V) B ∧ ∃ B', IsSharp (Rl H.Ext) B' ∧ ∀ z, z ∈ B → H.chkEmb z ∈ B' := by
+  have hαO := hI.1.1.1
+  refine sharp_ext_of_symSharp hd (exists_isSharp_Rl_of_isEMTheory hI hE)
+    (fun {d₁} hd₁ h1 ℚ hQ hR G => ?_) hP H
+  have : Countable G.Ext := inferInstanceAs (Countable (Quotient _))
+  have hα₁ : supSeq d₁ ∈ α := hd₁.isLim_supSeq.1.1.mem_of_subset_of_mem hαO h1 hα
+  have h2 : Vs (app d₁ ∅) ⊆ Vs α := Vs_mono (isOrd_woodinSeq hd₁ empty_mem_omega) hαO
+    (Subset.trans (woodinSeq_subset_supSeq hd₁ empty_mem_omega) (hαO.1 _ hα₁))
+  have hI' := G.isInacc_chk hI (h2 _ hQ)
+  have hα' := G.chkEmb.mem_iff.2 hα₁
+  refine ⟨symSharp_of_isEMTheory hd₁ hI hα₁ hE, ?_, exists_isSharp_Rl_ext hI hE (h2 _ hQ) (h2 _ hR)
+    G⟩
+  rw [chkEmb_supSeq] at hα' ⊢
+  exact symSharp_of_isEMTheory (hd₁.chk G hQ hR) hI' hα' fun η hη hω =>
+    exists_isEMTheory_ext hI hE (h2 _ hQ) (h2 _ hR) G (mem_Vs'.2 ⟨_, hI'.1.1.2.2 _ hη,
+      fun z hz => (mem_sdiff.1 hz).1⟩) (isBase_Vs_succ (hI'.1.1.1.mem hη) hω)
 
 end Limit
 
