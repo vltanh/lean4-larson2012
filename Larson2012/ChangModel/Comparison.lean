@@ -111,6 +111,13 @@ theorem relP_iff (h : SameSeq E₁ E₂) {n : ℕ} {Φ : ∀ M : ZModel.{u}, (Fi
       rwa [← E₁.inj (h4.trans (hc i).symm)]
     exact ⟨h1, (key h1 h2).1 h3⟩
 
+/-- Two submodels with the same ordinals and the same Chang model have the same `ω`-sequences of
+ordinals. -/
+theorem of_inChang (h₁ : ∀ a : C, IsOrd a → ∃ b, E₁ b = a) (h₂ : ∀ a : C, IsOrd a → ∃ b, E₂ b = a)
+    (h : ∀ z, (∃ x, InChang x ∧ z = E₁ x) ↔ ∃ y, InChang y ∧ z = E₂ y) : SameSeq E₁ E₂ :=
+  ⟨h₁, h₂, fun _ s hβ hs => let ⟨t, _, ht⟩ := (h _).1 ⟨s, .seq hβ hs, rfl⟩; ⟨t, ht.symm⟩,
+    fun _ s hβ hs => let ⟨t, _, ht⟩ := (h _).2 ⟨s, .seq hβ hs, rfl⟩; ⟨t, ht.symm⟩⟩
+
 end SameSeq
 
 end SameSeq

@@ -11,6 +11,9 @@ Let `δ` be a Woodin cardinal, let `G` be a generic filter on the countable towe
 `π` be the collapse of `Ult(V, G)` onto a transitive class `M` of `V[G]`.
 
 * `IsCollOf.exists_ord`: the class `M` contains the ordinals of `V[G]`.
+* `IsCollOf.exists_graph`: the restriction of `π ∘ j` to a set of `V` belongs to `V[G]`.
+* `changJ`: the restriction of `j` to the Chang model of `V`, as an elementary embedding into the
+  Chang model of `Ult(V, G)`.
 * `exists_sameSeq_tower`: `M` and `V[G]` have the same `ω`-sequences of ordinals.
 * `isOmega1_chk_tower`: the cardinal `δ` is the `ω₁` of `V[G]`.
 * `exists_isGen_tower`: if `δ` is a limit of Woodin cardinals, then `G ∩ ℚ_{<β}` is `V`-generic for
@@ -74,7 +77,45 @@ theorem IsCollOf.exists_ord (hπ : IsCollOf G π) {β : G.Ext} (hβ : IsOrd β) 
   · obtain ⟨u, hu⟩ := hπ.trans _ _ h2; exact ⟨u, hu.symm⟩
   · exact ⟨_, h2.symm⟩
 
+/-- The restriction of `π ∘ j` to a set of `V` belongs to `V[G]`. -/
+theorem IsCollOf.exists_graph (hπ : IsCollOf G π) (x : V) : ∃ f : G.Ext, ∀ z, z ∈ f ↔
+    ∃ y, y ∈ x ∧ z = opair (G.chkEmb y) (π ((uf G).j y)) := by
+  obtain ⟨a, ha⟩ := G.exists_mem
+  have hF : DT fun c : Fin 1 → V => lam a fun _ => c 0 := by prove_def
+  obtain ⟨g, hg⟩ := hπ.amenable (repl x fun t => lam a fun _ => t)
+  let F := lam x fun t => lam a fun _ => t
+  have h1 : ∀ t, t ∈ x → ∀ y, opair (app (G.chkEmb F) (G.chkEmb t)) y ∈ g ↔
+      y = π ((uf G).j t) := fun t ht y => by
+    rw [← G.chkEmb.map_app, app_lam ht hF, ← cl_const ha]
+    exact hg _ ((mem_repl hF).2 ⟨t, ht, rfl⟩) ⟨a, ha, isFn_lam a⟩ y
+  refine ⟨sep (prod (G.chkEmb x) (ran g)) fun w => opair (app (G.chkEmb F) (pfst w)) (psnd w) ∈ g,
+    fun z => ⟨fun hz => ?_, fun ⟨y, hy, hz⟩ => ?_⟩⟩
+  · obtain ⟨h2, h3⟩ := (mem_sep).1 hz
+    obtain ⟨t, y, ht, -, rfl⟩ := mem_prod.1 h2
+    obtain ⟨t, ht', rfl⟩ := G.chkEmb.mem_map.1 ht
+    rw [pfst_opair, psnd_opair] at h3
+    exact ⟨t, ht', by rw [(h1 t ht' y).1 h3]⟩
+  · subst hz
+    have h2 := (h1 y hy _).2 rfl
+    refine (mem_sep).2 ⟨opair_mem_prod.2 ⟨G.chkEmb.mem_iff.2 hy, mem_ran.2 ⟨_, h2⟩⟩, ?_⟩
+    rwa [pfst_opair, psnd_opair]
+
 end Collapse
+
+/-- The elementary embedding of the Chang model of `V` in the Chang model of `Ult(V, G)` that is the
+restriction of `j`. -/
+noncomputable def changJ {h : Suits o α} (G : Generic (towF o α h)) : Chang V ↪ₑ[L] Chang (uf G).Ult :=
+  elemOf (fun x => ⟨(uf G).j x.1, (up_j_iff (P := fun _ c => InChang (c 0)) (by prove_up) (uf G)
+    ![x.1]).2 x.2⟩) fun n φ x => by
+      have hφ : UP.{u} fun N (d : Fin n → N) => φ.Realize Empty.elim d := ⟨φ, fun _ _ => Iff.rfl⟩
+      have h1 := up_j_iff (P := fun M (c : Fin n → M) => relP (InChang (V := M))
+        (fun N d => φ.Realize Empty.elim d) c) (UP.relP_Chang hφ fun i => .var i) (uf G)
+        fun i => (x i).1
+      rwa [SetModel.relP_iff (fun i => (⟨(uf G).j (x i).1, _⟩ : Chang (uf G).Ult)) fun _ => rfl,
+        SetModel.relP_iff x fun _ => rfl] at h1
+
+@[simp] theorem changJ_val {h : Suits o α} (G : Generic (towF o α h)) (x : Chang V) :
+    (changJ G x : (uf G).Ult) = (uf G).j x := rfl
 
 section Tower
 

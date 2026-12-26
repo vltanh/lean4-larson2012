@@ -77,7 +77,9 @@ theorem theorem6_2_ult {δ : V} (hδ : IsWoodin δ) {h : Suits (some omega) δ}
 /-- **Theorem 6.2**, second claim of the proof (`thm:6.2-ext`). Let `δ` be a Woodin limit of Woodin
 cardinals, and let `G ⊆ ℚ_{<δ}` be a generic filter. Then some forcing notion `ℚ` of `V[G]` adds a
 `V`-generic filter `H ⊆ Col(ω, <δ)` such that `V[G]` and `V[H]` have the same Chang model, as a
-class of the extension of `V[G]`. -/
+class of the extension of `V[G]`. Every countable sequence of ordinals of `V[G]` belongs to
+`V[G ∩ ℚ_{<β}]` for some `β < δ`, by Lemma 5.1, and `H` is built from its initial segments, which
+absorb these extensions. -/
 theorem theorem6_2_ext {δ : V} (hδ : IsWoodinLim δ) {h : Suits (some omega) δ}
     (G : Generic (towF (some omega) δ h)) : ∃ ℚ : ForcingNotion G.Ext, ∀ K : Generic ℚ,
       ∃ (H : Generic (levyCol δ)) (i : EndEmb H.Ext K.Ext),
@@ -97,13 +99,59 @@ theorem theorem6_2_ext {δ : V} (hδ : IsWoodinLim δ) {h : Suits (some omega) �
 forcing extension `V[H]` there is an elementary embedding `e` from the Chang model of `V` to the
 Chang model of a forcing extension `V[K]` of `V` by `Col(ω, <δ)`. The extension `V[K]` is a
 submodel of `V[H]` over `V`, given by `i`, and the restriction of `e` to each set of `V` belongs to
-`V[H]`. -/
+`V[H]`. The embedding is the generic embedding `j : V → M` of the tower `ℚ_{<δ}`, restricted to the
+Chang model, where the Chang models of `M`, `V[G]` and `V[K]` are the same by the two claims. -/
 theorem theorem6_2 {δ : V} (hδ : IsWoodinLim δ) :
     ∃ ℙ : ForcingNotion V, ∀ H : Generic ℙ, ∃ (K : Generic (levyCol δ)) (i : EndEmb K.Ext H.Ext)
       (e : Chang V ↪ₑ[L] Chang K.Ext), (∀ x, i (K.chkEmb x) = H.chkEmb x) ∧
       ∀ x : V, ∃ f : H.Ext, ∀ z, z ∈ f ↔
         ∃ y : Chang V, y.val ∈ x ∧ z = opair (H.chkEmb y.val) (i (e y).val) := by
-  sorry
+  have hs : Suits (some omega) δ :=
+    suits_some_of_isInacc hδ.1.1 isCard_omega (Subset.refl _) hδ.1.1.2.1
+  have hO : ∀ {ℙ : ForcingNotion V} (H : Generic ℙ) (a : H.Ext), IsOrd a → ∃ b, a = H.chkEmb b :=
+    fun H a ha => let ⟨b, hb⟩ := H.exists_eq_chk_of_isOrd ha; ⟨b, hb.symm⟩
+  -- a common extension of some `V[G]` and `V[K]` in which they have the same Chang model
+  obtain ⟨G₀⟩ := (towF (some omega) δ hs).nonempty_generic
+  obtain ⟨ℚ, hℚ⟩ := theorem6_2_ext hδ G₀
+  obtain ⟨𝕊, h𝕊⟩ := G₀.exists_iteration ℚ
+  obtain ⟨K₀⟩ := ℚ.nonempty_generic
+  obtain ⟨H₀, i₀, h1, h2⟩ := hℚ K₀
+  obtain ⟨N, E, hE⟩ := h𝕊 K₀
+  have h3 : SameSeq K₀.chkEmb i₀ := .of_inChang (fun a ha => K₀.exists_eq_chk_of_isOrd ha)
+    (fun a ha => by
+      obtain ⟨b, rfl⟩ := K₀.exists_eq_chk_of_isOrd ha
+      obtain ⟨c, rfl⟩ := G₀.exists_eq_chk_of_isOrd (K₀.chkEmb.isOrd_iff.1 ha)
+      exact ⟨_, h1 c⟩) h2
+  -- the forcing notion that adds such filters
+  obtain ⟨ℙ, hℙ⟩ := exists_forcing_sameSeq hδ.1.1
+    (fun G : Generic (towF (some omega) δ hs) => (collapseLike_tower hδ.1 hδ.2 G).caught)
+    (fun K => K.caught_levyCol hδ.1.1) N G₀ H₀ (E.comp K₀.chkEmb) (E.comp i₀) hE
+    (fun x => (congrArg E (h1 x)).trans (hE x)) (h3.map E (fun _ => rfl) (fun _ => rfl)
+      fun a ha => let ⟨b, hb⟩ := hO N a ha; ⟨_, hb.trans (hE b).symm⟩)
+  refine ⟨ℙ, fun H => ?_⟩
+  obtain ⟨G, K, E₁, E₂, h4, h5, h6⟩ := hℙ H
+  obtain ⟨π, hπ, h7⟩ := theorem6_2_ult hδ.1 G
+  have h8 : SameSeq hπ.emb (EndEmb.id G.Ext) := .of_inChang (fun a ha => hπ.exists_ord ha)
+    (fun a _ => ⟨a, rfl⟩) fun z => ⟨fun h => ⟨z, (h7 z).2 h, rfl⟩, fun ⟨y, hy, h⟩ => by
+      rw [show z = y from h]; exact (h7 y).1 hy⟩
+  obtain ⟨f₁, hf₁⟩ := h8.exists_equiv
+  obtain ⟨f₂, hf₂⟩ := h6.exists_equiv
+  refine ⟨K, E₂, f₂.toElementaryEmbedding.comp (f₁.toElementaryEmbedding.comp (changJ G)), h5,
+    fun x => ?_⟩
+  have h9 : ∀ y : Chang V, E₂ (f₂ (f₁ (changJ G y))).val = E₁ (π ((uf G).j y.val)) := fun y =>
+    (hf₂ _).trans (congrArg E₁ (hf₁ (changJ G y)))
+  obtain ⟨f, hf⟩ := hπ.exists_graph (sep x fun y => InChang y)
+  refine ⟨E₁ f, fun z => ?_⟩
+  rw [E₁.mem_map]
+  constructor
+  · rintro ⟨w, hw, rfl⟩
+    obtain ⟨y, hy, rfl⟩ := (hf w).1 hw
+    obtain ⟨hy, hyC⟩ := (mem_sep).1 hy
+    refine ⟨⟨y, hyC⟩, hy, ?_⟩
+    rw [E₁.map_opair, h4]; exact congrArg _ (h9 ⟨y, hyC⟩).symm
+  · rintro ⟨y, hy, rfl⟩
+    refine ⟨_, (hf _).2 ⟨y.1, (mem_sep).2 ⟨hy, y.2⟩, rfl⟩, ?_⟩
+    rw [E₁.map_opair, h4]; exact congrArg _ (h9 y)
 
 /-- **Exercise 6.3** (`ex:6.3`, McAloon). If `ℙ` is an atomless partial order such that forcing with
 `ℙ` makes `ℙ` countable, then `ℙ` is forcing equivalent to `Col(ω, ℙ)`. The paper does not say that
