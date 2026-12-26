@@ -3,6 +3,7 @@ module
 public import Larson2012.StationaryTower.CriticalPoints
 public import Larson2012.CompletelyJonsson.ElementaryTraces
 public import Larson2012.CompletelyJonsson.LocalFormula
+public import Larson2012.CompletelyJonsson.ConditionSplitting
 public import Larson2012.External.Presat.NormalMeasure
 public import SetModel.Reflection.SymmetricLevel
 
@@ -674,9 +675,114 @@ theorem remark2_6 (hκ : IsLimJonsson κ) {h : Suits none κ} (G : Generic (towF
   rw [app_lam hY, app_lam hY] at h6
   exact h3 Y hY h6.symm
 
+/-- For a completely Jónsson cardinal `l` and `β < l` there is a condition `c` with `⋃ c = V_l`
+whose elements `X` satisfy `|X ∩ β| ≤ ℵ_0` and `|X ∩ l| = l`. It forces `β < j(ω₁) < l`. -/
+theorem exists_condition_countable (hκ : IsLim κ) (hl : IsComplJonsson l) (hlκ : l ∈ κ) {β : V}
+    (hβ : β ∈ l) : ∃ c, c ∈ tow none κ ∧ sUnion c = Vs l ∧
+      ∀ X, X ∈ c → X ∩ β ≼ᶜ omega ∧ l ≼ᶜ X ∩ l := by
+  have hω := hl.1.2.1
+  have hlO := hl.1.1.1.1
+  have hc := hl.1.1.isCard
+  have hs : Suits (some omega) l := ⟨hl.1.1.1, hω, fun ν hν => by
+    obtain rfl := Option.some.inj hν
+    exact ⟨isCard_omega, Subset.refl _,
+      fun h1 => hc.2 _ hω ((leC_of_subset (ord_subset_Vs_self hlO)).trans h1)⟩⟩
+  have hγ := hlO.union_mem hβ hω
+  have h0 := ord_subset_Vs_self (hlO.mem hγ)
+  have h1 : Fits (some omega) (Vs (β ∪ omega)) := by
+    refine ⟨nonempty_iff.2 ⟨_, h0 _ (mem_union.2 (.inr empty_mem_omega))⟩, fun ν hν => ?_⟩
+    obtain rfl := Option.some.inj hν
+    exact leC_of_subset fun z hz => h0 z (mem_union.2 (.inr hz))
+  obtain ⟨h2, h3, -⟩ := mem_tow_some.1 (hs.subs_mem h1 (Vs_mem_Vs hs.lim hγ))
+  obtain ⟨h4, h5, -⟩ := jonssonSet_mem_tow hκ hl hlκ (mem_tow_none.2 ⟨h2, h3⟩)
+  refine ⟨_, h4, h5, fun X hX => ?_⟩
+  obtain ⟨-, h6, h7⟩ := (mem_sep (by prove_def)).1 hX
+  rw [hs.sUnion_subs h1] at h6
+  exact ⟨(leC_of_subset fun z hz => mem_inter.2 ⟨(mem_inter.1 hz).1,
+    h0 z (mem_union.2 (.inl (mem_inter.1 hz).2))⟩).trans (mem_pkEq.1 h6).2.1, h7⟩
+
 /-- **Exercise 2.7** (`ex:2.7`). If `δ` is a limit of completely Jónsson cardinals, then `ℙ_{<δ}`
-does not have the `δ`-chain condition: it has an antichain of size `δ`. -/
+does not have the `δ`-chain condition: it has an antichain of size `δ`. The argument is the same for
+regular and singular `δ`. Let `I` be the set of the completely Jónsson cardinals `l < δ` such that
+those below `l` are bounded by some `β_l < l`, and let `c_l` be a condition of sets `X ⊆ V_l` with
+`|X ∩ β_l| ≤ ℵ_0` and `|X ∩ l| = l`. These conditions force different values of `j(ω₁)`, so they are
+pairwise incompatible. By Solovay's splitting theorem there are `l` pairwise incompatible conditions
+below `c_l`. -/
 theorem exercise2_7 {δ : V} (hδ : IsLimJonsson δ) : ∃ A, IsAnti (tow none δ) A ∧ δ ≼ᶜ A := by
-  sorry
+  have hδO := hδ.1.1
+  let I : V := sep δ fun l => IsComplJonsson l ∧
+    ∃ β, β ∈ l ∧ ∀ m, m ∈ l → IsComplJonsson m → m ⊆ β
+  have hI : ∀ l, l ∈ I ↔ l ∈ δ ∧ IsComplJonsson l ∧
+    ∃ β, β ∈ l ∧ ∀ m, m ∈ l → IsComplJonsson m → m ⊆ β := fun l => mem_sep
+  have hcof : ∀ α, α ∈ δ → ∃ l, l ∈ I ∧ α ∈ l := fun α hα => by
+    obtain ⟨l₀, hl₀, h1, h2⟩ := hδ.2 α hα
+    obtain ⟨l, hlO, ⟨h3, h4, h5⟩, h6⟩ := (hδO.mem hl₀).exists_least
+      (P := fun l => α ∈ l ∧ IsComplJonsson l ∧ l ∈ δ) ⟨h1, h2, hl₀⟩
+    refine ⟨l, (hI l).2 ⟨h5, h4, α, h3, fun m hm hmJ => ?_⟩, h3⟩
+    exact ((hδO.mem hα).mem_or_subset (hlO.mem hm)).resolve_left fun h7 =>
+      h6 m hm ⟨h7, hmJ, hδO.trans hm h5⟩
+  -- the conditions and their splittings
+  have h1 : ∀ l, l ∈ I → ∃ T, (∀ i, i ∈ l → app T i ∈ tow none δ ∧ ∃ β, β ∈ l ∧
+      (∀ m, m ∈ l → IsComplJonsson m → m ⊆ β) ∧ ∀ d, Stat d → Pr d (app T i) →
+        ∀ Z, Z ∈ d → Z ∩ β ≼ᶜ omega ∧ l ≼ᶜ Z ∩ l) ∧
+      ∀ i, i ∈ l → ∀ j, j ∈ l → ∀ d, Stat d → Pr d (app T i) → Pr d (app T j) → i = j :=
+    fun l hl => by
+    obtain ⟨hlδ, hlJ, β, hβ, hb⟩ := (hI l).1 hl
+    obtain ⟨c, hc, hcU, h1⟩ := exists_condition_countable hδ.1 hlJ hlδ hβ
+    obtain ⟨ρ, hρ, hlρ, hρJ⟩ := hδ.2 l hlδ
+    obtain ⟨T, h2, h3⟩ := exists_incompatible_below hδ.1 hρJ.1.smallCard hρ hc
+      (hcU ▸ ⟨l, hlρ, hlJ.1.Vs_leC⟩) hlρ
+    refine ⟨T, fun i hi => ⟨(h2 i hi).1, β, hβ, hb, fun d _ h4 Z hZ => ?_⟩, h3⟩
+    have hlO := hlJ.1.1.1.1
+    obtain ⟨h5, h6⟩ := h1 _ ((h4.trans (h2 i hi).2).2 Z hZ)
+    rw [hcU] at h5 h6
+    rw [inter_Vs_inter hlO] at h6
+    refine ⟨(leC_of_subset fun z hz => ?_).trans h5, h6⟩
+    obtain ⟨h7, h8⟩ := mem_inter.1 hz
+    exact mem_inter.2 ⟨mem_inter.2 ⟨h7, ord_subset_Vs_self hlO z (hlO.trans h8 hβ)⟩, h8⟩
+  obtain ⟨T, -, hT⟩ := exists_fn _ h1
+  have h2 : ∀ l l' i i' d, l ∈ I → l' ∈ I → i ∈ l → i' ∈ l' → Stat d → Pr d (app (app T l) i) →
+      Pr d (app (app T l') i') → l ∉ l' := fun l l' i i' d hl hl' hi hi' hd h3 h4 hll' => by
+    obtain ⟨-, β, hβ, hb, h5⟩ := (hT l' hl').1 i' hi'
+    obtain ⟨-, _, _, _, h6⟩ := (hT l hl).1 i hi
+    obtain ⟨Z, hZ⟩ := hd.ne_empty
+    have hlJ := ((hI l).1 hl).2.1
+    refine hlJ.1.1.isCard.2 _ hlJ.1.2.1 (((h6 d hd h3 Z hZ).2.trans
+      (leC_of_subset fun z hz => ?_)).trans (h5 d hd h4 Z hZ).1)
+    exact mem_inter.2 ⟨(mem_inter.1 hz).1, hb l hll' hlJ z (mem_inter.1 hz).2⟩
+  have h3 : ∀ l l' i i' d, l ∈ I → l' ∈ I → i ∈ l → i' ∈ l' → Stat d → Pr d (app (app T l) i) →
+      Pr d (app (app T l') i') → l = l' ∧ i = i' := fun l l' i i' d hl hl' hi hi' hd h3 h4 => by
+    obtain rfl : l = l' := by
+      rcases (hδO.mem ((hI l).1 hl).1).trichotomy (hδO.mem ((hI l').1 hl').1) with h5 | h5 | h5
+      · exact (h2 _ _ _ _ d hl hl' hi hi' hd h3 h4 h5).elim
+      · exact h5
+      · exact (h2 _ _ _ _ d hl' hl hi' hi hd h4 h3 h5).elim
+    exact ⟨rfl, (hT l hl).2 i hi i' hi' d hd h3 h4⟩
+  -- the antichain
+  let P : V := sep (prod I δ) fun p => psnd p ∈ pfst p
+  let A : V := repl P fun p => app (app T (pfst p)) (psnd p)
+  have hP : ∀ {l i}, l ∈ I → i ∈ l → app (app T l) i ∈ A := fun {l i} hl hi => (mem_repl).2
+    ⟨opair l i, (mem_sep).2 ⟨opair_mem_prod.2 ⟨hl, hδO.trans hi ((hI l).1 hl).1⟩, by simpa⟩,
+      by simp⟩
+  have hA : ∀ a, a ∈ A → ∃ l i, l ∈ I ∧ i ∈ l ∧ a = app (app T l) i := fun a ha => by
+    obtain ⟨p, hp, rfl⟩ := (mem_repl).1 ha
+    obtain ⟨h4, h5⟩ := (mem_sep).1 hp
+    obtain ⟨l, i, hl, -, rfl⟩ := mem_prod.1 h4
+    simp only [pfst_opair, psnd_opair] at h5 ⊢
+    exact ⟨l, i, hl, h5, rfl⟩
+  refine ⟨A, ⟨fun a ha => ?_, fun a ha b hb hab ⟨d, hd, h4, h5⟩ => ?_⟩, ?_⟩
+  · obtain ⟨l, i, hl, hi, rfl⟩ := hA a ha
+    exact ((hT l hl).1 i hi).1
+  · obtain ⟨l, i, hl, hi, rfl⟩ := hA a ha
+    obtain ⟨l', i', hl', hi', rfl⟩ := hA b hb
+    obtain ⟨rfl, rfl⟩ := h3 _ _ _ _ d hl hl' hi hi' (mem_tow_none.1 hd).2 h4 h5
+    exact hab rfl
+  · obtain ⟨μ, hμ, h4, h5⟩ := exists_card A
+    refine (leC_of_subset ((hμ.1.mem_or_subset hδO).resolve_left fun h6 => ?_)).trans h5
+    obtain ⟨l, hl, hμl⟩ := hcof μ h6
+    refine ((hI l).1 hl).2.1.1.1.isCard.2 μ hμl (.trans (leC_of (F := app (app T l))
+      (fun i hi => hP hl hi) fun i j hi hj hij => ?_) h4)
+    have h7 := (mem_tow_none.1 ((hT l hl).1 i hi).1).2
+    exact (hT l hl).2 i hi j hj _ h7 (.refl _) (hij ▸ .refl _)
 
 end Larson2012
