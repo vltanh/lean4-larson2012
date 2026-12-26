@@ -225,4 +225,5 @@ sec8:sharp-ub	text	1	thm:8.15,sec7:sharp
 sec8:preimage	text	0	
 # "Thus <δ-homogeneously Suslin" combines the two equivalences for limits of Woodin cardinals.
 sec8:sets	text	1	sec8:sharp-ub,sec8:preimage,rem:8.12-limit,rem:8.6-limit
-sec8:derived	text	0	
+# "The Tree Production Lemma is also used to show", without a proof.
+sec8:derived	text	1	thm:8.15
