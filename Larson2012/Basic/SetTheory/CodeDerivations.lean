@@ -5,15 +5,20 @@ public import Larson2012.Basic.SetTheory.ElementaryCorrespondence
 public import Larson2012.Basic.SetTheory.ElementarySubmodels
 
 /-!
-# Renaming of codes by hereditarily finite derivations
+# Operations on codes by hereditarily finite derivations
 
-The operation on codes of formulas that renames variables is defined by recursion. Its graph is
-given here by a `Δ₀` formula with the parameter `V_ω`: a derivation, which is a hereditarily finite
-set, shows that a code is the result of the operation.
+Operations on codes of formulas are defined by recursion. Their graphs are given here by `Δ₀`
+formulas with the parameter `V_ω`: a derivation, which is a hereditarily finite set, shows that a
+code is the result of the operation.
 
 * `Ren f m c c'`: the code `c'` is obtained from `c` by the renaming of the variables `i` in the
   domain of `f` to `f(i)`, where `m` is the number of the variables of `c'` (`Ren.iff`,
   `exists_ren`).
+* `assign σ s`: the finite sequence `σ ∘ s`.
+* `Snt K d C F y`: the code `y` with `K` variables says of a sequence `s` that each formula `C(i)`
+  defines an element from `s ∘ F(i)`, and that the formula `d` holds of the sequence of these
+  elements (`Snt.iff`, `exists_snt`). Here `F(i)` gives the places in `s` of the parameters of the
+  term with the number `i` (`IsTup`).
 -/
 
 @[expose] public section
@@ -381,15 +386,229 @@ macro_rules
   | `(tactic| hp_step) => `(tactic|
     (with_reducible refine HP.isTup ?_ ?_ ?_) <;> (prove_ht; done))
 
+/-- **Semantics of one step.** The code `y` holds of `t` if and only if the formula `c` defines an
+element from the entries of `t` that `f` gives, and `y'` holds of `t` followed by this element. -/
+theorem SntStep.iff {t y' : V} (h : SntStep k c f y' y) (hk : k ∈ (omega : V))
+    (hl : l ∈ (omega : V)) (hf : IsFunc f l k) (ht : t ∈ FinSeq M) (hd : dom t = k) :
+    t ∈ Sat M y ↔ ∃ x, DefBy M c (assign t f) x ∧ snoc t x ∈ Sat M y' := by
+  obtain ⟨e, -, he, rfl⟩ := h
+  have htf := (mem_FinSeq_dom ht).2
+  rw [hd] at htf
+  have hfd := hf.dom_eq
+  have h1 : assign t f ∈ FinSeq M := mem_FinSeq_of_isFunc hl
+    ((hfd ▸ isFn_assign t f : IsFn (assign t f) l).isFunc fun i hi => by
+      rw [app_assign (hfd.symm ▸ hi)]; exact htf.app_mem (hf.app_mem hi))
+  have hfs : IsFunc f l (succ k) := hf.isFn.isFunc fun i hi => mem_succ.2 (.inl (hf.app_mem hi))
+  have hfs' : IsFunc f l (succ (succ k)) := hf.isFn.isFunc fun i hi =>
+    mem_succ.2 (.inl (hfs.app_mem hi))
+  rw [mem_Sat_cEx ht]
+  refine exists_congr fun x => ?_
+  rw [DefBy, and_assoc]
+  refine and_congr_right fun hx => ?_
+  have h2 := snoc_mem_FinSeq ht hx
+  have hd2 : dom (snoc t x) = succ k := by rw [dom_snoc ht hx, hd]
+  rw [mem_Sat_cAnd h2, mem_Sat_cAll h2]
+  refine and_congr_left fun _ => forall₂_congr fun z hz => ?_
+  have h3 := snoc_mem_FinSeq h2 hz
+  have h4 : app (snoc (snoc t x) z) (succ k) = z := hd2 ▸ app_snoc_dom h2 hz
+  have h5 : ∀ i, i ∈ succ k → app (snoc (snoc t x) z) i = app (snoc t x) i := fun i hi =>
+    app_snoc h2 hz (hd2.symm ▸ hi)
+  have h6 : app (snoc (snoc t x) z) k = x :=
+    (h5 k (mem_succ.2 (.inr rfl))).trans (hd ▸ app_snoc_dom ht hx)
+  rw [mem_Sat_cIff h3, mem_Sat_cEq h3, h4, h6]
+  refine iff_congr (he.iff (succ_mem_omega hl) (succ_mem_omega (succ_mem_omega hk))
+    (isFunc_snoc hfs' (mem_succ.2 (.inr rfl))) (snoc_mem_FinSeq h1 hz) h3
+    (by rw [dom_snoc h1 hz, dom_assign, hfd]) (by rw [dom_snoc h2 hz, hd2])
+    fun i hi => ?_).symm Iff.rfl
+  rcases mem_succ.1 hi with hi | rfl
+  · have hik := hf.app_mem hi
+    rw [app_snoc_of_mem hfs' (mem_succ.2 (.inr rfl)) hi, h5 _ (mem_succ.2 (.inl hik)),
+      app_snoc ht hx (hd.symm ▸ hik), app_snoc h1 hz (by rwa [dom_assign, hfd]),
+      app_assign (hfd.symm ▸ hi)]
+  · rw [app_snoc_last hfs' (mem_succ.2 (.inr rfl)), h4]
+    have h7 := app_snoc_dom h1 hz
+    rw [dom_assign, hfd] at h7
+    exact h7.symm
+
+/-- The number `i` belongs to `N` if `i + 1 ≤ N`. -/
+theorem mem_of_succ_mem_succ {N : V} (hN : IsOrd N) (h : succ i ∈ succ N) : i ∈ N :=
+  have h1 : i ∈ succ i := mem_succ.2 (.inr rfl)
+  (mem_succ.1 h).elim (fun h => hN.1 _ h _ h1) fun h => h ▸ h1
+
+/-- The numbers `P(i) = K + i` of the variables. -/
+theorem varNum_spec {N : V} (hN : N ∈ (omega : V)) (hK : K ∈ (omega : V)) (hP0 : app P ∅ = K)
+    (hP : ∀ i, i ∈ N → app P (succ i) = succ (app P i)) : ∀ i, i ∈ (omega : V) → i ∈ succ N →
+      app P i ∈ (omega : V) ∧ K ⊆ app P i ∧ ∀ j, j ∈ i → app P j ∈ app P i := fun i hi => by
+  refine omega_induction (P := fun i => i ∈ succ N → app P i ∈ (omega : V) ∧
+    K ⊆ app P i ∧ ∀ j, j ∈ i → app P j ∈ app P i) (by prove_def) (fun _ => ?_)
+    (fun i hi ih h1 => ?_) hi
+  · rw [hP0]; exact ⟨hK, Subset.refl _, fun j hj => (notMem_empty j hj).elim⟩
+  · have h2 := mem_of_succ_mem_succ (isOrd_of_mem_omega hN) h1
+    obtain ⟨h3, h4, h5⟩ := ih (mem_succ.2 (.inl h2))
+    rw [hP i h2]
+    refine ⟨succ_mem_omega h3, fun z hz => mem_succ.2 (.inl (h4 z hz)), fun j hj => ?_⟩
+    rcases mem_succ.1 hj with hj | rfl
+    · exact mem_succ.2 (.inl (h5 j hj))
+    · exact mem_succ.2 (.inr rfl)
+
 /-- **Semantics of the sentences about definable elements.** -/
 theorem Snt.iff (h : Snt K d C F y) (hK : K ∈ (omega : V)) (hCF : IsTup C F K)
     (hs : s ∈ FinSeq M) (hd : dom s = K) : s ∈ Sat M y ↔ ∃ w, w ∈ FinSeq M ∧ dom w = dom C ∧
       (∀ i, i ∈ dom C → DefBy M (app C i) (assign s (app F i)) (app w i)) ∧ w ∈ Sat M d := by
-  sorry
+  obtain ⟨P, -, Q, -, X, -, -, -, hP0, hQ0, hPQ, f, -, hf, hfP, hR⟩ := h
+  obtain ⟨hN, -, -, -, -, hF⟩ := hCF
+  have hNO := isOrd_of_mem_omega hN
+  have hself : ∀ {i : V}, i ∈ succ i := mem_succ.2 (.inr rfl)
+  have hiN : ∀ {i}, succ i ∈ succ (dom C) → i ∈ dom C := mem_of_succ_mem_succ hNO
+  have hsub : ∀ {i}, i ∈ dom C → i ∈ succ (dom C) := fun h => mem_succ.2 (.inl h)
+  have hP := varNum_spec hN hK hP0 fun i hi => (hPQ i hi).1
+  -- one more element
+  have hstep : ∀ i t, i ∈ dom C → t ∈ FinSeq M → dom t = app P i →
+      (∀ j, j ∈ K → app t j = app s j) →
+      (t ∈ Sat M (app Q i) ↔ ∃ x, DefBy M (app C i) (assign s (app F i)) x ∧
+        snoc t x ∈ Sat M (app Q (succ i))) ∧ ∀ x, x ∈ M → snoc t x ∈ FinSeq M ∧
+          dom (snoc t x) = app P (succ i) ∧ (∀ j, j ∈ K → app (snoc t x) j = app s j) ∧
+          (∀ j, j ∈ i → app (snoc t x) (app P j) = app t (app P j)) ∧
+            app (snoc t x) (app P i) = x := fun i t hi ht hdt h1 => by
+    obtain ⟨h2, h3, h4⟩ := hP i (mem_omega_subset hN _ hi) (hsub hi)
+    obtain ⟨h5, h6⟩ := hF i hi
+    refine ⟨?_, fun x hx => ⟨snoc_mem_FinSeq ht hx, by rw [dom_snoc ht hx, hdt, (hPQ i hi).1],
+      fun j hj => by rw [app_snoc ht hx (hdt.symm ▸ h3 _ hj), h1 j hj],
+      fun j hj => app_snoc ht hx (hdt.symm ▸ h4 j hj), hdt ▸ app_snoc_dom ht hx⟩⟩
+    rw [(hPQ i hi).2.iff h2 h5 (h6.isFn.isFunc fun j hj => h3 _ (h6.app_mem hj)) ht hdt,
+      show assign t (app F i) = assign s (app F i) from (isFn_assign t _).ext (isFn_assign s _)
+        fun j hj => by rw [app_assign hj, app_assign hj, h1 _ (h6.app_mem hj)] ]
+  rw [← hQ0]
+  constructor
+  · intro h1
+    obtain ⟨t, ht, hdt, -, h2, h3⟩ := omega_induction (P := fun i => i ∈ succ (dom C) →
+      ∃ t, t ∈ FinSeq M ∧ dom t = app P i ∧ (∀ j, j ∈ K → app t j = app s j) ∧
+        (∀ j, j ∈ i → DefBy M (app C j) (assign s (app F j)) (app t (app P j))) ∧
+          t ∈ Sat M (app Q i)) (by prove_def)
+      (fun _ => ⟨s, hs, hd.trans hP0.symm, fun _ _ => rfl, fun j hj => (notMem_empty j hj).elim, h1⟩)
+      (fun i _ ih hi => by
+        obtain ⟨t, ht, hdt, h2, h3, h4⟩ := ih (hsub (hiN hi))
+        obtain ⟨h5, h6⟩ := hstep i t (hiN hi) ht hdt h2
+        obtain ⟨x, h7, h8⟩ := h5.1 h4
+        obtain ⟨k1, k2, k3, k4, k5⟩ := h6 x h7.1
+        refine ⟨snoc t x, k1, k2, k3, fun j hj => ?_, h8⟩
+        rcases mem_succ.1 hj with hj | rfl
+        · rw [k4 j hj]; exact h3 j hj
+        · rwa [k5]) hN hself
+    have hwd : dom (assign t f) = dom C := (dom_assign t f).trans hf.dom_eq
+    have hwa : ∀ i, i ∈ dom C → app (assign t f) i = app t (app P i) := fun i hi => by
+      rw [app_assign (hf.dom_eq.symm ▸ hi), hfP i hi]
+    have hw : assign t f ∈ FinSeq M := mem_FinSeq_of_isFunc hN
+      ((hf.dom_eq ▸ isFn_assign t f : IsFn _ (dom C)).isFunc fun i hi => by
+        rw [hwa i hi]; exact (h2 i hi).1)
+    exact ⟨_, hw, hwd, fun i hi => hwa i hi ▸ h2 i hi, (hR.iff hN (hP _ hN hself).1 hf hw ht hwd hdt
+      fun i hi => by rw [hwa i hi, hfP i hi]).2 h3⟩
+  · rintro ⟨w, hw, hwd, h1, h2⟩
+    obtain ⟨t, ht, hdt, -, h3, h4⟩ := omega_induction (P := fun i => i ∈ succ (dom C) →
+      ∃ t, t ∈ FinSeq M ∧ dom t = app P i ∧ (∀ j, j ∈ K → app t j = app s j) ∧
+        (∀ j, j ∈ i → app t (app P j) = app w j) ∧
+          (t ∈ Sat M (app Q i) → s ∈ Sat M (app Q ∅))) (by prove_def)
+      (fun _ => ⟨s, hs, hd.trans hP0.symm, fun _ _ => rfl, fun j hj => (notMem_empty j hj).elim, id⟩)
+      (fun i _ ih hi => by
+        obtain ⟨t, ht, hdt, h3, h4, h5⟩ := ih (hsub (hiN hi))
+        obtain ⟨h6, h7⟩ := hstep i t (hiN hi) ht hdt h3
+        have h8 := h1 i (hiN hi)
+        obtain ⟨k1, k2, k3, k4, k5⟩ := h7 _ h8.1
+        refine ⟨_, k1, k2, k3, fun j hj => ?_, fun h9 => h5 (h6.2 ⟨_, h8, h9⟩)⟩
+        rcases mem_succ.1 hj with hj | rfl
+        · rw [k4 j hj, h4 j hj]
+        · exact k5) hN hself
+    exact h4 ((hR.iff hN (hP _ hN hself).1 hf hw ht hwd hdt fun i hi => by
+      rw [hfP i hi, h3 i hi]).1 h2)
 
-/-- **Existence of the sentences about definable elements.** -/
+/-- A function on a natural number with hereditarily finite values has a hereditarily finite set of
+values. -/
+theorem IsFunc.exists_mem_Vs_omega (hk : k ∈ (omega : V)) (hf : IsFunc f k (Vs omega)) :
+    ∃ X, X ∈ Vs (omega : V) ∧ IsFunc f k X :=
+  ⟨repl k (app f), mem_Vs_omega_of_fins (repl_mem_fins (self_mem_fins hk) fun _ hi =>
+    hf.app_mem hi), hf.isFn.isFunc fun i hi => (mem_repl (by prove_def)).2 ⟨i, hi, rfl⟩⟩
+
+theorem exists_sntStep {y' : V} (hk : k ∈ (omega : V)) (hl : l ∈ (omega : V)) (hf : IsFunc f l k)
+    (hc : c ∈ Vs (omega : V)) (hy : y' ∈ Vs (omega : V)) :
+    ∃ y, y ∈ Vs (omega : V) ∧ SntStep k c f y' y := by
+  have hfs : IsFunc f l (succ (succ k)) := hf.isFn.isFunc fun i hi =>
+    mem_succ.2 (.inl (mem_succ.2 (.inl (hf.app_mem hi))))
+  obtain ⟨e, he, h1⟩ := exists_ren hc (succ_mem_omega hl) (succ_mem_omega (succ_mem_omega hk))
+    (isFunc_snoc hfs (mem_succ.2 (.inr rfl)))
+  exact ⟨_, cEx_mem (cAnd_mem (cAll_mem (cIff_mem he (cEq_mem (omega_subset_Vs_omega _
+    (succ_mem_omega hk)) (omega_subset_Vs_omega _ hk)))) hy), e, he, h1, rfl⟩
+
+/-- **Existence of the sentences about definable elements.** The parts `Q(i)` of the sentence are
+constructed from the last one. The induction on `i` gives `Q(0), …, Q(i)` for every code `Q(i)`. -/
 theorem exists_snt (hd : d ∈ Vs (omega : V)) (hK : K ∈ (omega : V)) (hCF : IsTup C F K) :
     ∃ y, y ∈ Vs (omega : V) ∧ Snt K d C F y := by
-  sorry
+  obtain ⟨hN, X, hX, hC, hF, hF'⟩ := hCF
+  have hNO := isOrd_of_mem_omega hN
+  have hself : ∀ {i : V}, i ∈ succ i := mem_succ.2 (.inr rfl)
+  have hiN : ∀ {i}, succ i ∈ succ (dom C) → i ∈ dom C := mem_of_succ_mem_succ hNO
+  have hsub : ∀ {i}, i ∈ dom C → i ∈ succ (dom C) := fun h => mem_succ.2 (.inl h)
+  have hXV := isTrans_Vs isOrd_omega _ hX
+  have h0 := empty_mem_FinSeq (V := V)
+  -- one more element of a sequence
+  have hsn : ∀ {M Q x i : V}, i ∈ (omega : V) → Q ∈ FinSeq M → dom Q = succ i → x ∈ M →
+      snoc Q x ∈ FinSeq M ∧ dom (snoc Q x) = succ (succ i) ∧ app (snoc Q x) (succ i) = x ∧
+        (∀ j, j ∈ succ i → app (snoc Q x) j = app Q j) ∧ ∀ j, j ∈ i → succ j ∈ succ i :=
+    fun hi hQ hd hx => ⟨snoc_mem_FinSeq hQ hx, by rw [dom_snoc hQ hx, hd],
+      hd ▸ app_snoc_dom hQ hx, fun j hj => app_snoc hQ hx (hd.symm ▸ hj),
+      fun j hj => succ_mem_succ_of_mem (isOrd_of_mem_omega hi) hj⟩
+  -- the numbers of the variables
+  obtain ⟨P, hP, hPd, hP0, h0N, hPs⟩ := omega_induction (P := fun i => ∃ P, P ∈ FinSeq (omega : V) ∧
+      dom P = succ i ∧ app P ∅ = K ∧ ∅ ∈ succ i ∧ ∀ j, j ∈ i → app P (succ j) = succ (app P j))
+    (by prove_def) ⟨snoc ∅ K, snoc_mem_FinSeq (h0 _) hK, by rw [dom_snoc (h0 _) hK, dom_empty_eq],
+      app_snoc_empty hK, hself, fun j hj => (notMem_empty j hj).elim⟩
+    (fun i hi ⟨P, hP, hPd, hP0, h1, hPs⟩ => by
+      obtain ⟨k1, k2, k3, k4, k5⟩ := hsn hi hP hPd
+        (succ_mem_omega ((mem_FinSeq_dom hP).2.app_mem (hPd.symm ▸ hself)))
+      refine ⟨_, k1, k2, (k4 _ h1).trans hP0, mem_succ.2 (.inl h1), fun j hj => ?_⟩
+      rcases mem_succ.1 hj with hj' | rfl
+      · rw [k4 _ (k5 j hj'), k4 j hj, hPs j hj']
+      · rw [k3, k4 _ hself]) hN
+  have hPω := varNum_spec hN hK hP0 hPs
+  -- the last part of the sentence
+  obtain ⟨f, hf⟩ : ∃ f, f = lam (dom C) (app P) := ⟨_, rfl⟩
+  have hfa : ∀ i, i ∈ dom C → app f i = app P i := fun i hi => hf ▸ app_lam hi
+  obtain ⟨hPN, -, hPN'⟩ := hPω _ hN hself
+  have hff : IsFunc f (dom C) (app P (dom C)) := (hf ▸ isFn_lam _ : IsFn f (dom C)).isFunc
+    fun i hi => hfa i hi ▸ hPN' i hi
+  obtain ⟨y, hy, hyR⟩ := exists_ren hd hN hPN hff
+  -- the other parts
+  obtain ⟨Q, hQ, hQd, hQN, hQs⟩ := omega_induction (P := fun i => i ∈ succ (dom C) →
+      ∀ y, y ∈ Vs (omega : V) → ∃ Q, Q ∈ FinSeq (Vs (omega : V)) ∧ dom Q = succ i ∧ app Q i = y ∧
+        ∀ j, j ∈ i → SntStep (app P j) (app C j) (app F j) (app Q (succ j)) (app Q j))
+    (by prove_def) (fun _ y hy => ⟨snoc ∅ y, snoc_mem_FinSeq (h0 _) hy, by
+      rw [dom_snoc (h0 _) hy, dom_empty_eq], app_snoc_empty hy,
+        fun j hj => (notMem_empty j hj).elim⟩)
+    (fun i hi ih h1 y hy => by
+      have h2 := hiN h1
+      obtain ⟨h3, h4, -⟩ := hPω i hi (hsub h2)
+      obtain ⟨h5, h6⟩ := hF' i h2
+      obtain ⟨y', hy', h7⟩ := exists_sntStep h3 h5
+        (h6.isFn.isFunc fun j hj => h4 _ (h6.app_mem hj)) (hXV _ (hC.app_mem h2)) hy
+      obtain ⟨Q, hQ, hQd, hQi, hQs⟩ := ih (hsub h2) y' hy'
+      obtain ⟨k1, k2, k3, k4, k5⟩ := hsn hi hQ hQd hy
+      refine ⟨_, k1, k2, k3, fun j hj => ?_⟩
+      rcases mem_succ.1 hj with hj' | rfl
+      · rw [k4 _ (k5 j hj'), k4 j hj]; exact hQs j hj'
+      · rw [k3, k4 _ hself, hQi]; exact h7) hN hself y hy
+  have hω := omega_subset_Vs_omega (V := V)
+  obtain ⟨-, hPf⟩ := mem_FinSeq_dom hP
+  obtain ⟨-, hQf⟩ := mem_FinSeq_dom hQ
+  rw [hPd] at hPf
+  rw [hQd] at hQf
+  have hNs := succ_mem_omega hN
+  obtain ⟨X₁, hX₁, h1⟩ := IsFunc.exists_mem_Vs_omega hNs
+    (hPf.isFn.isFunc fun i hi => hω _ (hPf.app_mem hi))
+  obtain ⟨X₂, hX₂, h2⟩ := hQf.exists_mem_Vs_omega hNs
+  refine ⟨app Q ∅, hQf.app_mem h0N, P, h1.mem_Vs_omega hNs (isTrans_Vs isOrd_omega _ hX₁), Q,
+    hQf.mem_Vs_omega hNs (Subset.refl _), X₁ ∪ X₂, union_mem_Vs isLim_omega hX₁ hX₂,
+    h1.isFn.isFunc fun i hi => mem_union.2 (.inl (h1.app_mem hi)),
+    h2.isFn.isFunc fun i hi => mem_union.2 (.inr (h2.app_mem hi)), hP0, rfl,
+    fun i hi => ⟨hPs i hi, hQs i hi⟩, f, hff.mem_Vs_omega hN fun z hz =>
+      hω _ (mem_omega_subset hPN _ hz), hff, hfa, hQN.symm ▸ hyR⟩
 
 end SetModel
