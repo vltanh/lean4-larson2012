@@ -73,7 +73,7 @@ theorem lemma5_1_stat (hδ : IsWoodin δ) :
   refine isStatIn_iff.2 ⟨nonempty_iff.2 ⟨∅, hω _ empty_mem_omega⟩, fun X hX =>
     hsub X ((mem_sep).1 hX).1, fun F hF => ?_⟩
   -- the countable elementary submodel `X_0`
-  obtain ⟨J, hJ⟩ := exists_isReflection hδ (o := some omega) fun χ h => by
+  obtain ⟨J, hJ, -⟩ := exists_isReflection hδ (o := some omega) fun χ h => by
     obtain rfl := Option.some.inj h; exact ⟨isCard_omega, Subset.refl _, hδ.1.2.1⟩
   let p := opair (opair F J) (opair b δ)
   obtain ⟨θ, hθ, hpθ⟩ := exists_smallCard_mem (hδL.1.union (isOrd_rk p))
@@ -258,10 +258,10 @@ theorem isStatIn_selfGen_size (hδ : IsWoodin δ) (hκ : IsCard κ) (hω : omega
 `V_{δ+1}` of size `κ` is stationary, and it belongs to `G` if and only if `G ∩ ℚ^κ_{<δ}` is
 `V`-generic.
 
-The paper replaces only `ℙ_{<α}`. For an uncountable `κ` the two claims of the lemma cannot both hold
-then (`remark5_2_size_false`): the elements of the conditions in `G` have size `κ`, so that
-`G ∩ ℚ_{<δ}` is empty. The hypothesis `κ < δ` is the condition of Definition 1.6 for `ℚ^κ_{<δ}`, which is defined for
-`κ < |V_δ|`, and `|V_δ| = δ`.
+The paper replaces only `ℙ_{<α}`. For an uncountable `κ` the two claims of the lemma cannot both
+hold then (`remark5_2_size_false`): the elements of the conditions in `G` have size `κ`, so that
+`G ∩ ℚ_{<δ}` is empty. The hypothesis `κ < δ` is the condition of Definition 1.6 for `ℚ^κ_{<δ}`,
+which is defined for `κ < |V_δ|`, and `|V_δ| = δ`.
 
 The stationarity is `isStatIn_selfGen_size`, and `remark5_2_size_compatible` is the compatibility
 with the elements of `ℚ^κ_{<δ}`. The equivalence has the proof of the second part of Lemma 5.1,
@@ -438,80 +438,113 @@ theorem inter_mem_selfGenSeq {d θ Y : V} (hd : IsWoodinSeq d) (hθ : SmallCard 
     Vs_subset_succ hL.1 e (Vs_mono (hL.1.mem (h1 i hi)) hL.1 (hL.1.1 _ (h1 i hi)) e
       (mem_tow.1 (hDp.1 e he)).1)
 
-/-- **Corrected form of Exercise 5.3** (`ex:5.3-countable`) for countable sets: for an increasing
-sequence `⟨δ_i : i < ω⟩` of Woodin cardinals with supremum `λ`, the set of the countable
-`X ≺ V_{λ+1}` with `⟨δ_i : i < ω⟩ ∈ X` such that, for all `i < ω` and every predense `D ⊆ ℚ_{<δ_i}`
-in `X`, there is `d ∈ X ∩ D` with `X ∩ ⋃ d ∈ d`, is stationary. The proof applies the construction
-of Lemma 5.1 to the towers one after the other, where the extension for `δ_i` with `i > 0` does not
-change the trace on `V_{δ_{i-1}+1}`. -/
-theorem exercise5_3_countable {d : V} (hd : IsWoodinSeq d) :
-    IsStatIn (pkEq (Vs (succ (supSeq d))) omega) (Vs (succ (supSeq d)))
-      (selfGenSeq (some omega) d ∩ pkEq (Vs (succ (supSeq d))) omega) := by
-  obtain ⟨hL, h1⟩ := hd.isLim_supSeq
-  have h0 : ∀ z, z ∈ (omega : V) → z ∈ Vs (succ (supSeq d)) := fun z hz =>
-    Vs_subset_succ hL.1 z (ord_mem_Vs hL (omega_subset_of_isLim hL z hz))
-  refine isStatIn_iff.2 ⟨nonempty_iff.2 ⟨∅, h0 _ empty_mem_omega⟩, fun X hX =>
-    mem_power.2 (mem_pkEq.1 (mem_inter.1 hX).2).1, fun F hF => ?_⟩
-  obtain ⟨J, -, hJ⟩ := exists_fn (R := fun n J => IsReflection (some omega) (app d n) J) omega
-    fun n hn => exists_isReflection (hd.2.1 n hn) fun χ h => by
-      obtain rfl := Option.some.inj h
-      exact ⟨isCard_omega, Subset.refl _, (hd.2.1 n hn).1.2.1⟩
-  -- a countable elementary submodel of `V_θ` that contains the parameters
-  let p := opair F (opair d J)
-  obtain ⟨θ, hθ, hpθ⟩ := exists_smallCard_mem (hL.1.union (isOrd_rk p))
+/-- For an increasing sequence `⟨δ_n : n < ω⟩` of Woodin cardinals with supremum `λ` there is a
+sequence of functions as in `IsReflection` for the towers `ℚ_{<δ_n}`. It belongs to `V_μ`, for a
+given regular cardinal `μ > λ`. -/
+theorem exists_reflectionSeq {d μ : V} (hd : IsWoodinSeq d) (hμ : SmallCard μ)
+    (hdμ : supSeq d ∈ μ) : ∃ J, J ∈ Vs μ ∧
+      ∀ n, n ∈ (omega : V) → IsReflection (some omega) (app d n) (app J n) := by
+  have hμL : IsLim μ := hμ.1.1
+  obtain ⟨J, hJf, hJ⟩ := exists_fn
+    (R := fun n J => J ∈ Vs μ ∧ IsReflection (some omega) (app d n) J) omega fun n hn => by
+      obtain ⟨J, h1, h2⟩ := exists_isReflection (o := some omega) (hd.2.1 n hn) fun χ h => by
+        obtain rfl := Option.some.inj h
+        exact ⟨isCard_omega, Subset.refl _, (hd.2.1 n hn).1.2.1⟩
+      exact ⟨J, h2 μ hμL (hμL.1.trans (hd.isLim_supSeq.2 n hn) hdμ), h1⟩
+  have h1 : ∀ z, z ∈ J → ∃ n, n ∈ (omega : V) ∧ z = opair n (app J n) := fun z hz => by
+    obtain ⟨n, y, hn, -, rfl⟩ := mem_prod.1 ((hJf.isFunc fun n hn => (hJ n hn).1).1 z hz)
+    exact ⟨n, hn, by rw [(hJf.opair_mem_iff hn).1 hz]⟩
+  refine ⟨J, hμ.mem_Vs (hμ.of_countable ((leC_of_subset fun z hz => (mem_repl (by prove_def)).2
+    (h1 z hz)).trans (repl_leC omega (F := fun n => opair n (app J n)) (by prove_def))))
+    fun z hz => ?_, fun n hn => (hJ n hn).2⟩
+  obtain ⟨n, hn, rfl⟩ := h1 z hz
+  exact opair_mem_Vs hμL (ord_mem_Vs hμL (hμL.1.trans hn hμ.2.1)) (hJ n hn).1
+
+/-- **The construction for Exercise 5.3.** Let `⟨δ_n : n < ω⟩` be an increasing sequence of Woodin
+cardinals with supremum `λ < θ`, and let `X` be a countable elementary submodel of `V_θ` that
+contains this sequence and a sequence of functions as in `IsReflection`. Then `X` has a countable
+extension `Y ≺ V_θ` that captures an element of each predense set `D ∈ Y` of each of the towers
+`ℚ_{<δ_n}`. The proof applies the construction of Lemma 5.1 to the towers one after the other, where
+the extension for `δ_n` with `n > 0` does not change the trace on `V_{δ_{n-1}+1}`. -/
+theorem exists_selfGeneric_seq {d J θ X : V} (hd : IsWoodinSeq d) (hθ : SmallCard θ)
+    (hdθ : supSeq d ∈ θ)
+    (hJ : ∀ n, n ∈ (omega : V) → IsReflection (some omega) (app d n) (app J n))
+    (hX : IsElemSub X (Vs θ)) (hXω : X ≼ᶜ omega) (hdX : d ∈ X) (hJX : J ∈ X) :
+    ∃ Y, IsElemSub Y (Vs θ) ∧ Y ≼ᶜ omega ∧ X ⊆ Y ∧ ∀ n D, n ∈ (omega : V) → D ∈ Y →
+      Predense (tow (some omega) (app d n)) D → Captures Y D := by
+  have h1 := hd.isLim_supSeq.2
   have hθL : IsLim θ := hθ.1.1
-  have hdθ : supSeq d ∈ θ := hL.1.mem_of_subset_of_mem hθL.1 (fun z hz => mem_union.2 (.inl hz)) hpθ
-  have hpθ : p ∈ Vs θ := (mem_Vs hθL.1).2
-    ((isOrd_rk p).mem_of_subset_of_mem hθL.1 (fun z hz => mem_union.2 (.inr hz)) hpθ)
-  obtain ⟨X, hX, hpX, -, hXω⟩ := (IsElemSub.refl (nonempty_iff.2 ⟨p, hpθ⟩)).exists_leC
-    (S := upair p p) (fun z hz => by rw [mem_upair, or_self] at hz; exact hz ▸ hpθ) isOrd_omega
-    (Subset.refl _) (singleton_leC (Subset.refl _))
-  have hpX := hpX p (by simp)
-  -- the towers one after the other
   let S : V := sep (prod (power (Vs θ)) (Vs θ)) fun x => IsElemSub (pfst x) (Vs θ) ∧
-    pfst x ≼ᶜ omega ∧ p ∈ pfst x ∧ psnd x ∈ pfst x ∧ IsOrd (psnd x)
-  have hS : ∀ {X η}, opair X η ∈ S ↔ IsElemSub X (Vs θ) ∧ X ≼ᶜ omega ∧ p ∈ X ∧ η ∈ X ∧ IsOrd η :=
-    fun {X η} => by
-      simp only [S]
-      rw [mem_sep, opair_mem_prod, mem_power, pfst_opair, psnd_opair]
-      exact ⟨fun h => h.2, fun h => ⟨⟨h.1.1, h.1.1 _ h.2.2.2.1⟩, h⟩⟩
+    pfst x ≼ᶜ omega ∧ d ∈ pfst x ∧ J ∈ pfst x ∧ psnd x ∈ pfst x ∧ IsOrd (psnd x)
+  have hS : ∀ {X η}, opair X η ∈ S ↔
+      IsElemSub X (Vs θ) ∧ X ≼ᶜ omega ∧ d ∈ X ∧ J ∈ X ∧ η ∈ X ∧ IsOrd η := fun {X η} => by
+    simp only [S]
+    rw [mem_sep, opair_mem_prod, mem_power, pfst_opair, psnd_opair]
+    exact ⟨fun h => h.2, fun h => ⟨⟨h.1.1, h.1.1 _ h.2.2.2.2.1⟩, h⟩⟩
   have hS' : ∀ x, x ∈ S → ∃ X η, x = opair X η := fun x hx => by
     obtain ⟨X, η, -, -, h⟩ := mem_prod.1 ((mem_sep).1 hx).1; exact ⟨X, η, h⟩
   obtain ⟨f, Y, hf, hYf, hY, hXY, -, hYD⟩ := exists_tower_chain (o := some omega) (θ := θ) (d := d)
     (S := S) (s₀ := opair X ∅) (Q := fun _ y => pfst y ≼ᶜ omega) (by prove_def)
-    (fun n hn => ⟨(hd.2.1 n hn).1.1.1, hd.2.2 n hn⟩) (hS.2 ⟨hX, hXω, hpX,
+    (fun n hn => ⟨(hd.2.1 n hn).1.1.1, hd.2.2 n hn⟩) (hS.2 ⟨hX, hXω, hdX, hJX,
       hX.omega_subset_of_mem hθ _ empty_mem_omega, isOrd_empty⟩) (by
       rw [psnd_opair]; exact empty_mem_lim (hd.2.1 ∅ empty_mem_omega).1.1.1) (fun x hx => by
       obtain ⟨X, η, rfl⟩ := hS' x hx
-      rw [pfst_opair, psnd_opair]; exact ⟨(hS.1 hx).1, (hS.1 hx).2.2.2.2⟩) fun n x hn hx hxn => by
+      rw [pfst_opair, psnd_opair]; exact ⟨(hS.1 hx).1, (hS.1 hx).2.2.2.2.2⟩) fun n x hn hx hxn => by
       obtain ⟨X, η, rfl⟩ := hS' x hx
       rw [psnd_opair] at hxn
-      obtain ⟨hX, hXω, hpX, hηX, -⟩ := hS.1 hx
-      have hdJ := hX.of_opair_mem hθL (hX.of_opair_mem hθL hpX).2
+      obtain ⟨hX, hXω, hdX, hJX, hηX, -⟩ := hS.1 hx
       have hnX := hX.omega_subset_of_mem hθ n hn
       have hδ := (hd.2.1 n hn).1.1.1
       obtain ⟨Y, h2, h3, h4, h5, h6⟩ := exists_selfGeneric hθ hδ (hθL.1.trans (h1 n hn) hdθ)
         (hJ n hn) hX hXω (hX.app_mem_of_defF hθL (F := fun n => app J n)
-          (.app hθL hX (.const hθL hX hdJ.2) (.id hθL hX)) hnX) hηX hxn
+          (.app hθL hX (.const hθL hX hJX) (.id hθL hX)) hnX) hηX hxn
       have hδY : succ (app d n) ∈ Y := h2.app_mem_of_defF hθL (F := fun n => succ (app d n))
-        (.succ hθL h2 (.app hθL h2 (.const hθL h2 (h4 d hdJ.1)) (.id hθL h2))) (h4 n hnX)
-      refine ⟨opair Y (succ (app d n)), hS.2 ⟨h2, h3, h4 p hpX, hδY, hδ.1.succ⟩, ?_⟩
+        (.succ hθL h2 (.app hθL h2 (.const hθL h2 (h4 d hdX)) (.id hθL h2))) (h4 n hnX)
+      refine ⟨opair Y (succ (app d n)), hS.2 ⟨h2, h3, h4 d hdX, h4 J hJX, hδY, hδ.1.succ⟩, ?_⟩
       simp only [pfst_opair, psnd_opair]
       exact ⟨trivial, h4, h5, h3, h6⟩
   rw [pfst_opair] at hXY
-  obtain ⟨hFX, h2⟩ := hX.of_opair_mem hθL hpX
-  have hYω : Y ≼ᶜ omega := by
-    rw [hYf]
-    refine bigU_leC_ord isOrd_omega (Subset.refl _) (.refl _) (by prove_def) fun i hi => ?_
-    have h3 := hf.app_mem hi
-    obtain ⟨X, η, h⟩ := hS' _ h3
-    rw [h] at h3 ⊢
-    rw [pfst_opair]; exact (hS.1 h3).2.1
+  refine ⟨Y, hY, ?_, hXY, hYD⟩
+  rw [hYf]
+  refine bigU_leC_ord isOrd_omega (Subset.refl _) (.refl _) (by prove_def) fun i hi => ?_
+  have h3 := hf.app_mem hi
+  obtain ⟨X, η, h⟩ := hS' _ h3
+  rw [h] at h3 ⊢
+  rw [pfst_opair]; exact (hS.1 h3).2.1
+
+/-- **Corrected form of Exercise 5.3** (`ex:5.3-countable`) for countable sets: for an increasing
+sequence `⟨δ_i : i < ω⟩` of Woodin cardinals with supremum `λ`, the set of the countable
+`X ≺ V_{λ+1}` with `⟨δ_i : i < ω⟩ ∈ X` such that, for all `i < ω` and every predense `D ⊆ ℚ_{<δ_i}`
+in `X`, there is `d ∈ X ∩ D` with `X ∩ ⋃ d ∈ d`, is stationary. The proof applies the construction
+of Lemma 5.1 to the towers one after the other (`exists_selfGeneric_seq`). -/
+theorem exercise5_3_countable {d : V} (hd : IsWoodinSeq d) :
+    IsStatIn (pkEq (Vs (succ (supSeq d))) omega) (Vs (succ (supSeq d)))
+      (selfGenSeq (some omega) d ∩ pkEq (Vs (succ (supSeq d))) omega) := by
+  have hL := hd.isLim_supSeq.1
+  have h0 : ∀ z, z ∈ (omega : V) → z ∈ Vs (succ (supSeq d)) := fun z hz =>
+    Vs_subset_succ hL.1 z (ord_mem_Vs hL (omega_subset_of_isLim hL z hz))
+  refine isStatIn_iff.2 ⟨nonempty_iff.2 ⟨∅, h0 _ empty_mem_omega⟩, fun X hX =>
+    mem_power.2 (mem_pkEq.1 (mem_inter.1 hX).2).1, fun F hF => ?_⟩
+  -- a countable elementary submodel of `V_θ` that contains the parameters
+  obtain ⟨θ, hθ, hpθ⟩ := exists_smallCard_mem (hL.1.union (isOrd_rk (opair F d)))
+  have hθL : IsLim θ := hθ.1.1
+  have hdθ : supSeq d ∈ θ := hL.1.mem_of_subset_of_mem hθL.1 (fun z hz => mem_union.2 (.inl hz)) hpθ
+  have hpθ : opair F d ∈ Vs θ := (mem_Vs hθL.1).2
+    ((isOrd_rk _).mem_of_subset_of_mem hθL.1 (fun z hz => mem_union.2 (.inr hz)) hpθ)
+  obtain ⟨J, hJθ, hJ⟩ := exists_reflectionSeq hd hθ hdθ
+  let p := opair (opair F d) J
+  have hpθ : p ∈ Vs θ := opair_mem_Vs hθL hpθ hJθ
+  obtain ⟨X, hX, hpX, -, hXω⟩ := (IsElemSub.refl (nonempty_iff.2 ⟨p, hpθ⟩)).exists_leC
+    (S := upair p p) (fun z hz => by rw [mem_upair, or_self] at hz; exact hz ▸ hpθ) isOrd_omega
+    (Subset.refl _) (singleton_leC (Subset.refl _))
+  obtain ⟨h1, hJX⟩ := hX.of_opair_mem hθL (hpX p (by simp))
+  obtain ⟨hFX, hdX⟩ := hX.of_opair_mem hθL h1
+  obtain ⟨Y, hY, hYω, hXY, hYD⟩ := exists_selfGeneric_seq hd hθ hdθ hJ hX hXω hdX hJX
   have h3 : Y ∩ Vs (succ (supSeq d)) ∈ pkEq (Vs (succ (supSeq d))) omega := mem_pkEq.2
     ⟨fun z hz => (mem_inter.1 hz).2, (leC_of_subset fun z hz => (mem_inter.1 hz).1).trans hYω,
       leC_of_subset fun z hz => mem_inter.2 ⟨hY.omega_subset_of_mem hθ z hz, h0 z hz⟩⟩
-  exact ⟨_, mem_inter.2 ⟨inter_mem_selfGenSeq hd hθ hY (hXY d (hX.of_opair_mem hθL h2).1) hYD,
-    h3⟩, h3, hY.closedSeq_inter hθL hθ.2.1 hF (hXY F hFX)⟩
+  exact ⟨_, mem_inter.2 ⟨inter_mem_selfGenSeq hd hθ hY (hXY d hdX) hYD, h3⟩, h3,
+    hY.closedSeq_inter hθL hθ.2.1 hF (hXY F hFX)⟩
 
 /-- **Corrected form of Exercise 5.3** (`ex:5.3`) for the full towers `ℙ_{<δ_i}`: the set of the
 `X ≺ V_{λ+1}` with `|X ∩ V_{δ_i}| < δ_i` for all `i < ω` that contain the sequence and are generic
