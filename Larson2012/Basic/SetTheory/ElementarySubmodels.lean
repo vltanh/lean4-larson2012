@@ -108,6 +108,12 @@ theorem dom_mem_Vs {f : V} (hf : f ∈ Vs l) : dom f ∈ Vs l :=
     exact mem_sUnion_sUnion_left h) (sUnion_mem_Vs hl (sUnion_mem_Vs hl hf))
 
 omit hX in
+theorem lam_mem_Vs {A B : V} (hA : A ∈ Vs l) (hB : B ∈ Vs l) {G : V → V}
+    (hG : DT fun c : Fin 1 → V => G (c 0)) (h : ∀ a, a ∈ A → G a ∈ B) : lam A G ∈ Vs l :=
+  isTrans_mem_Vs hl ((isFn_lam _ hG).isFunc fun a ha => by
+    rw [app_lam ha hG]; exact h a ha).1 (prod_mem_Vs hl hA hB)
+
+omit hX in
 theorem mem_Vs_of_opair {a b : V} (h : opair a b ∈ Vs l) : a ∈ Vs l ∧ b ∈ Vs l := by
   have h1 := pfst_mem_Vs hl h
   have h2 := psnd_mem_Vs hl h
@@ -493,6 +499,9 @@ section Relativize
 
 private theorem isFunc_mono {s k A B : V} (h : IsFunc s k A) (hAB : A ⊆ B) : IsFunc s k B :=
   h.isFn.isFunc fun _ ha => hAB _ (h.app_mem ha)
+
+theorem _root_.Larson2012.IsElemSub.refl (h : M ≠ ∅) : IsElemSub M M :=
+  ⟨Subset.refl M, h, fun _ _ _ _ => Iff.rfl⟩
 
 theorem _root_.Larson2012.IsElemSub.trans {N : V} (h : IsElemSub X N) (h' : IsElemSub N M) :
     IsElemSub X M :=
