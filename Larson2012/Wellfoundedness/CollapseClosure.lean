@@ -55,6 +55,19 @@ theorem IsCollOf.exists_jmap (hπ : IsCollOf G π) (S : V) :
       exact ⟨_, (h1 x hx _).2 rfl⟩
   exact ⟨c, hc, fun x hx => (h1 x hx _).1 (hc' _ (i.mem_iff.2 hx))⟩
 
+/-- The collapse maps the element of the ultrapower that represents an ordinal `α` to `α`. -/
+theorem IsCollOf.map_isOrdOf (hπ : IsCollOf G π) {u : (uf G).Ult} (hu : IsOrdOf G u α) :
+    π u = G.chkEmb α := ext fun z => by
+  rw [G.chkEmb.mem_map]
+  constructor
+  · intro hz
+    obtain ⟨v, rfl⟩ := hπ.trans _ _ hz
+    obtain ⟨γ, hγ, rfl⟩ := (hu v).1 ((hπ.mem_iff _ _).1 hz)
+    exact ⟨γ, hγ, hπ.map_wf (ord_mem_Vs h.lim hγ)⟩
+  · rintro ⟨γ, hγ, rfl⟩
+    rw [← hπ.map_wf (ord_mem_Vs h.lim hγ), hπ.mem_iff]
+    exact (hu _).2 ⟨γ, hγ, rfl⟩
+
 /-- The ordinals of the collapse reach the ordinals of `V`: `β ≤ j(β)`. -/
 theorem IsCollOf.chk_subset (hπ : IsCollOf G π) {β : V} (hβ : IsOrd β) :
     G.chkEmb β ⊆ π ((uf G).j β) := by
@@ -134,38 +147,35 @@ theorem IsCollOf.exists_eq_of_isFn (hπ : IsCollOf G π) (hc : ClosedUnderSeq G 
   rw [(hr ζ hζ).2.2, ← h2 ζ hζ, ← hπ.map_wf (h.mem_Vs_of_mem hζ hγV)]
   exact e.map_app _ _
 
-/-- A subset of `π(A)` in `V[G]` belongs to `M`, if `A` has size at most `γ` in `M` and the generic
+/-- A set of elements of `M` that has size at most `γ` in `V[G]` belongs to `M`, if the generic
 ultrapower is closed under sequences of length `γ`: it is the range of a function on `γ`. -/
-theorem IsCollOf.exists_eq_of_subset (hπ : IsCollOf G π) (hc : ClosedUnderSeq G γ) (hγ : γ ∈ α)
-    {A : (uf G).Ult} (hA : A ≼ᶜ wf G γ) {x : G.Ext} (hx : x ⊆ π A) : ∃ u, x = π u := by
+theorem IsCollOf.exists_eq_of_leC (hπ : IsCollOf G π) (hc : ClosedUnderSeq G γ) (hγ : γ ∈ α)
+    {x : G.Ext} (hs : x ≼ᶜ G.chkEmb γ) (hx : ∀ y, y ∈ x → ∃ u, y = π u) : ∃ u, x = π u := by
   let e := hπ.emb
-  have hγV : γ ∈ Vs α := ord_mem_Vs h.lim hγ
   by_cases h0 : x = ∅
   · exact ⟨∅, h0.trans e.map_empty.symm⟩
-  obtain ⟨y₀, hy₀⟩ := nonempty_iff.1 h0
-  obtain ⟨g, hg, hinj⟩ := hA
-  have h1 : IsInj (π g) (π A) (G.chkEmb γ) := by
-    rw [← hπ.map_wf hγV]; exact e.isInj_iff.2 ⟨hg, hinj⟩
-  obtain ⟨s, hs, h2⟩ := exists_fn (R := fun ξ y => y ∈ x ∧ ((∃ z, z ∈ x ∧ app (π g) z = ξ) →
-      app (π g) y = ξ)) (G.chkEmb γ) fun ξ _ => by
-    by_cases h3 : ∃ z, z ∈ x ∧ app (π g) z = ξ
-    · obtain ⟨z, hz, h4⟩ := h3; exact ⟨z, hz, fun _ => h4⟩
-    · exact ⟨y₀, hy₀, fun h' => (h3 h').elim⟩
-  have h3 : ran s = x := ext fun y => by
+  obtain ⟨g, h1, h2⟩ := exists_onto_of_leC h0 (Subset.refl x) hs
+  have h4 : ran (lam (G.chkEmb γ) (app g)) = x := ext fun y => by
     rw [mem_ran]
     constructor
     · rintro ⟨ξ, hξ⟩
-      obtain ⟨ξ', hξ', h4⟩ := hs.mem_iff.1 hξ
-      rw [(opair_inj.1 h4).2]; exact (h2 ξ' hξ').1
+      obtain ⟨ξ', hξ', h3⟩ := (mem_lam (by prove_def)).1 hξ
+      rw [(opair_inj.1 h3).2]; exact h1 ξ' hξ'
     · intro hy
-      have h4 := h1.1.app_mem (hx y hy)
-      obtain ⟨h5, h6⟩ := h2 _ h4
-      have h7 := h1.2 _ _ (hx _ h5) (hx y hy) (h6 ⟨y, hy, rfl⟩)
-      exact ⟨_, h7 ▸ hs.opair_app_mem h4⟩
-  obtain ⟨u, rfl⟩ := hπ.exists_eq_of_isFn hc hγ hs fun y hy => by
-    rw [h3] at hy
-    exact hπ.trans _ _ (hx y hy)
-  exact ⟨ran u, h3.symm.trans (e.map_ran u).symm⟩
+      obtain ⟨ξ, hξ, rfl⟩ := h2 y hy
+      exact ⟨ξ, (mem_lam (by prove_def)).2 ⟨ξ, hξ, rfl⟩⟩
+  obtain ⟨u, hu⟩ := hπ.exists_eq_of_isFn hc hγ (isFn_lam _) fun y hy => hx y (h4 ▸ hy)
+  exact ⟨ran u, h4.symm.trans ((congrArg ran hu).trans (e.map_ran u).symm)⟩
+
+/-- A subset of `π(A)` in `V[G]` belongs to `M`, if `A` has size at most `γ` in `M` and the generic
+ultrapower is closed under sequences of length `γ`. -/
+theorem IsCollOf.exists_eq_of_subset (hπ : IsCollOf G π) (hc : ClosedUnderSeq G γ) (hγ : γ ∈ α)
+    {A : (uf G).Ult} (hA : A ≼ᶜ wf G γ) {x : G.Ext} (hx : x ⊆ π A) : ∃ u, x = π u := by
+  obtain ⟨g, hg⟩ := hA
+  refine hπ.exists_eq_of_leC hc hγ ((leC_of_subset hx).trans ⟨π g, ?_⟩) fun y hy =>
+    hπ.trans _ _ (hx y hy)
+  rw [← hπ.map_wf (ord_mem_Vs h.lim hγ)]
+  exact hπ.emb.isInj_iff.2 hg
 
 /-- The elements of `V_β^M`, for `β ∈ M`, are the elements of `M` of rank less than `β` in `V[G]`.
 -/

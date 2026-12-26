@@ -2,6 +2,7 @@ module
 
 public import Larson2012.Wellfoundedness.ClosedSequences
 public import Larson2012.Wellfoundedness.CollapseClosure
+public import Larson2012.Wellfoundedness.SizeTowerCollapse
 
 /-!
 # Closure of the generic ultrapower (Section 3, 3.8 to 3.15)
@@ -86,21 +87,11 @@ theorem corollary3_11 (hδ : IsWoodin δ) {h : Suits none δ} (G : Generic (towF
       (∀ γ, γ ∈ δ → ∀ s : G.Ext, IsFn s (G.chkEmb γ) →
         (∀ y, y ∈ ran s → ∃ u, y = π u) → ∃ u, s = π u) ∧
       ∀ x, x ∈ Vs (G.chkEmb δ) ↔ ∃ u, u ∈ Vs ((uf G).j δ) ∧ x = π u := by
-  have hδL := h.lim
   have hc : ∀ γ, γ ∈ δ → ClosedUnderSeq G γ := fun γ hγ =>
     closedUnderSeq_of_isWoodin hδ (meetsSize_full G) hγ fun _ h => by cases h
   obtain ⟨π, hπ⟩ := (hc _ h.omega_mem).exists_isCollOf
   have hj := theorem2_5_reg (isLimJonsson_of_isWoodin hδ) hδ.1.1 G
-  have hπj : π ((uf G).j δ) = G.chkEmb δ := ext fun z => by
-    rw [G.chkEmb.mem_map]
-    constructor
-    · intro hz
-      obtain ⟨u, rfl⟩ := hπ.trans _ _ hz
-      obtain ⟨γ, hγ, rfl⟩ := (hj u).1 ((hπ.mem_iff _ _).1 hz)
-      exact ⟨γ, hγ, hπ.map_wf (ord_mem_Vs hδL hγ)⟩
-    · rintro ⟨γ, hγ, rfl⟩
-      rw [← hπ.map_wf (ord_mem_Vs hδL hγ), hπ.mem_iff]
-      exact (hj _).2 ⟨γ, hγ, rfl⟩
+  have hπj := hπ.map_isOrdOf hj
   have hI : IsInacc ((uf G).j δ) := isInacc_j_iff.2 hδ.1
   refine ⟨hc, π, hπ, hπj, fun γ hγ s hs hv => hπ.exists_eq_of_isFn (hc γ hγ) hγ hs hv,
     fun x => ?_⟩
@@ -210,6 +201,34 @@ theorem exercise3_13_closed (hδ : IsWoodin δ) (hχδ : χ ∈ δ) {h : Suits (
       (∀ s : G.Ext, IsFn s (G.chkEmb χ) → (∀ y, y ∈ ran s → ∃ u, y = π u) → ∃ u, s = π u) ∧
       ∀ x, x ∈ Vs (G.chkEmb δ) ↔ ∃ u, u ∈ Vs ((uf G).j (csucc χ)) ∧ x = π u := by
   sorry
+
+/-- **Exercise 3.13** (`ex:3.13-closed`), corrected: the generic ultrapower by `ℚ^χ_{<δ}` is closed
+under sequences of length `χ`, `j(χ⁺) = δ`, and `H_δ^M = H_δ^{V[G]}`, for the sets `H_δ` of the
+elements of transitive sets of size less than `δ`. The levels `V_δ^M` and `V_δ^{V[G]}` are different
+(`exercise3_13_Vs_ne`). -/
+theorem exercise3_13_closed_corrected (hδ : IsWoodin δ) (hχδ : χ ∈ δ) {h : Suits (some χ) δ}
+    (G : Generic (towF (some χ) δ h)) (hG : MeetsSize G) :
+    ClosedUnderSeq G χ ∧ ∃ π, IsCollOf G π ∧ π ((uf G).j (csucc χ)) = G.chkEmb δ ∧
+      (∀ s : G.Ext, IsFn s (G.chkEmb χ) → (∀ y, y ∈ ran s → ∃ u, y = π u) → ∃ u, s = π u) ∧
+      ∀ x, (∃ T, IsTrans T ∧ x ∈ T ∧ SizeLt T (G.chkEmb δ)) ↔
+        ∃ u, (∃ T, IsTrans T ∧ u ∈ T ∧ SizeLt T ((uf G).j (csucc χ))) ∧ x = π u := by
+  have hc : ClosedUnderSeq G χ := closedUnderSeq_of_isWoodin hδ hG hχδ fun _ h =>
+    Option.some.inj h ▸ ⟨hχδ, .refl _⟩
+  obtain ⟨π, hπ⟩ := (closedUnderSeq_of_isWoodin hδ hG h.omega_mem fun _ h' =>
+    Option.some.inj h' ▸ ⟨hχδ, leC_of_subset (h.size χ rfl).2.1⟩).exists_isCollOf
+  exact ⟨hc, π, hπ, hπ.map_j_csucc hδ hG hχδ, fun s hs hv => hπ.exists_eq_of_isFn hc hχδ hs hv,
+    fun x => hπ.hereditarily_iff hδ hG hχδ⟩
+
+/-- The equality `V_δ^M = V_δ^{V[G]}` of Exercise 3.13 is false for every generic filter that
+contains `[χ]^χ` and every transitive collapse of the generic ultrapower: `V_δ^{V[G]}` has more than
+`δ` many subsets of the power set of `χ`, and `V_δ^M` has at most `δ` many of them. -/
+theorem exercise3_13_Vs_ne (hδ : IsWoodin δ) (hχδ : χ ∈ δ) {h : Suits (some χ) δ}
+    (G : Generic (towF (some χ) δ h)) (hG : MeetsSize G) {π : (uf G).Ult → G.Ext}
+    (hπ : IsCollOf G π) :
+    ¬ ∀ x, x ∈ Vs (G.chkEmb δ) ↔ ∃ u, u ∈ Vs ((uf G).j (csucc χ)) ∧ x = π u := fun hcon => by
+  obtain ⟨x, hx, h1⟩ := hπ.exists_not_mem_Vs hδ hG hχδ
+  obtain ⟨u, -, h2⟩ := (hcon x).1 hx
+  exact h1 u h2
 
 /-- **Exercise 3.13** (`ex:3.13-antichains`). Exercise 3.12 for the tower `ℚ^χ_{<δ}` and `χ` many
 antichains. For an uncountable `χ`, the density is below the condition `[χ]^χ`. -/

@@ -83,28 +83,38 @@ theorem otInv_ot {S ξ : V} (hS : ∀ a, a ∈ S → IsOrd a) (hξ : ξ ∈ S) :
   rw [otInv, h1]
   exact ext fun z => by simp [mem_sUnion]
 
-/-- **Lemma 3.8, from the stationary sets.** The generic ultrapower is closed under sequences of
-length `γ`, if below some `a₀ ∈ G` densely many conditions capture elements of `D_ξ` (`ξ < γ`), for
-all families of dense open sets `D_ξ`. For a sequence of functions `f_ξ ∈ V` the set `D_ξ` consists
-of the conditions that decide `f_ξ`, and of those without such extensions. If `Z ∈ q` captures
-`b_ξ(Z) ∈ D_ξ` for `ξ ∈ Z ∩ γ`, then the sequence is represented by the function that maps `Z ∈ q`
-to the sequence of the `f_ξ(Z ∩ ⋃ dom f_ξ)`, for the functions `f_ξ` decided by `b_ξ(Z)`, indexed by
-the order type of `Z ∩ γ`. -/
-theorem closedUnderSeq_of_capturesAll (hγ : IsOrd γ) {a₀ : V} (ha₀ : a₀ ∈ G)
-    (hcap : ∀ D, (∀ ξ, ξ ∈ γ → app D ξ ⊆ tow o κ ∧
-      (∀ a, a ∈ tow o κ → ∃ b, b ∈ app D ξ ∧ Pr b a) ∧
-      ∀ b, b ∈ app D ξ → ∀ c, c ∈ tow o κ → Pr c b → c ∈ app D ξ) →
-        ∀ a, a ∈ tow o κ → Pr a a₀ → CapturesAll o κ γ D a) : ClosedUnderSeq G γ := by
-  intro s r hs hr hrG
+/-- Densely many conditions below `a₀` capture elements of `D_ξ` (`ξ < γ`), for all families of
+dense open sets `D_ξ`. -/
+def CapturesOpen (o : Option V) (κ γ a₀ : V) : Prop := ∀ D, (∀ ξ, ξ ∈ γ → app D ξ ⊆ tow o κ ∧
+  (∀ a, a ∈ tow o κ → ∃ b, b ∈ app D ξ ∧ Pr b a) ∧
+    ∀ b, b ∈ app D ξ → ∀ c, c ∈ tow o κ → Pr c b → c ∈ app D ξ) →
+      ∀ a, a ∈ tow o κ → Pr a a₀ → CapturesAll o κ γ D a
+
+/-- **The decided values of a sequence.** Let `s ∈ V[G]` be a sequence of length `γ` of elements
+`r(ξ)` of `V`, and let `R` be a relation such that `R(b, r(ξ))` for some `b ∈ G`. If densely many
+conditions capture elements of dense open sets, then some `q ∈ G` captures conditions `b_ξ ∈ G` that
+decide the value `E(ξ, b_ξ) = r(ξ)`: the set `D_ξ` consists of the conditions `b` that decide a
+value `f` with `R(b, f)`, and of those without such extensions. -/
+theorem exists_decided_values {a₀ : V} (ha₀ : a₀ ∈ G) (hcap : CapturesOpen o κ γ a₀)
+    {R : V → V → Prop} (hR : DP fun c : Fin 2 → V => R (c 0) (c 1))
+    (hRm : ∀ b c f, R b f → Pr c b → R c f) {s : G.Ext} {r : V → V}
+    (hr : ∀ ξ, ξ ∈ γ → app s (G.chkEmb ξ) = G.chkEmb (r ξ))
+    (hRr : ∀ ξ, ξ ∈ γ → ∃ b, b ∈ G ∧ R b (r ξ)) :
+    ∃ l q B E, l ∈ κ ∧ q ∈ G ∧ γ ⊆ Vs l ∧ sUnion q = Vs l ∧ ∀ ξ, ξ ∈ γ → ∃ p b, p ∈ G ∧ b ∈ G ∧
+      b ∈ Vs l ∧ Pr p q ∧ Pr p b ∧ sUnion b ⊆ sUnion q ∧
+        (∀ Z, Z ∈ p → ξ ∈ Z ∧ app B (opair ξ (Z ∩ sUnion q)) = b) ∧
+          app E (opair ξ b) = r ξ ∧ R b (r ξ) := by
   obtain ⟨Q, hQ', hG, hQm⟩ := G.exists_decides s
   have hQ : ∀ {n : ℕ} {f g h : (Fin n → V) → V},
       DT f → DT g → DT h → DP fun c => Q (f c) (g c) (h c) := fun hf hg hh => DP.comp₃ hQ' hf hg hh
-  let W : V → V → Prop := fun ξ b => ∃ f, Q b ξ f ∧ ∃ a, IsFn f a ∧ Pr b a
+  have hR' : ∀ {n : ℕ} {f g : (Fin n → V) → V}, DT f → DT g → DP fun c => R (f c) (g c) :=
+    fun hf hg => DP.comp₂ hR hf hg
+  let W : V → V → Prop := fun ξ b => ∃ f, Q b ξ f ∧ R b f
   have hW : ∀ {n : ℕ} {f g : (Fin n → V) → V}, DT f → DT g → DP fun c => W (f c) (g c) :=
     fun hf hg => by prove_def
   have hWm : ∀ {ξ b c}, W ξ b → b ∈ tow o κ → c ∈ tow o κ → Pr c b → W ξ c := by
-    rintro ξ b c ⟨f, h1, a, h2, h3⟩ hb hc hcb
-    exact ⟨f, hQm _ _ _ _ h1 (le_towF.2 ⟨hc, hb, hcb⟩), a, h2, hcb.trans h3⟩
+    rintro ξ b c ⟨f, h1, h2⟩ hb hc hcb
+    exact ⟨f, hQm _ _ _ _ h1 (le_towF.2 ⟨hc, hb, hcb⟩), hRm _ _ _ h2 hcb⟩
   let D : V := lam γ fun ξ => sep (tow o κ) fun b => W ξ b ∨ ¬ ∃ d, d ∈ tow o κ ∧ Pr d b ∧ W ξ d
   have hD : ∀ {ξ}, ξ ∈ γ → ∀ b, b ∈ app D ξ ↔
       b ∈ tow o κ ∧ (W ξ b ∨ ¬ ∃ d, d ∈ tow o κ ∧ Pr d b ∧ W ξ d) := fun {ξ} hξ b => by
@@ -119,11 +129,11 @@ theorem closedUnderSeq_of_capturesAll (hγ : IsOrd γ) {a₀ : V} (ha₀ : a₀ 
     · obtain ⟨h1, h2⟩ := (hD hξ b).1 hb
       exact (hD hξ c).2 ⟨hc, h2.imp (fun h2 => hWm h2 h1 hc hcb) fun h2 ⟨d, h3, h4, h5⟩ =>
         h2 ⟨d, h3, h4.trans hcb, h5⟩⟩
-  obtain ⟨q, hq, hqa, l, hl, hγl, hql, hqc⟩ := gen_dense ha₀ (D := fun q => ∃ l, IsLim l ∧ γ ∈ l ∧
-      sUnion q = Vs l ∧ ∀ Z, Z ∈ q → ∀ ξ, ξ ∈ Z → ξ ∈ γ →
+  obtain ⟨q, hq, hqa, l, hlκ, hl, hγl, hql, hqc⟩ := gen_dense ha₀ (D := fun q => ∃ l, l ∈ κ ∧
+      IsLim l ∧ γ ∈ l ∧ sUnion q = Vs l ∧ ∀ Z, Z ∈ q → ∀ ξ, ξ ∈ Z → ξ ∈ γ →
         ∃ b, b ∈ app D ξ ∧ b ∈ Z ∧ Z ∩ sUnion b ∈ b) (fun a ha haa => by
-    obtain ⟨l, q, -, h1, h2, h3, h4, h5, h6⟩ := hcap D hD1 a ha haa
-    exact ⟨q, h3, h4, l, h1, h2, h5, h6⟩) (by prove_def)
+    obtain ⟨l, q, h0, h1, h2, h3, h4, h5, h6⟩ := hcap D hD1 a ha haa
+    exact ⟨q, h3, h4, l, h0, h1, h2, h5, h6⟩) (by prove_def)
   obtain ⟨B, -, hB⟩ := exists_fn (R := fun z b => pfst z ∈ psnd z → b ∈ app D (pfst z) ∧
       b ∈ psnd z ∧ psnd z ∩ sUnion b ∈ b) (prod γ q) fun z hz => by
     obtain ⟨ξ, Z, hξ, hZ, rfl⟩ := mem_prod.1 hz
@@ -135,15 +145,53 @@ theorem closedUnderSeq_of_capturesAll (hγ : IsOrd γ) {a₀ : V} (ha₀ : a₀ 
       app B (opair ξ Z) ∈ Z ∧ Z ∩ sUnion (app B (opair ξ Z)) ∈ app B (opair ξ Z) :=
     fun Z hZ ξ hξZ hξ => by simpa [hξZ] using hB _ (opair_mem_prod.2 ⟨hξ, hZ⟩)
   obtain ⟨E, -, hE⟩ := exists_fn (R := fun z f => W (pfst z) (psnd z) →
-      Q (psnd z) (pfst z) f ∧ ∃ a, IsFn f a ∧ Pr (psnd z) a) (prod γ (tow o κ)) fun z hz => by
+      Q (psnd z) (pfst z) f ∧ R (psnd z) f) (prod γ (tow o κ)) fun z hz => by
     by_cases h : W (pfst z) (psnd z)
     · obtain ⟨f, hf⟩ := h; exact ⟨f, fun _ => hf⟩
     · exact ⟨∅, fun h' => (h h').elim⟩
+  refine ⟨l, q, B, E, hlκ, hq, isTrans_Vs hl.1 _ (ord_mem_Vs hl hγl), hql, fun ξ hξ => ?_⟩
+  obtain ⟨p, b, hp, hbG, hpq, hpb, hbD, hbq, hpc⟩ :=
+    exists_constant_choice hq hl hγl hql (fun ξ hξ b hb => ((hD hξ b).1 hb).1) hξ hB'
+  have hWb : W ξ b := by
+    refine ((hD hξ b).1 hbD).2.resolve_right fun h1 => ?_
+    obtain ⟨p', hp', h2⟩ := (hG ξ (r ξ)).2 (hr ξ hξ)
+    obtain ⟨a, ha, h3⟩ := hRr ξ hξ
+    obtain ⟨d, hd, h4, h5⟩ := gen_dir hbG hp'
+    obtain ⟨d', hd', h6, h7⟩ := gen_dir hd ha
+    exact h1 ⟨d', gen_mem_tow hd', h6.trans h4, r ξ, hQm _ _ _ _ h2
+      (le_towF.2 ⟨gen_mem_tow hd', gen_mem_tow hp', h6.trans h5⟩), hRm _ _ _ h3 h7⟩
+  obtain ⟨h1, h2⟩ : Q b ξ (app E (opair ξ b)) ∧ R b (app E (opair ξ b)) := by
+    simpa using hE _ (opair_mem_prod.2 ⟨hξ, gen_mem_tow hbG⟩) (by simpa using hWb)
+  have h4 : app E (opair ξ b) = r ξ :=
+    G.chkEmb.inj (((hG ξ _).1 ⟨b, hbG, h1⟩).symm.trans (hr ξ hξ))
+  obtain ⟨Z, hZ⟩ := gen_ne_empty hp
+  have hbl : b ∈ Vs l := by
+    obtain ⟨h5, h6⟩ := hpc Z hZ
+    have h7 := (hB' _ (hpq.2 Z hZ) ξ (mem_inter.2 ⟨h5, hql ▸
+      isTrans_Vs hl.1 _ (ord_mem_Vs hl hγl) _ hξ⟩) hξ).2.1
+    rw [h6] at h7
+    exact hql ▸ (mem_inter.1 h7).2
+  exact ⟨p, b, hp, hbG, hbl, hpq, hpb, hbq, hpc, h4, h4 ▸ h2⟩
+
+/-- **Lemma 3.8, from the stationary sets.** The generic ultrapower is closed under sequences of
+length `γ`, if below some `a₀ ∈ G` densely many conditions capture elements of dense open sets `D_ξ`
+(`ξ < γ`). If `Z ∈ q` captures a condition `b_ξ(Z)` that decides the function `f_ξ ∈ V`, for
+`ξ ∈ Z ∩ γ`, then the sequence of the `[f_ξ]_G` is represented by the function that maps `Z ∈ q` to
+the sequence of the `f_ξ(Z ∩ ⋃ dom f_ξ)`, for the functions `f_ξ` decided by `b_ξ(Z)`, indexed by
+the order type of `Z ∩ γ`. -/
+theorem closedUnderSeq_of_capturesAll (hγ : IsOrd γ) {a₀ : V} (ha₀ : a₀ ∈ G)
+    (hcap : CapturesOpen o κ γ a₀) : ClosedUnderSeq G γ := by
+  intro s r hs hr hrG
+  obtain ⟨l, q, B, E, -, hq, hγq, hql, hv⟩ := exists_decided_values ha₀ hcap
+    (R := fun b f => ∃ a, IsFn f a ∧ Pr b a) (by prove_def)
+    (fun _ _ _ ⟨a, h1, h2⟩ h3 => ⟨a, h1, h3.trans h2⟩) hr fun ξ hξ =>
+      let ⟨a, ha, h1⟩ := hrG ξ hξ
+      ⟨a, ha, a, h1, .refl a⟩
+  rw [← hql] at hγq
   let φ : V → V → V := fun ξ Z => app E (opair ξ (app B (opair ξ Z)))
   let F : V → V := fun Z => lam (ot (Z ∩ γ)) fun ζ =>
     app (φ (otInv (Z ∩ γ) ζ) Z) (Z ∩ sUnion (dom (φ (otInv (Z ∩ γ) ζ) Z)))
   have hF : DT fun c : Fin 1 → V => F (c 0) := by prove_def
-  have hγq : γ ⊆ sUnion q := by rw [hql]; exact isTrans_Vs hl.1 _ (ord_mem_Vs hl hγl)
   refine ⟨cl G (lam q F), ?_, fun ξ hξ => ?_⟩
   · rw [wf_ord_eq_cl hq hγ hγq]
     exact up_lam_of (P := fun _ c => IsFn (c 0) (c 1)) (by prove_up) hq
@@ -151,22 +199,7 @@ theorem closedUnderSeq_of_capturesAll (hγ : IsOrd γ) {a₀ : V} (ha₀ : a₀ 
         show DT fun c : Fin 1 → V => ot (c 0 ∩ γ) by prove_def⟩)
       fun Z hZ => isFn_lam _
   -- the value at `ξ`
-  obtain ⟨p, b, hp, hbG, hpq, hpb, hbD, hbq, hpc⟩ :=
-    exists_constant_choice hq hl hγl hql (fun ξ hξ b hb => ((hD hξ b).1 hb).1) hξ hB'
-  have hWb : W ξ b := by
-    refine ((hD hξ b).1 hbD).2.resolve_right fun h1 => ?_
-    obtain ⟨p', hp', h2⟩ := (hG ξ (r ξ)).2 (hr ξ hξ)
-    obtain ⟨a, ha, h3⟩ := hrG ξ hξ
-    obtain ⟨d, hd, h4, h5⟩ := gen_dir hbG hp'
-    obtain ⟨d', hd', h6, h7⟩ := gen_dir hd ha
-    exact h1 ⟨d', gen_mem_tow hd', h6.trans h4, r ξ, hQm _ _ _ _ h2
-      (le_towF.2 ⟨gen_mem_tow hd', gen_mem_tow hp', h6.trans h5⟩), a, h3, h7⟩
-  obtain ⟨h1, a, h2, h3⟩ : Q b ξ (app E (opair ξ b)) ∧
-      ∃ a, IsFn (app E (opair ξ b)) a ∧ Pr b a := by
-    simpa using hE _ (opair_mem_prod.2 ⟨hξ, gen_mem_tow hbG⟩) (by simpa using hWb)
-  have h4 : app E (opair ξ b) = r ξ :=
-    G.chkEmb.inj (((hG ξ _).1 ⟨b, hbG, h1⟩).symm.trans (hr ξ hξ))
-  rw [h4] at h2
+  obtain ⟨p, b, hp, hbG, -, hpq, hpb, hbq, hpc, h4, a, h2, h3⟩ := hv ξ hξ
   have ha : a ∈ G := by
     obtain ⟨a', ha', h5⟩ := hrG ξ hξ
     rwa [h2.dom_eq.symm.trans h5.dom_eq]
@@ -394,16 +427,38 @@ theorem capturesAll_of_isWoodin (hκ : IsWoodin κ) (hγκ : γ ∈ κ)
     ((mem_Vs hlO).2 (h2 _ (isOrd_rk a) fun z hz => mem_union.2 (.inr (mem_union.2 (.inr hz)))))
     (fun ζ hζ => (hD ζ hζ).1) fun ζ hζ => hs ζ (hlO.trans hζ hγl) (hD ζ hζ)
 
+/-- Theorem 3.10 for the generic filters on the towers for a Woodin cardinal `κ`. -/
+theorem exists_capturesOpen_of_isWoodin (hκ : IsWoodin κ) (hG : MeetsSize G) (hγκ : γ ∈ κ)
+    (ho : ∀ χ, o = some χ → χ ∈ κ ∧ γ ≼ᶜ χ) : ∃ a₀, a₀ ∈ G ∧ CapturesOpen o κ γ a₀ := by
+  obtain ⟨a₀, ha₀, ha₀χ⟩ := exists_mem_pr_pkEq hG fun χ h => (ho χ h).1
+  refine ⟨a₀, ha₀, fun D hD a ha haa => capturesAll_of_isWoodin hκ hγκ
+    (fun χ h' => ⟨(h.size χ h').1, (h.size χ h').2.1, ho χ h'⟩)
+      (fun ξ hξ => ⟨(hD ξ hξ).1, fun b hb _ => ?_⟩) ha fun χ h => haa.trans (ha₀χ χ h)⟩
+  obtain ⟨d, hd, hdb⟩ := (hD ξ hξ).2.1 b hb
+  exact ⟨d, hd, d, (hD ξ hξ).1 d hd, hdb, .refl d⟩
+
 /-- **Corollary 3.11 and Exercise 3.13**, the closure of the generic ultrapower: for a Woodin
 cardinal `κ` the ultrapower by the full tower `ℙ_{<κ}` is closed under sequences of length less than
 `κ`, and the ultrapower by the size-`χ` tower under sequences of length `χ`. -/
 theorem closedUnderSeq_of_isWoodin (hκ : IsWoodin κ) (hG : MeetsSize G) (hγκ : γ ∈ κ)
-    (ho : ∀ χ, o = some χ → χ ∈ κ ∧ γ ≼ᶜ χ) : ClosedUnderSeq G γ := by
-  obtain ⟨a₀, ha₀, ha₀χ⟩ := exists_mem_pr_pkEq hG fun χ h => (ho χ h).1
-  refine closedUnderSeq_of_capturesAll (h.lim.1.mem hγκ) ha₀ fun D hD a ha haa =>
-    capturesAll_of_isWoodin hκ hγκ (fun χ h' => ⟨(h.size χ h').1, (h.size χ h').2.1, ho χ h'⟩)
-      (fun ξ hξ => ⟨(hD ξ hξ).1, fun b hb _ => ?_⟩) ha fun χ h => haa.trans (ha₀χ χ h)
-  obtain ⟨d, hd, hdb⟩ := (hD ξ hξ).2.1 b hb
-  exact ⟨d, hd, d, (hD ξ hξ).1 d hd, hdb, .refl d⟩
+    (ho : ∀ χ, o = some χ → χ ∈ κ ∧ γ ≼ᶜ χ) : ClosedUnderSeq G γ :=
+  let ⟨_, ha₀, h1⟩ := exists_capturesOpen_of_isWoodin hκ hG hγκ ho
+  closedUnderSeq_of_capturesAll (h.lim.1.mem hγκ) ha₀ h1
+
+/-- Let `κ` be a Woodin cardinal, and let `s ∈ V[G]` be a sequence of elements of `V`, of length
+`γ < κ` for the full tower and of length `γ` of size at most `χ` for the size-`χ` tower. The values
+of `s` belong to a set in `V` of size less than `κ`. -/
+theorem exists_small_range (hκ : IsWoodin κ) (hG : MeetsSize G) (hγκ : γ ∈ κ)
+    (ho : ∀ χ, o = some χ → χ ∈ κ ∧ γ ≼ᶜ χ) {s : G.Ext} {r : V → V}
+    (hr : ∀ ξ, ξ ∈ γ → app s (G.chkEmb ξ) = G.chkEmb (r ξ)) :
+    ∃ T, SizeLt T κ ∧ ∀ ξ, ξ ∈ γ → r ξ ∈ T := by
+  obtain ⟨a₀, ha₀, hcap⟩ := exists_capturesOpen_of_isWoodin hκ hG hγκ ho
+  obtain ⟨l, q, B, E, hl, -, hγl, -, h1⟩ := exists_decided_values ha₀ hcap (R := fun _ f => f = f)
+    (by prove_def) (fun _ _ _ _ _ => rfl) hr fun ξ hξ => ⟨a₀, ha₀, rfl⟩
+  have h2 := hκ.1.sizeLt_Vs hl
+  refine ⟨repl (prod (Vs l) (Vs l)) (app E), (hκ.1.smallCard.2.2 _ _ h2 h2).repl hκ.1.1.1.1,
+    fun ξ hξ => ?_⟩
+  obtain ⟨p, b, -, -, hbl, -, -, -, -, h3, -⟩ := h1 ξ hξ
+  exact h3 ▸ mem_repl_of_mem (opair_mem_prod.2 ⟨hγl _ hξ, hbl⟩)
 
 end Larson2012
