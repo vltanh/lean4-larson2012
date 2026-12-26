@@ -99,8 +99,8 @@ theorem isSymReals_symReals {V : Type u} [L.Structure V] [IsZFC V] {l : V} (hl :
 /-- **Exercise 6.5 for a countable model.** Let `G ⊆ ℚ_{<δ}` be a generic filter that contains the
 set of Exercise 5.3, let `j : V → N` be the embedding in the direct limit of the ultrapowers by the
 factors of `G`, and let `E` be the isomorphism of `N` with a transitive class of `V[G]`. The reals
-of `N` are mapped to the symmetric reals of a filter `H`. So `L(ℝ)` has the same truths in `V`, in
-`N` and in `L(ℝ*)`. -/
+of `N` are mapped to the symmetric reals of a filter `H`. So the `L(ℝ)` of `V`, the `L(ℝ)` of `N`
+and `L(ℝ*)` have the same truths. -/
 theorem exists_relP_inL_iff {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {d δ q : V}
     (hd : IsWoodinSeq d) (hδ : IsWoodin δ) (hdδ : supSeq d ∈ δ) (hq : q ∈ colP (supSeq d)) :
     ∃ H : Generic (levyCol (supSeq d)), q ∈ H ∧

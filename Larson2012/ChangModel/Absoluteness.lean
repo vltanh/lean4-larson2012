@@ -47,7 +47,10 @@ theorem chang_dc : DC (Chang V) := dc_chang
 /-- **Theorem 6.1** (`thm:6.1`, Solovay). If `κ` is a strongly inaccessible cardinal, then after
 forcing with `Col(ω, <κ)` every set of reals in the Chang model is Lebesgue measurable and has the
 perfect set property and the property of Baire. Lebesgue measurability is stated for the subsets of
-the Cantor space `2^ω`. -/
+the Cantor space `2^ω`. The binary expansion maps `2^ω` onto `[0, 1]`, it preserves the measure, and
+it is injective outside a countable set. It is definable without parameters, so that the preimage of
+a set of reals of the Chang model is a set of the Chang model. Hence the sets of reals in `[0, 1]`
+are measurable too. -/
 theorem theorem6_1 {κ : V} (hκ : IsInacc κ) (G : Generic (levyCol κ)) :
     (∀ A : G.Ext, InChang A → A ⊆ cantor G.Ext → LebMeas A) ∧
     ∀ A : G.Ext, InChang A → A ⊆ Rl G.Ext → HasPSP A ∧ HasBP (Rl G.Ext) (openR G.Ext) A := by
@@ -217,7 +220,10 @@ theorem remark6_4_absorption {κ : V} (hκ : IsCard κ) {ℙ : ForcingNotion V} 
 cardinality less than `δ` can change the theory of the Chang model. The cardinal `δ` remains a
 Woodin limit of Woodin cardinals in `V[H]`. By Theorem 6.2, applied in `V` and in `V[H]`, the Chang
 models of `V` and `V[H]` have the theories of those of their extensions by `Col(ω, <δ)`, and an
-extension of `V[H]` by `Col(ω, <δ)` is one of `V` by the absorption of `ℙ`. -/
+extension of `V[H]` by `Col(ω, <δ)` is one of `V` by the absorption of `ℙ`.
+
+The paper adds, without proof, that a weaker hypothesis suffices: `δ` is a limit of Woodin cardinals
+with a measurable cardinal above it. That claim is not stated here. -/
 theorem remark6_4 {δ : V} (hδ : IsWoodinLim δ) {ℙ : ForcingNotion V} (hP : SizeLt ℙ.P δ)
     (H : Generic ℙ) : Chang V ≅[L] Chang H.Ext := by
   have key : ∀ {W : Type u} [L.Structure W] [IsZFC W] [Countable W] {δ : W}, IsWoodinLim δ →
@@ -243,12 +249,19 @@ omit [Countable V] in
 cardinals, and let `λ` be the supremum of the `δ_i`, `i < ω`. Then the `L(ℝ)` of `V` is elementarily
 equivalent to `L(ℝ*)`, where `ℝ*` is the set of the symmetric reals of a generic filter for
 `Col(ω, <λ)`. This holds for every generic filter, because the argument gives a filter that contains
-a given condition.
+a given condition. The hypothesis `hdδ` says that `δ_i < δ_ω` for all `i < ω`, because `δ_ω` is
+regular and uncountable.
 
-The proof is that of the hint of the paper. Let `G` be a generic filter on `ℚ_{<δ_ω}` that contains
-the condition of Exercise 5.3. The direct limit `N` of the ultrapowers by the `G ∩ ℚ_{<δ_i}` embeds
-in `Ult(V, G)`, so that it is wellfounded, and the reals of `N` are the symmetric reals of a filter
-on `Col(ω, <λ)` that is built from the chain of the `G ∩ ℚ_{<δ_i}`. -/
+The proof is that of the hint of the paper, first for a countable `V`. The condition of the hint is
+that of `exercise5_3_countable`, for countable sets `X` and the towers `ℚ_{<δ_i}`, `i < ω`, because
+Exercise 5.3 is false as printed (`exercise5_3_false`). Let `G` be a generic filter on `ℚ_{<δ_ω}`
+that contains it. The direct limit `N` of the ultrapowers by the `G ∩ ℚ_{<δ_i}` embeds in
+`Ult(V, G)`, so that it is wellfounded, and the reals of `N` are the symmetric reals of a filter `H`
+on `Col(ω, <λ)`. In the proof of Theorem 6.2 the filter `H` is added by the partial order `P`. Here
+`H` is built in `V[G]`, along the chain of the `G ∩ ℚ_{<δ_i}`. This is possible because `λ` has
+cofinality `ω` and the dense sets of `V` for `Col(ω, <λ)` are countably many in `V[G]`, where `δ_ω`
+is `ω₁`. For an arbitrary `V`, a counterexample is forced by a condition of `Col(ω, <λ)`, and it
+transfers to a countable elementary submodel (`relP_inL_symReals`). -/
 theorem exercise6_5 {d δ : V} (hd : IsWoodinSeq d) (hδ : IsWoodin δ) (hdδ : supSeq d ∈ δ)
     (H : Generic (levyCol (supSeq d))) : ∃ R : H.Ext, IsSymReals H R ∧
       (classSub (InL (Rl V)) ≅[L] classSub (InL R)) :=
