@@ -1,6 +1,6 @@
 module
 
-public import Larson2012.ChangModel.Definability
+public import Larson2012.External.Solovay.Definition
 
 /-!
 # Absoluteness for the Chang model (Section 6)
@@ -48,7 +48,12 @@ theorem theorem6_1 {κ : V} (hκ : IsInacc κ) (G : Generic (levyCol κ)) :
 paper attributes the failure of choice to Kunen. -/
 theorem chang_not_choice {κ : V} (hκ : IsInacc κ) (G : Generic (levyCol κ)) :
     ¬ IsZFC (Chang G.Ext) := by
-  sorry
+  intro h
+  obtain ⟨W, _, _, _, κ', hκ', G', a, h1⟩ := exists_countable_ext hκ G
+    (Q := fun M c => relP (InChang (V := M)) (fun M' (_ : Fin 0 → M') => IsZFC M') c) (by prove_up)
+    ![] ((SetModel.relP_iff ![] fun i => i.elim0).2 h)
+  exact (G'.collapseLike hκ').not_isZFC_chang
+    ((SetModel.relP_iff ![] fun i => i.elim0).1 h1)
 
 variable [Countable V]
 

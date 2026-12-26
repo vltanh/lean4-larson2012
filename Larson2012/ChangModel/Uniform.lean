@@ -63,6 +63,13 @@ variable {n : ℕ} {f g h : ∀ A : ZModel.{u}, (Fin n → A) → A}
 @[defnu] protected theorem UP.isInacc' (hf : UT f) : UP fun A c => IsInacc (f A c) := by
   unfold IsInacc; prove_up
 
+/-- Over ZF the theory ZFC is one sentence. -/
+@[defnu] protected theorem UP.isZFC : UP fun M (_ : Fin n → M) => IsZFC M := by
+  have h : UP fun M (_ : Fin n → M) => ∀ x : M, (∀ w, w ∈ x → ∃ y, y ∈ w) →
+      (∀ w w', w ∈ x → w' ∈ x → (∃ z, z ∈ w ∧ z ∈ w') → w = w') →
+        ∃ c : M, ∀ w, w ∈ x → ∃ y, ∀ z, z ∈ c ∧ z ∈ w ↔ z = y := by prove_up
+  exact h.congr fun M _ => ⟨fun h => h.choice, fun h => { choice := h }⟩
+
 end Uniform
 
 section Rel

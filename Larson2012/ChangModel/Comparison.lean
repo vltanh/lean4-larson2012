@@ -171,6 +171,14 @@ theorem relP_iff (h : CollapseLike e κ) {n : ℕ} {Φ : ∀ M : ZModel.{u}, (Fi
     obtain ⟨ℍ, K, H, E, -, h5, h6⟩ := h.exists_sameSeq (empty_mem_colP κ)
     exact (h6.relP_iff hΦ fun i => h5 (c i)).1 (h1 H)
 
+omit [Countable W] in
+/-- The formula of `exists_formula` is definable in each model. -/
+theorem _root_.SetModel.UP.dp_cons {n m : ℕ} {Q : ∀ M : ZModel.{u}, M → (Fin n → M) → Prop}
+    (hQ : UP fun M (c : Fin (n + 1) → M) => Q M (c 0) fun i => c i.succ)
+    {f : (Fin m → W) → W} {w : (Fin m → W) → Fin n → W} (hf : DT f)
+    (hw : ∀ i, DT fun d => w d i) : DP fun d => Q ⟨W⟩ (f d) (w d) :=
+  (hQ.dp ⟨W⟩).subst (t := Fin.cons f fun i d => w d i) (Fin.cases hf hw)
+
 /-- For a uniformly definable statement `Φ`, one formula gives in each model `W` the truth of `Φ`
 in the Chang model of the extensions that look like an extension by `Col(ω, <κ)`. -/
 theorem exists_formula {n : ℕ} {Φ : ∀ M : ZModel.{u}, (Fin n → M) → Prop} (hΦ : UP Φ) :
