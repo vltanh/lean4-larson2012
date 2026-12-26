@@ -37,7 +37,7 @@ theorem remark8_12 (hκ : IsCard κ) (hω : omega ⊆ κ) : IsUBIn κ A ↔
   ⟨fun ⟨γ, S, T, hγ, hS, hT, hA, h⟩ =>
     ⟨γ, S, T, hγ, hS, hT, hA, h _ (FinSeq_leC_ord hκ.1 hω)⟩,
   fun ⟨γ, S, T, hγ, hS, hT, hA, h⟩ =>
-    ⟨γ, S, T, hγ, hS, hT, hA, fun _ hP => h.of_extIn hγ hS hT (extIn_colSeq hκ.1 hω hP)⟩⟩
+    ⟨γ, S, T, hγ, hS, hT, hA, fun _ hP => h.of_extIn hγ hS hT (extIn_colSeq hκ.1 hP)⟩⟩
 
 /-- **Theorem 8.13** (`thm:8.13`, Martin and Solovay). If `κ` is a cardinal and `A ⊆ ω^ω` is
 `κ`-weakly homogeneously Suslin, then `A` is `<κ`-universally Baire. The paper cites this result.

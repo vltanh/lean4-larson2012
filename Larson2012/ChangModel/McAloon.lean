@@ -14,8 +14,8 @@ Exercise 6.3: a tree of maximal antichains of `ℙ`, each of size `|ℙ|`, decid
 for an enumeration of the generic filter. The tree is a dense copy of `Col(ω, ℙ)`.
 
 * `mcAloon`: Exercise 6.3. `mcAloon_false_of_atoms`: it fails for a partial order with atoms.
-* `forcEquiv_of_size`: two such partial orders of the same size are forcing equivalent.
-* `remark6_4_step`: the absorption of small partial orders by `Col(ω, γ)`.
+* `forcEquiv_of_countable`: two countable atomless partial orders are forcing equivalent.
+* `remark6_4_step`: the absorption of small partial orders by `Col(ω, γ)`, for an ordinal `γ`.
 * `prod_levyCol_forcEquiv`: Remark 6.4, the absorption of small partial orders by `Col(ω, <κ)`.
 -/
 
@@ -602,16 +602,37 @@ theorem mcAloon_false_of_atoms [Countable V] : ∃ ℙ : ForcingNotion V,
 
 section Absorption
 
-variable [Countable V] {l μ κ : V}
+variable [Countable V] {X γ I κ : V}
+
+omit [Countable V] in
+/-- The one-step extensions of a finite sequence by different elements are incompatible in
+`Col(ω, X)`. -/
+theorem eq_of_comp_snoc {s x y : V} (hs : s ∈ FinSeq X)
+    (h : Comp (colSeq X) (snoc s x) (snoc s y)) : x = y := by
+  obtain ⟨t, h1, h2⟩ := h
+  obtain ⟨ht, -, h3⟩ := le_colSeq.1 h1
+  obtain ⟨-, -, h4⟩ := le_colSeq.1 h2
+  have h5 := (mem_FinSeq_dom hs).2
+  have h6 := (mem_FinSeq_dom ht).2
+  have h7 : opair (dom s) x ∈ t := h3 _ ((opair_mem_snoc h5).2 (.inr ⟨rfl, rfl⟩))
+  have h8 : opair (dom s) y ∈ t := h4 _ ((opair_mem_snoc h5).2 (.inr ⟨rfl, rfl⟩))
+  have h9 := (opair_mem_prod.1 (h6.1 _ h7)).1
+  exact ((h6.opair_mem_iff h9).1 h7).trans ((h6.opair_mem_iff h9).1 h8).symm
+
+omit [Countable V] in
+/-- `Col(ω, X)` is atomless if `X` has more than one element. -/
+theorem atomless_colSeq {x y : V} (hx : x ∈ X) (hy : y ∈ X) (hxy : x ≠ y) : Atomless (colSeq X) :=
+  fun s hs => ⟨snoc s x, snoc s y, le_colSeq.2 ⟨snoc_mem_FinSeq hs hx, hs, subset_snoc s x⟩,
+    le_colSeq.2 ⟨snoc_mem_FinSeq hs hy, hs, subset_snoc s y⟩, fun h => hxy (eq_of_comp_snoc hs h)⟩
 
 omit [Countable V] in
 /-- `Col(ω, <μ)` is atomless for `μ > 2`: two conditions can have different values at a pair
 `(2, m)`. -/
-theorem atomless_levyCol (hμ : IsOrd μ) (h2 : succ (succ ∅) ∈ μ) :
-    Atomless (levyCol μ) := fun p hp => by
+theorem atomless_levyCol (hκ : IsOrd κ) (h2 : succ (succ ∅) ∈ κ) :
+    Atomless (levyCol κ) := fun p hp => by
   obtain ⟨m, hm⟩ := Descent.exists_isGap hp (succ (succ ∅))
   have key : ∀ v, v ∈ succ (succ (∅ : V)) → _ := fun v hv =>
-    insert_mem_colP hp h2 hm.1 hv (hμ.trans hv h2) hm.2.1
+    insert_mem_colP hp h2 hm.1 hv (hκ.trans hv h2) hm.2.1
   have h0 := key ∅ (by simp)
   have h1 := key (succ ∅) (by simp)
   refine ⟨_, _, le_colR.2 ⟨h0, hp, fun z hz => mem_union.2 (.inl hz)⟩,
@@ -630,147 +651,124 @@ theorem Atomless.prodF {ℚ : ForcingNotion V} (h : Atomless ℚ) (ℙ : Forcing
     le_prodF.2 ⟨ℙ.isPoset.refl hp, h2⟩, fun h4 => h3 (comp_prodF.1 h4).2⟩
 
 omit [Countable V] in
-/-- `Col(ω, <μ)` has size at most `|μ|`, for an infinite ordinal `μ`. -/
-theorem colP_leC (hμ : IsOrd μ) (hω : omega ⊆ μ) : colP μ ≼ᶜ μ := by
-  have h1 := square_leC_ord hμ hω
-  have h2 : prod (prod μ omega) μ ≼ᶜ μ :=
-    (prod_leC ((prod_leC (.refl μ) (leC_of_subset hω)).trans h1) (.refl μ)).trans h1
-  have h3 : fins (prod (prod μ omega) μ) ≼ᶜ FinSeq (prod (prod μ omega) μ) :=
-    leC_of_surj (F := ran) fun s hs => by
-      obtain ⟨k, hk, f, hf, hr⟩ := exists_fin_enum hs
-      exact ⟨f, mem_FinSeq.2 ⟨k, hk, hf⟩, hr⟩
-  exact (leC_of_subset fun p hp => (mem_colP.1 hp).1).trans
-    (h3.trans (FinSeq_leC_of_leC_ord h2 hμ hω))
+/-- `Col(ω, <κ)` is countable for `κ ≤ ω`. -/
+theorem colP_leC_omega (hκ : κ ⊆ omega) : colP κ ≼ᶜ omega := by
+  have h1 : prod (prod κ omega) κ ≼ᶜ omega :=
+    (prod_leC ((prod_leC (leC_of_subset hκ) (.refl omega)).trans omega_prod_leC)
+      (leC_of_subset hκ)).trans omega_prod_leC
+  exact (leC_of_subset fun p hp => (mem_colP.1 hp).1).trans (fins_leC h1)
 
 omit [Countable V] in
-/-- A partial order with a projection `π` to `Col(ω, <l + 1)` makes `l` countable. -/
-theorem chk_leC_omega_of_proj {π : V → V} (hπ : ∀ p, p ∈ ℙ.P → π p ∈ colP (succ l))
-    (hm : ∀ p q, Le ℙ.P ℙ.R p q → π q ⊆ π p)
-    (hd : ∀ p q, p ∈ ℙ.P → q ∈ colP (succ l) → π p ⊆ q → ∃ r, Le ℙ.P ℙ.R r p ∧ q ⊆ π r)
-    (H : Generic ℙ) (hπd : DT fun c : Fin 1 → V => π (c 0) := by prove_def) :
-    H.chkEmb l ≼ᶜ omega := by
-  have hπ' : ∀ {n : ℕ} {f : (Fin n → V) → V}, DT f → DT fun c => π (f c) := fun hf =>
-    hπd.subst fun _ => hf
-  let τ : V := sep (prod (prod omega l) ℙ.P) fun z =>
-    opair (opair l (pfst (pfst z))) (psnd (pfst z)) ∈ π (psnd z)
-  have hτ : ∀ n α p, opair (opair n α) p ∈ τ ↔ ((n ∈ (omega : V) ∧ α ∈ l) ∧ p ∈ ℙ.P) ∧
-      opair (opair l n) α ∈ π p := fun n α p => by
-    rw [mem_sep]
-    simp
+/-- The product `ℙ × Col(ω, X)` makes `X` countable. -/
+theorem chk_leC_omega_prod (H : Generic (prodF ℙ (colSeq X))) : H.chkEmb X ≼ᶜ omega := by
+  -- the pairs `(n, x)` of the generic sequence
+  let τ : V := sep (prod (prod omega X) (prodF ℙ (colSeq X)).P) fun z => pfst z ∈ psnd (psnd z)
   let s := H.sel τ
-  have hs : ∀ x y, opair x y ∈ s ↔ ∃ n α p, x = H.chkEmb n ∧ y = H.chkEmb α ∧ n ∈ (omega : V) ∧
-      α ∈ l ∧ p ∈ H ∧ opair (opair l n) α ∈ π p := fun x y => by
+  have hs : ∀ u v, opair u v ∈ s ↔ ∃ n x p t, u = H.chkEmb n ∧ v = H.chkEmb x ∧ n ∈ (omega : V) ∧
+      x ∈ X ∧ opair p t ∈ H ∧ opair n x ∈ t := fun u v => by
     rw [H.mem_sel]
     constructor
-    · rintro ⟨z, p, h1, h2, h3⟩
-      obtain ⟨n, α, hn, hα, rfl⟩ := mem_prod.1 (opair_mem_prod.1 ((mem_sep).1 h1).1).1
-      obtain ⟨h4, h5⟩ := opair_inj.1 (h3.trans (H.chkEmb.map_opair n α))
-      exact ⟨n, α, p, h4, h5, hn, hα, h2, ((hτ n α p).1 h1).2⟩
-    · rintro ⟨n, α, p, rfl, rfl, hn, hα, hp, h1⟩
-      exact ⟨_, p, (hτ n α p).2 ⟨⟨⟨hn, hα⟩, H.mem_P hp⟩, h1⟩, hp, (H.chkEmb.map_opair n α).symm⟩
-  obtain ⟨g, hg, hg'⟩ := exists_fn (R := fun y x => x ∈ (omega : H.Ext) ∧ opair x y ∈ s)
-      (H.chkEmb l) (fun y hy => by
-    obtain ⟨α, hα, rfl⟩ := H.chkEmb.mem_map.1 hy
-    obtain ⟨r, hr, n, hn, h1⟩ := H.meets' (D := fun r => ∃ n, n ∈ (omega : V) ∧
-        opair (opair l n) α ∈ π r) (by prove_def) fun p hp => by
-      obtain ⟨m, hm⟩ := Descent.exists_isGap (hπ p hp) l
-      obtain ⟨r, h1, h2⟩ := hd p _ hp (insert_mem_colP (hπ p hp) (mem_succ.2 (.inr rfl)) hm.1 hα
-        (mem_succ.2 (.inl hα)) hm.2.1) fun z hz => mem_union.2 (.inl hz)
-      exact ⟨r, h1, m, hm.1, h2 _ (mem_union.2 (.inr (by simp)))⟩
-    refine ⟨H.chkEmb n, ?_, (hs _ _).2 ⟨n, α, r, rfl, rfl, hn, hα, hr, h1⟩⟩
-    rw [← H.chkEmb.map_omega]; exact H.chkEmb.mem_iff.2 hn) (by prove_def)
-  refine ⟨g, hg.isFunc fun y hy => (hg' y hy).1, fun y y' hy hy' h => ?_⟩
-  obtain ⟨n, α, p, h1, rfl, -, -, hp, h2⟩ := (hs _ _).1 (hg' y hy).2
-  obtain ⟨n', α', p', h3, rfl, -, -, hp', h4⟩ := (hs _ _).1 (hg' y' hy').2
-  obtain rfl := H.chkEmb.inj (h1.symm.trans (h.trans h3))
-  obtain ⟨r, hr, h5, h6⟩ := H.dir hp hp'
-  rw [(mem_colP.1 (hπ r (H.mem_P hr))).2.1 _ _ _ (hm _ _ h5 _ h2) (hm _ _ h6 _ h4)]
+    · rintro ⟨z, w, h1, h2, h3⟩
+      obtain ⟨h4, h5⟩ := (mem_sep).1 h1
+      obtain ⟨n, x, hn, hx, rfl⟩ := mem_prod.1 (opair_mem_prod.1 h4).1
+      obtain ⟨p, t, -, -, rfl⟩ := mem_prod.1 (H.mem_P h2)
+      obtain ⟨h6, h7⟩ := opair_inj.1 (h3.trans (H.chkEmb.map_opair n x))
+      exact ⟨n, x, p, t, h6, h7, hn, hx, h2, by simpa using h5⟩
+    · rintro ⟨n, x, p, t, rfl, rfl, hn, hx, h1, h2⟩
+      exact ⟨_, _, (mem_sep).2 ⟨opair_mem_prod.2 ⟨opair_mem_prod.2 ⟨hn, hx⟩, H.mem_P h1⟩,
+        by simpa using h2⟩, h1, (H.chkEmb.map_opair n x).symm⟩
+  obtain ⟨g, hg, hg'⟩ := exists_fn (R := fun v u => u ∈ (omega : H.Ext) ∧ opair u v ∈ s)
+      (H.chkEmb X) (fun v hv => by
+    obtain ⟨x, hx, rfl⟩ := H.chkEmb.mem_map.1 hv
+    obtain ⟨r, hr, p, t, rfl, n, hn, h1⟩ := H.meets' (D := fun r => ∃ p t, r = opair p t ∧
+        ∃ n, n ∈ (omega : V) ∧ opair n x ∈ t) (by prove_def) fun r hr => by
+      obtain ⟨p, t, hp, ht, rfl⟩ := mem_prod.1 hr
+      obtain ⟨h1, h2⟩ := mem_FinSeq_dom ht
+      exact ⟨_, le_prodF.2 ⟨ℙ.isPoset.refl hp, le_colSeq.2 ⟨snoc_mem_FinSeq ht hx, ht,
+        subset_snoc t x⟩⟩, p, _, rfl, dom t, h1, (opair_mem_snoc h2).2 (.inr ⟨rfl, rfl⟩)⟩
+    exact ⟨H.chkEmb n, H.chkEmb.mem_omega_iff.2 hn,
+      (hs _ _).2 ⟨n, x, p, t, rfl, rfl, hn, hx, hr, h1⟩⟩) (by prove_def)
+  refine ⟨g, hg.isFunc fun v hv => (hg' v hv).1, fun v v' hv hv' h => ?_⟩
+  obtain ⟨n, x, p, t, h1, rfl, hn, -, h2, h3⟩ := (hs _ _).1 (hg' v hv).2
+  obtain ⟨n', x', p', t', h4, rfl, -, -, h5, h6⟩ := (hs _ _).1 (hg' v' hv').2
+  obtain rfl := H.chkEmb.inj (h1.symm.trans (h.trans h4))
+  obtain ⟨r, hr, h7, h8⟩ := H.dir h2 h5
+  obtain ⟨q, w, -, hw, rfl⟩ := mem_prod.1 (H.mem_P hr)
+  have h9 := (le_colSeq.1 (le_prodF.1 h7).2).2.2 _ h3
+  have h10 := (le_colSeq.1 (le_prodF.1 h8).2).2.2 _ h6
+  have h11 := (mem_FinSeq_dom hw).2
+  have h12 := (opair_mem_prod.1 (h11.1 _ h9)).1
+  rw [(h11.opair_mem_iff h12).1 h9, ← (h11.opair_mem_iff h12).1 h10]
 
-/-- Two atomless partial orders of the same infinite size that make themselves countable are forcing
-equivalent. -/
-theorem forcEquiv_of_size {ℚ : ForcingNotion V} (hP : Atomless ℙ) (hQ : Atomless ℚ)
-    (hPc : ∀ H : Generic ℙ, H.chkEmb ℙ.P ≼ᶜ omega) (hQc : ∀ H : Generic ℚ, H.chkEmb ℚ.P ≼ᶜ omega)
-    (h1 : ℙ.P ≼ᶜ ℚ.P) (h2 : ℚ.P ≼ᶜ ℙ.P) : ForcEquiv ℙ ℚ := by
-  obtain ⟨e, he⟩ := exists_isDenseEmb_colSeq hP hPc h2 h1
-  exact ForcEquiv.trans ⟨_, _, e, isDenseEmb_ro ℙ, he⟩ (mcAloon hQ hQc).symm
-
-omit [Countable V] in
-/-- `Col(ω, <l + 1)` is atomless, has size `|l|`, and makes itself countable. -/
-theorem levyCol_succ_facts (hl : IsOrd l) (hω : omega ⊆ l) : Atomless (levyCol (succ l)) ∧
-    (∀ H : Generic (levyCol (succ l)), H.chkEmb (levyCol (succ l)).P ≼ᶜ omega) ∧
-      (levyCol (succ l)).P ≼ᶜ l ∧ l ≼ᶜ (levyCol (succ l)).P := by
-  have hω' : omega ⊆ succ l := fun z hz => mem_succ.2 (.inl (hω z hz))
-  have hc : colP (succ l) ≼ᶜ l := (colP_leC hl.succ hω').trans (succ_leC_ord hl hω)
-  have h1 : ∀ α, α ∈ l → ∅ ∪ upair (opair (opair l ∅) α) (opair (opair l ∅) α) ∈
-      colP (succ l) := fun α hα => insert_mem_colP (empty_mem_colP _) (mem_succ.2 (.inr rfl))
-    empty_mem_omega hα (mem_succ.2 (.inl hα)) fun w => notMem_empty _
-  have h2 : succ (succ (∅ : V)) ∈ succ l :=
-    hω' _ (succ_mem_omega (succ_mem_omega empty_mem_omega))
-  refine ⟨atomless_levyCol hl.succ h2, fun H => ?_, hc,
-    leC_of (F := fun α => ∅ ∪ upair (opair (opair l ∅) α) (opair (opair l ∅) α)) h1
-      fun α β hα hβ h => ?_⟩
-  · obtain ⟨g, hg⟩ := hc
-    exact LeC.trans ⟨H.chkEmb g, H.chkEmb.isInj_iff.2 hg⟩ <|
-      chk_leC_omega_of_proj (π := fun p => p) (fun _ hp => hp) (fun _ _ h => (le_colR.1 h).2.2)
-        (fun p q hp hq h => ⟨q, le_colR.2 ⟨hq, hp, h⟩, Subset.refl _⟩) H
-  · refine (mem_colP.1 (h1 β hβ)).2.1 (opair l ∅) α β ?_ (mem_union.2 (.inr (by simp)))
-    exact h ▸ mem_union.2 (.inr (by simp))
+/-- Two countable atomless partial orders are forcing equivalent. -/
+theorem forcEquiv_of_countable {ℚ : ForcingNotion V} (hP : Atomless ℙ) (hQ : Atomless ℚ)
+    (h1 : ℙ.P ≼ᶜ omega) (h2 : ℚ.P ≼ᶜ omega) : ForcEquiv ℙ ℚ := by
+  have key : ∀ {ℝ : ForcingNotion V}, Atomless ℝ → ℝ.P ≼ᶜ omega → ForcEquiv ℝ (colSeq omega) :=
+    fun {ℝ} ha h => by
+      obtain ⟨p, hp⟩ := ℝ.isPoset.1
+      obtain ⟨F, hF⟩ := ha.exists_incFam_omega hp
+      obtain ⟨e, he⟩ := exists_isDenseEmb_colSeq ha (fun H => by
+        obtain ⟨g, hg⟩ := h
+        exact ⟨H.chkEmb g, H.chkEmb.map_omega ▸ H.chkEmb.isInj_iff.2 hg⟩) hF.leC h
+      exact ⟨_, _, e, isDenseEmb_ro ℝ, he⟩
+  exact (key hP h1).trans (key hQ h2).symm
 
 omit [Countable V] in
-/-- `ℙ × Col(ω, <l + 1)` is atomless, has size `|l|`, and makes itself countable, if
-`|ℙ| ≤ |l|`. -/
-theorem prod_levyCol_succ_facts (hl : IsOrd l) (hω : omega ⊆ l) (hP : ℙ.P ≼ᶜ l) :
-    Atomless (prodF ℙ (levyCol (succ l))) ∧ (∀ H : Generic (prodF ℙ (levyCol (succ l))),
-      H.chkEmb (prodF ℙ (levyCol (succ l))).P ≼ᶜ omega) ∧
-        (prodF ℙ (levyCol (succ l))).P ≼ᶜ l ∧ l ≼ᶜ (prodF ℙ (levyCol (succ l))).P := by
-  obtain ⟨ha, -, hc, hc'⟩ := levyCol_succ_facts hl hω
-  have h1 : (prodF ℙ (levyCol (succ l))).P ≼ᶜ l :=
-    (prod_leC hP hc).trans (square_leC (leC_of_subset hω))
-  refine ⟨ha.prodF ℙ, fun H => ?_, h1, hc'.trans ?_⟩
-  · obtain ⟨g, hg⟩ := h1
-    refine LeC.trans ⟨H.chkEmb g, H.chkEmb.isInj_iff.2 hg⟩ <|
-      chk_leC_omega_of_proj (π := psnd) (fun z hz => ?_) (fun z w hzw => ?_)
-        (fun z q hz hq hzq => ?_) H
-    · obtain ⟨p, q, -, hq, rfl⟩ := mem_prod.1 hz
-      rw [psnd_opair]; exact hq
-    · obtain ⟨p, q, -, -, rfl⟩ := mem_prod.1 hzw.1
-      obtain ⟨p', q', -, -, rfl⟩ := mem_prod.1 hzw.2.1
-      rw [psnd_opair, psnd_opair]; exact (le_colR.1 (le_prodF.1 hzw).2).2.2
-    · obtain ⟨p, q', hp, hq', rfl⟩ := mem_prod.1 hz
-      rw [psnd_opair] at hzq
-      exact ⟨opair p q, le_prodF.2 ⟨ℙ.isPoset.refl hp, le_colR.2 ⟨hq, hq', hzq⟩⟩, by
-        rw [psnd_opair]; exact Subset.refl _⟩
-  · obtain ⟨p, hp⟩ := ℙ.isPoset.1
-    exact leC_of (F := opair p) (fun q hq => opair_mem_prod.2 ⟨hp, hq⟩)
-      fun _ _ _ _ h => (opair_inj.1 h).2
+/-- For `X` with at most one element, the conditions of `Col(ω, X)` are pairwise compatible. -/
+theorem comp_colSeq_of_forall_eq (h : ∀ x y, x ∈ X → y ∈ X → x = y) {s t : V} (hs : s ∈ FinSeq X)
+    (ht : t ∈ FinSeq X) : Comp (colSeq X) s t := by
+  have key : ∀ {s t}, s ∈ FinSeq X → t ∈ FinSeq X → dom s ⊆ dom t → s ⊆ t :=
+    fun {s t} hs ht hst z hz => by
+      have h1 := (mem_FinSeq_dom hs).2
+      have h2 := (mem_FinSeq_dom ht).2
+      obtain ⟨n, x, hn, hx, rfl⟩ := mem_prod.1 (h1.1 z hz)
+      exact (h2.opair_mem_iff (hst n hn)).2 (h _ _ hx (h2.app_mem (hst n hn)))
+  have h1 := isOrd_of_mem_omega (mem_FinSeq_dom hs).1
+  have h2 := isOrd_of_mem_omega (mem_FinSeq_dom ht).1
+  rcases h1.mem_or_subset h2 with h3 | h3
+  · exact ⟨t, le_colSeq.2 ⟨ht, hs, key hs ht (h2.1 _ h3)⟩, le_colSeq.2 ⟨ht, ht, Subset.refl _⟩⟩
+  · exact ⟨s, le_colSeq.2 ⟨hs, hs, Subset.refl _⟩, le_colSeq.2 ⟨hs, ht, key ht hs h3⟩⟩
 
-/-- **Remark 6.4**, for one coordinate of the collapse: `ℙ × Col(ω, <l + 1)` is forcing equivalent
-to `Col(ω, <l + 1)` if `|ℙ| ≤ |l|`. -/
-theorem forcEquiv_prod_levyCol_succ (hl : IsOrd l) (hω : omega ⊆ l) (hP : ℙ.P ≼ᶜ l) :
-    ForcEquiv (prodF ℙ (levyCol (succ l))) (levyCol (succ l)) := by
-  obtain ⟨h1, h2, h3, h4⟩ := prod_levyCol_succ_facts hl hω hP
-  obtain ⟨h5, h6, h7, h8⟩ := levyCol_succ_facts hl hω
-  exact forcEquiv_of_size h1 h5 h2 h6 (h3.trans h8) (h7.trans h4)
-
-/-- Remark 6.4 (`rem:6.4-step`), the step for the coordinates of the collapse up to `l`:
-`ℙ × Col(ω, <l + 1)` is forcing equivalent to `Col(ω, l)` if `|ℙ| ≤ |l|`. -/
-theorem forcEquiv_prod_colSeq (hl : IsOrd l) (hω : omega ⊆ l) (hP : ℙ.P ≼ᶜ l) :
-    ForcEquiv (prodF ℙ (levyCol (succ l))) (colSeq l) :=
-  let ⟨h1, h2, h3, h4⟩ := prod_levyCol_succ_facts hl hω hP
-  let ⟨e, he⟩ := exists_isDenseEmb_colSeq h1 h2 h4 h3
-  ⟨_, _, e, isDenseEmb_ro _, he⟩
-
-/-- **Remark 6.4** (`rem:6.4-step`), the step for one cardinal: for an infinite cardinal `γ` and a
-partial order `ℙ` with `|ℙ| ≤ γ`, the product `ℙ × Col(ω, γ)` is forcing equivalent to `Col(ω, γ)`.
-The paper has `|ℙ| < γ`. Both `Col(ω, γ)` and `ℙ × Col(ω, γ)` can be compared with
-`Col(ω, <γ + 1)` by Exercise 6.3. -/
-theorem remark6_4_step {γ : V} (hγ : IsCard γ) (hω : omega ⊆ γ) (hP : ℙ.P ≼ᶜ γ) :
+/-- **Remark 6.4** (`rem:6.4-step`), the step for one ordinal: for an ordinal `γ` and a partial
+order `ℙ` with `|ℙ| ≤ |γ|`, the product `ℙ × Col(ω, γ)` is forcing equivalent to `Col(ω, γ)`. The
+paper has `|ℙ| < γ`. For an infinite `γ` the product is atomless, has the size of `γ` and makes
+itself countable, so that Exercise 6.3 applies to it. For a finite `γ > 1` both partial orders are
+countable and atomless. For `γ = 1` all conditions of both partial orders are compatible. -/
+theorem remark6_4_step (hγ : IsOrd γ) (hP : ℙ.P ≼ᶜ γ) :
     ForcEquiv (prodF ℙ (colSeq γ)) (colSeq γ) := by
-  obtain ⟨h1, h2, h3, h4⟩ := levyCol_succ_facts hγ.1 hω
-  obtain ⟨e, he⟩ := exists_isDenseEmb_colSeq h1 h2 h4 h3
-  have h5 : ForcEquiv (colSeq γ) (levyCol (succ γ)) := ⟨_, e, _, he, isDenseEmb_ro _⟩
-  exact (((forcEquiv_prodF_comm ℙ _).trans (h5.prod_right ℙ)).trans
-    (forcEquiv_prodF_comm _ ℙ)).trans (forcEquiv_prod_colSeq hγ.1 hω hP)
+  obtain ⟨p, hp⟩ := ℙ.isPoset.1
+  by_cases h1 : succ ∅ ∈ γ
+  · have h0 : ∅ ∈ γ := hγ.trans (mem_succ.2 (.inr rfl)) h1
+    have ha : Atomless (colSeq γ) := atomless_colSeq h0 h1 (succ_ne_empty ∅).symm
+    rcases hγ.mem_or_subset isOrd_omega with hω | hω
+    · have h2 : γ ≼ᶜ omega := leC_of_subset (isOrd_omega.1 _ hω)
+      have h3 : FinSeq γ ≼ᶜ omega := FinSeq_leC h2
+      exact forcEquiv_of_countable (ha.prodF ℙ) ha
+        ((prod_leC (hP.trans h2) h3).trans omega_prod_leC) h3
+    · have h2 : (prodF ℙ (colSeq γ)).P ≼ᶜ γ :=
+        (prod_leC hP (FinSeq_leC_of_leC_ord (.refl γ) hγ hω)).trans (square_leC_ord hγ hω)
+      have h3 : γ ≼ᶜ (prodF ℙ (colSeq γ)).P := leC_of (F := fun α => opair p (snoc ∅ α))
+        (fun α hα => opair_mem_prod.2 ⟨hp, snoc_mem_FinSeq (empty_mem_FinSeq γ) hα⟩)
+        fun α β hα hβ h => eq_of_comp_snoc (empty_mem_FinSeq γ) (by
+          rw [(opair_inj.1 h).2]
+          exact comp_self (snoc_mem_FinSeq (empty_mem_FinSeq γ) hβ))
+      obtain ⟨e, he⟩ := exists_isDenseEmb_colSeq (ha.prodF ℙ) (fun H => by
+        obtain ⟨g, hg⟩ := h2
+        exact LeC.trans ⟨H.chkEmb g, H.chkEmb.isInj_iff.2 hg⟩ (chk_leC_omega_prod H)) h3 h2
+      exact ⟨_, _, e, isDenseEmb_ro _, he⟩
+  · -- `ℙ` has one element
+    have h2 : ∀ ξ, ξ ∈ γ → ξ = ∅ := fun ξ hξ => by
+      rcases (hγ.mem hξ).mem_or_subset isOrd_empty.succ with h | h
+      · exact (mem_succ.1 h).resolve_left (notMem_empty ξ)
+      · exact (h1 (isOrd_empty.succ.mem_of_subset_of_mem hγ h hξ)).elim
+    have h3 : ∀ x y, x ∈ γ → y ∈ γ → x = y := fun x y hx hy => (h2 x hx).trans (h2 y hy).symm
+    obtain ⟨f, hf, hinj⟩ := hP
+    refine forcEquiv_of_forall_comp (fun z w hz hw => ?_)
+      fun s t hs ht => comp_colSeq_of_forall_eq h3 hs ht
+    obtain ⟨p, s, hp, hs, rfl⟩ := mem_prod.1 hz
+    obtain ⟨q, t, hq, ht, rfl⟩ := mem_prod.1 hw
+    obtain rfl := hinj p q hp hq (h3 _ _ (hf.app_mem hp) (hf.app_mem hq))
+    exact comp_prodF.2 ⟨comp_self hp, comp_colSeq_of_forall_eq h3 hs ht⟩
 
 omit [Countable V] in
 /-- A bijection that preserves and reflects the order is a dense embedding. -/
@@ -787,92 +785,100 @@ theorem isDenseEmb_of_iso {ℚ : ForcingNotion V} {e : V} (he : IsFunc e ℙ.P �
     obtain ⟨p, hp, rfl⟩ := hs q hq
     exact ⟨p, hp, ℚ.isPoset.refl hq⟩
 
-/-- The conditions of `Col(ω, <κ)` whose coordinates are not below `μ`. -/
-noncomputable def colTail (μ κ : V) : ForcingNotion V where
-  P := sep (colP κ) fun p => p ∩ colS μ = ∅
-  R := sep (prod (sep (colP κ) fun p => p ∩ colS μ = ∅) (sep (colP κ) fun p => p ∩ colS μ = ∅))
-    fun w => psnd w ⊆ pfst w
+omit [Countable V] in
+/-- A subset of a condition of `Col(ω, <κ)` is a condition. -/
+theorem colP_of_subset {p q : V} (hp : p ∈ colP κ) (h : q ⊆ p) : q ∈ colP κ := by
+  obtain ⟨h1, h2, h3⟩ := mem_colP.1 hp
+  exact mem_colP.2 ⟨fins_of_subset h1 h, fun z β β' h4 h5 => h2 z β β' (h _ h4) (h _ h5),
+    fun α n β h4 => h3 α n β (h _ h4)⟩
+
+/-- The set of the triples `((α, n), β)` with `α ∈ I`, `n < ω` and `β < κ`. -/
+noncomputable def colCrd (I κ : V) : V := prod (prod I omega) κ
+
+omit [Countable V] in
+@[defn] protected theorem DT.colCrd {n : ℕ} {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
+    DT fun c => colCrd (f c) (g c) := by unfold Larson2012.colCrd; prove_def
+
+/-- `Col(ω, <I)`, for a set `I ⊆ κ`: the conditions of `Col(ω, <κ)` whose coordinates belong
+to `I`. -/
+noncomputable def colOn (I κ : V) : ForcingNotion V where
+  P := sep (colP κ) fun p => p ⊆ colCrd I κ
+  R := sep (prod (sep (colP κ) fun p => p ⊆ colCrd I κ)
+    (sep (colP κ) fun p => p ⊆ colCrd I κ)) fun w => psnd w ⊆ pfst w
   isPoset := by
-    have h : ∀ {p q}, Le (sep (colP κ) fun p => p ∩ colS μ = ∅) _ p q ↔ _ := fun {p q} =>
-      le_sep_iff (V := V) (P := sep (colP κ) fun p => p ∩ colS μ = ∅) (p := p) (q := q)
-        (Q := fun p q => q ⊆ p) (by prove_def)
-    refine ⟨⟨∅, (mem_sep).2 ⟨empty_mem_colP κ, eq_empty_iff.2 fun z hz =>
-      notMem_empty z (mem_inter.1 hz).1⟩⟩, fun p hp => h.2 ⟨hp, hp, Subset.refl p⟩,
-      fun p q r h1 h2 => ?_⟩
+    have h : ∀ {p q}, Le (sep (colP κ) fun p => p ⊆ colCrd I κ) _ p q ↔ _ :=
+      fun {p q} => le_sep_iff (V := V) (P := sep (colP κ) fun p => p ⊆ colCrd I κ)
+        (p := p) (q := q) (Q := fun p q => q ⊆ p) (by prove_def)
+    refine ⟨⟨∅, (mem_sep).2 ⟨empty_mem_colP κ, fun z hz => (notMem_empty z hz).elim⟩⟩,
+      fun p hp => h.2 ⟨hp, hp, Subset.refl p⟩, fun p q r h1 h2 => ?_⟩
     exact h.2 ⟨(h.1 h1).1, (h.1 h2).2.1, Subset.trans (h.1 h2).2.2 (h.1 h1).2.2⟩
 
 omit [Countable V] in
-theorem mem_colTail {p : V} : p ∈ (colTail μ κ).P ↔ p ∈ colP κ ∧ p ∩ colS μ = ∅ :=
-  mem_sep (P := fun p => p ∩ colS μ = ∅)
+theorem mem_colOn {p : V} : p ∈ (colOn I κ).P ↔ p ∈ colP κ ∧ p ⊆ colCrd I κ :=
+  mem_sep (P := fun p => p ⊆ colCrd I κ)
 
 omit [Countable V] in
-theorem le_colTail {p q : V} : Le (colTail μ κ).P (colTail μ κ).R p q ↔
-    p ∈ (colTail μ κ).P ∧ q ∈ (colTail μ κ).P ∧ q ⊆ p :=
-  le_sep_iff (P := sep (colP κ) fun p => p ∩ colS μ = ∅) (Q := fun p q => q ⊆ p) (by prove_def)
+theorem le_colOn {p q : V} : Le (colOn I κ).P (colOn I κ).R p q ↔
+    p ∈ (colOn I κ).P ∧ q ∈ (colOn I κ).P ∧ q ⊆ p :=
+  le_sep_iff (P := sep (colP κ) fun p => p ⊆ colCrd I κ) (Q := fun p q => q ⊆ p)
+    (by prove_def)
 
 omit [Countable V] in
-/-- A condition of `Col(ω, <κ)` consists of its parts below and above `μ`. -/
-theorem split_colP (hμ : IsOrd μ) (hμκ : μ ⊆ κ) :
-    (∀ p, p ∈ colP κ → p ∩ colS μ ∈ colP μ ∧ p \ colS μ ∈ (colTail μ κ).P) ∧
-    (∀ a t, a ∈ colP μ → t ∈ (colTail μ κ).P → a ∪ t ∈ colP κ ∧ (a ∪ t) ∩ colS μ = a ∧
-      (a ∪ t) \ colS μ = t) ∧
-    ∀ p q : V, (p ∩ colS μ ⊆ q ∩ colS μ ∧ p \ colS μ ⊆ q \ colS μ) ↔ p ⊆ q := by
-  refine ⟨fun p hp => ⟨inter_colS_mem hp μ, mem_colTail.2 ⟨?_, ?_⟩⟩, fun a t ha ht => ?_,
-    fun p q => ⟨fun h z hz => ?_, fun h => ⟨fun z hz => ?_, fun z hz => ?_⟩⟩⟩
-  · obtain ⟨h1, h2, h3⟩ := mem_colP.1 hp
-    exact mem_colP.2 ⟨fins_of_subset h1 fun z hz => (mem_sdiff.1 hz).1,
-      fun z β γ h h' => h2 z β γ (mem_sdiff.1 h).1 (mem_sdiff.1 h').1,
-      fun α n β h => h3 α n β (mem_sdiff.1 h).1⟩
-  · exact eq_empty_iff.2 fun z hz => (mem_sdiff.1 (mem_inter.1 hz).1).2 (mem_inter.1 hz).2
-  · obtain ⟨h1, h2⟩ := mem_colTail.1 ht
-    have h3 : ∀ z, z ∈ t → z ∉ colS μ := fun z hz hz' =>
-      notMem_empty z (h2 ▸ mem_inter.2 ⟨hz, hz'⟩)
-    refine ⟨union_mem_colP hμ hμκ ha (Subset.refl a) h1 (h2 ▸ fun z hz =>
-      (notMem_empty z hz).elim), ext fun z => ?_, ext fun z => ?_⟩
+/-- A condition of `Col(ω, <κ)` consists of its parts on `I` and on `κ ∖ I`. -/
+theorem split_colP (I κ : V) :
+    (∀ p, p ∈ colP κ → p ∩ colCrd I κ ∈ (colOn I κ).P ∧
+      p \ colCrd I κ ∈ (colOn (κ \ I) κ).P) ∧
+    (∀ a t, a ∈ (colOn I κ).P → t ∈ (colOn (κ \ I) κ).P → a ∪ t ∈ colP κ ∧
+      (a ∪ t) ∩ colCrd I κ = a ∧ (a ∪ t) \ colCrd I κ = t) ∧
+    ∀ p q : V, (p ∩ colCrd I κ ⊆ q ∩ colCrd I κ ∧
+      p \ colCrd I κ ⊆ q \ colCrd I κ) ↔ p ⊆ q := by
+  refine ⟨fun p hp => ⟨mem_colOn.2 ⟨colP_of_subset hp fun z hz => (mem_inter.1 hz).1, fun z hz =>
+      (mem_inter.1 hz).2⟩, mem_colOn.2 ⟨colP_of_subset hp fun z hz => (mem_sdiff.1 hz).1,
+      fun z hz => ?_⟩⟩, fun a t ha ht => ?_, fun p q => ⟨fun h z hz => ?_, fun h =>
+      ⟨fun z hz => ?_, fun z hz => ?_⟩⟩⟩
+  · obtain ⟨h1, h2⟩ := mem_sdiff.1 hz
+    obtain ⟨w, β, hw, hβ, rfl⟩ := mem_prod.1 (colP_subset hp h1)
+    obtain ⟨α, n, hα, hn, rfl⟩ := mem_prod.1 hw
+    exact opair_mem_prod.2 ⟨opair_mem_prod.2 ⟨mem_sdiff.2 ⟨hα, fun h3 =>
+      h2 (opair_mem_prod.2 ⟨opair_mem_prod.2 ⟨h3, hn⟩, hβ⟩)⟩, hn⟩, hβ⟩
+  · obtain ⟨h1, h2⟩ := mem_colOn.1 ha
+    obtain ⟨h3, h4⟩ := mem_colOn.1 ht
+    have h5 : ∀ w β β', opair w β ∈ t → opair w β' ∈ colCrd I κ → False :=
+      fun w β β' h h' => by
+        obtain ⟨α, n, hα, -, rfl⟩ := mem_prod.1 (opair_mem_prod.1 (h4 _ h)).1
+        exact (mem_sdiff.1 hα).2 (opair_mem_prod.1 (opair_mem_prod.1 h').1).1
+    have h6 : ∀ z, z ∈ t → z ∉ colCrd I κ := fun z hz hz' => by
+      obtain ⟨w, β, -, -, rfl⟩ := mem_prod.1 hz'
+      exact h5 w β β hz hz'
+    obtain ⟨h7, h8, h9⟩ := mem_colP.1 h1
+    obtain ⟨h10, h11, h12⟩ := mem_colP.1 h3
+    refine ⟨mem_colP.2 ⟨union_mem_fins h7 h10, fun w β β' h h' => ?_, fun α n β h =>
+      (mem_union.1 h).elim (h9 α n β) (h12 α n β)⟩, ext fun z => ?_, ext fun z => ?_⟩
+    · rcases mem_union.1 h with h | h <;> rcases mem_union.1 h' with h' | h'
+      · exact h8 w β β' h h'
+      · exact (h5 w β' β h' (h2 _ h)).elim
+      · exact (h5 w β β' h (h2 _ h')).elim
+      · exact h11 w β β' h h'
     · rw [mem_inter, mem_union]
-      exact ⟨fun h => h.1.resolve_right fun h' => h3 z h' h.2,
-        fun h => ⟨.inl h, colP_subset ha h⟩⟩
+      exact ⟨fun h => h.1.resolve_right fun h' => h6 z h' h.2, fun h => ⟨.inl h, h2 z h⟩⟩
     · rw [mem_sdiff, mem_union]
-      exact ⟨fun h => h.1.resolve_left fun h' => h.2 (colP_subset ha h'),
-        fun h => ⟨.inr h, h3 z h⟩⟩
-  · by_cases h1 : z ∈ colS μ
+      exact ⟨fun h => h.1.resolve_left fun h' => h.2 (h2 z h'), fun h => ⟨.inr h, h6 z h⟩⟩
+  · by_cases h1 : z ∈ colCrd I κ
     · exact (mem_inter.1 (h.1 z (mem_inter.2 ⟨hz, h1⟩))).1
     · exact (mem_sdiff.1 (h.2 z (mem_sdiff.2 ⟨hz, h1⟩))).1
   · exact mem_inter.2 ⟨h z (mem_inter.1 hz).1, (mem_inter.1 hz).2⟩
   · exact mem_sdiff.2 ⟨h z (mem_sdiff.1 hz).1, (mem_sdiff.1 hz).2⟩
 
 omit [Countable V] in
-/-- `Col(ω, <κ)` is the product of `Col(ω, <μ)` and the collapse of the coordinates above `μ`. -/
-theorem isDenseEmb_split_levyCol (hμ : IsOrd μ) (hμκ : μ ⊆ κ) :
-    IsDenseEmb (levyCol κ) (prodF (levyCol μ) (colTail μ κ))
-      (lam (colP κ) fun p => opair (p ∩ colS μ) (p \ colS μ)) := by
-  obtain ⟨h1, h2, h3⟩ := split_colP hμ hμκ
-  have h4 : ∀ p, p ∈ colP κ → app (lam (colP κ) fun p => opair (p ∩ colS μ) (p \ colS μ)) p =
-    opair (p ∩ colS μ) (p \ colS μ) := fun p hp => app_lam hp
-  refine isDenseEmb_of_iso ((isFn_lam _).isFunc fun p hp => ?_) (fun q hq => ?_)
-    fun p q hp hq => ?_
-  · rw [h4 p hp]; exact opair_mem_prod.2 (h1 p hp)
-  · obtain ⟨a, t, ha, ht, rfl⟩ := mem_prod.1 hq
-    obtain ⟨h5, h6, h7⟩ := h2 a t ha ht
-    exact ⟨_, h5, by rw [h4 _ h5, h6, h7]⟩
-  · rw [h4 p hp, h4 q hq, le_prodF]
-    refine ⟨fun h => le_colR.2 ⟨hp, hq, (h3 q p).1 ⟨(le_colR.1 h.1).2.2, (le_colTail.1 h.2).2.2⟩⟩,
-      fun h => ?_⟩
-    have h5 := (h3 q p).2 (le_colR.1 h).2.2
-    exact ⟨le_colR.2 ⟨(h1 p hp).1, (h1 q hq).1, h5.1⟩,
-      le_colTail.2 ⟨(h1 p hp).2, (h1 q hq).2, h5.2⟩⟩
-
-omit [Countable V] in
-/-- `ℙ × Col(ω, <κ)` is the product of `ℙ × Col(ω, <μ)` and the collapse of the coordinates above
-`μ`. -/
-theorem isDenseEmb_split_prod (hμ : IsOrd μ) (hμκ : μ ⊆ κ) :
-    IsDenseEmb (prodF ℙ (levyCol κ)) (prodF (prodF ℙ (levyCol μ)) (colTail μ κ))
+/-- `ℙ × Col(ω, <κ)` is the product of `ℙ × Col(ω, <I)` and `Col(ω, <κ ∖ I)`. -/
+theorem isDenseEmb_split_prod (ℙ : ForcingNotion V) (I κ : V) :
+    IsDenseEmb (prodF ℙ (levyCol κ)) (prodF (prodF ℙ (colOn I κ)) (colOn (κ \ I) κ))
       (lam (prod ℙ.P (colP κ)) fun z =>
-        opair (opair (pfst z) (psnd z ∩ colS μ)) (psnd z \ colS μ)) := by
-  obtain ⟨h1, h2, h3⟩ := split_colP hμ hμκ
+        opair (opair (pfst z) (psnd z ∩ colCrd I κ)) (psnd z \ colCrd I κ)) := by
+  obtain ⟨h1, h2, h3⟩ := split_colP I κ
   have h4 : ∀ r p, r ∈ ℙ.P → p ∈ colP κ → app (lam (prod ℙ.P (colP κ)) fun z =>
-      opair (opair (pfst z) (psnd z ∩ colS μ)) (psnd z \ colS μ)) (opair r p) =
-        opair (opair r (p ∩ colS μ)) (p \ colS μ) := fun r p hr hp => by
+      opair (opair (pfst z) (psnd z ∩ colCrd I κ)) (psnd z \ colCrd I κ)) (opair r p) =
+        opair (opair r (p ∩ colCrd I κ)) (p \ colCrd I κ) := fun r p hr hp => by
     rw [app_lam (opair_mem_prod.2 ⟨hr, hp⟩), pfst_opair, psnd_opair]
   refine isDenseEmb_of_iso ((isFn_lam _).isFunc fun z hz => ?_) (fun q hq => ?_)
     fun z w hz hw => ?_
@@ -887,10 +893,140 @@ theorem isDenseEmb_split_prod (hμ : IsOrd μ) (hμκ : μ ⊆ κ) :
     obtain ⟨s, q, hs, hq, rfl⟩ := mem_prod.1 hw
     rw [h4 r p hr hp, h4 s q hs hq, le_prodF, le_prodF, le_prodF]
     refine ⟨fun h => ⟨h.1.1, le_colR.2 ⟨hp, hq, (h3 q p).1
-      ⟨(le_colR.1 h.1.2).2.2, (le_colTail.1 h.2).2.2⟩⟩⟩, fun h => ?_⟩
+      ⟨(le_colOn.1 h.1.2).2.2, (le_colOn.1 h.2).2.2⟩⟩⟩, fun h => ?_⟩
     have h5 := (h3 q p).2 (le_colR.1 h.2).2.2
-    exact ⟨⟨h.1, le_colR.2 ⟨(h1 p hp).1, (h1 q hq).1, h5.1⟩⟩,
-      le_colTail.2 ⟨(h1 p hp).2, (h1 q hq).2, h5.2⟩⟩
+    exact ⟨⟨h.1, le_colOn.2 ⟨(h1 p hp).1, (h1 q hq).1, h5.1⟩⟩,
+      le_colOn.2 ⟨(h1 p hp).2, (h1 q hq).2, h5.2⟩⟩
+
+omit [Countable V] in
+/-- `Col(ω, <κ)` is the product of `Col(ω, <I)` and `Col(ω, <κ ∖ I)`. -/
+theorem isDenseEmb_split_levyCol (I κ : V) :
+    IsDenseEmb (levyCol κ) (prodF (colOn I κ) (colOn (κ \ I) κ))
+      (lam (colP κ) fun p => opair (p ∩ colCrd I κ) (p \ colCrd I κ)) := by
+  obtain ⟨h1, h2, h3⟩ := split_colP I κ
+  have h4 : ∀ p, p ∈ colP κ →
+      app (lam (colP κ) fun p => opair (p ∩ colCrd I κ) (p \ colCrd I κ)) p =
+        opair (p ∩ colCrd I κ) (p \ colCrd I κ) := fun p hp => app_lam hp
+  refine isDenseEmb_of_iso ((isFn_lam _).isFunc fun p hp => ?_) (fun q hq => ?_)
+    fun p q hp hq => ?_
+  · rw [h4 p hp]; exact opair_mem_prod.2 (h1 p hp)
+  · obtain ⟨a, t, ha, ht, rfl⟩ := mem_prod.1 hq
+    obtain ⟨h5, h6, h7⟩ := h2 a t ha ht
+    exact ⟨_, h5, by rw [h4 _ h5, h6, h7]⟩
+  · rw [h4 p hp, h4 q hq, le_prodF]
+    refine ⟨fun h => le_colR.2 ⟨hp, hq, (h3 q p).1 ⟨(le_colOn.1 h.1).2.2, (le_colOn.1 h.2).2.2⟩⟩,
+      fun h => ?_⟩
+    have h5 := (h3 q p).2 (le_colR.1 h).2.2
+    exact ⟨le_colOn.2 ⟨(h1 p hp).1, (h1 q hq).1, h5.1⟩,
+      le_colOn.2 ⟨(h1 p hp).2, (h1 q hq).2, h5.2⟩⟩
+
+omit [Countable V] in
+/-- One coordinate of the collapse: `Col(ω, <{γ})` is forcing equivalent to `Col(ω, γ)`, for
+`0 < γ < κ`. A finite sequence `s` is sent to the condition with the values `s(n)` at `(γ, n)`, and
+these conditions are dense. -/
+theorem forcEquiv_colSeq_colOn (hκ : IsOrd κ) (hγ : γ ∈ κ) (h0 : ∅ ∈ γ) :
+    ForcEquiv (colSeq γ) (colOn (upair γ γ) κ) := by
+  let E : V → V := fun s => repl s fun w => opair (opair γ (pfst w)) (psnd w)
+  have hE : ∀ {s z}, z ∈ E s ↔ ∃ w, w ∈ s ∧ z = opair (opair γ (pfst w)) (psnd w) := mem_repl
+  have hE' : ∀ {s α n β}, s ∈ FinSeq γ →
+      (opair (opair α n) β ∈ E s ↔ α = γ ∧ opair n β ∈ s) := fun {s α n β} hs => by
+    rw [hE]
+    constructor
+    · rintro ⟨w, hw, h1⟩
+      obtain ⟨m, v, -, -, rfl⟩ := mem_prod.1 ((mem_FinSeq_dom hs).2.1 w hw)
+      simp only [pfst_opair, psnd_opair, opair_inj] at h1
+      obtain ⟨⟨rfl, rfl⟩, rfl⟩ := h1
+      exact ⟨rfl, hw⟩
+    · rintro ⟨rfl, h1⟩
+      exact ⟨_, h1, by simp⟩
+  have hEP : ∀ {s}, s ∈ FinSeq γ → E s ∈ (colOn (upair γ γ) κ).P := fun {s} hs => by
+    obtain ⟨hd, hf⟩ := mem_FinSeq_dom hs
+    have h1 : ∀ w, w ∈ s → opair (opair γ (pfst w)) (psnd w) ∈
+        colCrd (upair γ γ) κ := fun w hw => by
+      obtain ⟨m, v, hm, hv, rfl⟩ := mem_prod.1 (hf.1 w hw)
+      rw [pfst_opair, psnd_opair]
+      exact opair_mem_prod.2 ⟨opair_mem_prod.2 ⟨by simp, isOrd_omega.trans hm hd⟩, hκ.trans hv hγ⟩
+    have h2 : colCrd (upair γ γ) κ ⊆ prod (prod κ omega) κ := fun z hz => by
+      obtain ⟨w, β, hw, hβ, rfl⟩ := mem_prod.1 hz
+      obtain ⟨α, n, hα, hn, rfl⟩ := mem_prod.1 hw
+      obtain rfl : α = γ := by simpa using hα
+      exact opair_mem_prod.2 ⟨opair_mem_prod.2 ⟨hγ, hn⟩, hβ⟩
+    have h3 : ∀ z β, opair z β ∈ E s → ∃ n, z = opair γ n ∧ opair n β ∈ s := fun z β hz => by
+      obtain ⟨w, hw, h4⟩ := hE.1 hz
+      obtain ⟨m, v, -, -, rfl⟩ := mem_prod.1 (hf.1 w hw)
+      simp only [pfst_opair, psnd_opair, opair_inj] at h4
+      obtain ⟨rfl, rfl⟩ := h4
+      exact ⟨m, rfl, hw⟩
+    refine mem_colOn.2 ⟨mem_colP.2 ⟨repl_mem_fins (hf.mem_fins hd) fun w hw => h2 _ (h1 w hw),
+      fun z β β' h4 h5 => ?_, fun α n β h4 => ?_⟩, fun z hz => ?_⟩
+    · obtain ⟨n, rfl, h6⟩ := h3 z β h4
+      have h7 := ((hE' hs).1 h5).2
+      have h8 := (opair_mem_prod.1 (hf.1 _ h6)).1
+      exact ((hf.opair_mem_iff h8).1 h6).trans ((hf.opair_mem_iff h8).1 h7).symm
+    · obtain ⟨rfl, h5⟩ := (hE' hs).1 h4
+      exact (opair_mem_prod.1 (hf.1 _ h5)).2
+    · obtain ⟨w, hw, rfl⟩ := hE.1 hz
+      exact h1 w hw
+  have he : ∀ {s}, s ∈ FinSeq γ → app (lam (FinSeq γ) E) s = E s := fun hs => app_lam hs
+  have key : ∀ {s t r}, s ∈ FinSeq γ → t ∈ FinSeq γ → r ∈ colP κ → E s ⊆ r → E t ⊆ r →
+      dom s ⊆ dom t → s ⊆ t := fun {s t r} hs ht hr h1 h2 h3 z hz => by
+    have h4 := (mem_FinSeq_dom hs).2
+    have h5 := (mem_FinSeq_dom ht).2
+    obtain ⟨n, v, hn, -, rfl⟩ := mem_prod.1 (h4.1 z hz)
+    exact (h5.opair_mem_iff (h3 n hn)).2 ((mem_colP.1 hr).2.1 (opair γ n) _ _
+      (h1 _ ((hE' hs).2 ⟨rfl, hz⟩)) (h2 _ ((hE' ht).2 ⟨rfl, h5.opair_app_mem (h3 n hn)⟩)))
+  refine IsDenseEmb.forcEquiv (e := lam (FinSeq γ) E) ⟨(isFn_lam _).isFunc fun s hs => ?_,
+    fun s t hst => ?_, fun s t hs ht ⟨r, h1, h2⟩ => ?_, fun q hq => ?_⟩
+  · rw [he hs]; exact hEP hs
+  · obtain ⟨hs, ht, h1⟩ := le_colSeq.1 hst
+    rw [he hs, he ht]
+    refine le_colOn.2 ⟨hEP hs, hEP ht, fun z hz => ?_⟩
+    obtain ⟨w, hw, rfl⟩ := hE.1 hz
+    exact hE.2 ⟨w, h1 w hw, rfl⟩
+  · rw [he hs] at h1
+    rw [he ht] at h2
+    obtain ⟨hr, -, h3⟩ := le_colOn.1 h1
+    obtain ⟨-, -, h4⟩ := le_colOn.1 h2
+    have hr' := (mem_colOn.1 hr).1
+    have h5 := isOrd_of_mem_omega (mem_FinSeq_dom hs).1
+    have h6 := isOrd_of_mem_omega (mem_FinSeq_dom ht).1
+    rcases h5.mem_or_subset h6 with h7 | h7
+    · exact ⟨t, le_colSeq.2 ⟨ht, hs, key hs ht hr' h3 h4 (h6.1 _ h7)⟩,
+        le_colSeq.2 ⟨ht, ht, Subset.refl _⟩⟩
+    · exact ⟨s, le_colSeq.2 ⟨hs, hs, Subset.refl _⟩,
+        le_colSeq.2 ⟨hs, ht, key ht hs hr' h4 h3 h7⟩⟩
+  · obtain ⟨h1, h2⟩ := mem_colOn.1 hq
+    obtain ⟨h3, h4, h5⟩ := mem_colP.1 h1
+    -- the numbers `n` with a value at `(γ, n)` are bounded
+    obtain ⟨N, hN, h6⟩ : ∃ N, N ∈ (omega : V) ∧ ∀ n β, opair (opair γ n) β ∈ q → n ∈ N := by
+      refine fins_induction (P := fun q => ∃ N, N ∈ (omega : V) ∧
+        ∀ n β, opair (opair γ n) β ∈ q → n ∈ N) ⟨∅, empty_mem_omega, fun n β h =>
+          (notMem_empty _ h).elim⟩ (fun q w _ hw ⟨N, hN, ih⟩ => ?_) h3
+      obtain ⟨v, β, hv, -, rfl⟩ := mem_prod.1 hw
+      obtain ⟨α, m, -, hm, rfl⟩ := mem_prod.1 hv
+      obtain ⟨K, hK, h6, h7⟩ := exists_omega_max hN hm
+      refine ⟨K, hK, fun n β' h8 => ?_⟩
+      rcases mem_union.1 h8 with h8 | h8
+      · exact h6 n (ih n β' h8)
+      · simp only [mem_upair, or_self, opair_inj] at h8
+        obtain ⟨⟨-, rfl⟩, -⟩ := h8
+        exact h7
+    obtain ⟨s, hs, hs'⟩ := exists_fn (R := fun n v => v ∈ γ ∧
+        ∀ β, opair (opair γ n) β ∈ q → β = v) N fun n _ => by
+      by_cases h7 : ∃ β, opair (opair γ n) β ∈ q
+      · obtain ⟨β, h7⟩ := h7
+        exact ⟨β, h5 _ _ _ h7, fun β' h8 => h4 _ _ _ h8 h7⟩
+      · exact ⟨∅, h0, fun β h8 => (h7 ⟨β, h8⟩).elim⟩
+    have h7 : IsFunc s N γ := hs.isFunc fun n hn => (hs' n hn).1
+    have h8 : s ∈ FinSeq γ := mem_FinSeq.2 ⟨N, hN, h7⟩
+    refine ⟨s, h8, ?_⟩
+    rw [he h8]
+    refine le_colOn.2 ⟨hEP h8, hq, fun z hz => ?_⟩
+    obtain ⟨w, β, hw, -, rfl⟩ := mem_prod.1 (h2 z hz)
+    obtain ⟨α, n, hα, -, rfl⟩ := mem_prod.1 hw
+    obtain rfl : α = γ := by simpa using hα
+    have h9 := h6 n β hz
+    exact (hE' h8).2 ⟨rfl, (h7.opair_mem_iff h9).2 ((hs' n h9).2 β hz)⟩
 
 omit [Countable V] in
 /-- For `κ ≤ 2`, all values of the conditions of `Col(ω, <κ)` are `0`, so that the conditions are
@@ -918,39 +1054,30 @@ theorem comp_levyCol_of_subset_two (h : κ ⊆ succ (succ ∅)) {p q : V} (hp : 
 
 /-- **Remark 6.4** (`rem:6.4-absorption`). For every cardinal `κ` and every partial order `ℙ` of
 cardinality less than `κ`, the product `ℙ × Col(ω, <κ)` is forcing equivalent to `Col(ω, <κ)`. For
-an uncountable `κ`, one coordinate of the collapse absorbs `ℙ`. For `2 < κ ≤ ω`, both partial orders
-are countable and atomless. For `κ ≤ 2`, all conditions of both partial orders are compatible. -/
+an uncountable `κ`, there is an infinite ordinal `γ < κ` with `|ℙ| ≤ |γ|`. The collapse is the
+product of its coordinate `Col(ω, <{γ})` and the other coordinates, and the coordinate absorbs `ℙ`
+(`remark6_4_step`). For `2 < κ ≤ ω`, both partial orders are countable and atomless. For `κ ≤ 2`,
+all conditions of both partial orders are compatible. -/
 theorem prod_levyCol_forcEquiv (hκ : IsCard κ) (hP : SizeLt ℙ.P κ) :
     ForcEquiv (prodF ℙ (levyCol κ)) (levyCol κ) := by
   obtain ⟨α, hα, hPα⟩ := hP
   have h2ω : succ (succ (∅ : V)) ∈ (omega : V) := succ_mem_omega (succ_mem_omega empty_mem_omega)
   rcases isOrd_omega.mem_or_subset hκ.1 with h | hκω
-  · -- the coordinate `α ∪ ω`
-    have h1 : α ∪ omega ∈ κ := hκ.1.union_mem hα h
-    have h2 : succ (α ∪ omega) ⊆ κ := fun z hz => (mem_succ.1 hz).elim
-      (fun h => hκ.1.trans h h1) (· ▸ h1)
-    have h3 := forcEquiv_prod_levyCol_succ (ℙ := ℙ) (hκ.1.mem h1)
-      (fun z hz => mem_union.2 (.inr hz)) (hPα.trans (leC_of_subset fun z hz =>
-        mem_union.2 (.inl hz)))
-    have h4 := (hκ.1.mem h1).succ
-    obtain ⟨𝔹, e, f, he, hf⟩ := h3
-    exact ⟨_, _, _, (isDenseEmb_split_prod h4 h2).trans (he.prod_right _),
-      (isDenseEmb_split_levyCol h4 h2).trans (hf.prod_right _)⟩
+  · -- the coordinate `γ = α ∪ ω`
+    have hγ : α ∪ omega ∈ κ := hκ.1.union_mem hα h
+    have h1 := forcEquiv_colSeq_colOn hκ.1 hγ (mem_union.2 (.inr empty_mem_omega))
+    have h2 : ForcEquiv (prodF ℙ (colOn (upair (α ∪ omega) (α ∪ omega)) κ))
+        (colOn (upair (α ∪ omega) (α ∪ omega)) κ) :=
+      (forcEquiv_prodF_comm ℙ _).trans <| (h1.symm.prod_right ℙ).trans <|
+        (forcEquiv_prodF_comm _ ℙ).trans <| (remark6_4_step (hκ.1.mem hγ)
+          (hPα.trans (leC_of_subset fun z hz => mem_union.2 (.inl hz)))).trans h1
+    exact (isDenseEmb_split_prod ℙ _ κ).forcEquiv.trans <| (h2.prod_right _).trans
+      (isDenseEmb_split_levyCol _ κ).forcEquiv.symm
   rcases (isOrd_of_mem_omega h2ω).mem_or_subset hκ.1 with h2 | h2
-  · have hc : colP κ ≼ᶜ omega :=
-      (leC_of_subset (colP_mono hκω)).trans (colP_leC isOrd_omega (Subset.refl _))
+  · have hc := colP_leC_omega hκω
     have hPω : ℙ.P ≼ᶜ omega := hPα.trans (leC_of_subset (isOrd_omega.1 _ (hκω α hα)))
-    have h1 : (prodF ℙ (levyCol κ)).P ≼ᶜ omega := (prod_leC hPω hc).trans omega_prod_leC
-    have key : ∀ {ℚ : ForcingNotion V} (H : Generic ℚ) {x : V}, x ≼ᶜ omega →
-        H.chkEmb x ≼ᶜ omega := fun H x ⟨g, hg⟩ =>
-      ⟨H.chkEmb g, by rw [← H.chkEmb.map_omega]; exact H.chkEmb.isInj_iff.2 hg⟩
     have ha := atomless_levyCol hκ.1 h2
-    have hinf : ∀ {ℚ : ForcingNotion V}, Atomless ℚ → omega ≼ᶜ ℚ.P := fun {ℚ} h =>
-      let ⟨p, hp⟩ := ℚ.isPoset.1
-      let ⟨F, hF⟩ := h.exists_incFam_omega hp
-      hF.leC
-    exact forcEquiv_of_size (ha.prodF ℙ) ha (fun H => key H h1) (fun H => key H hc)
-      (h1.trans (hinf ha)) (hc.trans (hinf (ha.prodF ℙ)))
+    exact forcEquiv_of_countable (ha.prodF ℙ) ha ((prod_leC hPω hc).trans omega_prod_leC) hc
   · -- `ℙ` has one element
     have h1 : ∀ ξ, ξ ∈ α → ξ = ∅ := fun ξ hξ => by
       rcases mem_succ.1 (h2 α hα) with h | rfl
