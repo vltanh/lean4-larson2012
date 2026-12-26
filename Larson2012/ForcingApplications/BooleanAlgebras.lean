@@ -178,8 +178,8 @@ section RegularOpen
 
 variable {ℙ : ForcingNotion V} {U W p q x : V}
 
-/-- The set of the **regular open** subsets of `ℙ`: a condition `p` belongs to `U` if and only if `U`
-is dense below `p`. -/
+/-- The set of the **regular open** subsets of `ℙ`: a condition `p` belongs to `U` if and only if
+`U` is dense below `p`. -/
 noncomputable def roB (ℙ : ForcingNotion V) : V := sep (power ℙ.P) fun U => ∀ p, p ∈ ℙ.P →
   ((∀ q, Le ℙ.P ℙ.R q p → ∃ r, Le ℙ.P ℙ.R r q ∧ r ∈ U) ↔ p ∈ U)
 
@@ -260,7 +260,8 @@ theorem isCBA_ro (ℙ : ForcingNotion V) : IsCBA (roB ℙ) (roR ℙ) where
             (h p).2 ⟨(mem_roB.1 hW).1 p hp, fun q hq => h1 q (mem_of_le_ro hW hp hq)⟩⟩⟩
       · rw [disjIn_roB hW hU', le_roR]
         refine ⟨fun h1 p hp hp' => ((h p).1 hp').2 p (ℙ.isPoset.refl ((h p).1 hp').1) (h1.2.2 p hp),
-          fun h1 => ⟨hW, hU, fun p hp => ((mem_roB.1 hU).2 p ((mem_roB.1 hW).1 p hp)).1 fun q hq => ?_⟩⟩
+          fun h1 => ⟨hW, hU, fun p hp => ((mem_roB.1 hU).2 p ((mem_roB.1 hW).1 p hp)).1
+            fun q hq => ?_⟩⟩
         by_contra h2
         push Not at h2
         exact h1 q (mem_of_le_ro hW hp hq) ((h q).2 ⟨hq.1, h2⟩)
