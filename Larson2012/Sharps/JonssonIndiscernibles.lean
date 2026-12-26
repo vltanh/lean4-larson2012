@@ -152,8 +152,8 @@ theorem IsComplJonsson.exists_submodel (hκ : IsComplJonsson κ) (hA : A ∈ Vs 
   have h16 : Y ∩ sUnion (jonssonSet κ (seqCond A l μ)) ∩ κ ⊆ Y ∩ κ := fun z hz =>
     mem_inter.2 ⟨(mem_inter.1 (mem_inter.1 hz).1).1, (mem_inter.1 hz).2⟩
   refine ⟨θ, Y, l, μ, hθ, hωθ, hY, hAY, hLY, (mem_inter.1 h13).1,
-    fun z hz => (mem_inter.1 (h12 z hz)).1, hlμ, hμκ, hμ, hωμ, hAμ, h14, fun h => h15 fun z hz => ?_,
-    h10.trans (leC_of_subset h16)⟩
+    fun z hz => (mem_inter.1 (h12 z hz)).1, hlμ, hμκ, hμ, hωμ, hAμ, h14,
+    fun h => h15 fun z hz => ?_, h10.trans (leC_of_subset h16)⟩
   exact mem_inter.2 ⟨h z hz, isTrans_Vs hμ.1 _ (ord_mem_Vs hμ hlμ) z hz⟩
 
 /-! ### The collapse -/

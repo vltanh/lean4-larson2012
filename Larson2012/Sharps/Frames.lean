@@ -40,8 +40,9 @@ variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ}
   transitive collapse of a hull that contains `A` fixes the elements of `A`;
 * `A` is definable from finitely many of its elements, by the same formula in all models `L_β(A)`.
 
-A set of reals `A` with `L(A) ∩ ℝ = A` satisfies them (`IsRealsOf.isBase`), and so does the set
-`tc({s}) ∖ ω` for every set `s` that is not a natural number (`isBase_tc`). -/
+A set of reals `A` with `L(A) ∩ ℝ = A` satisfies them (`IsRealsOf.isBase`), and so do the sets
+`tc({s}) ∖ ω`, for every set `s` that is not a natural number (`isBase_tc`), and `V_{γ+1} ∖ ω`, for
+every ordinal `γ ≥ ω` (`isBase_Vs_succ`). -/
 structure IsBase (A : V) : Prop where
   notMem : ∀ a, a ∈ A → a ∉ (omega : V)
   elem : ∀ a, a ∈ A → ∀ x, x ∈ a → x ∈ A ∨ x ∈ Vs (omega : V)
@@ -94,6 +95,65 @@ theorem IsRealsOf.isBase (hA : IsRealsOf A) : IsBase A := by
     have := hZ.isZF
     have h1 := h (Lv A β) hZ ![] (Rl (setSub (Lv A β))) fun z => Iff.rfl
     rwa [hA.coe_Rl hβ hZ] at h1
+
+/-- The set `tc({s}) ∖ ω` is a set of constants, for every set `s` that is not a natural number. It
+is definable from its element `s`. -/
+theorem isBase_tc {s : V} (hs : s ∉ (omega : V)) : IsBase (tc (upair s s) \ omega) := by
+  have hsA : s ∈ tc (upair s s) \ omega :=
+    mem_sdiff.2 ⟨subset_tc _ _ (mem_upair.2 (.inl rfl)), hs⟩
+  refine ⟨fun a ha => (mem_sdiff.1 ha).2, fun a ha x hx => ?_, ?_⟩
+  · by_cases h : x ∈ (omega : V)
+    · exact .inr (mem_Vs_omega_of_mem_omega h)
+    · exact .inl (mem_sdiff.2 ⟨isTrans_tc _ _ (mem_sdiff.1 ha).1 _ hx, h⟩)
+  · obtain ⟨c, hc, h⟩ := exists_defBy_of_up.{u} (V := V) (n := 1)
+      (P := fun _ v => v 1 = tc (upair (v 0) (v 0)) \ omega) (by prove_up)
+    refine ⟨c, SetModel.sq ![s], hc, sq_mem_FinSeq fun i => by fin_cases i; exact hsA,
+      fun β _ hZ => ?_⟩
+    have := hZ.isZF
+    let e := setEmb hZ.1
+    let s' : setSub (Lv _ β) := ⟨s, hZ.1 _ (self_mem_Lv _ β) _ hsA⟩
+    have h1 := h _ hZ ![s'] (tc (upair s' s') \ omega) fun z => Iff.rfl
+    rw [show ((tc (upair s' s') \ omega : setSub (Lv (tc (upair s s) \ omega) β)) : V) =
+      tc (upair s s) \ omega from by
+        refine (e.map_sdiff _ _).trans ?_
+        rw [e.map_tc, e.map_upair, e.map_omega]; rfl] at h1
+    convert h1 using 2
+    exact funext fun i => by fin_cases i; rfl
+
+/-- The set `V_{γ+1} ∖ ω` is a set of constants, for every ordinal `γ ≥ ω`. It is definable from its
+element `V_γ`. -/
+theorem isBase_Vs_succ {γ : V} (hγ : IsOrd γ) (hω : omega ⊆ γ) :
+    IsBase (Vs (succ γ) \ omega) := by
+  have hω' : (omega : V) ⊆ Vs γ := fun n hn => ord_subset_Vs_self hγ n (hω n hn)
+  have hA : Vs γ ∈ Vs (succ γ) \ omega := mem_sdiff.2
+    ⟨by rw [Vs_succ hγ]; exact mem_power.2 (Subset.refl _), fun h => mem_irrefl _ (hω' _ h)⟩
+  refine ⟨fun a ha => (mem_sdiff.1 ha).2, fun a ha x hx => ?_, ?_⟩
+  · by_cases h : x ∈ (omega : V)
+    · exact .inr (mem_Vs_omega_of_mem_omega h)
+    · exact .inl (mem_sdiff.2 ⟨isTrans_Vs hγ.succ _ (mem_sdiff.1 ha).1 _ hx, h⟩)
+  · obtain ⟨c, hc, h⟩ := exists_defBy_of_up.{u} (V := V) (n := 1)
+      (P := fun _ v => v 1 = power (v 0) \ omega) (by prove_up)
+    refine ⟨c, SetModel.sq ![Vs γ], hc, sq_mem_FinSeq fun i => by fin_cases i; exact hA,
+      fun β _ hZ => ?_⟩
+    have := hZ.isZF
+    let e := setEmb hZ.1
+    have hAM := hZ.1 _ (self_mem_Lv (Vs (succ γ) \ omega) β)
+    let s' : setSub (Lv _ β) := ⟨Vs γ, hAM _ hA⟩
+    have h1 := h _ hZ ![s'] (power s' \ omega) fun z => Iff.rfl
+    rw [show ((power s' \ omega : setSub (Lv (Vs (succ γ) \ omega) β)) : V) =
+      Vs (succ γ) \ omega from by
+        refine (e.map_sdiff _ _).trans ?_
+        rw [e.map_omega]
+        refine ext fun z => ?_
+        have hV : z ∈ Vs (succ γ) ↔ z ⊆ Vs γ := by rw [Vs_succ hγ, mem_power]
+        rw [mem_sdiff, mem_sdiff, e.mem_map]
+        refine and_congr_left fun hz => ⟨?_, fun h2 => ?_⟩
+        · rintro ⟨w, hw, rfl⟩
+          exact hV.2 (e.subset_iff.2 (mem_power.1 hw))
+        · exact ⟨⟨z, hAM z (mem_sdiff.2 ⟨h2, hz⟩)⟩, mem_power.2 (e.subset_iff.1 (hV.1 h2)),
+            rfl⟩] at h1
+    convert h1 using 2
+    exact funext fun i => by fin_cases i; rfl
 
 /-- The model `Γ(B, α)` for the order type `α` of the set `D` of ordinals, with the increasing
 enumeration `φ` of its indiscernibles by the elements of `D`. -/
