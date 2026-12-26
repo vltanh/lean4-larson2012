@@ -258,9 +258,9 @@ theorem isStatIn_selfGen_size (hδ : IsWoodin δ) (hκ : IsCard κ) (hω : omega
 `V_{δ+1}` of size `κ` is stationary, and it belongs to `G` if and only if `G ∩ ℚ^κ_{<δ}` is
 `V`-generic.
 
-The paper replaces only `ℙ_{<α}`. For an uncountable `κ` this is false (`remark5_2_size_false`): the
-elements of the conditions in `G` have size `κ`, so that `G` contains no element of `ℚ_{<δ}`. The
-hypothesis `κ < δ` is the condition of Definition 1.6 for `ℚ^κ_{<δ}`, which is defined for
+The paper replaces only `ℙ_{<α}`. For an uncountable `κ` the two claims of the lemma cannot both hold
+then (`remark5_2_size_false`): the elements of the conditions in `G` have size `κ`, so that
+`G ∩ ℚ_{<δ}` is empty. The hypothesis `κ < δ` is the condition of Definition 1.6 for `ℚ^κ_{<δ}`, which is defined for
 `κ < |V_δ|`, and `|V_δ| = δ`.
 
 The stationarity is `isStatIn_selfGen_size`, and `remark5_2_size_compatible` is the compatibility

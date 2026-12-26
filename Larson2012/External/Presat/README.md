@@ -5,7 +5,7 @@
 **What the paper uses.** Theorem 1.20 of these notes: let `U` be a normal ultrafilter on `κ`, let `X ≺ V_λ` have size less than `κ` with `U ∈ X`, and let `γ ∈ ⋂ (X ∩ U)`. Then `X[γ] = {f(γ) : f ∈ X}` is an elementary submodel that
 end-extends `X` below `κ`. The paper cites it for Theorem 2.4, Example 2.8 and Example 4.7.
 
-The paper also uses Remark 1.21, in Example 4.7: the transitive collapse of `X[γ]` is the ultrapower of the transitive collapse of `X` by the image of `U`.
+Example 4.7 also uses, without a reference, the fact of Remark 1.21: the transitive collapse of `X[γ]` is the ultrapower of the transitive collapse of `X` by the image of `U`.
 
 **Status: proved.** `presat_theorem1_20`, `IsExtendable.isUltEmb`.
 

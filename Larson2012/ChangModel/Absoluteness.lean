@@ -100,9 +100,9 @@ theorem theorem6_2_ult {δ : V} (hδ : IsWoodin δ) {h : Suits (some omega) δ}
 
 /-- **Theorem 6.2**, second claim of the proof (`thm:6.2-ext`). Let `δ` be a Woodin limit of Woodin
 cardinals, and let `G ⊆ ℚ_{<δ}` be a generic filter. Let `P = collapseFilters G.chkEmb _` be the
-partial order of the filters `h ∈ V[G]` that are `V`-generic for `Col(ω, <α)`, for some `α < δ`,
-ordered by extension. Let `K` be any `V[G]`-generic filter on `P`. Then the union `H` of the filters
-in `K` is `V`-generic for `Col(ω, <δ)`, and `V[G]` and `V[H]` have the same `ω`-sequences of
+partial order of the pairs `(α, h)`, where `α < δ` and `h ∈ V[G]` is a `V`-generic filter for
+`Col(ω, <α)`, ordered by extension of the filters. Let `K` be any `V[G]`-generic filter on `P`. Then the union `H` of the filters
+of the conditions in `K` is `V`-generic for `Col(ω, <δ)`, and `V[G]` and `V[H]` have the same `ω`-sequences of
 ordinals and the same Chang model.
 
 Every countable sequence of ordinals of `V[G]` belongs to `V[G ∩ ℚ_{<β}]` for some `β < δ`, by
@@ -128,17 +128,17 @@ theorem theorem6_2_ext {δ : V} (hδ : IsWoodinLim δ) {h : Suits (some omega) �
     obtain ⟨x, hx, h4⟩ := h3.exists_inChang hy; exact ⟨x, hx, h4.symm⟩
 
 /-- **Theorem 6.2** (`thm:6.2`). Suppose that `δ` is a Woodin limit of Woodin cardinals. Then in a
-forcing extension `V[H]` there is an elementary embedding `e` from the Chang model of `V` to the
-Chang model of a forcing extension `V[K]` of `V` by `Col(ω, <δ)`. The extension `V[K]` is a
-submodel of `V[H]` over `V`, given by `i`, and the restriction of `e` to each set of `V` belongs to
-`V[H]`. The embedding is the generic embedding `j : V → M` of the tower `ℚ_{<δ}`, restricted to the
-Chang model, where the Chang models of `M`, `V[G]` and `V[K]` are the same by the two claims. The
+forcing extension `V[K]` there is an elementary embedding `e` from the Chang model of `V` to the
+Chang model of a forcing extension `V[H]` of `V` by `Col(ω, <δ)`. The extension `V[H]` is a
+submodel of `V[K]` over `V`, given by `i`, and the restriction of `e` to each set of `V` belongs to
+`V[K]`. The embedding is the generic embedding `j : V → M` of the tower `ℚ_{<δ}`, restricted to the
+Chang model, where the Chang models of `M`, `V[G]` and `V[H]` are the same by the two claims. The
 forcing notion is the iteration of `ℚ_{<δ}` and the partial order `P` of the second claim. -/
 theorem theorem6_2 {δ : V} (hδ : IsWoodinLim δ) :
-    ∃ ℙ : ForcingNotion V, ∀ H : Generic ℙ, ∃ (K : Generic (levyCol δ)) (i : EndEmb K.Ext H.Ext)
-      (e : Chang V ↪ₑ[L] Chang K.Ext), (∀ x, i (K.chkEmb x) = H.chkEmb x) ∧
-      ∀ x : V, ∃ f : H.Ext, ∀ z, z ∈ f ↔
-        ∃ y : Chang V, y.val ∈ x ∧ z = opair (H.chkEmb y.val) (i (e y).val) := by
+    ∃ ℙ : ForcingNotion V, ∀ K : Generic ℙ, ∃ (H : Generic (levyCol δ)) (i : EndEmb H.Ext K.Ext)
+      (e : Chang V ↪ₑ[L] Chang H.Ext), (∀ x, i (H.chkEmb x) = K.chkEmb x) ∧
+      ∀ x : V, ∃ f : K.Ext, ∀ z, z ∈ f ↔
+        ∃ y : Chang V, y.val ∈ x ∧ z = opair (K.chkEmb y.val) (i (e y).val) := by
   have hs : Suits (some omega) δ :=
     suits_some_of_isInacc hδ.1.1 isCard_omega (Subset.refl _) hδ.1.1.2.1
   have hO : ∀ {ℙ : ForcingNotion V} (H : Generic ℙ) (a : H.Ext), IsOrd a → ∃ b, a = H.chkEmb b :=
@@ -149,8 +149,8 @@ theorem theorem6_2 {δ : V} (hδ : IsWoodinLim δ) :
   obtain ⟨A, R, hAR⟩ := exists_names_collapseFilters (towF (some omega) δ hs) δ
   have hP : ∀ G : Generic (towF (some omega) δ hs), IsPoset (G.val A) (G.val R) := fun G => by
     rw [(hAR G).1, (hAR G).2]; exact (collapseFilters G.chkEmb hδ.1.1.1.1).isPoset
-  refine ⟨iterF _ A R hP, fun H => ?_⟩
-  -- each extension contains `V[G]` and `V[K]` with the same countable sequences of ordinals
+  refine ⟨iterF _ A R hP, fun K => ?_⟩
+  -- each extension contains `V[G]` and `V[H]` with the same countable sequences of ordinals
   have h3 := iterF_forall up_sameSeqFilters hP (seqParams (towF (some omega) δ hs) (levyCol δ) δ)
     (fun G H' => by
       have key : ∀ ℍ : ForcingNotion G.Ext, ℍ = collapseFilters G.chkEmb hδ.1.1.1.1 →
@@ -163,15 +163,15 @@ theorem theorem6_2 {δ : V} (hδ : IsWoodinLim δ) :
         obtain ⟨b, rfl⟩ := K.exists_eq_chk_of_isOrd ha
         obtain ⟨c, rfl⟩ := hO G b (K.chkEmb.isOrd_iff.1 ha)
         exact ⟨c, rfl⟩
-      exact key _ (eq_collapseFilters hδ.1.1.1.1 (hAR G).1 (hAR G).2) H') H
-  obtain ⟨G, K, E₁, E₂, h4, h5, h6⟩ := (exists_sameSeq_iff hδ.1.1 hc₁ hc₂ H.chkEmb (hO H)).1 h3
+      exact key _ (eq_collapseFilters hδ.1.1.1.1 (hAR G).1 (hAR G).2) H') K
+  obtain ⟨G, H, E₁, E₂, h4, h5, h6⟩ := (exists_sameSeq_iff hδ.1.1 hc₁ hc₂ K.chkEmb (hO K)).1 h3
   obtain ⟨π, hπ, h7⟩ := theorem6_2_ult hδ.1 G
   have h8 : SameSeq hπ.emb (EndEmb.id G.Ext) := .of_inChang (fun a ha => hπ.exists_ord ha)
     (fun a _ => ⟨a, rfl⟩) fun z => ⟨fun h => ⟨z, (h7 z).2 h, rfl⟩, fun ⟨y, hy, h⟩ => by
       rw [show z = y from h]; exact (h7 y).1 hy⟩
   obtain ⟨f₁, hf₁⟩ := h8.exists_equiv
   obtain ⟨f₂, hf₂⟩ := h6.exists_equiv
-  refine ⟨K, E₂, f₂.toElementaryEmbedding.comp (f₁.toElementaryEmbedding.comp (changJ G)), h5,
+  refine ⟨H, E₂, f₂.toElementaryEmbedding.comp (f₁.toElementaryEmbedding.comp (changJ G)), h5,
     fun x => ?_⟩
   have h9 : ∀ y : Chang V, E₂ (f₂ (f₁ (changJ G y))).val = E₁ (π ((uf G).j y.val)) := fun y =>
     (hf₂ _).trans (congrArg E₁ (hf₁ (changJ G y)))

@@ -28,7 +28,7 @@ of Baire (`exists_witBP_of_complProj`), so there is a countable system for `p[S]
 (`exists_countable_system_of_witBP`). The measures that a strong embedding derives from the
 restrictions of a branch are countably complete and project to each other
 (`StrongEmb.goodMeas_of_branch`). Hence countably many measures `σ(0), σ(1), …` on `V_κ` are enough
-for `p[S]` (`exists_goodMeas`): there is a tree `T'` with `p[T'] ⊆ p[S]`, and for every `x ∈ p[S]`
+for `p[S]` (in the proof of `isWHomSuslinLt_of_witBP`): there is a tree `T'` with `p[T'] ⊆ p[S]`, and for every `x ∈ p[S]`
 there is `e : ω → ω` such that the measures `σ(e(n))` project to each other, are countably complete
 as a sequence, and contain the sections of `T'` at `x ↾ n`.
 
