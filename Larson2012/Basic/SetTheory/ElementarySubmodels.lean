@@ -127,6 +127,20 @@ theorem mem_Vs_of_opair_mem {a b f : V} (hf : f ∈ Vs l) (h : opair a b ∈ f) 
         exact exists_congr fun b => ⟨fun h =>
           ⟨(mem_Vs_of_opair_mem hl (hF.1 _ (pfst_mem_Vs hl hp)) h).2, h⟩, fun h => h.2⟩)
 
+omit hX in
+theorem ran_mem_Vs {f : V} (hf : f ∈ Vs l) : ran f ∈ Vs l :=
+  isTrans_mem_Vs hl (fun _ h => by
+    obtain ⟨b, h⟩ := mem_ran.1 h
+    exact mem_sUnion_sUnion_right h) (sUnion_mem_Vs hl (sUnion_mem_Vs hl hf))
+
+@[defnIn] protected theorem DefF.ran (hF : DefF (Vs l) X F) : DefF (Vs l) X fun z => ran (F z) :=
+  .of_mem hl hX (fun z hz => ran_mem_Vs hl (hF.1 z hz))
+    ((by prove_in : DefP (Vs l) X fun p => ∃ a, a ∈ Vs l ∧ opair a (psnd p) ∈ F (pfst p)).congr
+      fun p hp => by
+        rw [mem_ran]
+        exact exists_congr fun b => ⟨fun h =>
+          ⟨(mem_Vs_of_opair_mem hl (hF.1 _ (pfst_mem_Vs hl hp)) h).1, h⟩, fun h => h.2⟩)
+
 @[defnIn] protected theorem DefF.app (hF : DefF (Vs l) X F) (hG : DefF (Vs l) X G) :
     DefF (Vs l) X fun z => app (F z) (G z) :=
   .of_mem hl hX (fun z hz => app_mem_Vs hl (hF.1 z hz))
@@ -158,6 +172,10 @@ theorem mem_Vs_of_opair_mem {a b f : V} (hf : f ∈ Vs l) (h : opair a b ∈ f) 
         have h1 : ∀ b, opair a b ∈ F z → b ∈ H z := fun b hb => (opair_mem_prod.1 (h _ hb)).2
         exact ⟨fun h2 => ⟨h1 b h2.1, h2.1, fun b' _ => h2.2 b'⟩,
           fun h2 => ⟨h2.2.1, fun b' hb' => h2.2.2 b' (h1 b' hb') hb'⟩⟩
+
+@[defnIn] protected theorem DefP.isFn (hF : DefF (Vs l) X F) (hG : DefF (Vs l) X G) :
+    DefP (Vs l) X fun z => IsFn (F z) (G z) :=
+  (by prove_in : DefP (Vs l) X fun z => IsFunc (F z) (G z) (ran (F z)))
 
 /-! ### Operations defined by recursion -/
 
@@ -468,5 +486,182 @@ theorem _root_.Larson2012.IsElemSub.inter {N : V} (hN : N ∈ X) (h0 : N ≠ ∅
     exact ⟨u, mem_inter.2 ⟨hu, h3⟩, h4⟩
 
 end Restrict
+
+/-! ### Definable subsets of a model -/
+
+section Relativize
+
+private theorem isFunc_mono {s k A B : V} (h : IsFunc s k A) (hAB : A ⊆ B) : IsFunc s k B :=
+  h.isFn.isFunc fun _ ha => hAB _ (h.app_mem ha)
+
+theorem _root_.Larson2012.IsElemSub.trans {N : V} (h : IsElemSub X N) (h' : IsElemSub N M) :
+    IsElemSub X M :=
+  ⟨Subset.trans h.1 h'.1, h.2.1, fun c hc s hs =>
+    (h.2.2 c hc s hs).trans (h'.2.2 c hc s (FinSeq_subset h.1 s hs))⟩
+
+theorem _root_.Larson2012.IsElemSub.of_subset {N : V} (h : IsElemSub X M) (h' : IsElemSub N M)
+    (hXN : X ⊆ N) : IsElemSub X N :=
+  ⟨hXN, h.2.1, fun c hc s hs =>
+    (h.2.2 c hc s hs).trans (h'.2.2 c hc s (FinSeq_subset hXN s hs)).symm⟩
+
+/-- A code has one of the four forms of the codes of formulas, or it is false. -/
+theorem code_cases (c : V) : (∃ i j, c = opair ∅ (opair i j)) ∨
+    (∃ i j, c = opair (succ ∅) (opair i j)) ∨ (∃ a b, c = opair (succ (succ ∅)) (opair a b)) ∨
+    (∃ a, c = opair (succ (succ (succ ∅))) a) ∨ ∀ N s, s ∉ Sat N c := by
+  by_contra hcon
+  push Not at hcon
+  obtain ⟨h1, h2, h3, h4, N, s, h5⟩ := hcon
+  rcases (mem_Sat_iff.1 h5).2 with ⟨i, j, h, -⟩ | ⟨i, j, h, -⟩ | ⟨a, b, h, -⟩ | ⟨a, h, -⟩
+  exacts [h1 i j h, h2 i j h, h3 a b h, h4 a h]
+
+/-- The parts of a code in `V_ω` are in `V_ω`. -/
+theorem mem_Vs_omega_of_opair {a b : V} (h : opair a b ∈ Vs (omega : V)) :
+    a ∈ Vs (omega : V) ∧ b ∈ Vs (omega : V) :=
+  have hT := isTrans_Vs (isOrd_omega (V := V))
+  have h1 := hT _ h (upair a b) (mem_upair.2 (.inr rfl))
+  ⟨hT _ h1 _ (mem_upair.2 (.inl rfl)), hT _ h1 _ (mem_upair.2 (.inr rfl))⟩
+
+/-- **Relativization.** If a formula defines the subset `N` of `M` in `(M, ∈)`, then each formula
+has, for each length `k` of sequences of elements of `N`, a formula that is true in `(M, ∈)` when
+the given one is true in `(N, ∈)`. -/
+theorem exists_relativized {N : V} (hN : N ⊆ M)
+    (h : TupOn M (fun _ => True) fun v : Fin 1 → V => v 0 ∈ N) (c : V) :
+    c ∈ Vs (omega : V) → ∀ k, k ∈ (omega : V) → ∃ c', c' ∈ Vs (omega : V) ∧
+      ∀ s, IsFunc s k N → (s ∈ Sat M c' ↔ s ∈ Sat N c) := by
+  have hp : ∀ {x y : V}, x ∈ Vs omega → y ∈ Vs omega → opair x y ∈ Vs omega :=
+    opair_mem_Vs isLim_omega
+  have h0 : ∀ {k : V}, k ∈ (omega : V) → k ∈ Vs (omega : V) := ord_mem_Vs isLim_omega
+  have h1 := succ_mem_omega (succ_mem_omega (empty_mem_omega (V := V)))
+  refine tc_induction (P := fun c => c ∈ Vs (omega : V) → ∀ k, k ∈ (omega : V) →
+    ∃ c', c' ∈ Vs (omega : V) ∧ ∀ s, IsFunc s k N → (s ∈ Sat M c' ↔ s ∈ Sat N c))
+      (fun c ih hc k hk => ?_) c
+  have hs : ∀ {s}, IsFunc s k N → s ∈ FinSeq N ∧ s ∈ FinSeq M := fun hs =>
+    ⟨mem_FinSeq.2 ⟨k, hk, hs⟩, mem_FinSeq.2 ⟨k, hk, isFunc_mono hs hN⟩⟩
+  rcases code_cases c with ⟨i, j, rfl⟩ | ⟨i, j, rfl⟩ | ⟨a, b, rfl⟩ | ⟨a, rfl⟩ | h2
+  · exact ⟨_, hc, fun s h => by rw [mem_Sat_eq (hs h).1, mem_Sat_eq (hs h).2]⟩
+  · exact ⟨_, hc, fun s h => by rw [mem_Sat_mem (hs h).1, mem_Sat_mem (hs h).2]⟩
+  · obtain ⟨ha, hb⟩ := mem_Vs_omega_of_opair (mem_Vs_omega_of_opair hc).2
+    obtain ⟨a', ha', h3⟩ := ih a mem_tc_opair_left ha k hk
+    obtain ⟨b', hb', h4⟩ := ih b mem_tc_opair_right hb k hk
+    exact ⟨opair (succ (succ ∅)) (opair a' b'), hp (h0 h1) (hp ha' hb'), fun s h => by
+      rw [mem_Sat_imp (hs h).1, mem_Sat_imp (hs h).2, h3 s h, h4 s h]⟩
+  · have ha := (mem_Vs_omega_of_opair hc).2
+    obtain ⟨a', ha', h3⟩ := ih a mem_tc_opair ha (succ k) (succ_mem_omega hk)
+    obtain ⟨e, he, h4⟩ := h k hk
+    refine ⟨opair (succ (succ (succ ∅))) (opair (succ (succ ∅)) (opair e a')),
+      hp (h0 (succ_mem_omega h1)) (hp (h0 h1) (hp he ha')), fun s h => ?_⟩
+    rw [mem_Sat_all (hs h).1, mem_Sat_all (hs h).2]
+    have h5 : ∀ x, x ∈ M → (snoc s x ∈ Sat M e ↔ x ∈ N) := fun x hx =>
+      h4 s (isFunc_mono h hN) (fun _ => x) (fun _ => hx) trivial
+    refine ⟨fun h6 x hx => (h3 _ (isFunc_snoc h hx)).1 ((mem_Sat_imp
+      (snoc_mem_FinSeq (hs h).2 (hN x hx))).1 (h6 x (hN x hx)) ((h5 x (hN x hx)).2 hx)),
+      fun h6 x hx => (mem_Sat_imp (snoc_mem_FinSeq (hs h).2 hx)).2 fun h7 => ?_⟩
+    have hx' := (h5 x hx).1 h7
+    exact (h3 _ (isFunc_snoc h hx')).2 (h6 x hx')
+  · exact ⟨c, hc, fun s _ => iff_of_false (h2 _ _) (h2 _ _)⟩
+
+/-- If a formula defines the nonempty subset `N` of `M` in `(M, ∈)`, then `X ∩ N ≺ N` for all
+`X ≺ M`. -/
+theorem _root_.Larson2012.IsElemSub.inter_of_tupOn {N : V} (hX : IsElemSub X M) (hN : N ⊆ M)
+    (h0 : N ≠ ∅) (h : TupOn M (fun _ => True) fun v : Fin 1 → V => v 0 ∈ N) :
+    IsElemSub (X ∩ N) N := by
+  have hp : ∀ {x y : V}, x ∈ Vs omega → y ∈ Vs omega → opair x y ∈ Vs omega :=
+    opair_mem_Vs isLim_omega
+  have h1 := ord_mem_Vs isLim_omega (succ_mem_omega (succ_mem_omega (empty_mem_omega (V := V))))
+  have h2 := ord_mem_Vs isLim_omega (empty_mem_omega (V := V))
+  refine isElemSub_of_exists (fun z hz => (mem_inter.1 hz).2) ?_ fun c hc s hs x hx h' => ?_
+  · obtain ⟨z, hz⟩ := nonempty_iff.1 h0
+    obtain ⟨y, hy, h3⟩ := hX.exists_tup (Q := fun _ x => x ∈ N) (v := fun i : Fin 0 => i.elim0)
+      h (fun i => i.elim0) (fun _ => trivial) ⟨z, hN z hz, hz⟩
+    exact nonempty_iff.2 ⟨y, mem_inter.2 ⟨hy, h3⟩⟩
+  · obtain ⟨k, hk, hs⟩ := mem_FinSeq.1 hs
+    have hsN := isFunc_mono hs fun z hz => (mem_inter.1 hz).2
+    have hsX : s ∈ FinSeq X := mem_FinSeq.2 ⟨k, hk, isFunc_mono hs fun z hz => (mem_inter.1 hz).1⟩
+    obtain ⟨c', hc', h3⟩ := exists_relativized hN h c hc (succ k) (succ_mem_omega hk)
+    obtain ⟨e, he, h4⟩ := h k hk
+    have h5 : ∀ y, y ∈ M → (snoc s y ∈ Sat M e ↔ y ∈ N) := fun y hy =>
+      h4 s (isFunc_mono hsN hN) (fun _ => y) (fun _ => hy) trivial
+    -- the conjunction of `e` and `c'`
+    have key : ∀ y, y ∈ M → (snoc s y ∈ Sat M (opair (succ (succ ∅)) (opair (opair (succ (succ ∅))
+        (opair e (opair (succ (succ ∅)) (opair c' ∅)))) ∅)) ↔
+          snoc s y ∈ Sat M e ∧ snoc s y ∈ Sat M c') := fun y hy => by
+      have h6 := snoc_mem_FinSeq (FinSeq_subset hX.1 s hsX) hy
+      have h7 := not_mem_Sat_empty h6
+      rw [mem_Sat_imp h6, mem_Sat_imp h6, mem_Sat_imp h6]
+      tauto
+    obtain ⟨y, hy, h6⟩ := hX.exists_snoc (hp h1 (hp (hp h1 (hp he (hp h1 (hp hc' h2)))) h2)) hsX
+      (hN x hx) ((key x (hN x hx)).2 ⟨(h5 x (hN x hx)).2 hx, (h3 _ (isFunc_snoc hsN hx)).2 h'⟩)
+    obtain ⟨h7, h8⟩ := (key y (hX.1 y hy)).1 h6
+    have hyN := (h5 y (hX.1 y hy)).1 h7
+    exact ⟨y, mem_inter.2 ⟨hy, hyN⟩, (h3 _ (isFunc_snoc hsN hyN)).1 h8⟩
+
+/-- If `κ` is a limit ordinal and `X ≺ V_{κ+1}`, then `X ∩ V_κ ≺ V_κ`: the elements of `V_κ` are the
+sets that are elements of an element of `V_{κ+1}`. -/
+theorem _root_.Larson2012.IsElemSub.inter_Vs {κ : V} (hκ : IsLim κ)
+    (hX : IsElemSub X (Vs (succ κ))) : IsElemSub (X ∩ Vs κ) (Vs κ) := by
+  refine hX.inter_of_tupOn (Vs_mono hκ.1 hκ.1.succ fun z hz => mem_succ.2 (.inl hz))
+    (nonempty_iff.2 ⟨∅, ord_mem_Vs hκ (empty_mem_lim hκ)⟩)
+    ((TupOn.ex (Q := fun v y => v 0 ∈ y) (.mem (0 : Fin 2) 1)).congr fun v _ _ => ?_)
+  constructor
+  · intro h
+    refine ⟨upair (v 0) (v 0), ?_, by simp⟩
+    rw [Vs_succ hκ.1, mem_power]
+    intro z hz
+    rw [mem_upair, or_self] at hz
+    exact hz ▸ h
+  · rintro ⟨y, hy, h⟩
+    rw [Vs_succ hκ.1, mem_power] at hy
+    exact hy _ h
+
+end Relativize
+
+/-! ### Truth of a formula -/
+
+section Truth
+
+variable (hl : IsLim l) (hω : (omega : V) ∈ l) (hX : IsElemSub X (Vs l))
+
+include hl hω hX
+
+/-- For a formula and a length `k`, its truth in `(V_l, ∈)` for the sequences of length `k` is
+definable. -/
+theorem defP_Sat (c : V) : c ∈ Vs (omega : V) → ∀ k, k ∈ (omega : V) →
+    DefP (Vs l) X fun s => IsFn s k ∧ s ∈ Sat (Vs l) c := by
+  have hωX := hX.Vs_omega_subset hl hω
+  have hfn : ∀ {s k : V}, k ∈ (omega : V) → s ∈ Vs l → IsFn s k → s ∈ FinSeq (Vs l) :=
+    fun hk hs h => mem_FinSeq.2 ⟨_, hk, h.isFunc fun a ha => app_mem_Vs hl hs⟩
+  refine tc_induction (P := fun c => c ∈ Vs (omega : V) → ∀ k, k ∈ (omega : V) →
+    DefP (Vs l) X fun s => IsFn s k ∧ s ∈ Sat (Vs l) c) (fun c ih hc k hk => ?_) c
+      (by unfold DefP DefAt; prove_def)
+  have hkX := hωX k (ord_mem_Vs isLim_omega hk)
+  have h1 : DefP (Vs l) X fun s => IsFn s k := by prove_in
+  rcases code_cases c with ⟨i, j, rfl⟩ | ⟨i, j, rfl⟩ | ⟨a, b, rfl⟩ | ⟨a, rfl⟩ | h2
+  · obtain ⟨hi, hj⟩ := mem_Vs_omega_of_opair (mem_Vs_omega_of_opair hc).2
+    have hi := hωX i hi
+    have hj := hωX j hj
+    exact (by prove_in : DefP (Vs l) X fun s => IsFn s k ∧ app s i = app s j).congr
+      fun s hs => and_congr_right fun h => mem_Sat_eq (hfn hk hs h)
+  · obtain ⟨hi, hj⟩ := mem_Vs_omega_of_opair (mem_Vs_omega_of_opair hc).2
+    have hi := hωX i hi
+    have hj := hωX j hj
+    exact (by prove_in : DefP (Vs l) X fun s => IsFn s k ∧ app s i ∈ app s j).congr
+      fun s hs => and_congr_right fun h => mem_Sat_mem (hfn hk hs h)
+  · obtain ⟨ha, hb⟩ := mem_Vs_omega_of_opair (mem_Vs_omega_of_opair hc).2
+    refine (h1.and hl hX ((ih a mem_tc_opair_left ha k hk).imp hl hX
+      (ih b mem_tc_opair_right hb k hk))).congr fun s hs => and_congr_right fun h => ?_
+    rw [mem_Sat_imp (hfn hk hs h)]
+    tauto
+  · have ha := (mem_Vs_omega_of_opair hc).2
+    have h3 := ih a mem_tc_opair ha (succ k) (succ_mem_omega hk)
+    have h4 : DefF (Vs l) X fun p => snoc (pfst p) (psnd p) := by prove_in
+    refine (h1.and hl hX (DefP.all hl hX (P := fun s x => IsFn (snoc s x) (succ k) ∧
+      snoc s x ∈ Sat (Vs l) a) (h3.comp hl hX h4))).congr fun s hs => and_congr_right fun h => ?_
+    have h5 : IsFunc s k (Vs l) := h.isFunc fun a ha => app_mem_Vs hl hs
+    rw [mem_Sat_all (hfn hk hs h)]
+    exact forall_congr' fun x => forall_congr' fun hx =>
+      (and_iff_right (isFunc_snoc h5 hx).isFn).symm
+  · exact (DefP.const hX False).congr fun s _ => iff_of_false (fun h => h2 _ _ h.2) id
+
+end Truth
 
 end SetModel
