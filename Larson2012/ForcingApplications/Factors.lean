@@ -471,8 +471,10 @@ theorem remark4_3_false_of_finite : ∃ ℙ ℚ : ForcingNotion V,
 /-- **Remark 4.3** (`rem:4.3`). Under the hypotheses of `remark4_3_name`, there is a `ℙ`-name `τ`
 for a partial order such that `ℙ ∗ τ` is forcing equivalent to `ℚ`.
 
-This is the argument of Remark 4.1 for the regular open algebra `B` of `ℚ` and the partial order
-`ℙ` in the place of `C`: `ℚ` and `ℙ ∗ τ` have dense embeddings in `B`. -/
+Departure from the paper: the paper applies Remark 4.1, which is stated for complete Boolean
+algebras `B` and `C`. The proof here is the argument of Remark 4.1 for the regular open algebra `B`
+of `ℚ`, with the partial order `ℙ` itself in place of `C`, so that `τ` is a `ℙ`-name: `ℚ` and
+`ℙ ∗ τ` have dense embeddings in `B`. -/
 theorem remark4_3 {ℙ ℚ : ForcingNotion V} (hP : omega ≼ᶜ ℙ.P)
     (hc : ∀ H : Generic ℚ, H.chkEmb (power ℙ.P) ≼ᶜ omega) :
     ∃ A R h, ForcEquiv (iterF ℙ A R h) ℚ := by
@@ -724,6 +726,6 @@ theorem exercise4_4_omega1 (hL : ∀ x : V, InL ∅ x) {ω₁ α : V} (h1 : IsOm
     {h : Suits (some omega) α} (G : Generic (towF (some omega) α h)) :
     IllFounded G ((uf G).j ω₁) := by
   obtain rfl := isOmega1_iff.1 h1
-  exact (remark1_22 hL G isReg_omega.isCard (Subset.refl _) hα (isCritOf_omega1 h1 hα G)).2.2
+  exact (remark1_22 hL G isReg_omega.isCard (Subset.refl _) (isCritOf_omega1 h1 hα G)).2.2
 
 end Larson2012
