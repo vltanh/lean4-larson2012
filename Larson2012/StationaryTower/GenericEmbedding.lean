@@ -116,6 +116,13 @@ theorem lemma1_11_4 (G : Generic (towF o α h)) {β : V} (hβ : β ∈ α) :
     refine ⟨_, (mem_sep (by prove_def)).2 ⟨(j_mem_im hS).2 h4, ?_⟩, wf_eq hT ht h2⟩
     rw [him b h4]; exact (lemma1_11_3 G h3).1 hb
 
+/-- **Proof of Lemma 1.11(4)** (`lem:1.11.4-restrict`). For each `β < α`, the restriction of `j` to
+`V_β` belongs to `Ult(V, G)`. -/
+theorem lemma1_11_4_restrict (G : Generic (towF o α h)) {β : V} (hβ : β ∈ α) :
+    ∃ e : (uf G).Ult, IsFn e (wf G (Vs β)) ∧
+      ∀ x, x ∈ Vs β → app e (wf G x) = (uf G).j x :=
+  exists_j_restrict (Vs_mem_Vs h.lim hβ)
+
 /-- **Remark 1.12** (`rem:1.12`). Each `x ∈ V_α` is represented by the function that maps `Y` to the
 image of `x` under the transitive collapse of `T ∩ Y`, on any `a ∈ G` with `T ⊆ ⋃ a`, where `T` is a
 transitive set with `x ∈ T`.

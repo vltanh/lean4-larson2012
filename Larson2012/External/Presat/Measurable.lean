@@ -142,6 +142,13 @@ structure IsMeasOn (U κ : V) : Prop where
 theorem isMeasurable_iff : IsMeasurable κ ↔ ∃ U, IsMeasOn U κ :=
   ⟨fun ⟨h1, h2, U, h3, h4⟩ => ⟨U, h1, h2, h3, h4⟩, fun ⟨U, h⟩ => ⟨h.1, h.2, U, h.3, h.4⟩⟩
 
+theorem isMeasOn_iff : IsMeasOn U κ ↔ IsCard κ ∧ omega ∈ κ ∧ IsComplUF U κ κ ∧
+    ∀ ξ, ξ ∈ κ → upair ξ ξ ∉ U :=
+  ⟨fun h => ⟨h.1, h.2, h.3, h.4⟩, fun ⟨h1, h2, h3, h4⟩ => ⟨h1, h2, h3, h4⟩⟩
+
+@[defn] protected theorem DP.isMeasOn {n : ℕ} {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
+    DP fun c => IsMeasOn (f c) (g c) := by simp only [isMeasOn_iff]; prove_def
+
 namespace IsMeasOn
 
 variable (hU : IsMeasOn U κ)

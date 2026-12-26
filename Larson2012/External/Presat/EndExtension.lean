@@ -7,11 +7,11 @@ public import SetModel.StationaryTower.EndExtension
 /-!
 # End-extensions of elementary submodels at a measurable cardinal
 
-Let `U` be a `κ`-complete nonprincipal ultrafilter on the uncountable cardinal `κ`, and let `X` be an
-elementary submodel of `V_Λ` of size less than `κ` with `U ∈ X`. A seed of `X` is an element `γ` of
-`⋂ (X ∩ U)`. The hull `X[γ]` of `X` and `γ` is an elementary submodel that end-extends `X` below `κ`,
-and `γ` is above all elements of `X ∩ κ`. This is Theorem 1.20 of P. B. Larson, *Notes on getting
-presaturation from collapsing a Woodin cardinal*, where the ultrafilter is normal
+Let `U` be a `κ`-complete nonprincipal ultrafilter on the uncountable cardinal `κ`, and let `X` be
+an elementary submodel of `V_Λ` of size less than `κ` with `U ∈ X`. A seed of `X` is an element `γ`
+of `⋂ (X ∩ U)`. The hull `X[γ]` of `X` and `γ` is an elementary submodel that end-extends `X` below
+`κ`, and `γ` is above all elements of `X ∩ κ`. This is Theorem 1.20 of P. B. Larson, *Notes on
+getting presaturation from collapsing a Woodin cardinal*, where the ultrafilter is normal
 (`presat_theorem1_20`). The end-extension property needs only the completeness of `U`.
 
 Elementary submodels are the sets `X` with `IsElem (Vs Λ) g c X`: they are closed under the Skolem
@@ -24,8 +24,8 @@ the same elements of rank less than `dl κ X = sup (X ∩ κ)`. In particular `Y
 * `IsSeed.endExt`: the hull end-extends `X` below `κ`. `IsSeed.dl_eq`: it does not change the
   suprema below regular cardinals above `κ`.
 * `hullChain`: the chain of the iterated hulls of `X`, with unions at limit ordinals, and
-  `IsExtendable.chain`: all its stages up to `κ` are elementary submodels that end-extend the earlier
-  stages.
+  `IsExtendable.chain`: all its stages up to `κ` are elementary submodels that end-extend the
+  earlier stages.
 * `IsExtendable.exists_endExt_size`, `IsExtendable.exists_endExt_ot`: end-extensions `Y` with a
   prescribed size or order type of `Y ∩ κ`.
 * `IsExtendable.exists_endExt_dl_mem`, `IsExtendable.exists_endExt_dl_mem_leC`: end-extensions with
@@ -157,8 +157,8 @@ section HullZFC
 variable [IsZFC V] {Λ g c X κ U γ : V}
 
 variable (Λ g c X γ) in
-/-- The hull `X[γ]` of the elementary submodel `X` of `(V_Λ, ∈, g, c)` and `γ`: the set of the values
-`f(γ)` of the functions `f` that are definable with parameters in `X`. -/
+/-- The hull `X[γ]` of the elementary submodel `X` of `(V_Λ, ∈, g, c)` and `γ`: the set of the
+values `f(γ)` of the functions `f` that are definable with parameters in `X`. -/
 noncomputable def hullAt : V := hul (Vs Λ) g c X (upair γ γ)
 
 @[defn] protected theorem DT.hullAt {f g h k l : (Fin n → V) → V} (hf : DT f) (hg : DT g)
@@ -644,8 +644,8 @@ theorem leC_hullChain {ξ : V} (hξ : ξ ⊆ κ) (hξ' : IsOrd ξ) :
 /-! ### End-extensions with a prescribed trace on `κ` -/
 
 /-- **End-extensions of a prescribed size.** For each infinite cardinal `μ ≤ κ` with `|X| ≤ μ`, some
-elementary submodel `Y` of size `μ`, with `|Y ∩ κ| = μ`, end-extends `X` below `κ`. The suprema below
-the regular cardinals of `X` above `κ` do not change. -/
+elementary submodel `Y` of size `μ`, with `|Y ∩ κ| = μ`, end-extends `X` below `κ`. The suprema
+below the regular cardinals of `X` above `κ` do not change. -/
 theorem exists_endExt_size {μ : V} (hμ : IsCard μ) (hω : omega ⊆ μ) (hμκ : μ ⊆ κ) (hX : X ≼ᶜ μ) :
     ∃ Y, IsElem (Vs Λ) g c Y ∧ EndExt κ Y X ∧ Y ≼ᶜ μ ∧ μ ≼ᶜ Y ∩ κ ∧
       ∀ ρ, IsReg ρ → κ ∈ ρ → ρ ∈ X → dl ρ Y = dl ρ X :=
@@ -669,7 +669,8 @@ theorem exists_endExt_ot {μ : V} (hμ : IsCard μ) (hω : omega ∈ μ) (hμκ 
   refine ⟨hullChain Λ g c X κ U μ, h.isElem_hullChain hμκ hμ.1, h.hullChain_endExt_self hμκ hμ.1,
     hullChain_leC hμ.1 hω' (hXα.trans (leC_of_subset (hμ.1.1 α hα))) (.refl μ) hμ.1,
     Subset.antisymm (fun a ha => ?_) (hμ.subset_of_leC ho
-      ((h.leC_hullChain hμκ hμ.1).trans (leC_ot hYo))), fun _ h1 h2 h3 => h.dl_hullChain hμκ h1 h2 h3⟩
+      ((h.leC_hullChain hμκ hμ.1).trans (leC_ot hYo))),
+    fun _ h1 h2 h3 => h.dl_hullChain hμκ h1 h2 h3⟩
   -- a proper initial segment of `Y ∩ κ` is contained in an earlier stage of the chain
   obtain ⟨b, hb, rfl⟩ := (mem_ot_iff hYo).1 ha
   obtain ⟨hbY, hbκ⟩ := mem_inter.1 hb
@@ -758,10 +759,10 @@ theorem exists_endExt_dl_mem {S : V} (hS : ∀ C, IsClubOrd C κ → ∃ β, β 
     fun _ h1 h2 h3 => h.dl_hullChain (hsub ξ hξ) h1 h2 h3⟩
 
 /-- **End-extensions of a prescribed size with the supremum in a stationary set.** Let `ν` be an
-infinite ordinal with `|X| ≤ |ν|`, and let `S` meet each closed unbounded subset of `κ`. If the limit
-ordinals in `S` have cofinality at most `|ν|`, then some elementary submodel `Y` of size at most `|ν|`
-end-extends `X` below `κ`, and `sup (Y ∩ κ) ∈ S`. It is the hull of `X` and of a cofinal subset of
-`Y' ∩ κ`, for an end-extension `Y'` of size less than `κ` with `sup (Y' ∩ κ) ∈ S`. -/
+infinite ordinal with `|X| ≤ |ν|`, and let `S` meet each closed unbounded subset of `κ`. If the
+limit ordinals in `S` have cofinality at most `|ν|`, then some elementary submodel `Y` of size at
+most `|ν|` end-extends `X` below `κ`, and `sup (Y ∩ κ) ∈ S`. It is the hull of `X` and of a cofinal
+subset of `Y' ∩ κ`, for an end-extension `Y'` of size less than `κ` with `sup (Y' ∩ κ) ∈ S`. -/
 theorem exists_endExt_dl_mem_leC {S ν : V} (hS : ∀ C, IsClubOrd C κ → ∃ β, β ∈ C ∧ β ∈ S)
     (hν : IsOrd ν) (hω : omega ⊆ ν) (hX : X ≼ᶜ ν) (hc : ∀ β, β ∈ S → IsLim β → cof β ≼ᶜ ν) :
     ∃ Y, IsElem (Vs Λ) g c Y ∧ EndExt κ Y X ∧ Y ≼ᶜ ν ∧ dl κ Y ∈ S ∧
