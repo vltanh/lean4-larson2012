@@ -93,10 +93,10 @@ theorem SameReal.level {a : V} {i : V → U} {i' : setSub a → U} (hi : ∀ x, 
   · exact (h k m ((h1 _).1 hk) ((h1 _).1 hm)).trans (h2 k m).symm
 
 /-- **Comparison of the sharps.** Let `i : V → U` and `e : W → U` be inclusions of transitive
-classes, with `V ⊆ W`, and let `j : V → N` be elementary, where a level `V_{j(Θ)}` of `N` is a model of ZFC
-and isomorphic to a transitive part of `U`, by `σ`. Let `R` be a set of `W` with the same reals as
-`N`. Suppose that `W` and this level have finite increasing sequences of inaccessible cardinals of
-each length in common. Then `R` is the set of the reals of `L(R)` in `W`, because the reals of
+classes, with `V ⊆ W`, and let `j : V → N` be elementary, where a level `V_{j(Θ)}` of `N` is
+a model of ZFC and isomorphic to a transitive part of `U`, by `σ`. Let `R` be a set of `W` with the
+same reals as `N`. Suppose that `W` and this level have finite increasing sequences of inaccessible
+cardinals of each length in common. Then `R` is the set of the reals of `L(R)` in `W`, because the reals of
 `L(R)` belong to `L_κ(R)` for an inaccessible cardinal `κ`. A sentence belongs to the sharp of `R`,
 and to `(ℝ^#)^N`, if it is true in the levels `L_κ(R)` for such sequences, so that the two sharps
 are the same. -/

@@ -12,9 +12,9 @@ cardinal, and let `I` be the set of the indiscernibles of the model `Γ(S, κ) =
 a set of constants that is given by `g` and by an element of `A`, such that every element of `A'` is
 the value of a name in `A`.
 
-The elements of `I` are remarkable indiscernibles for `L_κ(A')` (`IsGenOver.Data.isRem`). The truth of
-a formula in `L_ι(A')`, for `ι ∈ I`, is a property of the smaller indiscernibles and of `ι` that is
-decided by the forcing theorem in the models `L_β(A)`, and there are `ι ∈ I` such that `L_ι(A')` is
+The elements of `I` are remarkable indiscernibles for `L_κ(A')` (`IsGenOver.Data.isRem`). The
+truth of a formula in `L_ι(A')`, for `ι ∈ I`, is a property of the smaller indiscernibles and of `ι`
+that is decided by the forcing theorem in the models `L_β(A)`, and there are `ι ∈ I` such that `L_ι(A')` is
 an elementary submodel of `L_κ(A')`. So `A'` has a sharp in the extension
 (`IsGenOver.Data.isEMTheory`).
 -/
