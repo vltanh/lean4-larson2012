@@ -77,6 +77,27 @@ section ZFC
 
 variable [IsZFC V] {o : Option V} {δ θ l ξ D X : V}
 
+/-- The union of an increasing sequence of elementary submodels `F_i` of `V_θ`, where the step from
+`F_i` to `F_{i+1}` does not change the trace on `V_{E_i}`, for increasing ordinals `E_i`. -/
+theorem isElemSub_bigU_omega {F E : V → V} (hF : DT fun c : Fin 1 → V => F (c 0))
+    (hE : DT fun c : Fin 1 → V => E (c 0))
+    (h : ∀ i, i ∈ (omega : V) → IsElemSub (F i) (Vs θ) ∧ IsOrd (E i))
+    (h1 : ∀ i, i ∈ (omega : V) → F i ⊆ F (succ i) ∧ E i ⊆ E (succ i) ∧
+      F (succ i) ∩ Vs (E i) = F i ∩ Vs (E i)) :
+    IsElemSub (bigU omega F) (Vs θ) ∧ (∀ i, i ∈ (omega : V) → F i ⊆ bigU omega F ∧
+      bigU omega F ∩ Vs (E i) = F i ∩ Vs (E i)) ∧
+    ∀ i j, i ∈ (omega : V) → j ∈ (omega : V) → i ⊆ j → E i ⊆ E j := by
+  refine ⟨IsElemSub.bigU_chain hF (nonempty_iff.2 ⟨∅, empty_mem_omega⟩) (fun i hi j hj => ?_)
+    fun i hi => (h i hi).1, fun i hi => ⟨fun z hz => (mem_bigU hF).2 ⟨i, hi, hz⟩,
+      bigU_inter_Vs hF hE (fun i hi => (h i hi).2) (fun i hi => (h1 i hi).2.1)
+        (fun i hi => (h1 i hi).1) (fun i hi => (h1 i hi).2.2) hi⟩,
+    fun i j hi hj => subset_of_omega hE (fun i hi => (h1 i hi).2.1) hi hj⟩
+  have h4 := fun {i j} hi hj => subset_of_omega (i := i) (j := j) hF (fun i hi => (h1 i hi).1) hi hj
+  rcases (isOrd_of_mem_omega hi).trichotomy (isOrd_of_mem_omega hj) with h | rfl | h
+  · exact .inl (h4 hi hj ((isOrd_of_mem_omega hj).1 _ h))
+  · exact .inl (Subset.refl _)
+  · exact .inr (h4 hj hi ((isOrd_of_mem_omega hi).1 _ h))
+
 /-- **The sequence in the proof of Lemma 5.1.** The elements of `S` are pairs `(X, ξ)` of an
 elementary submodel `X` of `V_θ` and an ordinal `ξ`, and each of them has a countable set `Z` of
 tasks. A task `t` at `(X, ξ)` asks to capture the sets `D` with `K t (X, ξ) D`. If it can be carried
@@ -94,6 +115,7 @@ theorem exists_omega_chain {S s₀ : V} {Z : V → V} {K : V → V → V → Pro
     ∃ f Y, IsFunc f omega S ∧ app f ∅ = s₀ ∧ Y = bigU omega (fun i => pfst (app f i)) ∧
       IsElemSub Y (Vs θ) ∧ (∀ i, i ∈ (omega : V) → pfst (app f i) ⊆ Y ∧
         Y ∩ Vs (psnd (app f i)) = pfst (app f i) ∩ Vs (psnd (app f i))) ∧
+      (∀ i j, i ∈ (omega : V) → j ∈ (omega : V) → i ⊆ j → psnd (app f i) ⊆ psnd (app f j)) ∧
       ∀ j t, j ∈ (omega : V) → t ∈ Z (app f j) → ∃ i, i ∈ (omega : V) ∧ j ⊆ i ∧
         ∀ D, K t (app f i) D → Captures Y D := by
   have hZ' : ∀ {n : ℕ} {f : (Fin n → V) → V}, DT f → DT fun c => Z (f c) :=
@@ -114,29 +136,15 @@ theorem exists_omega_chain {S s₀ : V} {Z : V → V} {K : V → V → V → Pro
   have hE : DT fun c : Fin 1 → V => E (c 0) := by prove_def
   have hS' : ∀ i, i ∈ (omega : V) → IsElemSub (F i) (Vs θ) ∧ IsOrd (E i) := fun i hi =>
     hS _ (hf.app_mem hi)
-  have h1 : ∀ i, i ∈ (omega : V) → F i ⊆ F (succ i) ∧ E i ⊆ E (succ i) ∧
-      F (succ i) ∩ Vs (E i) = F i ∩ Vs (E i) := fun i hi => by
+  obtain ⟨h1, h2, h3⟩ := isElemSub_bigU_omega hF hE hS' fun i hi => by
     obtain ⟨t, h1, h2, h3, -⟩ := hf1 i hi; exact ⟨h1, h2, h3⟩
-  have h2 : ∀ i, i ∈ (omega : V) → bigU omega F ∩ Vs (E i) = F i ∩ Vs (E i) := fun i hi =>
-    bigU_inter_Vs hF hE (fun i hi => (hS' i hi).2) (fun i hi => (h1 i hi).2.1)
-      (fun i hi => (h1 i hi).1) (fun i hi => (h1 i hi).2.2) hi
-  have h3 : ∀ i, i ∈ (omega : V) → F i ⊆ bigU omega F := fun i hi z hz =>
-    (mem_bigU hF).2 ⟨i, hi, hz⟩
-  refine ⟨f, bigU omega F, hf, hf0, rfl, IsElemSub.bigU_chain hF
-    (nonempty_iff.2 ⟨∅, empty_mem_omega⟩) (fun i hi j hj => ?_) fun i hi => (hS' i hi).1,
-    fun i hi => ⟨h3 i hi, h2 i hi⟩, fun j t hj ht => ?_⟩
-  · have h4 := fun {i j} hi hj => subset_of_omega (i := i) (j := j) hF (fun i hi => (h1 i hi).1)
-      hi hj
-    rcases (isOrd_of_mem_omega hi).trichotomy (isOrd_of_mem_omega hj) with h | rfl | h
-    · exact .inl (h4 hi hj ((isOrd_of_mem_omega hj).1 _ h))
-    · exact .inl (Subset.refl _)
-    · exact .inr (h4 hj hi ((isOrd_of_mem_omega hi).1 _ h))
-  · obtain ⟨i, hi, hji, -, -, -, h4⟩ := hf2 j t hj ht
-    refine ⟨i, hi, hji, fun D hD => ?_⟩
-    obtain ⟨d, hd, hdF, hdE, h5⟩ := h4 D hD
-    have hi' := succ_mem_omega hi
-    refine ⟨d, h3 _ hi' d hdF, hd, ?_⟩
-    rwa [inter_sUnion_eq_of_inter_Vs (hS' _ hi').2 (h2 _ hi') hdE]
+  refine ⟨f, bigU omega F, hf, hf0, rfl, h1, h2, h3, fun j t hj ht => ?_⟩
+  obtain ⟨i, hi, hji, -, -, -, h4⟩ := hf2 j t hj ht
+  refine ⟨i, hi, hji, fun D hD => ?_⟩
+  obtain ⟨d, hd, hdF, hdE, h5⟩ := h4 D hD
+  have h6 := h2 _ (succ_mem_omega hi)
+  refine ⟨d, h6.1 d hdF, hd, ?_⟩
+  rwa [inter_sUnion_eq_of_inter_Vs (hS' _ (succ_mem_omega hi)).2 h6.2 hdE]
 
 /-- The function `J` chooses, for a predense set `D` of the tower and `ξ < δ`, a measurable cardinal
 `l` with `ξ < l < δ` such that `D ∩ V_l` is semi-proper, and a function that witnesses this. -/
@@ -250,8 +258,8 @@ has a countable extension `Y ≺ V_θ` with `Y ∩ V_ξ = X ∩ V_ξ` that captu
 predense set `D ∈ Y` of `ℚ_{<δ}`. The tasks at a pair `(X_i, ξ_i)` are the predense sets in `X_i`,
 and the next ordinal is `ξ_{i+1} = l` for `J(D, ξ_i) = (l, f)`, which is in `X_i`. -/
 theorem exists_selfGeneric {J : V} (hθ : SmallCard θ) (hδ : IsLim δ) (hδθ : δ ∈ θ)
-    (hJ : IsReflection (some omega) δ J) (hX : IsElemSub X (Vs θ)) (hXω : X ≼ᶜ omega) (hJX : J ∈ X)
-    (hξ : ξ ∈ X) (hξδ : ξ ∈ δ) : ∃ Y, IsElemSub Y (Vs θ) ∧ Y ≼ᶜ omega ∧ X ⊆ Y ∧
+    (hJ : IsReflection (some omega) δ J) (hX : IsElemSub X (Vs θ)) (hXω : X ≼ᶜ omega)
+    (hJX : J ∈ X) (hξ : ξ ∈ X) (hξδ : ξ ∈ δ) : ∃ Y, IsElemSub Y (Vs θ) ∧ Y ≼ᶜ omega ∧ X ⊆ Y ∧
       Y ∩ Vs ξ = X ∩ Vs ξ ∧ ∀ D, D ∈ Y → PredenseIn (some omega) δ D → Captures Y D := by
   have hθL : IsLim θ := hθ.1.1
   let S : V := sep (prod (power (Vs θ)) δ) fun x => IsElemSub (pfst x) (Vs θ) ∧ pfst x ≼ᶜ omega ∧
@@ -263,9 +271,9 @@ theorem exists_selfGeneric {J : V} (hθ : SmallCard θ) (hδ : IsLim δ) (hδθ 
       exact ⟨fun h => ⟨h.1.2, h.2⟩, fun h => ⟨⟨h.2.1.1, h.1⟩, h.2⟩⟩
   have hS' : ∀ x, x ∈ S → ∃ X ξ, x = opair X ξ := fun x hx => by
     obtain ⟨X, ξ, -, -, h⟩ := mem_prod.1 ((mem_sep).1 hx).1; exact ⟨X, ξ, h⟩
-  obtain ⟨f, Y, hf, hf0, hY, h1, h2, h3⟩ := exists_omega_chain (θ := θ) (S := S) (s₀ := opair X ξ)
-    (Z := pfst) (K := fun t _ D => D = t ∧ PredenseIn (some omega) δ D) (by prove_def)
-    (by prove_def) (hS.2 ⟨hξδ, hX, hXω, hJX, hξ⟩) (fun x hx => by
+  obtain ⟨f, Y, hf, hf0, hY, h1, h2, -, h3⟩ := exists_omega_chain (θ := θ) (S := S)
+    (s₀ := opair X ξ) (Z := pfst) (K := fun t _ D => D = t ∧ PredenseIn (some omega) δ D)
+    (by prove_def) (by prove_def) (hS.2 ⟨hξδ, hX, hXω, hJX, hξ⟩) (fun x hx => by
       obtain ⟨X, ξ, rfl⟩ := hS' x hx
       rw [pfst_opair, psnd_opair]
       exact ⟨(hS.1 hx).2.1, hδ.1.mem (hS.1 hx).1⟩) (fun x hx => by
