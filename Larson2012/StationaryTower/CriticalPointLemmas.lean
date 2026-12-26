@@ -2,6 +2,7 @@ module
 
 public import Larson2012.StationaryTower.CardinalConditions
 public import Larson2012.StationaryTower.GenericEmbedding
+public import Larson2012.StationaryTower.Generics
 
 /-!
 # Lemmas on the critical point of the generic embedding
@@ -176,55 +177,9 @@ section Csucc
 
 variable {κ x β : V}
 
-/-- The elements of the cardinal successor of `x` are the ordinals that inject into `x`. -/
-theorem mem_csucc : β ∈ csucc x ↔ IsOrd β ∧ β ≼ᶜ x := by
-  obtain ⟨μ, hμ, h⟩ := exists_hartogs x
-  have h1 : ¬ μ ≼ᶜ x := fun h' => mem_irrefl μ ((h μ).2 ⟨hμ.1, h'⟩)
-  obtain ⟨h2, h3, h4⟩ := lst_spec (P := fun μ => ¬ μ ≼ᶜ x) hμ.1 h1
-  refine ⟨fun hβ => ⟨h2.mem hβ, not_not.1 (h4 β hβ)⟩, fun ⟨h5, h6⟩ => ?_⟩
-  exact (h5.mem_or_subset h2).resolve_right fun h7 => h3 ((leC_of_subset h7).trans h6)
-
-theorem isOrd_csucc (x : V) : IsOrd (csucc x) := isOrd_lst _
-
-theorem not_csucc_leC (x : V) : ¬ csucc x ≼ᶜ x := fun h =>
-  mem_irrefl _ (mem_csucc.2 ⟨isOrd_csucc x, h⟩)
-
-theorem isCard_csucc (x : V) : IsCard (csucc x) := ⟨isOrd_csucc x, fun _ hα h =>
-  not_csucc_leC x (h.trans (mem_csucc.1 hα).2)⟩
-
-theorem self_mem_csucc (hκ : IsOrd κ) : κ ∈ csucc κ := mem_csucc.2 ⟨hκ, .refl κ⟩
-
-theorem subset_csucc (hκ : IsOrd κ) : κ ⊆ csucc κ := (isOrd_csucc κ).1 _ (self_mem_csucc hκ)
-
-theorem smallCard_csucc (hω : omega ≼ᶜ x) : SmallCard (csucc x) := by
-  obtain ⟨μ, hμ, h⟩ := exists_succCard hω
-  have : csucc x = μ := ext fun β => mem_csucc.trans (h β).symm
-  exact this ▸ hμ
-
-theorem sUnion_eq_of_isLim (h : IsLim x) : sUnion x = x := ext fun z => by
-  rw [mem_sUnion]
-  exact ⟨fun ⟨_, hy, hz⟩ => h.1.trans hz hy, fun hz => ⟨_, h.2.2 z hz, by simp⟩⟩
-
 theorem singleton_leC (a : V) (h : ∅ ∈ x) : upair a a ≼ᶜ x :=
   leC_of (F := fun _ => ∅) (fun _ _ => h) fun b c hb hc _ => by
     rw [mem_upair, or_self] at hb hc; rw [hb, hc]
-
-/-- An infinite cardinal is a limit ordinal. -/
-theorem isLim_of_isCard (hκ : IsCard κ) (hω : omega ⊆ κ) : IsLim κ := by
-  refine ⟨hκ.1, ⟨∅, hω _ empty_mem_omega⟩, fun β hβ => ?_⟩
-  refine (IsOrd.succ (hκ.1.mem hβ)).mem_of_subset hκ.1 (fun z hz => ?_) fun he => ?_
-  · rcases mem_succ.1 hz with hz | rfl
-    · exact hκ.1.trans hz hβ
-    · exact hβ
-  · refine hκ.2 β hβ (he ▸ ?_)
-    have h1 := hκ.1.mem hβ
-    have h2 : omega ⊆ β := by
-      rcases isOrd_omega.mem_or_subset h1 with h | h
-      · exact h1.1 _ h
-      · rcases (h1.subset_iff isOrd_omega).1 h with h | rfl
-        · exact (mem_irrefl κ (hω _ (he ▸ succ_mem_omega h))).elim
-        · exact Subset.refl _
-    exact union_leC_ord h1 h2 (.refl β) (singleton_leC β (h2 _ empty_mem_omega))
 
 /-- For an infinite cardinal `κ`, every element of `κ⁺` is in a subset of `κ⁺` of order type `κ`. -/
 theorem exists_ot_eq (hκ : IsOrd κ) (hω : omega ⊆ κ) (hβ : β ∈ csucc κ) :
@@ -256,7 +211,7 @@ theorem exists_ot_eq (hκ : IsOrd κ) (hω : omega ⊆ κ) (hβ : β ∈ csucc �
 theorem sUnion_pkEq_csucc {α : V} (h : Suits (some κ) α) :
     sUnion (pkEq (csucc κ) κ) = csucc κ := by
   have hκ := (h.size κ rfl).1.1
-  refine h.sUnion_subs (X := csucc κ) ⟨nonempty_iff.2 ⟨κ, self_mem_csucc hκ⟩, fun κ' hκ' => ?_⟩
+  refine h.sUnion_subs (X := csucc κ) ⟨nonempty_iff.2 ⟨κ, mem_csucc_self hκ⟩, fun κ' hκ' => ?_⟩
   obtain rfl := Option.some.inj hκ'
   exact leC_of_subset (subset_csucc hκ)
 
@@ -268,13 +223,6 @@ section Skolem
 
 variable {M S a c f p δ : V}
 
-/-- A set that lies above a stationary set in the order of the towers is stationary. -/
-theorem stat_of_pr (hc : Stat c) (h : Pr c a) (h0 : sUnion a ≠ ∅) : Stat a := by
-  refine ⟨h0, fun x hx => mem_power.2 (subset_sUnion hx), fun e he => ?_⟩
-  obtain ⟨A, hA, hAe⟩ := (lemma1_3_1 h0 h.1 hc).2.2 e he
-  obtain ⟨x, hx, rfl⟩ := (mem_repl (by prove_def)).1 hA
-  exact ⟨_, h.2 x hx, hAe⟩
-
 /-- The set `A` contains a witness `u` of `R(x, y, u)` for all `x, y ∈ A` for which there is one in
 `M`. -/
 def Witnessed (M A : V) (R : V → V → V → Prop) : Prop :=
@@ -282,7 +230,7 @@ def Witnessed (M A : V) (R : V → V → V → Prop) : Prop :=
 
 /-- **Skolem functions.** For a definable relation `R` there is a function on the finite sequences
 of elements of `M` such that a closed set contains witnesses for `R`. -/
-theorem exists_skolem (hM : M ≠ ∅) {R : V → V → V → Prop}
+theorem exists_witness_fn (hM : M ≠ ∅) {R : V → V → V → Prop}
     (hR : DP fun c : Fin 3 → V => R (c 0) (c 1) (c 2)) :
     ∃ f, IsFunc f (FinSeq M) M ∧ ∀ A, A ⊆ M → ClosedSeq f A → Witnessed M A R := by
   have hR' : ∀ {n : ℕ} {f g h : (Fin n → V) → V}, DT f → DT g → DT h →
@@ -313,7 +261,7 @@ theorem exists_skolem (hM : M ≠ ∅) {R : V → V → V → Prop}
   exact ⟨_, hcl _ hs, h2 hu⟩
 
 /-- Skolem functions for finitely many relations. -/
-theorem exists_skolems (hM : M ≠ ∅) : ∀ {Rs : List (V → V → V → Prop)},
+theorem exists_witness_fns (hM : M ≠ ∅) : ∀ {Rs : List (V → V → V → Prop)},
     (∀ R ∈ Rs, DP fun c : Fin 3 → V => R (c 0) (c 1) (c 2)) →
     ∃ f, IsFunc f (FinSeq M) M ∧ ∀ A, A ⊆ M → ClosedSeq f A → ∀ R ∈ Rs, Witnessed M A R
   | [], _ => by
@@ -321,8 +269,8 @@ theorem exists_skolems (hM : M ≠ ∅) : ∀ {Rs : List (V → V → V → Prop
     exact ⟨lam (FinSeq M) fun _ => m, (isFn_lam _).isFunc fun s hs => by rw [app_lam hs]; exact hm,
       fun _ _ _ R hR => (List.not_mem_nil hR).elim⟩
   | R :: Rs, h => by
-    obtain ⟨f, hf, h1⟩ := exists_skolem hM (h R (.head _))
-    obtain ⟨g, hg, h2⟩ := exists_skolems hM fun R' hR' => h R' (.tail _ hR')
+    obtain ⟨f, hf, h1⟩ := exists_witness_fn hM (h R (.head _))
+    obtain ⟨g, hg, h2⟩ := exists_witness_fns hM fun R' hR' => h R' (.tail _ hR')
     obtain ⟨k, hk, h3⟩ := exists_closedSeq_and hf hg
     refine ⟨k, hk, fun A hA hcl R' hR' => ?_⟩
     obtain ⟨h4, h5⟩ := h3 A hA hcl
@@ -385,7 +333,7 @@ variable {κ θ γ β X x a : V}
 
 /-- For a `ℶ`-fixed point `κ`, the cardinal successor of a set in `V_κ` is less than `κ`. -/
 theorem csucc_mem_of_isBethFixed (hκ : IsBethFixed κ) (hx : x ∈ Vs κ) : csucc x ∈ κ := by
-  have hl : IsLim κ := isLim_of_isCard hκ.1 (hκ.1.1.1 _ hκ.2.1)
+  have hl : IsLim κ := hκ.1.isLim (hκ.1.1.1 _ hκ.2.1)
   have h1 : ∀ {y}, y ∈ Vs κ → ¬ κ ≼ᶜ y := fun {y} hy h => not_power_leC κ <|
     (power_leC h).trans ((leC_of_subset ((isTrans_Vs hl.1) _ (power_mem_Vs hl hy))).trans hκ.2.2)
   obtain ⟨μ, hμ, h2, h3⟩ := exists_card (power x)
@@ -474,7 +422,7 @@ theorem isReg_of_inter_mem (hθ : IsLim θ) (hω : omega ⊆ Vs θ) (hX : X ⊆ 
 `ℶ`-fixed point there is a condition `c` that is also below an uncountable regular cardinal `l`. -/
 theorem exists_le_reg (hκ : IsBethFixed κ) (ha : a ∈ tow none κ) :
     ∃ c l, c ∈ tow none κ ∧ Pr c a ∧ l ∈ κ ∧ IsReg l ∧ omega ∈ l ∧ Pr c l := by
-  have hl : IsLim κ := isLim_of_isCard hκ.1 (hκ.1.1.1 _ hκ.2.1)
+  have hl : IsLim κ := hκ.1.isLim (hκ.1.1.1 _ hκ.2.1)
   obtain ⟨haκ, hast⟩ := mem_tow_none.1 ha
   -- `T = V_ρ` is infinite and contains `⋃ a`
   let ρ : V := rk (sUnion a) ∪ omega
@@ -493,13 +441,13 @@ theorem exists_le_reg (hκ : IsBethFixed κ) (ha : a ∈ tow none κ) :
   let θ : V := csucc γ
   have hθκ : θ ∈ κ := csucc_mem_of_isBethFixed hκ (ord_mem_Vs hl hγκ)
   have hθ : IsLim θ := (smallCard_csucc (leC_of_subset (hγO.1 _ hγs.2.1))).1.1
-  have hγθ : γ ∈ θ := self_mem_csucc hγO
+  have hγθ : γ ∈ θ := mem_csucc_self hγO
   have hργ : ρ ∈ γ := mem_csucc.2 ⟨hρ, leC_of_subset fun z hz =>
     (mem_Vs hρ).2 (by rwa [rk_ord (hρ.mem hz)])⟩
   have hTM : T ⊆ Vs θ := Vs_mono hρ hθ.1 (hθ.1.1 _ (hθ.1.trans hργ hγθ))
   have hγM : γ ∈ Vs θ := ord_mem_Vs hθ hγθ
   have hM0 : Vs θ ≠ ∅ := nonempty_iff.2 ⟨γ, hγM⟩
-  obtain ⟨F, hF, hFR⟩ := exists_skolems hM0 (dP_regRels (Vs θ))
+  obtain ⟨F, hF, hFR⟩ := exists_witness_fns hM0 (dP_regRels (Vs θ))
   -- the condition `b`
   let b : V := sep (power (Vs θ)) fun X => ClosedSeq F X ∧ γ ∈ X ∧ X ≼ᶜ T ∧ X ∩ sUnion a ∈ a
   have hb : ∀ X, X ∈ b ↔ X ⊆ Vs θ ∧ ClosedSeq F X ∧ γ ∈ X ∧ X ≼ᶜ T ∧ X ∩ sUnion a ∈ a :=
@@ -549,9 +497,6 @@ section Filter
 
 variable {o : Option V} {α a b c x : V} {h : Suits o α} (G : Generic (towF o α h))
 
-theorem mem_of_pr (ha : a ∈ G) (hb : b ∈ tow o α) (hab : Pr a b) : b ∈ G :=
-  G.up ha (le_towF.2 ⟨G.mem_P ha, hb, hab⟩)
-
 /-- `j[X] ∩ j(l) = j[l]` for `l ⊆ X`. -/
 theorem mem_im_inter {X l : V} (hX : X ∈ Vs α) (hl : l ⊆ X) (z : (uf G).Ult) :
     z ∈ im G X ∩ (uf G).j l ↔ ∃ x, x ∈ l ∧ z = (uf G).j x := by
@@ -562,9 +507,6 @@ theorem mem_im_inter {X l : V} (hX : X ∈ Vs α) (hl : l ⊆ X) (z : (uf G).Ult
   · rintro ⟨x, hx, rfl⟩
     exact ⟨⟨x, hl x hx, rfl⟩, (j_mem _).2 hx⟩
 
-theorem sUnion_mem_Vs_of_mem (ha : a ∈ G) : sUnion a ∈ Vs α :=
-  sUnion_mem_Vs h.lim (mem_tow.1 (G.mem_P ha)).1
-
 /-- A subset of a condition `c ∈ G` that contains the traces on `⋃ c` of the elements of some
 `b ≤ c` in `G` belongs to `G`, and it has the same union as `c`. -/
 theorem mem_of_trace (hc : c ∈ G) (hb : b ∈ G) (hbc : Pr b c) {d : V} (hd : d ⊆ c)
@@ -573,9 +515,9 @@ theorem mem_of_trace (hc : c ∈ G) (hb : b ∈ G) (hbc : Pr b c) {d : V} (hd : 
     obtain ⟨x, hx, hzx⟩ := mem_sUnion.1 (hbc.1 z hz)
     exact mem_sUnion.2 ⟨_, h' x hx, mem_inter.2 ⟨hzx, hz⟩⟩
   have hbd : Pr b d := ⟨by rw [hU]; exact hbc.1, fun x hx => by rw [hU]; exact h' x hx⟩
-  have hst : Stat d := stat_of_pr (mem_tow.1 (G.mem_P hb)).2.1 hbd
+  have hst : Stat d := Stat.of_pr (mem_tow.1 (G.mem_P hb)).2.1 hbd
     (by rw [hU]; exact (mem_tow.1 (G.mem_P hc)).2.1.1)
-  exact ⟨mem_of_pr G hb (mem_tow_of_subset h.lim (G.mem_P hc) hd hst hU) hbd, hU⟩
+  exact ⟨gen_up hb (mem_tow_of_subset h.lim (G.mem_P hc) hd hst hU) hbd, hU⟩
 
 /-- A definable property of the elements of a condition `c ∈ G`, or its negation, defines a
 condition in `G` with the same union. -/

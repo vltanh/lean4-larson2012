@@ -36,7 +36,7 @@ theorem remark1_15_forces {ω₁ ω₂ : V} (h1 : IsOmega1 ω₁) (h2 : ω₂ = 
       refine mem_sUnion.2 ⟨X, ?_, h5⟩
       rw [changSet, mem_sep, mem_power, h2]
       exact ⟨h3, h4⟩
-  have hO : IsOrd ω₂ := h2 ▸ Crit.isOrd_csucc ω₁
+  have hO : IsOrd ω₂ := h2 ▸ isOrd_csucc ω₁
   have h3 := (lemma1_11_3 G (G.mem_P hG)).1 hG
   rw [hU] at h3
   rw [← Crit.ot_of_mem_j_changSet _ h3]
@@ -44,13 +44,25 @@ theorem remark1_15_forces {ω₁ ω₂ : V} (h1 : IsOmega1 ω₁) (h2 : ω₂ = 
 
 /-- **Lemma 1.16** (`lem:1.16`), first part: for a cardinal `λ < α` of uncountable cofinality and a
 generic filter `G ⊆ ℙ_{<α}`, `λ ∈ G` if and only if `λ` is the critical point of the generic
-embedding. -/
+embedding. As in the paper, both statements are equivalent to `j[λ] ∈ j(λ)`. The first equivalence
+is Lemma 1.11(3) for the subsets of `P(λ) ∈ G`, so that `λ` need not be a condition. For a singular
+`λ` it is none (`exercise1_14_stat_iff`), and both statements are false. -/
 theorem lemma1_16_full {h : Suits none α} (G : Generic (towF none α h)) (hl : IsCard l)
     (hc : omega ∈ cof l) (hlα : l ∈ α) : l ∈ G ↔ IsCritOf (uf G).j l := by
-  obtain ⟨hU, hst⟩ := exercise1_14_stat hl hc
+  have hω : omega ∈ l := omega_mem_of_cof hl.1 hc
+  have hU : sUnion l = l := sUnion_eq_of_isLim (hl.isLim (hl.1.1 _ hω))
   have hV : l ∈ Vs α := ord_mem_Vs h.lim hlα
-  rw [lemma1_11_3 G (mem_tow_none.2 ⟨hV, hst⟩), hU]
-  exact Crit.isCritOf_iff_image_mem _ hl.1 (lemma1_11_1_im G hV)
+  have hP : power l ∈ G := gen_subs_of_fits (o := none) (fun _ he => nomatch he) hV
+    ⟨nonempty_iff.2 ⟨_, hω⟩, fun _ he => nomatch he⟩
+  have hPU : sUnion (power l) = l := gen_sUnion_subs (o := none) hP
+  have h1 := Crit.sep_mem_iff G hP (P := fun _ c => c 0 ∈ c 1) (by prove_up) l
+  have h2 : sep (power l) (fun x => x ∈ l) = l := ext fun x => by
+    rw [mem_sep (by prove_def), mem_power]
+    exact ⟨fun h => h.2, fun h => ⟨hl.1.1 x h, h⟩⟩
+  change OnLevel G _ (sep (power l) fun x => x ∈ l) ↔ im G (sUnion (power l)) ∈ (uf G).j l at h1
+  rw [h2, hPU] at h1
+  rw [← Crit.isCritOf_iff_image_mem _ hl.1 (lemma1_11_1_im G hV), ← h1]
+  exact ⟨fun h => ⟨h, hU⟩, fun h => h.1⟩
 
 /-- **Lemma 1.16** (`lem:1.16`), second part: for a cardinal `λ ≤ κ⁺ < α` and a generic filter
 `G ⊆ ℚ^κ_{<α}`, the set of the `X ∈ [κ⁺]^κ` with `X ∩ λ ∈ λ` belongs to `G`, as a stationary subset
@@ -75,9 +87,9 @@ theorem lemma1_17 (hκ : IsBethFixed κ) {h : Suits none κ} (G : Generic (towF 
       obtain ⟨c, l, hc, hca, h1⟩ := Crit.exists_le_reg hκ ha
       exact ⟨c, le_towF.2 ⟨hc, ha, hca⟩, l, h1⟩
   have h0 : sUnion l ≠ ∅ := by
-    rw [Crit.sUnion_eq_of_isLim hr.1]; exact nonempty_iff.2 ⟨_, hω⟩
-  exact ⟨l, hl, hr, hω, Crit.mem_of_pr G hc (mem_tow_none.2 ⟨ord_mem_Vs h.lim hl,
-    Crit.stat_of_pr (mem_tow.1 (G.mem_P hc)).2.1 hcl h0⟩) hcl⟩
+    rw [sUnion_eq_of_isLim hr.1]; exact nonempty_iff.2 ⟨_, hω⟩
+  exact ⟨l, hl, hr, hω, gen_up hc (mem_tow_none.2 ⟨ord_mem_Vs h.lim hl,
+    Stat.of_pr (mem_tow.1 (G.mem_P hc)).2.1 hcl h0⟩) hcl⟩
 
 /-! ### Exercises on the critical point -/
 
@@ -98,7 +110,7 @@ theorem exercise1_18 {h : Suits none α} (G : Generic (towF none α h)) :
     ![c, Vs β]).2 h1 _ ((lemma1_11_3 G (G.mem_P hc)).1 hc)
   refine h2 fun z hz => ?_
   obtain ⟨x, hx, rfl⟩ := Crit.full_Vs_of_forall_not G hcon hβ z hz
-  exact (lemma1_11_1_im G (Crit.sUnion_mem_Vs_of_mem G hc) _).2 ⟨x, hU x hx, rfl⟩
+  exact (lemma1_11_1_im G (gen_sUnion_mem_Vs hc) _).2 ⟨x, hU x hx, rfl⟩
 
 /-- **Exercise 1.19** (`ex:1.19`). For a generic filter `G ⊆ ℚ^κ_{<α}`, with `κ⁺ < α`, there is an
 ordinal `λ ≤ κ⁺` such that the set of the `X ∈ [κ⁺]^κ` with `X ∩ λ ∈ λ` belongs to `G`, as a
@@ -117,8 +129,8 @@ theorem exercise1_19 {h : Suits (some κ) α} (G : Generic (towF (some κ) α h)
     by_contra hcon
     push Not at hcon
     rw [Crit.j_csucc] at hcon
-    exact Crit.not_csucc_leC _ ((leC_of_subset hcon).trans h1.2.1)
-  obtain ⟨l, hl, hc⟩ := Crit.exists_isCritOf _ (Crit.isOrd_csucc κ) (lemma1_11_1_im G hV) fun hF =>
+    exact not_csucc_leC _ ((leC_of_subset hcon).trans h1.2.1)
+  obtain ⟨l, hl, hc⟩ := Crit.exists_isCritOf _ (isOrd_csucc κ) (lemma1_11_1_im G hV) fun hF =>
     hz' ((lemma1_11_1_im G hV z).2 (hF z hz))
   exact ⟨l, hc.1, hl, (Crit.onLevel_iff_isCritOf G hG hc.1 hl hα).2 hc⟩
 
