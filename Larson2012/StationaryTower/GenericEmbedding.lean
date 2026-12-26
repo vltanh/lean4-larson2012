@@ -23,19 +23,19 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {o : Option V} {α κ : V} {h : 
 /-- **Lemma 1.11(1)** (`lem:1.11.1`). For `a ∈ G` with `X ⊆ ⋃ a`, the function `Y ↦ X ∩ Y` on `a`
 represents `j[X]` in `Ult(V, G)`. -/
 theorem lemma1_11_1 (G : Generic (towF o α h)) {X a : V} (ha : a ∈ G) (hX : X ⊆ sUnion a)
-    (z : (uf G).Ult) : z ∈ cl G (lam a fun Y => X ∩ Y) ↔ ∃ x, x ∈ X ∧ z = (uf G).j x := by
-  exact mem_cl_inter ha hX
+    (z : (uf G).Ult) : z ∈ cl G (lam a fun Y => X ∩ Y) ↔ ∃ x, x ∈ X ∧ z = (uf G).j x :=
+  mem_cl_inter ha hX
 
 /-- **Lemma 1.11(1)** (`lem:1.11.1`) for `im G X`: it is `j[X]`, for every `X ∈ V_α`. -/
 theorem lemma1_11_1_im (G : Generic (towF o α h)) {X : V} (hX : X ∈ Vs α) (z : (uf G).Ult) :
-    z ∈ im G X ↔ ∃ x, x ∈ X ∧ z = (uf G).j x := by
-  exact mem_im hX
+    z ∈ im G X ↔ ∃ x, x ∈ X ∧ z = (uf G).j x :=
+  mem_im hX
 
 /-- **Lemma 1.11(2)** (`lem:1.11.2`). The wellfounded part of `Ult(V, G)` contains `V_α`: the map
 `wf G` is an isomorphism of `V_α` with a transitive part of `Ult(V, G)`. -/
 theorem lemma1_11_2 (G : Generic (towF o α h)) :
-    ∃ e : EndEmb (setSub (Vs α)) (uf G).Ult, ∀ x, e x = wf G x := by
-  exact ⟨wfEmb G, wfEmb_apply⟩
+    ∃ e : EndEmb (setSub (Vs α)) (uf G).Ult, ∀ x, e x = wf G x :=
+  ⟨wfEmb G, wfEmb_apply⟩
 
 /-- **Proof of Lemma 1.11(2)** (`lem:1.11.2-collapse`). For a transitive set `X ∈ V_α`, the
 transitive collapse of `j[X]` is `X`. -/
@@ -45,7 +45,11 @@ theorem lemma1_11_2_collapse (G : Generic (towF o α h)) {X : V} (hX : X ∈ Vs 
   rw [col_im hX (h.mem_Vs_of_mem hx hX), col_eq_self ht (Subset.refl X) (ht x hx)]
 
 /-- **Lemma 1.11(3)** (`lem:1.11.3`). A condition `a` belongs to `G` if and only if
-`j[⋃ a] ∈ j(a)`. -/
+`j[⋃ a] ∈ j(a)`.
+
+Departure from the paper: the function `Y ↦ ⋃ a ∩ Y` on some `b ∈ G` with `⋃ a ⊆ ⋃ b` represents
+`j[⋃ a]`, in place of the identity function on `P(⋃ a)` or `[⋃ a]^κ`. For an uncountable cardinal
+`κ`, the set `[⋃ a]^κ` need not belong to `G` (`remark1_7_false_of_chang`). -/
 theorem lemma1_11_3 (G : Generic (towF o α h)) {a : V} (ha : a ∈ tow o α) :
     a ∈ G ↔ im G (sUnion a) ∈ (uf G).j a := by
   have hU := sUnion_mem_Vs h.lim (mem_tow.1 ha).1
@@ -72,7 +76,8 @@ theorem lemma1_11_3 (G : Generic (towF o α h)) {a : V} (ha : a ∈ tow o α) :
       simp only [mem_inter]; exact ⟨fun h => ⟨h.2.1, h.1⟩, fun h => ⟨h.2, h.1, hab z h.2⟩⟩] at h3
 
 /-- **Lemma 1.11(4)** (`lem:1.11.4`). For each `β < α`, the set `G ∩ V_β` belongs to
-`Ult(V, G)`. -/
+`Ult(V, G)`. It is the set of the conditions `b ∈ V_β` with `j[⋃ b] ∈ j(b)`; the paper prints
+`j[b] ∈ j(b)`, which fails for `b = P(Z)`. -/
 theorem lemma1_11_4 (G : Generic (towF o α h)) {β : V} (hβ : β ∈ α) :
     ∃ u : (uf G).Ult, ∀ z, z ∈ u ↔ ∃ b, b ∈ G ∧ b ∈ Vs β ∧ z = wf G b := by
   have hT : Vs β ∈ Vs α := Vs_mem_Vs h.lim hβ
@@ -119,8 +124,8 @@ The paper prints "the transitive collapse of `X ∩ Y`". This represents `X` onl
 transitive: for `X = {1}` the collapse of `X ∩ Y` is `{0}` for almost all `Y`
 (`remark1_12_transitive`). -/
 theorem remark1_12_wf (G : Generic (towF o α h)) {T x a : V} (hT : IsTrans T) (hx : x ∈ T)
-    (ha : a ∈ G) (hTa : T ⊆ sUnion a) : wf G x = cl G (lam a fun Y => col (T ∩ Y) x) := by
-  exact wf_eq_cl_col hT hx ha hTa
+    (ha : a ∈ G) (hTa : T ⊆ sUnion a) : wf G x = cl G (lam a fun Y => col (T ∩ Y) x) :=
+  wf_eq_cl_col hT hx ha hTa
 
 /-- **Remark 1.12** (`rem:1.12`) as printed, for transitive sets: `X` is represented by the function
 that maps `Y` to the transitive collapse of `X ∩ Y`. This holds for `X ∈ V_α` if and only if `X` is
@@ -145,32 +150,118 @@ theorem remark1_12_form (G : Generic (towF o α h)) {f a : V} (ha : a ∈ G) (hf
     (F := ![fun _ => f, fun Y => sUnion a ∩ Y]) fun i => ?_).symm
   fin_cases i <;> [exact .const f; exact hd]
 
+/-- Łoś's theorem for `j(β)`, which is represented by a constant function, and `δ`, which is
+represented by `X ↦ ot(X ∩ δ)`. -/
+theorem up_j_wf_iff {G : Generic (towF o α h)} {P : ∀ A : ZModel.{u}, (Fin 2 → A) → Prop}
+    (hP : UP.{u} P) {a β δ : V} (ha : a ∈ G) (hδ : IsOrd δ) (hδa : δ ⊆ sUnion a) :
+    P ⟨(uf G).Ult⟩ ![(uf G).j β, wf G δ] ↔
+      OnLevel G (sUnion a) (sep a fun X => P ⟨V⟩ ![β, ot (X ∩ δ)]) := by
+  have hd : DT fun c : Fin 1 → V => ot (c 0 ∩ δ) := by prove_def
+  have h1 := up_lam_iff hP ha (F := ![fun _ => β, fun X => ot (X ∩ δ)]) fun i => by
+    fin_cases i <;> [exact .const β; exact hd]
+  have e1 : (fun i => cl G (lam a (![fun _ => β, fun X => ot (X ∩ δ)] i))) =
+      ![(uf G).j β, wf G δ] := funext fun i => by
+    fin_cases i <;> [exact cl_const ha β; exact (wf_ord_eq_cl ha hδ hδa).symm]
+  have e2 : ∀ X : V, (fun i => (![fun _ => β, fun X => ot (X ∩ δ)] : Fin 2 → V → V) i X) =
+      ![β, ot (X ∩ δ)] := fun X => funext fun i => by fin_cases i <;> rfl
+  simpa only [e1, e2] using h1
+
+/-- The three equivalences of Exercise 1.13 for a condition `a ∈ G` with `δ ⊆ ⋃ a`. -/
+theorem j_wf_iff_onLevel {G : Generic (towF o α h)} {a β δ : V} (ha : a ∈ G) (hδ : IsOrd δ)
+    (hδa : δ ⊆ sUnion a) :
+    ((uf G).j β ⊆ wf G δ ↔ OnLevel G (sUnion a) (sep a fun X => β ⊆ ot (X ∩ δ))) ∧
+    ((uf G).j β = wf G δ ↔ OnLevel G (sUnion a) (sep a fun X => β = ot (X ∩ δ))) ∧
+    (wf G δ ⊆ (uf G).j β ↔ OnLevel G (sUnion a) (sep a fun X => ot (X ∩ δ) ⊆ β)) :=
+  ⟨up_j_wf_iff (P := fun _ c => c 0 ⊆ c 1) (by prove_up) ha hδ hδa,
+    up_j_wf_iff (P := fun _ c => c 0 = c 1) (by prove_up) ha hδ hδa,
+    up_j_wf_iff (P := fun _ c => c 1 ⊆ c 0) (by prove_up) ha hδ hδa⟩
+
 /-- **Exercise 1.13** (`ex:1.13`) for the full tower: for ordinals `β ≤ δ < α`, where `δ` is not
 `0`, and each relation `R` among `≤`, `=`, `≥`, the relation `j(β) R δ` holds if and only if the
 set of the `X ⊆ δ` with `β R ot(X)` belongs to `G`, as a stationary subset of `P(δ)`. For `δ = 0`
-there is no stationary subset of `P(δ)`. -/
+there is no stationary subset of `P(δ)`. The argument is Łoś's theorem for the representations of
+`j(β)` by a constant function and of `δ` by `X ↦ ot(X ∩ δ)` (Remark 1.12). -/
 theorem exercise1_13_full {h : Suits none α} (G : Generic (towF none α h)) {β δ : V} (hδ : δ ∈ α)
-    (h0 : δ ≠ ∅) (hβ : β ⊆ δ) (hβo : IsOrd β) :
+    (h0 : δ ≠ ∅) (_hβ : β ⊆ δ) (_hβo : IsOrd β) :
     ((uf G).j β ⊆ wf G δ ↔ OnLevel G δ (sep (power δ) fun X => β ⊆ ot (X ∩ δ))) ∧
     ((uf G).j β = wf G δ ↔ OnLevel G δ (sep (power δ) fun X => β = ot (X ∩ δ))) ∧
     (wf G δ ⊆ (uf G).j β ↔ OnLevel G δ (sep (power δ) fun X => ot (X ∩ δ) ⊆ β)) := by
-  sorry
+  obtain ⟨h1, h2⟩ := onLevel_power G (ord_mem_Vs h.lim hδ) h0
+  have h3 := j_wf_iff_onLevel (β := β) h1 (h.lim.1.mem hδ) (h2.symm ▸ Subset.refl _)
+  rwa [h2] at h3
+
+/-- **Exercise 1.13** (`ex:1.13`), read literally, is false for every generic filter on the full
+tower: the set of the `X ⊆ δ` with `β = ot(X ∩ δ)` can belong to `G` as a stationary subset of
+`P(Z)` for a proper subset `Z` of `δ`. For `β = ω` and `δ = ω + 1`, this set consists of the
+infinite subsets of `ω`, so it belongs to `G`, and `j(ω) = ω ≠ ω + 1`. -/
+theorem exercise1_13_false_literal {h : Suits none α} (G : Generic (towF none α h)) :
+    sep (power (succ omega)) (fun X => omega = ot (X ∩ succ omega)) ∈ G ∧
+      (uf G).j omega ≠ wf G (succ omega) := by
+  have hω := ord_mem_Vs h.lim h.omega_mem
+  have hω' := ord_mem_Vs h.lim (h.lim.2.2 _ h.omega_mem)
+  have hj := j_eq_wf_of_subset_omega (G := G) (Subset.refl omega)
+  have hω0 : (omega : V) ≠ ∅ := nonempty_iff.2 ⟨∅, empty_mem_omega⟩
+  -- almost all subsets of `ω` have the order type `ω`
+  obtain ⟨h1, h2⟩ := (exercise1_13_full G h.omega_mem hω0 (Subset.refl _) isOrd_omega).2.1.1 hj
+  refine ⟨(gen_mono h1 (fun X hX => ?_) fun X hX => ?_).1, fun h3 => ?_⟩
+  · obtain ⟨h3, h4⟩ := (mem_sep (by prove_def)).1 hX
+    have h5 := mem_power.1 h3
+    have h6 : X ⊆ succ omega := fun z hz => mem_succ.2 (.inl (h5 z hz))
+    rw [inter_eq_left_of h5] at h4
+    exact (mem_sep (by prove_def)).2 ⟨mem_power.2 h6, by rwa [inter_eq_left_of h6]⟩
+  · obtain ⟨h3, h4⟩ := (mem_sep (by prove_def)).1 hX
+    have h5 := mem_power.1 h3
+    rw [inter_eq_left_of h5] at h4
+    rw [h2]
+    refine mem_power.2 fun z hz => (mem_succ.1 (h5 z hz)).resolve_right ?_
+    rintro rfl
+    -- the order type of a subset of `ω + 1` that contains `ω` has a largest element
+    have h6 := col_mem_ot hz
+    rw [← h4] at h6
+    have h7 : succ (col X omega) ∈ ot X := by rw [← h4]; exact succ_mem_omega h6
+    obtain ⟨y, hy, h7⟩ := mem_ot.1 h7
+    obtain ⟨w, hw, hwX, h8⟩ := mem_col.1 (h7 ▸ mem_succ.2 (.inr rfl))
+    have h9 : w ∈ omega := (mem_succ.1 (h5 y hy)).elim (fun h => isOrd_omega.1 _ h _ hw)
+      fun h => h ▸ hw
+    have h10 := col_mem_col h9 hwX
+    rw [← h8] at h10
+    exact mem_irrefl _ h10
+  · rw [hj, wf_eq_wf_iff hω hω'] at h3
+    have h4 : (omega : V) ∈ succ omega := mem_succ.2 (.inr rfl)
+    rw [← h3] at h4
+    exact mem_irrefl _ h4
 
 /-- **Exercise 1.13** (`ex:1.13`) for the size-`κ` tower, with `[δ ∪ κ]^κ` in place of the full
 power set. The paper prints `[β ∪ κ]^κ`. This is wrong: for `κ = β = ω` and `δ = ω₁`, the set of the
 `X ∈ [ω]^ω` with `ω ≥ ot(X ∩ ω₁)` is `[ω]^ω`, which belongs to every generic filter, and `j(ω) = ω`.
-The hypothesis `MeetsSize G` is that of Remark 1.7. -/
+The hypothesis `MeetsSize G` is that of Remark 1.7. The argument is that of `exercise1_13_full`. -/
 theorem exercise1_13_size {h : Suits (some κ) α} (G : Generic (towF (some κ) α h))
-    (hG : MeetsSize G) (hκ : κ ∈ α) {β δ : V} (hδ : δ ∈ α) (hβ : β ⊆ δ) (hβo : IsOrd β) :
+    (hG : MeetsSize G) (hκ : κ ∈ α) {β δ : V} (hδ : δ ∈ α) (_hβ : β ⊆ δ) (_hβo : IsOrd β) :
     ((uf G).j β ⊆ wf G δ ↔ OnLevel G (δ ∪ κ) (sep (pkEq (δ ∪ κ) κ) fun X => β ⊆ ot (X ∩ δ))) ∧
     ((uf G).j β = wf G δ ↔ OnLevel G (δ ∪ κ) (sep (pkEq (δ ∪ κ) κ) fun X => β = ot (X ∩ δ))) ∧
     (wf G δ ⊆ (uf G).j β ↔ OnLevel G (δ ∪ κ) (sep (pkEq (δ ∪ κ) κ) fun X => ot (X ∩ δ) ⊆ β)) := by
-  sorry
+  have hf : Fits (some κ) (δ ∪ κ) := by
+    have h1 : κ ⊆ δ ∪ κ := fun z hz => mem_union.2 (.inr hz)
+    exact ⟨nonempty_iff.2 ⟨∅, h1 _ ((h.size κ rfl).2.1 _ empty_mem_omega)⟩,
+      fun _ hκ => Option.some.inj hκ ▸ leC_of_subset h1⟩
+  obtain ⟨h1, h2⟩ : OnLevel G (δ ∪ κ) (pkEq (δ ∪ κ) κ) := onLevel_subs hG
+    (union_mem_Vs h.lim (ord_mem_Vs h.lim hδ) (ord_mem_Vs h.lim hκ)) hf
+  have h3 := j_wf_iff_onLevel (β := β) h1 (h.lim.1.mem hδ)
+    (h2.symm ▸ fun z hz => mem_union.2 (.inl hz))
+  rwa [h2] at h3
 
 /-- **Exercise 1.13** (`ex:1.13-succ`). For a generic embedding `j` induced by `ℚ^κ_{<α}`, the
-ordinal `j(κ⁺)` is at least `α`: it contains all ordinals below `α`. -/
+ordinal `j(κ⁺)` is at least `α`: it contains all ordinals below `α`. The argument is that `δ < α` is
+represented by `Y ↦ ot(Y ∩ δ)`, whose values are less than `κ⁺` because `|Y| = κ`. -/
 theorem exercise1_13_succ {h : Suits (some κ) α} (G : Generic (towF (some κ) α h)) {δ : V}
     (hδ : δ ∈ α) : wf G δ ∈ (uf G).j (csucc κ) := by
-  sorry
+  obtain ⟨a, ha, h1⟩ := gen_exists_subset G (ord_mem_Vs h.lim hδ)
+  have hδ' := h.lim.1.mem hδ
+  refine (up_j_wf_iff (P := fun _ c => c 1 ∈ c 0) (by prove_up) ha hδ' h1).2
+    ((onLevel_sep_iff ha (D := fun Y => ot (Y ∩ δ) ∈ csucc κ)).2 ⟨a, ha, .refl a, fun Y hY => ?_⟩)
+  have h2 := ((mem_tow_some.1 (gen_mem_tow ha)).2.2 Y hY).1
+  rw [inter_eq_left_of (subset_sUnion hY)]
+  exact (ot_mem_csucc_iff fun x hx => hδ'.mem (mem_inter.1 hx).2).2
+    ((leC_of_subset fun z hz => (mem_inter.1 hz).1).trans h2)
 
 end Larson2012
