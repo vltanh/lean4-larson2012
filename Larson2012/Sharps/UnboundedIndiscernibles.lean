@@ -7,13 +7,18 @@ public import Larson2012.Sharps.MeasureIndiscernibles
 
 Let `κ` be an uncountable regular cardinal, and let `I` be an unbounded subset of `κ` that consists
 of indiscernibles for `L_κ(A)` over the elements of `A`. Then there is an unbounded set of
-remarkable indiscernibles (`exists_isRem_of_isInd`). This is the argument of Silver: among the
-unbounded sets `J` of indiscernibles, choose one with the least possible element `ι ∈ J` such that
-the order type of `J ∩ ι` is a limit ordinal. If `J` is not remarkable, then a formula defines from
-the increasing sequences `w` that extend a fixed sequence `a` an ordinal `t(w)` below the next
-element of `w`, and `t(w)` changes if the part of `w` above `a` is replaced by a larger one. The
-values cannot decrease. If they increase, then the values `t(w)`, for the sequences `w` of a chain,
-form an unbounded set of indiscernibles with a smaller element of this kind.
+remarkable indiscernibles (`exists_isRem_of_isUnbInd`), and `A^#` exists if `A` is the set of the
+reals of `L(A)` and `L_κ(A)` is a model of ZF (`exists_isEMTheory_of_indiscernibles`). Therefore
+the remarkability in the definition of `A^#` (`IsEM`) does not make it stronger than the existence
+of indiscernibles.
+
+The proof is the argument of Silver: among the unbounded sets `J` of indiscernibles, choose one with
+the least possible element `ι ∈ J` such that the order type of `J ∩ ι` is a limit ordinal. If `J` is
+not remarkable, then a formula defines from the increasing sequences `w` that extend a fixed
+sequence `a` an ordinal `t(w)` below the next element of `w`, and `t(w)` changes if the part of `w`
+above `a` is replaced by a larger one. The values cannot decrease. If they increase, then the values
+`t(w)`, for the sequences `w` of a chain, form an unbounded set of indiscernibles with a smaller
+element of this kind.
 
 * `IsBelow N m w w'`: the sequences `w` and `w'` agree below `m`, and all values of `w` are less
   than the value of `w'` at `m`.

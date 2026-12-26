@@ -26,66 +26,6 @@ universe u
 variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ}
   {A B I M N X S T c d e e' m p s x x' y ι ι' γ δ : V}
 
-/-! ### Increasing finite sequences -/
-
-/-- A finite increasing sequence from a set of ordinals with a limit order type is bounded in the
-set. -/
-theorem IsIncr.exists_above (hS : ∀ a, a ∈ S → IsOrd a) (hl : IsLim (ot S)) (hN : N ∈ (omega : V))
-    (he : IsIncr e N S) : ∃ ι, ι ∈ S ∧ ∀ i, i ∈ N → app e i ∈ ι := by
-  rcases omega_cases hN with rfl | ⟨k, hk, rfl⟩
-  · obtain ⟨ξ, hξ⟩ := hl.2.1
-    obtain ⟨a, ha, -⟩ := mem_ot.1 hξ
-    exact ⟨a, ha, fun i hi => (notMem_empty _ hi).elim⟩
-  · have hk' : k ∈ succ k := mem_succ.2 (.inr rfl)
-    obtain ⟨ι, hι, h1, -⟩ := exists_mem_above hS hl (he.1.app_mem hk')
-    refine ⟨ι, hι, fun i hi => ?_⟩
-    rcases mem_succ.1 hi with hi | rfl
-    · exact (hS ι hι).1 _ h1 _ (he.2 i k hk' hi)
-    · exact h1
-
-/-- An increasing sequence can be extended by a larger element. -/
-theorem IsIncr.snoc_of (hN : N ∈ (omega : V)) (he : IsIncr e N S) (hι : ι ∈ S)
-    (h : ∀ i, i ∈ N → app e i ∈ ι) : IsIncr (snoc e ι) (succ N) S := by
-  refine ⟨isFunc_snoc he.1 hι, fun i j hj hij => ?_⟩
-  rcases mem_succ.1 hj with hj | rfl
-  · rw [app_snoc_of_mem he.1 hι hj,
-      app_snoc_of_mem he.1 hι ((isOrd_of_mem_omega hN).1 _ hj _ hij)]
-    exact he.2 i j hj hij
-  · rw [app_snoc_last he.1 hι, app_snoc_of_mem he.1 hι hij]; exact h i hij
-
-/-- An increasing sequence of length `m ≤ N < ω` from a set of ordinals with a limit order type has
-an increasing extension of length `N`. -/
-theorem IsIncr.exists_extend (hS : ∀ a, a ∈ S → IsOrd a) (hl : IsLim (ot S)) (hm : m ∈ (omega : V))
-    (he : IsIncr e m S) (hN : N ∈ (omega : V)) (hmN : m ⊆ N) :
-    ∃ e', IsIncr e' N S ∧ ∀ i, i ∈ m → app e' i = app e i := by
-  refine omega_induction (P := fun N => m ⊆ N → ∃ e', IsIncr e' N S ∧
-    ∀ i, i ∈ m → app e' i = app e i) (by prove_def) (fun h => ?_) (fun k hk ih h => ?_) hN hmN
-  · obtain rfl : m = ∅ := eq_empty_iff.2 fun z hz => notMem_empty _ (h z hz)
-    exact ⟨e, he, fun i hi => rfl⟩
-  · rcases (isOrd_of_mem_omega hm).mem_or_subset (isOrd_of_mem_omega (succ_mem_omega hk))
-      with h1 | h1
-    · obtain ⟨e', h2, h3⟩ := ih fun z hz => by
-        rcases mem_succ.1 h1 with h1 | rfl
-        exacts [(isOrd_of_mem_omega hk).1 _ h1 z hz, hz]
-      obtain ⟨ι, hι, h4⟩ := h2.exists_above hS hl hk
-      refine ⟨_, h2.snoc_of hk hι h4, fun i hi => ?_⟩
-      have h5 : i ∈ k := by
-        rcases mem_succ.1 h1 with h1 | rfl
-        exacts [(isOrd_of_mem_omega hk).1 _ h1 i hi, hi]
-      rw [app_snoc_of_mem h2.1 hι h5, h3 i hi]
-    · obtain rfl := Subset.antisymm h h1
-      exact ⟨e, he, fun i hi => rfl⟩
-
-/-- The assignment depends only on the values for the numbers that occur in the sequence of the
-constants. -/
-theorem interp_congr (hN : N ∈ (omega : V)) (hA : ∀ a, a ∈ A → a ∉ (omega : V))
-    (hp : p ∈ FinSeq (A ∪ N)) (h : ∀ i, i ∈ N → app e i = app e' i) : interp e p = interp e' p := by
-  refine (isFn_interp e p).ext (isFn_interp e' p) fun i hi => ?_
-  rcases mem_union.1 ((mem_FinSeq_dom hp).2.app_mem hi) with h1 | h1
-  · rw [app_interp_real hi (hA _ h1), app_interp_real hi (hA _ h1)]
-  · have h2 := mem_omega_subset hN _ h1
-    rw [app_interp_omega hi h2, app_interp_omega hi h2, h _ h1]
-
 /-! ### Remarkable indiscernibles -/
 
 /-- Any two increasing sequences from `I` of the same finite length satisfy the same formulas in
@@ -141,15 +81,22 @@ noncomputable def emTh (A γ I : V) : V := sep (sentences A) fun z => ∃ N e, N
 theorem emTh_subset (A γ I : V) : emTh A γ I ⊆ sentences A := fun z hz => by
   rw [emTh, mem_sep] at hz; exact hz.1
 
-/-- The restriction of an increasing finite sequence. -/
-theorem IsIncr.rst_of (hN : IsOrd N) (he : IsIncr e N S) (hm : m ∈ N ∨ m = N) :
-    IsIncr (rst e m) m S ∧ ∀ i, i ∈ m → app (rst e m) i = app e i := by
-  have h1 : m ⊆ N := hm.elim (hN.1 m) fun h => h ▸ Subset.refl _
-  have hmO : IsOrd m := hm.elim hN.mem fun h => h ▸ hN
-  have h2 : ∀ i, i ∈ m → app (rst e m) i = app e i := fun i hi => he.1.app_rst h1 hi
-  refine ⟨⟨he.1.rst h1, fun i j hj hij => ?_⟩, h2⟩
-  rw [h2 i (hmO.1 _ hj _ hij), h2 j hj]
-  exact he.2 i j (h1 _ hj) hij
+/-- A model `Γ(B, α)` with infinite `α` determines the theory `B`. -/
+theorem IsEM.eq_emTh {β : V} (h : IsEM A B β I) (hB : B ⊆ sentences A) (hI : omega ⊆ ot I) :
+    B = emTh A β I := by
+  refine ext fun z => ⟨fun hz => ?_, fun hz => ?_⟩
+  · obtain ⟨c, p, hc, hp, rfl⟩ := mem_prod.1 (hB z hz)
+    obtain ⟨N, hN, hp'⟩ := exists_mem_FinSeq_union hp
+    obtain ⟨f, hf, -⟩ := exists_isIncr h.isOrd_mem (isOrd_of_mem_omega hN)
+      ((isOrd_ot h.isOrd_mem).1 _ (hI _ hN))
+    rw [emTh, mem_sep, psnd_opair, pfst_opair]
+    exact ⟨hB _ hz, N, f, hN, hf, hp', (h.theory N f c p hN hf hc hp').1 hz⟩
+  · rw [emTh, mem_sep] at hz
+    obtain ⟨hz, N, f, hN, hf, hp, h2⟩ := hz
+    obtain ⟨c, p, hc, -, rfl⟩ := mem_prod.1 hz
+    rw [psnd_opair] at hp h2
+    rw [pfst_opair] at h2
+    exact (h.theory N f c p hN hf hc hp).2 h2
 
 namespace IsRem
 
@@ -345,55 +292,8 @@ theorem exists_isEM (hB : IsBase A) (hZ : IsZFs (Lv A γ)) (hX : X ⊆ I) :
     have h7 : x ∈ ι := hxO.mem_of_subset_of_mem hιO (fun z hz => mem_union.2 (.inl hz)) h6
     have h8 : ι' ∈ ι := (hXO ι' hι').mem_of_subset_of_mem hιO (fun z hz => mem_union.2 (.inr hz)) h6
     exact ⟨ι', hι', (h.mem_iff_of_mem_dhull hγ hA h5 (hX _ hι') hι h8).1 h7⟩
-  refine ⟨β, J, IsEM.of_defBy hA hβ hZβ hJβ (fun δ hδ hδl h5 => ?_) (fun hl δ hδ => ?_)
+  refine ⟨β, J, IsEM.of_defBy hA hβ hZβ hJβ (fun hl δ hδ => ?_)
     (fun N e c p hN' he hc hp => ?_) (fun y hy => ?_) (fun ι hι hl y hy => ?_), hot.symm⟩
-  · -- closed
-    obtain ⟨x, hx⟩ := h2 δ (ord_subset_Lv A hβ _ hδ)
-    have hxO : IsOrd x := hγ.mem ((hON hx).1 hδ)
-    -- the indiscernibles below `x`
-    obtain ⟨Y, hY⟩ : ∃ Y, Y = X ∩ x := ⟨_, rfl⟩
-    have hYm : ∀ {ι}, ι ∈ X → (ι ∈ Y ↔ app φ ι ∈ δ) := fun {ι} hι => by
-      rw [hY, mem_inter, and_iff_right hι]; exact hC.mem_iff (h4 ι hι) hx
-    have hYX : Y ⊆ X := fun z hz => by rw [hY] at hz; exact (mem_inter.1 hz).1
-    have hYl : IsLim (ot Y) := by
-      refine isLim_ot (fun a ha => hXO a (hYX a ha)) ?_ fun a ha => ?_
-      · obtain ⟨ξ, hξ⟩ := hδl.2.1
-        obtain ⟨ι, hι, h6, -⟩ := h5 ξ hξ
-        obtain ⟨z, hz, rfl⟩ := hφs ι hι
-        exact ⟨z, (hYm hz).2 h6⟩
-      · obtain ⟨ι, hι, h6, h7⟩ := h5 _ ((hYm (hYX a ha)).1 ha)
-        obtain ⟨z, hz, rfl⟩ := hφs ι hι
-        exact ⟨z, (hYm hz).2 h6, (hφi a z (hYX a ha) hz).2 h7⟩
-    by_cases hYX' : ∃ ι, ι ∈ X ∧ ι ∉ Y
-    · -- the least indiscernible that is not below `x`
-      obtain ⟨ι₀, hι₀, hι₀'⟩ := hYX'
-      obtain ⟨ι, -, ⟨hι, hιY⟩, h6⟩ := (hXO ι₀ hι₀).exists_least (P := fun ι => ι ∈ X ∧ ι ∉ Y)
-        ⟨hι₀, hι₀'⟩
-      have h7 : Y = X ∩ ι := ext fun z => by
-        rw [mem_inter]
-        refine ⟨fun hz => ⟨hYX z hz, ?_⟩, fun hz => by_contra fun h' => h6 z hz.2 ⟨hz.1, h'⟩⟩
-        rcases (hXO z (hYX z hz)).trichotomy (hXO ι hι) with h8 | rfl | h8
-        · exact h8
-        · exact (hιY hz).elim
-        · rw [hY] at hz hιY
-          exact (hιY (mem_inter.2 ⟨hι, hxO.1 _ (mem_inter.1 hz).2 _ h8⟩)).elim
-      rcases (hXO ι hι).trichotomy hxO with h8 | rfl | h8
-      · exact (hιY (hY ▸ mem_inter.2 ⟨hι, h8⟩)).elim
-      · exact (hJ δ).2 ⟨ι, hι, hC.right_unique hx (h4 ι hι)⟩
-      · -- `x` would be definable from the smaller indiscernibles and below one of them
-        have h9 := h.mem_dhull_below hγ hA hX hι (h7 ▸ hYl) ((h1 x).1 ⟨δ, hx⟩) h8
-        obtain ⟨ι', hι', h10⟩ := h.exists_bound_of_mem_dhull hγ hA
-          (fun a ha => hX a (hYX a (h7 ▸ ha))) (h7 ▸ hYl) h9
-        have h11 := (h.mem_iff_of_mem_dhull hγ hA h10 (hX _ (mem_inter.1 hι').1) (hX _ hι)
-          (mem_inter.1 hι').2).1 h8
-        rw [← h7, hY] at hι'
-        exact (mem_asymm h11 (mem_inter.1 hι').2).elim
-    · push Not at hYX'
-      have h6 : Y = X := Subset.antisymm hYX hYX'
-      obtain ⟨ι, hι, h7⟩ := hunb (h6 ▸ hYl) hx hδ
-      have h8 := hYX' ι hι
-      rw [hY] at h8
-      exact (mem_asymm h7 (mem_inter.1 h8).2).elim
   · -- unbounded
     obtain ⟨x, hx⟩ := h2 δ (ord_subset_Lv A hβ _ hδ)
     obtain ⟨ι, hι, h5⟩ := hunb (hot ▸ hl) hx hδ

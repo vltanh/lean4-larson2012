@@ -23,25 +23,6 @@ universe u
 
 variable {V : Type u} [L.Structure V] [IsZF V] {A B X M e p x : V}
 
-/-- The assignment for a sequence of constants whose last entry is an element of `A`. -/
-theorem interp_snoc (hp : p ∈ FinSeq M) (hx : x ∈ M) (hs : interp e p ∈ FinSeq M)
-    (hxω : x ∉ (omega : V)) : interp e (snoc p x) = snoc (interp e p) x := by
-  have hd := dom_snoc hp hx
-  have hdi : dom (interp e p) = dom p := (isFn_interp e p).dom_eq
-  have h0 : IsFn (snoc (interp e p) x) (dom (snoc p x)) := by
-    rw [hd, ← hdi, ← dom_snoc hs hx]
-    exact (mem_FinSeq_dom (snoc_mem_FinSeq hs hx)).2.isFn
-  refine (isFn_interp e _).ext h0 fun i hi => ?_
-  rw [hd] at hi
-  rcases mem_succ.1 hi with h | rfl
-  · have h1 := app_snoc hp hx h
-    rw [app_snoc hs hx (hdi.symm ▸ h)]
-    by_cases h2 : app p i ∈ (omega : V)
-    · rw [app_interp_omega (hd.symm ▸ hi) (h1.symm ▸ h2), app_interp_omega h h2, h1]
-    · rw [app_interp_real (hd.symm ▸ hi) (h1.symm ▸ h2), app_interp_real h h2, h1]
-  · have h1 := app_snoc_dom hp hx
-    rw [app_interp_real (hd.symm ▸ hi) (h1.symm ▸ hxω), h1, ← hdi, app_snoc_dom hs hx]
-
 /-- **Every subset of `A` in `L(A)` is definable from the theory of the indiscernibles and a finite
 sequence of constants.** The set belongs to a model `Γ(B, α)`, where a formula defines it from
 elements of `A` and indiscernibles. -/

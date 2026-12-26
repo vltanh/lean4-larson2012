@@ -149,6 +149,8 @@ lem:5.1-stat	lemma	1	thm:3.10
 lem:5.1	lemma	1	lem:1.11.3
 rem:5.2	remark	0	
 rem:5.2-size	remark	0	
+# The remark for ℚ^κ_{<α} with ℚ_{<δ} unchanged, as printed, is false for an uncountable κ.
+rem:5.2-size-false	remark	0	
 ex:5.3-countable	exercise	0	
 ex:5.3	exercise	0	
 ex:5.3-false	exercise	0	
@@ -171,12 +173,15 @@ ex:6.3	exercise	1
 rem:6.4-step	remark	1	ex:6.3
 rem:6.4-absorption	remark	1	ex:6.3,rem:6.4-step
 rem:6.4	remark	1	rem:6.4-absorption,thm:6.2
+# The last sentences claim this for the Chang model, without a proof. This is the form for L(ℝ).
+rem:6.4-reals	remark	0	
 ex:6.5	exercise	1	ex:5.3-countable,rem:5.4,thm:6.2
 
 # Section 7. The sharp of the reals. The paper calls the four facts about A^# black boxes.
 sec7:definable	text	0	
 sec7:od	text	0	
 sec7:models	text	0	
+sec7:unique-model	text	0	
 sec7:measure	text	0	
 sec7:jonsson	text	0	
 sec7:unique	text	0	
@@ -188,8 +193,12 @@ sec7:chang	text	0
 sec7:woodin-limit	text	1	sec7:chang,rem:6.4
 sec7:condition	text	0	
 sec7:limit	text	0	
+# "Assuming enough wellfoundedness for N (which holds if α is Woodin ...)."
+sec7:limit-wf	text	0	
 # "Adapting the argument above for the Chang Model."
 sec7:symmetric	text	1	thm:6.2
+# "We get that (ℝ^#)^N = (ℝ^N)^#."
+sec7:limit-sharp	text	0	
 sec7:sharp	text	1	sec7:symmetric
 
 # Section 8. Towers of measures. The paper calls Theorems 8.7 to 8.9 black boxes.
@@ -221,7 +230,8 @@ rem:8.15-model	text	1
 rem:8.15-generic	text	1	
 thm:8.15	theorem	0	
 # "The arguments given above show that the hypotheses of the Tree Production Lemma are satisfied."
-sec8:sharp-ub	text	1	thm:8.15,sec7:sharp
+sec8:hypotheses	text	1	sec7:sharp
+sec8:sharp-ub	text	1	thm:8.15,sec8:hypotheses
 sec8:preimage	text	0	
 # "Thus <δ-homogeneously Suslin" combines the two equivalences for limits of Woodin cardinals.
 sec8:sets	text	1	sec8:sharp-ub,sec8:preimage,rem:8.12-limit,rem:8.6-limit

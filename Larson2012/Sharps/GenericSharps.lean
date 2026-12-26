@@ -235,7 +235,7 @@ theorem interp_mem_Lv {α X : V} (hα : IsOrd α) (hX : X ⊆ α) (hN : N ∈ (o
 theorem exists_reflect {ξ : V} (hξ : ξ ∈ κ) : ∃ α, α ∈ I ∧ ξ ∈ α ∧ IsLim α ∧
     ∀ c, c ∈ Vs (omega : V) → ∀ s, s ∈ FinSeq (Lv A' α) →
       (s ∈ Sat (Lv A' α) c ↔ s ∈ Sat (Lv A' κ) c) :=
-  exists_reflect_club h.inacc h.mem_Vs' (h.model.isClub h.isLim_ot) hξ
+  exists_reflect_club h.inacc h.mem_Vs' (h.model.isClub h.gen.base.notMem h.isLim_ot) hξ
 
 /-- **The truth in `L_κ(A')`** of a formula with increasing indiscernibles does not depend on the
 sequence of the indiscernibles, and it is the truth in a level `L_ι(A')` for all models `Γ(S, α)`

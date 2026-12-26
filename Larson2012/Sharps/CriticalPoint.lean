@@ -12,10 +12,11 @@ the pairs `⟨j(x), x⟩` (`IsCrit`).
 
 The embedding is the identity on `L_γ(A)` (`IsCrit.fix_Lv`), and `L_γ(A)` is a model of ZF
 (`IsCrit.isZFs_Lv`). The ultrafilter on the subsets of `γ` in `L_κ(A)` that is given by the seed `γ`
-plays the part of a normal measure: if the cofinality of `γ` is uncountable and countably many of
-its elements have unbounded intersections, then the partition argument gives remarkable
-indiscernibles for `L_γ(A)` that are unbounded in `γ` (`IsCrit.exists_isRem`), and thus a theory
-with models `Γ(B, α)` for all `α` (`IsCrit.exists_isEMTheory`).
+plays the part of a normal measure. If the sequences of relations in the range of the embedding
+reflect the homogeneity of `γ` to unboundedly many ordinals below `γ`, then the partition argument
+gives remarkable indiscernibles for `L_γ(A)` that are unbounded in `γ` (`IsCrit.exists_isRem`). If
+moreover the cofinality of `γ` is uncountable, then their theory has models `Γ(B, α)` for all `α`
+(`IsCrit.exists_isEMTheory`).
 -/
 
 @[expose] public section

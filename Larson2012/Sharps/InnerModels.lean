@@ -107,14 +107,7 @@ theorem exists_interp_iff {M x : W} :
 theorem isEM_iff : IsEM (e A) (e B) (e β) (e I) ↔ IsEM A B β I := by
   rw [Larson2012.isEM_iff, Larson2012.isEM_iff, ← e.map_Lv]
   refine and_congr e.isOrd_iff (and_congr e.isZFs_iff (and_congr e.subset_iff (and_congr ?_
-    (and_congr ?_ (and_congr ?_ (and_congr ?_ ?_))))))
-  · rw [e.forall_mem]
-    refine forall_congr' fun γ => imp_congr_right fun _ => imp_congr e.isLim_iff (imp_congr ?_
-      e.mem_iff)
-    rw [e.forall_mem]
-    refine forall_congr' fun ξ => imp_congr_right fun _ => ?_
-    rw [e.exists_mem]
-    simp only [e.mem_iff]
+    (and_congr ?_ (and_congr ?_ ?_)))))
   · rw [← e.map_ot, e.isLim_iff, e.forall_mem]
     refine imp_congr_right fun _ => forall_congr' fun ξ => imp_congr_right fun _ => ?_
     rw [e.exists_mem]

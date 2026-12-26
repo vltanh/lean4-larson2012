@@ -31,8 +31,10 @@ theorem exists_isSharp_Rl {α β : V} (h : IsWoodin α ∨ IsComplJonsson α) (h
     ∃ B, IsSharp (Rl V) B := by
   rcases h with h | h
   · obtain ⟨κ, -, -, hκ⟩ := h.exists_isMeasurable hβ
-    exact sec7_jonsson (theorem2_4 hκ).1
-  · exact sec7_jonsson h
+    obtain ⟨_, -, -, hB⟩ := sec7_jonsson (theorem2_4 hκ).1
+    exact ⟨_, hB⟩
+  · obtain ⟨_, -, -, hB⟩ := sec7_jonsson h
+    exact ⟨_, hB⟩
 
 /-- **Section 7** (`sec7:woodin-limit`). If `δ` is a Woodin limit of Woodin cardinals and `V[H]` is
 a generic extension by a partial order of cardinality less than `δ`, then `(ℝ^#)^V ⊆ (ℝ^#)^{V[H]}`.
@@ -161,7 +163,7 @@ theorem sec7_limit_sharp (hW : IsWoodin α) (hd : IsWoodinSeq d) (hα : supSeq d
         (r ∈ codeSet (H.chkEmb u) B ↔ r' ∈ codeSet (jN u) B') := by
   obtain ⟨σ, B, hσ, hB, hB'⟩ := hN.exists_sharps hW hd hα K H e he h1 h2
   obtain ⟨κ, -, -, hκ⟩ := hW.exists_isMeasurable hα
-  obtain ⟨B₀, hB₀⟩ := sec7_jonsson (theorem2_4 hκ).1
+  obtain ⟨B₀, hB₀⟩ := exists_isSharp_Rl (.inl hW) hα
   exact ⟨B, jN B₀, hB, (UP.map_iff (P := fun A c => IsSharp (Rl A) (c 0)) (by prove_up) jN
     ![B₀]).2 hB₀, fun r r' _ hr => codeSet_iff_of_sameReal (i := K.chkEmb.comp G.chkEmb) hσ
       (hB' B₀ hB₀) hu (he u) hr⟩

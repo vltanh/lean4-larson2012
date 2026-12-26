@@ -28,7 +28,7 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {δ z : V}
 theorem relP_chang_sharp_iff {B : V} (hB : IsSharp (Rl V) B) :
     relP (InChang (V := V)) (fun M (c : Fin 1 → M) => ∃ B, IsSharp (Rl M) B ∧ c 0 ∈ B) ![z] ↔
       z ∈ B := by
-  obtain ⟨R₀, B₀, h1, rfl, rfl, h2, h3⟩ := sec7_chang hB
+  obtain ⟨R₀, B₀, h1, rfl, rfl, h2, h3⟩ := hB.exists_chang
   constructor
   · rintro ⟨h4, B₁, h5, h6⟩
     rw [h3 B₁ h5] at h6

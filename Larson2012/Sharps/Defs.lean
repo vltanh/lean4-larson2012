@@ -72,20 +72,27 @@ noncomputable def sentences (A : V) : V := prod (Vs omega) (FinSeq (A ∪ omega)
 of `I`:
 
 * `L_β(A)` is a model of ZF;
-* `I` is closed in `β`, and unbounded if its order type is a limit ordinal;
-* `B` is the theory of the finite increasing sequences of elements of `I` in `L_β(A)`;
+* `I` is unbounded in `β` if its order type is a limit ordinal;
+* `B` is the theory of the finite increasing sequences of elements of `I` in `L_β(A)`; for a finite
+  set `I` this concerns only the sentences whose constants `i_n` have an index below the order type
+  of `I`;
 * every element of `L_β(A)` is definable from a finite set of elements of `A` and `I`;
 * the indiscernibles are remarkable: if `ι ∈ I` and the order type of `I ∩ ι` is a limit ordinal,
   then every ordinal below `ι` is definable from a finite set of elements of `A` and `I ∩ ι`.
 
-The paper only sketches this definition and does not mention remarkability. The last condition is
-part of the usual definition, and without it the theory `B` is not unique: there can be a second
-theory, with models `Γ(B, α)` for all `α`, that says that the first indiscernible is singular. -/
+The set `I` is then closed in `β` (`IsEM.closed`).
+
+The paper only sketches this definition and does not mention remarkability, which is part of the
+usual definition (for sharps of reals: W. Chan, arXiv:1906.04344, Definition 4.13). The usual form
+is that an ordinal `t(x, y)` below the first element of `y` does not depend on `y`, for a definable
+function `t` and finite increasing sequences `x < y` of indiscernibles. It is equivalent to the last
+condition for a theory with models of all order types. If `A^#` exists, then there is a second
+theory that has models with all the other properties for all ordinals `α`, and it says that the
+first indiscernible is singular. The equivalence and the second theory are not formalized. -/
 structure IsEM (A B β I : V) : Prop where
   isOrd : IsOrd β
   isZF : IsZFs (Lv A β)
   subset : I ⊆ β
-  closed : ∀ γ, γ ∈ β → IsLim γ → (∀ ξ, ξ ∈ γ → ∃ ι, ι ∈ I ∧ ι ∈ γ ∧ ξ ∈ ι) → γ ∈ I
   unbounded : IsLim (ot I) → ∀ γ, γ ∈ β → ∃ ι, ι ∈ I ∧ γ ∈ ι
   theory : ∀ N e c p, N ∈ (omega : V) → IsIncr e N I → c ∈ Vs (omega : V) → p ∈ FinSeq (A ∪ N) →
     (opair c p ∈ B ↔ interp e p ∈ Sat (Lv A β) c)
@@ -96,7 +103,6 @@ structure IsEM (A B β I : V) : Prop where
       ∀ z, z ∈ Lv A β → (snoc (interp e p) z ∈ Sat (Lv A β) c ↔ z = x)
 
 theorem isEM_iff {A B β I : V} : IsEM A B β I ↔ IsOrd β ∧ IsZFs (Lv A β) ∧ I ⊆ β ∧
-    (∀ γ, γ ∈ β → IsLim γ → (∀ ξ, ξ ∈ γ → ∃ ι, ι ∈ I ∧ ι ∈ γ ∧ ξ ∈ ι) → γ ∈ I) ∧
     (IsLim (ot I) → ∀ γ, γ ∈ β → ∃ ι, ι ∈ I ∧ γ ∈ ι) ∧
     (∀ N e c p, N ∈ (omega : V) → IsIncr e N I → c ∈ Vs (omega : V) → p ∈ FinSeq (A ∪ N) →
       (opair c p ∈ B ↔ interp e p ∈ Sat (Lv A β) c)) ∧
@@ -105,8 +111,8 @@ theorem isEM_iff {A B β I : V} : IsEM A B β I ↔ IsOrd β ∧ IsZFs (Lv A β)
     ∀ ι, ι ∈ I → IsLim (ot (I ∩ ι)) → ∀ x, x ∈ ι → ∃ N e c p, N ∈ (omega : V) ∧
       IsIncr e N (I ∩ ι) ∧ c ∈ Vs (omega : V) ∧ p ∈ FinSeq (A ∪ N) ∧
         ∀ z, z ∈ Lv A β → (snoc (interp e p) z ∈ Sat (Lv A β) c ↔ z = x) :=
-  ⟨fun h => ⟨h.1, h.2, h.3, h.4, h.5, h.6, h.7, h.8⟩,
-    fun ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ => ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩⟩
+  ⟨fun h => ⟨h.1, h.2, h.3, h.4, h.5, h.6, h.7⟩,
+    fun ⟨h1, h2, h3, h4, h5, h6, h7⟩ => ⟨h1, h2, h3, h4, h5, h6, h7⟩⟩
 
 /-- `A` is the set of the reals of `L(A)`. -/
 def IsRealsOf (A : V) : Prop := A ⊆ Rl V ∧ ∀ r, r ∈ Rl V → InL A r → r ∈ A
