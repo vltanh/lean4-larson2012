@@ -13,7 +13,7 @@ finite sequences of constants. They are conditions on the relations between term
 * `symm` to `empty`: the relations `Eqv` and `Mem` are an equality and an extensional relation;
 * `const`, `defn`: the sentences in `B` are those that hold of the constants, and a term is the
   element that its formula defines;
-* `ax`, `sep`, `coll`: the axioms of ZF and `V = L(ℝ)`;
+* `ax`, `separation`, `collection`: the axioms of ZF and `V = L(ℝ)`;
 * `isReal`, `real`: the reals are the constants for elements of `A`, with the same digits;
 * `ord` to `rem`: the constants `i_n` are remarkable indiscernibles.
 -/
@@ -118,12 +118,12 @@ structure IsThy (S B : V) : Prop where
     (∀ i, i ∈ k → app C i = cVar ∧ dom (app F i) = num 1 ∧ app q (app (app F i) ∅) = app s i) →
     IsTm C F q k c' s' → (Tr B c C F q ↔ Eqv S B c' s' c s)
   ax : ∀ e, e ∈ S → dom e = ∅ → opair (code axF.{u}) e ∈ B
-  sep : ∀ C, C ∈ Vs (omega : V) → ∀ F, F ∈ Vs (omega : V) → ∀ q, q ∈ S → Tr B cTop C F q →
+  separation : ∀ C, C ∈ Vs (omega : V) → ∀ F, F ∈ Vs (omega : V) → ∀ q, q ∈ S → Tr B cTop C F q →
     ∀ d, d ∈ Vs (omega : V) → ∀ a, a ∈ Vs (omega : V) → ∀ r, r ∈ S → Gd S B a r →
       ∃ b, b ∈ Vs (omega : V) ∧ ∃ t, t ∈ S ∧ Gd S B b t ∧
         ∀ c, c ∈ Vs (omega : V) → ∀ s, s ∈ S → Gd S B c s →
           (Mem S B c s b t ↔ Mem S B c s a r ∧ TrE S B d C F q c s)
-  coll : ∀ C, C ∈ Vs (omega : V) → ∀ F, F ∈ Vs (omega : V) → ∀ q, q ∈ S → Tr B cTop C F q →
+  collection : ∀ C, C ∈ Vs (omega : V) → ∀ F, F ∈ Vs (omega : V) → ∀ q, q ∈ S → Tr B cTop C F q →
     ∀ d, d ∈ Vs (omega : V) → ∀ a, a ∈ Vs (omega : V) → ∀ r, r ∈ S → Gd S B a r →
       (∀ c, c ∈ Vs (omega : V) → ∀ s, s ∈ S → Mem S B c s a r →
         ∃ c', c' ∈ Vs (omega : V) ∧ ∃ s', s' ∈ S ∧ ∃ e, e ∈ Vs (omega : V) ∧ ∃ t, t ∈ S ∧
