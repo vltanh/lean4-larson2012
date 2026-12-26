@@ -6,6 +6,7 @@ public import Larson2012.Wellfoundedness.CollapseClosure
 public import Larson2012.Wellfoundedness.DecidingAntichains
 public import Larson2012.Wellfoundedness.SizeTowerCollapse
 public import Larson2012.Wellfoundedness.SupercompactMeasures
+public import Larson2012.Wellfoundedness.SupercompactSemiProper
 
 /-!
 # Closure of the generic ultrapower (Section 3, 3.8 to 3.15)
@@ -274,15 +275,15 @@ theorem definition3_14_iff {l : V} (hκ : IsCard κ) (hω : omega ∈ κ) (hl : 
 `ℙ_{<κ}` is semi-proper. -/
 theorem exercise3_15 (hω : omega ∈ κ) (hκ : IsCard κ)
     (hs : IsSupercompactFor κ (card (power κ))) {D : V}
-    (hD : Predense (tow none κ) D) : IsSemiProper κ D := by
-  sorry
+    (hD : Predense (tow none κ) D) : IsSemiProper κ D :=
+  hs.isSemiProperFor (o := none) hκ hω (fun _ h => by cases h) ⟨hD.1, fun a ha _ => hD.2 a ha⟩
 
 /-- **Exercise 3.15** (`ex:3.15-size`) for the tower `ℚ^λ_{<κ}`, where `λ < κ` is an infinite
 cardinal. -/
 theorem exercise3_15_size {l : V} (hω : omega ∈ κ) (hκ : IsCard κ)
     (hs : IsSupercompactFor κ (card (power κ))) (hl : IsCard l) (hlω : omega ⊆ l) (hlκ : l ∈ κ)
-    {D : V} (hD : PredenseIn (some l) κ D) : IsSemiProperFor (some l) κ D := by
-  sorry
+    {D : V} (hD : PredenseIn (some l) κ D) : IsSemiProperFor (some l) κ D :=
+  hs.isSemiProperFor hκ hω (fun _ h => Option.some.inj h ▸ ⟨hl, hlω, hlκ⟩) hD
 
 /-- **After Exercise 3.15** (`rem:3.15`). Exercise 3.15 holds for strongly compact cardinals as
 well. -/
