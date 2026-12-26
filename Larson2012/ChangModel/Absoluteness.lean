@@ -1,5 +1,6 @@
 module
 
+public import Larson2012.Basic.SetTheory.ForcingBelow
 public import Larson2012.ChangModel.ForcedComparison
 public import Larson2012.ChangModel.McAloon
 public import Larson2012.ChangModel.SmallForcing
@@ -8,6 +9,7 @@ public import Larson2012.External.Solovay.Baire
 public import Larson2012.External.Solovay.Definition
 public import Larson2012.External.Solovay.Measure
 public import Larson2012.External.Solovay.PerfectSet
+public import Larson2012.ForcingApplications.IterationExtensions
 public import Larson2012.Sharps.SmallForcingWoodin
 
 /-!
@@ -94,34 +96,41 @@ theorem theorem6_2_ult {δ : V} (hδ : IsWoodin δ) {h : Suits (some omega) δ}
   · obtain ⟨y, hy, h2⟩ := h1.exists_inChang hu; exact (h2.trans hx.symm) ▸ hy
 
 /-- **Theorem 6.2**, second claim of the proof (`thm:6.2-ext`). Let `δ` be a Woodin limit of Woodin
-cardinals, and let `G ⊆ ℚ_{<δ}` be a generic filter. Then some forcing notion `ℚ` of `V[G]` adds a
-`V`-generic filter `H ⊆ Col(ω, <δ)` such that `V[G]` and `V[H]` have the same Chang model, as a
-class of the extension of `V[G]`. Every countable sequence of ordinals of `V[G]` belongs to
-`V[G ∩ ℚ_{<β}]` for some `β < δ`, by Lemma 5.1 in the form of Remark 5.2 for the countable tower,
-and `H` is built from its initial segments, which absorb these extensions. For an initial segment
-`h ∈ V[G ∩ ℚ_{<β}]`, the model `V[G ∩ ℚ_{<β}]` is a generic extension of `V[h]`. This is what
-Remark 4.1 gives for a fixed filter `h`, and the proof takes it from `Generic.exists_quotient`. -/
+cardinals, and let `G ⊆ ℚ_{<δ}` be a generic filter. Let `P = collapseFilters G.chkEmb _` be the
+partial order of the filters `h ∈ V[G]` that are `V`-generic for `Col(ω, <α)`, for some `α < δ`,
+ordered by extension. Let `K` be any `V[G]`-generic filter on `P`. Then the union `H` of the filters
+in `K` is `V`-generic for `Col(ω, <δ)`, and `V[G]` and `V[H]` have the same `ω`-sequences of
+ordinals and the same Chang model.
+
+Every countable sequence of ordinals of `V[G]` belongs to `V[G ∩ ℚ_{<β}]` for some `β < δ`, by
+Lemma 5.1 in the form of Remark 5.2 for the countable tower. Let `h ∈ V[G ∩ ℚ_{<β}]` be a
+condition. The model `V[G ∩ ℚ_{<β}]` is a generic extension of `V[h]` by a partial order `τ`. This
+is what Remark 4.1 gives for a fixed filter `h`, and the proof takes it from
+`Generic.exists_quotient`. For the filters that extend `h` and absorb `τ`, the paper takes a name
+`σ` such that `τ ∗ σ` is forcing equivalent to a collapse `Col(ω, <[α, γ))`. The proof uses the
+projection of the collapse on `τ` along one coordinate, whose quotient is such a `σ`: the filter is
+built from the conditions that `h` and the generic filter on `τ` allow (`Generic.exists_absorb`). -/
 theorem theorem6_2_ext {δ : V} (hδ : IsWoodinLim δ) {h : Suits (some omega) δ}
-    (G : Generic (towF (some omega) δ h)) : ∃ ℚ : ForcingNotion G.Ext, ∀ K : Generic ℚ,
-      ∃ (H : Generic (levyCol δ)) (i : EndEmb H.Ext K.Ext),
-        (∀ x, i (H.chkEmb x) = K.chkEmb (G.chkEmb x)) ∧
-        ∀ z : K.Ext, (∃ x : G.Ext, InChang x ∧ z = K.chkEmb x) ↔
-          ∃ y : H.Ext, InChang y ∧ z = i y := by
-  obtain ⟨ℚ, hℚ⟩ := (collapseLike_tower hδ.1 hδ.2 G).exists_forcing
-  refine ⟨ℚ, fun K => ?_⟩
-  obtain ⟨H, i, h1, h2⟩ := hℚ K
-  refine ⟨H, i, h1, fun z => ⟨?_, ?_⟩⟩
+    (G : Generic (towF (some omega) δ h)) (K : Generic (collapseFilters G.chkEmb hδ.1.1.1.1)) :
+    ∃ (H : Generic (levyCol δ)) (i : EndEmb H.Ext K.Ext),
+      (∀ q, q ∈ H ↔ ∃ z, z ∈ K ∧ G.chkEmb q ∈ psnd z) ∧
+      (∀ x, i (H.chkEmb x) = K.chkEmb (G.chkEmb x)) ∧ SameSeq i K.chkEmb ∧
+      ∀ z : K.Ext, (∃ x : G.Ext, InChang x ∧ z = K.chkEmb x) ↔
+        ∃ y : H.Ext, InChang y ∧ z = i y := by
+  obtain ⟨H, i, h1, h2, h3⟩ := (collapseLike_tower hδ.1 hδ.2 G).exists_sameSeq_union K
+  refine ⟨H, i, h1, h2, h3, fun z => ⟨?_, ?_⟩⟩
   · rintro ⟨x, hx, rfl⟩
-    obtain ⟨y, hy, h3⟩ := h2.symm.exists_inChang hx; exact ⟨y, hy, h3.symm⟩
+    obtain ⟨y, hy, h4⟩ := h3.symm.exists_inChang hx; exact ⟨y, hy, h4.symm⟩
   · rintro ⟨y, hy, rfl⟩
-    obtain ⟨x, hx, h3⟩ := h2.exists_inChang hy; exact ⟨x, hx, h3.symm⟩
+    obtain ⟨x, hx, h4⟩ := h3.exists_inChang hy; exact ⟨x, hx, h4.symm⟩
 
 /-- **Theorem 6.2** (`thm:6.2`). Suppose that `δ` is a Woodin limit of Woodin cardinals. Then in a
 forcing extension `V[H]` there is an elementary embedding `e` from the Chang model of `V` to the
 Chang model of a forcing extension `V[K]` of `V` by `Col(ω, <δ)`. The extension `V[K]` is a
 submodel of `V[H]` over `V`, given by `i`, and the restriction of `e` to each set of `V` belongs to
 `V[H]`. The embedding is the generic embedding `j : V → M` of the tower `ℚ_{<δ}`, restricted to the
-Chang model, where the Chang models of `M`, `V[G]` and `V[K]` are the same by the two claims. -/
+Chang model, where the Chang models of `M`, `V[G]` and `V[K]` are the same by the two claims. The
+forcing notion is the iteration of `ℚ_{<δ}` and the partial order `P` of the second claim. -/
 theorem theorem6_2 {δ : V} (hδ : IsWoodinLim δ) :
     ∃ ℙ : ForcingNotion V, ∀ H : Generic ℙ, ∃ (K : Generic (levyCol δ)) (i : EndEmb K.Ext H.Ext)
       (e : Chang V ↪ₑ[L] Chang K.Ext), (∀ x, i (K.chkEmb x) = H.chkEmb x) ∧
@@ -131,26 +140,28 @@ theorem theorem6_2 {δ : V} (hδ : IsWoodinLim δ) :
     suits_some_of_isInacc hδ.1.1 isCard_omega (Subset.refl _) hδ.1.1.2.1
   have hO : ∀ {ℙ : ForcingNotion V} (H : Generic ℙ) (a : H.Ext), IsOrd a → ∃ b, a = H.chkEmb b :=
     fun H a ha => let ⟨b, hb⟩ := H.exists_eq_chk_of_isOrd ha; ⟨b, hb.symm⟩
-  -- a common extension of some `V[G]` and `V[K]` in which they have the same Chang model
-  obtain ⟨G₀⟩ := (towF (some omega) δ hs).nonempty_generic
-  obtain ⟨ℚ, hℚ⟩ := theorem6_2_ext hδ G₀
-  obtain ⟨𝕊, h𝕊⟩ := G₀.exists_iteration ℚ
-  obtain ⟨K₀⟩ := ℚ.nonempty_generic
-  obtain ⟨H₀, i₀, h1, h2⟩ := hℚ K₀
-  obtain ⟨N, E, hE⟩ := h𝕊 K₀
-  have h3 : SameSeq K₀.chkEmb i₀ := .of_inChang (fun a ha => K₀.exists_eq_chk_of_isOrd ha)
-    (fun a ha => by
-      obtain ⟨b, rfl⟩ := K₀.exists_eq_chk_of_isOrd ha
-      obtain ⟨c, rfl⟩ := G₀.exists_eq_chk_of_isOrd (K₀.chkEmb.isOrd_iff.1 ha)
-      exact ⟨_, h1 c⟩) h2
-  -- the forcing notion that adds such filters
-  obtain ⟨ℙ, hℙ⟩ := exists_forcing_sameSeq hδ.1.1
-    (fun G : Generic (towF (some omega) δ hs) => (collapseLike_tower hδ.1 hδ.2 G).caught)
-    (fun K => K.caught_levyCol hδ.1.1) N G₀ H₀ (E.comp K₀.chkEmb) (E.comp i₀) hE
-    (fun x => (congrArg E (h1 x)).trans (hE x)) (h3.map E (fun _ => rfl) (fun _ => rfl)
-      fun a ha => let ⟨b, hb⟩ := hO N a ha; ⟨_, hb.trans (hE b).symm⟩)
-  refine ⟨ℙ, fun H => ?_⟩
-  obtain ⟨G, K, E₁, E₂, h4, h5, h6⟩ := hℙ H
+  have hc₁ := fun G : Generic (towF (some omega) δ hs) => (collapseLike_tower hδ.1 hδ.2 G).caught
+  have hc₂ := fun K : Generic (levyCol δ) => K.caught_levyCol hδ.1.1
+  -- the iteration of the tower and the partial order `P`
+  obtain ⟨A, R, hAR⟩ := exists_names_collapseFilters (towF (some omega) δ hs) δ
+  have hP : ∀ G : Generic (towF (some omega) δ hs), IsPoset (G.val A) (G.val R) := fun G => by
+    rw [(hAR G).1, (hAR G).2]; exact (collapseFilters G.chkEmb hδ.1.1.1.1).isPoset
+  refine ⟨iterF _ A R hP, fun H => ?_⟩
+  -- each extension contains `V[G]` and `V[K]` with the same countable sequences of ordinals
+  have h3 := iterF_forall up_sameSeqFilters hP (seqParams (towF (some omega) δ hs) (levyCol δ) δ)
+    (fun G H' => by
+      have key : ∀ ℍ : ForcingNotion G.Ext, ℍ = collapseFilters G.chkEmb hδ.1.1.1.1 →
+          ∀ K : Generic ℍ, SameSeqFilters ⟨K.Ext⟩ fun i => K.chkEmb (G.chkEmb
+            (seqParams (towF (some omega) δ hs) (levyCol δ) δ i)) := fun ℍ hℍ K => by
+        subst hℍ
+        obtain ⟨H, i, -, h1, h2, -⟩ := theorem6_2_ext hδ G K
+        refine (exists_sameSeq_iff hδ.1.1 hc₁ hc₂ (K.chkEmb.comp G.chkEmb) fun a ha => ?_).2
+          ⟨G, H, K.chkEmb, i, fun _ => rfl, h1, h2.symm⟩
+        obtain ⟨b, rfl⟩ := K.exists_eq_chk_of_isOrd ha
+        obtain ⟨c, rfl⟩ := hO G b (K.chkEmb.isOrd_iff.1 ha)
+        exact ⟨c, rfl⟩
+      exact key _ (eq_collapseFilters hδ.1.1.1.1 (hAR G).1 (hAR G).2) H') H
+  obtain ⟨G, K, E₁, E₂, h4, h5, h6⟩ := (exists_sameSeq_iff hδ.1.1 hc₁ hc₂ H.chkEmb (hO H)).1 h3
   obtain ⟨π, hπ, h7⟩ := theorem6_2_ult hδ.1 G
   have h8 : SameSeq hπ.emb (EndEmb.id G.Ext) := .of_inChang (fun a ha => hπ.exists_ord ha)
     (fun a _ => ⟨a, rfl⟩) fun z => ⟨fun h => ⟨z, (h7 z).2 h, rfl⟩, fun ⟨y, hy, h⟩ => by

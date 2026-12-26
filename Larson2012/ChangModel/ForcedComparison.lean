@@ -1,12 +1,12 @@
 module
 
-public import Larson2012.Basic.SetTheory.ForcingBelow
+public import Larson2012.Basic.Forcing.MaximalPrinciple
 public import Larson2012.ChangModel.TowerExtension
 public import SetModel.UniversallyBaire.CountableSystem
 public import SetModel.UniversallyBaire.SmallExtensionMeasures
 
 /-!
-# Forcing that two extensions have the same countable sequences of ordinals
+# Two generic filters with the same countable sequences of ordinals
 
 Let `δ` be inaccessible in `W`, and suppose that each `ω`-sequence of `U` of elements of `W` belongs
 to an extension of `W` by a forcing of `V_δ`.
@@ -17,6 +17,11 @@ to an extension of `W` by a forcing of `V_δ`.
   ordinals if they have the same `ω`-sequences of ordinals below `δ`.
 * `Generic.exists_evEmb_iff`: the `ω`-sequences of ordinals below `δ` of an extension of `W` are the
   values of the names in one set, so that this is a statement about a filter and sets of `W`.
+* `exists_sameSeq_iff`: that a model contains generic filters on two forcing notions of `V` whose
+  extensions have the same `ω`-sequences of ordinals is one uniformly definable statement about
+  elements of `V`.
+* `exists_names_collapseFilters`: the partial order of the generic filters on the initial segments
+  of `Col(ω, <δ)` has a name.
 -/
 
 @[expose] public section
@@ -135,180 +140,113 @@ theorem SameSeq.of_caught {W A B C : Type u} [L.Structure W] [L.Structure A] [L.
     key h₂ (fun x => (hE x).symm) (fun a ha => let ⟨b, hb⟩ := hO a ha; ⟨b, hb.trans (hE b)⟩)
       fun s hs => (h s (by rwa [hE])).2⟩
 
-/-- Two models with the same `ω`-sequences of ordinals in `C` have the same ones in each model that
-end-extends `C` and has the same ordinals. -/
-theorem SameSeq.map {A B C D : Type u} [L.Structure A] [L.Structure B] [L.Structure C]
-    [L.Structure D] [IsZF A] [IsZF B] [IsZF C] [IsZF D] {E₁ : EndEmb A C} {E₂ : EndEmb B C}
-    (h : SameSeq E₁ E₂) (I : EndEmb C D) {E₁' : EndEmb A D} {E₂' : EndEmb B D}
-    (h₁ : ∀ x, I (E₁ x) = E₁' x) (h₂ : ∀ x, I (E₂ x) = E₂' x)
-    (hO : ∀ a : D, IsOrd a → ∃ b, a = I b) : SameSeq E₁' E₂' where
-  ord_left a ha := by
-    obtain ⟨b, rfl⟩ := hO a ha
-    obtain ⟨c, rfl⟩ := h.ord_left b (I.isOrd_iff.1 ha); exact ⟨c, (h₁ c).symm⟩
-  ord_right a ha := by
-    obtain ⟨b, rfl⟩ := hO a ha
-    obtain ⟨c, rfl⟩ := h.ord_right b (I.isOrd_iff.1 ha); exact ⟨c, (h₂ c).symm⟩
-  left β s hβ hs := let ⟨t, ht⟩ := h.left β s hβ hs; ⟨t, by rw [← h₂, ht, h₁]⟩
-  right β s hβ hs := let ⟨t, ht⟩ := h.right β s hβ hs; ⟨t, by rw [← h₁, ht, h₂]⟩
+/-- There are filters `g₁` and `g₂` that are generic for the partial orders `(c 0, c 1)` and
+`(c 4, c 5)` with the sets `c 2` and `c 6` of dense sets, such that the names in the sets `c 3` and
+`c 7` have the same `ω`-sequences of elements of `c 8` as values. -/
+def SameSeqFilters (M : ZModel.{u}) (c : Fin 9 → M) : Prop :=
+  ∃ g₁ g₂, GenIn (c 0) (c 1) (c 2) g₁ ∧ GenIn (c 4) (c 5) (c 6) g₂ ∧
+    ∀ s, IsFunc s omega (c 8) → ((∃ t, t ∈ c 3 ∧ s = vlN g₁ t) ↔ ∃ t, t ∈ c 7 ∧ s = vlN g₂ t)
 
-section Force
+theorem up_sameSeqFilters : UP.{u} SameSeqFilters := by
+  refine .ex (.ex (.and (UP.genIn.subst (t := ![_, _, _, _]) fun i => ?_)
+    (.and (UP.genIn.subst (t := ![_, _, _, _]) fun i => ?_) (by prove_up))))
+  · fin_cases i <;> [exact .var 0; exact .var 1; exact .var 2; exact .var 9]
+  · fin_cases i <;> [exact .var 4; exact .var 5; exact .var 6; exact .var 10]
 
-variable {W U : Type u} [L.Structure W] [L.Structure U] [IsZFC W] [IsZFC U] [Countable W]
-  [Countable U] {e : EndEmb W U} {δ : W}
-
-/-- **A forcing that adds a filter on the Levy collapse with the same countable sequences.** If `U`
-looks like an extension of `W` by `Col(ω, <δ)`, then some forcing notion of `U` adds a `W`-generic
-filter `H ⊆ Col(ω, <δ)` such that `W[H]` and `U` have the same `ω`-sequences of ordinals. -/
-theorem CollapseLike.exists_forcing (h : CollapseLike e δ) : ∃ ℚ : ForcingNotion U,
-    ∀ K : Generic ℚ, ∃ (H : Generic (levyCol δ)) (i : EndEmb H.Ext K.Ext),
-      (∀ x, i (H.chkEmb x) = K.chkEmb (e x)) ∧ SameSeq i K.chkEmb := by
-  obtain ⟨ℍ, K₀, H₀, E₀, -, h1, h2⟩ := h.exists_sameSeq (empty_mem_colP δ)
-  obtain ⟨γ, hγ⟩ := K₀.val_surjective (E₀ H₀.gen)
-  let S : W := power (prod (prod omega δ) (colP δ))
-  let v : Fin 7 → U := ![chk (e (levyCol δ).P), chk (e (levyCol δ).R),
-    chk (e (power (levyCol δ).P)), chk (e δ), chk (funcs omega (e δ)), chk (e S), γ]
-  have hg₀ : ∀ q, (K₀.chkEmb.comp e) q ∈ K₀.val γ ↔ q ∈ H₀ := fun q => by
-    rw [hγ, EndEmb.comp_apply, ← h1, E₀.mem_iff]; exact H₀.chk_mem_gen
-  have hF : ∀ (K : Generic ℍ) (s : K.Ext), IsFunc s omega (K.chkEmb (e δ)) →
-      (s ∈ K.chkEmb (funcs omega (e δ)) ↔ ∃ b, K.chkEmb b = s) := fun K s hs => by
-    rw [K.chkEmb.mem_map]
-    refine ⟨fun ⟨b, _, hb⟩ => ⟨b, hb.symm⟩, fun ⟨b, hb⟩ => ⟨b, mem_funcs.2 ?_, hb.symm⟩⟩
-    rwa [← K.chkEmb.isFunc_iff, K.chkEmb.map_omega, hb]
-  have hE₀ : ∀ x, E₀ x = H₀.evEmb (K₀.chkEmb.comp e) hg₀ x := fun x => by
-    obtain ⟨a, rfl⟩ := H₀.val_surjective x
-    rw [Generic.evEmb_val, ← H₀.ev_gen, E₀.map_ev, ← hγ, h1]; rfl
-  have h3 : GenIn (K₀.chkEmb (e (levyCol δ).P)) (K₀.chkEmb (e (levyCol δ).R))
-      (K₀.chkEmb (e (power (levyCol δ).P))) (K₀.val γ) :=
-    ((K₀.chkEmb.comp e).genIn_iff (ℚ := levyCol δ)).2 ⟨H₀, fun x => by
-      rw [hγ, E₀.mem_map]
-      exact ⟨fun ⟨y, hy, h4⟩ => by
-        obtain ⟨q, hq, rfl⟩ := H₀.mem_gen.1 hy
-        exact ⟨q, hq, h4.trans (h1 q)⟩, fun ⟨q, hq, h4⟩ =>
-          ⟨_, H₀.chk_mem_gen.2 hq, h4.trans (h1 q).symm⟩⟩⟩
-  have h4 : ∀ s, IsFunc s omega (K₀.chkEmb (e δ)) → (s ∈ K₀.chkEmb (funcs omega (e δ)) ↔
-      ∃ t, t ∈ K₀.chkEmb (e S) ∧ s = vlN (K₀.val γ) t) := fun s hs => by
-    rw [hF K₀ s hs]
-    refine Iff.trans ?_ (H₀.exists_evEmb_iff (K₀.chkEmb.comp e) hg₀ hs)
-    simp only [← hE₀]
-    constructor
-    · rintro ⟨b, rfl⟩
-      exact h2.right (e δ) b (e.isOrd_iff.2 h.inacc.1.1.1)
-        (by rwa [← K₀.chkEmb.isFunc_iff, K₀.chkEmb.map_omega])
-    · rintro ⟨a, rfl⟩
-      exact h2.left (H₀.chkEmb δ) a (H₀.chkEmb.isOrd_iff.2 h.inacc.1.1.1)
-        (by rwa [← E₀.isFunc_iff, E₀.map_omega, h1])
-  obtain ⟨p, hp, h3⟩ := UP.exists_forced (Q := fun _ c => GenIn (c 0) (c 1) (c 2) (c 6) ∧
-      ∀ s, IsFunc s omega (c 3) → (s ∈ c 4 ↔ ∃ t, t ∈ c 5 ∧ s = vlN (c 6) t))
-    (UP.and (UP.genIn.subst (t := ![_, _, _, _]) fun i => by
-      fin_cases i <;> [exact .var 0; exact .var 1; exact .var 2; exact .var 6]) (by prove_up))
-    K₀ v ⟨h3, h4⟩
-  obtain ⟨ℚ, hℚ⟩ := ForcingNotion.exists_below (K₀.mem_P hp)
-  refine ⟨ℚ, fun K => ?_⟩
-  obtain ⟨K', hpK', I, hI⟩ := hℚ K
-  obtain ⟨h4, h5⟩ := h3 K' hpK'
-  obtain ⟨H, hH⟩ := ((K'.chkEmb.comp e).genIn_iff (ℚ := levyCol δ)).1 h4
-  have hg : ∀ q, (K'.chkEmb.comp e) q ∈ K'.val γ ↔ q ∈ H := fun q => (hH _).trans
-    ⟨fun ⟨q', h6, h7⟩ => (K'.chkEmb.comp e).inj h7 ▸ h6, fun h6 => ⟨q, h6, rfl⟩⟩
-  let E := H.evEmb (K'.chkEmb.comp e) hg
-  have hE : ∀ x, E (H.chkEmb x) = K'.chkEmb (e x) := H.evEmb_chk _ hg
-  have h6 : SameSeq E K'.chkEmb := .of_caught h.inacc (H.caught_levyCol h.inacc) h.caught hE
-    (fun a ha => by
-      obtain ⟨b, rfl⟩ := K'.exists_eq_chk_of_isOrd ha
-      obtain ⟨c, rfl⟩ := h.ord b (K'.chkEmb.isOrd_iff.1 ha)
-      exact ⟨c, (hE c).symm⟩) fun s hs => by
-      rw [hE] at hs
-      exact (H.exists_evEmb_iff _ hg hs).trans ((h5 s hs).symm.trans (hF K' s hs))
-  exact ⟨H, I.comp E, fun x => by rw [EndEmb.comp_apply, hE, hI],
-    h6.map I (fun _ => rfl) hI fun a ha => by
-      obtain ⟨b, rfl⟩ := K.exists_eq_chk_of_isOrd ha; exact ⟨_, (hI b).symm⟩⟩
-
-end Force
+/-- The parameters of `SameSeqFilters` for the forcing notions `ℙ₁` and `ℙ₂` and the ordinal `δ`:
+the conditions, the order, the subsets, and the names of `ω`-sequences of ordinals below `δ`. -/
+noncomputable def seqParams {V : Type u} [L.Structure V] [IsZF V] (ℙ₁ ℙ₂ : ForcingNotion V)
+    (δ : V) : Fin 9 → V :=
+  ![ℙ₁.P, ℙ₁.R, power ℙ₁.P, power (prod (prod omega δ) ℙ₁.P),
+    ℙ₂.P, ℙ₂.R, power ℙ₂.P, power (prod (prod omega δ) ℙ₂.P), δ]
 
 section TwoFilters
 
-variable {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {δ : V}
+variable {V C : Type u} [L.Structure V] [L.Structure C] [IsZFC V] [IsZF C] {δ : V}
 
-/-- **Two filters with the same countable sequences.** Let `N` be an extension of `V` by some
-forcing notion that contains generic filters `G₁` and `G₂` on `ℙ₁` and `ℙ₂`, such that `V[G₁]` and
-`V[G₂]` have the same `ω`-sequences of ordinals. Then for some forcing notion of `V` all extensions
-contain such filters. The hypotheses `h₁` and `h₂` hold for every filter, so that it suffices to
-force that the filters have the same `ω`-sequences of ordinals below `δ`. -/
-theorem exists_forcing_sameSeq {ℙ₁ ℙ₂ 𝕊 : ForcingNotion V} (hδ : IsInacc δ)
+/-- **Two filters with the same countable sequences.** Let `C` be a model that contains `V` and has
+the ordinals of `V`. Whether `C` contains `V`-generic filters `G₁` and `G₂` on `ℙ₁` and `ℙ₂` such
+that `V[G₁]` and `V[G₂]` have the same `ω`-sequences of ordinals is one uniformly definable
+statement about elements of `V`. The hypotheses `h₁` and `h₂` hold for every filter, so that it
+suffices to compare the `ω`-sequences of ordinals below `δ`. -/
+theorem exists_sameSeq_iff {ℙ₁ ℙ₂ : ForcingNotion V} (hδ : IsInacc δ)
     (h₁ : ∀ G : Generic ℙ₁, G.chkEmb.Caught δ) (h₂ : ∀ G : Generic ℙ₂, G.chkEmb.Caught δ)
-    (N : Generic 𝕊) (G₁ : Generic ℙ₁) (G₂ : Generic ℙ₂) (E₁ : EndEmb G₁.Ext N.Ext)
-    (E₂ : EndEmb G₂.Ext N.Ext) (hE₁ : ∀ x, E₁ (G₁.chkEmb x) = N.chkEmb x)
-    (hE₂ : ∀ x, E₂ (G₂.chkEmb x) = N.chkEmb x) (hS : SameSeq E₁ E₂) :
-    ∃ ℙ : ForcingNotion V, ∀ H : Generic ℙ, ∃ (G₁ : Generic ℙ₁) (G₂ : Generic ℙ₂)
-      (E₁ : EndEmb G₁.Ext H.Ext) (E₂ : EndEmb G₂.Ext H.Ext),
-      (∀ x, E₁ (G₁.chkEmb x) = H.chkEmb x) ∧ (∀ x, E₂ (G₂.chkEmb x) = H.chkEmb x) ∧
-        SameSeq E₁ E₂ := by
+    (e : EndEmb V C) (hO : ∀ a : C, IsOrd a → ∃ b, a = e b) :
+    SameSeqFilters ⟨C⟩ (fun i => e (seqParams ℙ₁ ℙ₂ δ i)) ↔
+      ∃ (G₁ : Generic ℙ₁) (G₂ : Generic ℙ₂) (E₁ : EndEmb G₁.Ext C) (E₂ : EndEmb G₂.Ext C),
+        (∀ x, E₁ (G₁.chkEmb x) = e x) ∧ (∀ x, E₂ (G₂.chkEmb x) = e x) ∧ SameSeq E₁ E₂ := by
   have hδO := hδ.1.1.1
-  -- a filter of `N` as the value of a name, and the evaluation of names by it
-  have key : ∀ {ℙ : ForcingNotion V} (G : Generic ℙ) (E : EndEmb G.Ext N.Ext),
-      (∀ x, E (G.chkEmb x) = N.chkEmb x) → ∃ γ, GenIn (N.chkEmb ℙ.P) (N.chkEmb ℙ.R)
-        (N.chkEmb (power ℙ.P)) (N.val γ) ∧ ∀ s, IsFunc s omega (N.chkEmb δ) →
-          ((∃ a, E a = s) ↔ ∃ t, t ∈ N.chkEmb (power (prod (prod omega δ) ℙ.P)) ∧
-            s = vlN (N.val γ) t) := fun {ℙ} G E hE => by
-    obtain ⟨γ, hγ⟩ := N.val_surjective (E G.gen)
-    have hg : ∀ q, N.chkEmb q ∈ N.val γ ↔ q ∈ G := fun q => by
-      rw [hγ, ← hE, E.mem_iff]; exact G.chk_mem_gen
-    have hE' : ∀ x, E x = G.evEmb N.chkEmb hg x := fun x => by
-      obtain ⟨a, rfl⟩ := G.val_surjective x
-      rw [Generic.evEmb_val, ← G.ev_gen, E.map_ev, ← hγ, hE]
-    refine ⟨γ, N.chkEmb.genIn_iff.2 ⟨G, fun x => ?_⟩, fun s hs => ?_⟩
-    · rw [hγ, E.mem_map]
-      exact ⟨fun ⟨y, hy, h4⟩ => by
-        obtain ⟨q, hq, rfl⟩ := G.mem_gen.1 hy
-        exact ⟨q, hq, h4.trans (hE q)⟩, fun ⟨q, hq, h4⟩ =>
-          ⟨_, G.chk_mem_gen.2 hq, h4.trans (hE q).symm⟩⟩
-    · rw [← G.exists_evEmb_iff N.chkEmb hg hs]; simp only [← hE']
-  obtain ⟨γ₁, h3, h4⟩ := key G₁ E₁ hE₁
-  obtain ⟨γ₂, h5, h6⟩ := key G₂ E₂ hE₂
-  have h7 : ∀ s, IsFunc s omega (N.chkEmb δ) → ((∃ a, E₁ a = s) ↔ ∃ b, E₂ b = s) :=
-    fun s hs => by
-      constructor
-      · rintro ⟨a, rfl⟩
-        exact hS.left (G₁.chkEmb δ) a (G₁.chkEmb.isOrd_iff.2 hδO)
-          (by rwa [← E₁.isFunc_iff, E₁.map_omega, hE₁])
-      · rintro ⟨a, rfl⟩
-        exact hS.right (G₂.chkEmb δ) a (G₂.chkEmb.isOrd_iff.2 hδO)
-          (by rwa [← E₂.isFunc_iff, E₂.map_omega, hE₂])
-  let v : Fin 11 → V := ![chk ℙ₁.P, chk ℙ₁.R, chk (power ℙ₁.P),
-    chk (power (prod (prod omega δ) ℙ₁.P)), γ₁, chk ℙ₂.P, chk ℙ₂.R, chk (power ℙ₂.P),
-    chk (power (prod (prod omega δ) ℙ₂.P)), γ₂, chk δ]
-  obtain ⟨p, hp, h8⟩ := UP.exists_forced (Q := fun _ c => GenIn (c 0) (c 1) (c 2) (c 4) ∧
-      GenIn (c 5) (c 6) (c 7) (c 9) ∧ ∀ s, IsFunc s omega (c 10) →
-        ((∃ t, t ∈ c 3 ∧ s = vlN (c 4) t) ↔ ∃ t, t ∈ c 8 ∧ s = vlN (c 9) t))
-    (UP.and (UP.genIn.subst (t := ![_, _, _, _]) fun i => by
-      fin_cases i <;> [exact .var 0; exact .var 1; exact .var 2; exact .var 4])
-      (UP.and (UP.genIn.subst (t := ![_, _, _, _]) fun i => by
-        fin_cases i <;> [exact .var 5; exact .var 6; exact .var 7; exact .var 9]) (by prove_up)))
-    N v ⟨h3, h5, fun s hs => (h4 s hs).symm.trans ((h7 s hs).trans (h6 s hs))⟩
-  obtain ⟨ℙ, hℙ⟩ := ForcingNotion.exists_below (N.mem_P hp)
-  refine ⟨ℙ, fun H => ?_⟩
-  obtain ⟨N', hpN', I, hI⟩ := hℙ H
-  obtain ⟨h9, h10, h11⟩ := h8 N' hpN'
-  have key' : ∀ {ℙ : ForcingNotion V} {γ : V}, GenIn (N'.chkEmb ℙ.P) (N'.chkEmb ℙ.R)
-      (N'.chkEmb (power ℙ.P)) (N'.val γ) → ∃ G : Generic ℙ, ∀ q, N'.chkEmb q ∈ N'.val γ ↔ q ∈ G :=
-    fun hγ => by
-      obtain ⟨G, hG⟩ := N'.chkEmb.genIn_iff.1 hγ
+  change (∃ g₁ g₂, GenIn (e ℙ₁.P) (e ℙ₁.R) (e (power ℙ₁.P)) g₁ ∧
+    GenIn (e ℙ₂.P) (e ℙ₂.R) (e (power ℙ₂.P)) g₂ ∧ ∀ s, IsFunc s omega (e δ) →
+      ((∃ t, t ∈ e (power (prod (prod omega δ) ℙ₁.P)) ∧ s = vlN g₁ t) ↔
+        ∃ t, t ∈ e (power (prod (prod omega δ) ℙ₂.P)) ∧ s = vlN g₂ t)) ↔ _
+  constructor
+  · rintro ⟨g₁, g₂, h3, h4, h5⟩
+    have key : ∀ {ℙ : ForcingNotion V} {g : C}, GenIn (e ℙ.P) (e ℙ.R) (e (power ℙ.P)) g →
+        ∃ G : Generic ℙ, ∀ q, e q ∈ g ↔ q ∈ G := fun hg => by
+      obtain ⟨G, hG⟩ := e.genIn_iff.1 hg
       exact ⟨G, fun q => (hG _).trans
-        ⟨fun ⟨q', h6, h7⟩ => N'.chkEmb.inj h7 ▸ h6, fun h6 => ⟨q, h6, rfl⟩⟩⟩
-  obtain ⟨G₁, hg₁⟩ := key' h9
-  obtain ⟨G₂, hg₂⟩ := key' h10
-  have hF₁ : ∀ x, G₁.evEmb N'.chkEmb hg₁ (G₁.chkEmb x) = N'.chkEmb x := G₁.evEmb_chk _ hg₁
-  have hF₂ : ∀ x, G₂.evEmb N'.chkEmb hg₂ (G₂.chkEmb x) = N'.chkEmb x := G₂.evEmb_chk _ hg₂
-  have h12 := SameSeq.of_caught hδ (h₁ G₁) (h₂ G₂) (fun x => (hF₁ x).trans (hF₂ x).symm)
-    (fun a ha => let ⟨b, hb⟩ := N'.exists_eq_chk_of_isOrd ha; ⟨b, hb.symm.trans (hF₁ b).symm⟩)
-    fun s hs => by
-      rw [hF₁] at hs
-      exact (G₁.exists_evEmb_iff _ hg₁ hs).trans ((h11 s hs).trans
-        (G₂.exists_evEmb_iff _ hg₂ hs).symm)
-  exact ⟨G₁, G₂, I.comp (G₁.evEmb N'.chkEmb hg₁), I.comp (G₂.evEmb N'.chkEmb hg₂),
-    fun x => by rw [EndEmb.comp_apply, hF₁, hI], fun x => by rw [EndEmb.comp_apply, hF₂, hI],
-    h12.map I (fun _ => rfl) (fun _ => rfl) fun a ha => by
-      obtain ⟨b, rfl⟩ := H.exists_eq_chk_of_isOrd ha; exact ⟨_, (hI b).symm⟩⟩
+        ⟨fun ⟨q', h6, h7⟩ => e.inj h7 ▸ h6, fun h6 => ⟨q, h6, rfl⟩⟩⟩
+    obtain ⟨G₁, hg₁⟩ := key h3
+    obtain ⟨G₂, hg₂⟩ := key h4
+    have hF₁ : ∀ x, G₁.evEmb e hg₁ (G₁.chkEmb x) = e x := G₁.evEmb_chk _ hg₁
+    have hF₂ : ∀ x, G₂.evEmb e hg₂ (G₂.chkEmb x) = e x := G₂.evEmb_chk _ hg₂
+    refine ⟨G₁, G₂, _, _, hF₁, hF₂, .of_caught hδ (h₁ G₁) (h₂ G₂)
+      (fun x => (hF₁ x).trans (hF₂ x).symm)
+      (fun a ha => let ⟨b, hb⟩ := hO a ha; ⟨b, hb.trans (hF₁ b).symm⟩) fun s hs => ?_⟩
+    rw [hF₁] at hs
+    exact (G₁.exists_evEmb_iff _ hg₁ hs).trans ((h5 s hs).trans
+      (G₂.exists_evEmb_iff _ hg₂ hs).symm)
+  · rintro ⟨G₁, G₂, E₁, E₂, hE₁, hE₂, hS⟩
+    -- the image of a filter, and the evaluation of names by it
+    have key : ∀ {ℙ : ForcingNotion V} (G : Generic ℙ) (E : EndEmb G.Ext C),
+        (∀ x, E (G.chkEmb x) = e x) → GenIn (e ℙ.P) (e ℙ.R) (e (power ℙ.P)) (E G.gen) ∧
+          ∀ s, IsFunc s omega (e δ) → ((∃ a, E a = s) ↔
+            ∃ t, t ∈ e (power (prod (prod omega δ) ℙ.P)) ∧ s = vlN (E G.gen) t) :=
+        fun {ℙ} G E hE => by
+      have hg : ∀ q, e q ∈ E G.gen ↔ q ∈ G := fun q => by
+        rw [← hE, E.mem_iff]; exact G.chk_mem_gen
+      have hE' : ∀ x, E x = G.evEmb e hg x := fun x => by
+        obtain ⟨a, rfl⟩ := G.val_surjective x
+        rw [Generic.evEmb_val, ← G.ev_gen, E.map_ev, hE]
+      refine ⟨e.genIn_iff.2 ⟨G, fun x => ?_⟩, fun s hs => ?_⟩
+      · rw [E.mem_map]
+        exact ⟨fun ⟨y, hy, h4⟩ => by
+          obtain ⟨q, hq, rfl⟩ := G.mem_gen.1 hy
+          exact ⟨q, hq, h4.trans (hE q)⟩, fun ⟨q, hq, h4⟩ =>
+            ⟨_, G.chk_mem_gen.2 hq, h4.trans (hE q).symm⟩⟩
+      · rw [← G.exists_evEmb_iff e hg hs]; simp only [← hE']
+    obtain ⟨h3, h4⟩ := key G₁ E₁ hE₁
+    obtain ⟨h5, h6⟩ := key G₂ E₂ hE₂
+    refine ⟨_, _, h3, h5, fun s hs => (h4 s hs).symm.trans (Iff.trans ?_ (h6 s hs))⟩
+    constructor
+    · rintro ⟨a, rfl⟩
+      exact hS.left (G₁.chkEmb δ) a (G₁.chkEmb.isOrd_iff.2 hδO)
+        (by rwa [← E₁.isFunc_iff, E₁.map_omega, hE₁])
+    · rintro ⟨a, rfl⟩
+      exact hS.right (G₂.chkEmb δ) a (G₂.chkEmb.isOrd_iff.2 hδO)
+        (by rwa [← E₂.isFunc_iff, E₂.map_omega, hE₂])
 
 end TwoFilters
+
+/-- **Names for the partial order of the generic filters.** Two names have in each extension `V[G]`
+the set of conditions and the order of `collapseFilters` as values. -/
+theorem exists_names_collapseFilters {V : Type u} [L.Structure V] [IsZFC V] [Countable V]
+    (ℙ : ForcingNotion V) (δ : V) : ∃ A R, ∀ G : Generic ℙ,
+      G.val A = SymmetricCollapse.HP G.chkEmb δ ∧ G.val R = SymmetricCollapse.HR G.chkEmb δ := by
+  obtain ⟨A, hA⟩ := exists_name_forall ℙ (n := 5) (Q := fun _ c => c 0 =
+      sep (prod (c 1) (power (c 2))) fun z => GenIn (app (c 3) (pfst z)) (app (c 4) (pfst z))
+        (app (c 5) (pfst z)) (psnd z)) (by prove_up)
+    (fun i => chk ((![δ, colP δ, lam δ colP, lam δ colR, lam δ fun α => power (colP α)] :
+      Fin 5 → V) i)) fun G => ⟨SymmetricCollapse.HP G.chkEmb δ, rfl⟩
+  have hA' : ∀ G : Generic ℙ, G.val A = SymmetricCollapse.HP G.chkEmb δ := hA
+  have hR' : ∀ G : Generic ℙ, SymmetricCollapse.HR G.chkEmb δ = sep (prod (G.val A) (G.val A))
+      fun w => pfst (psnd w) ⊆ pfst (pfst w) ∧ psnd (psnd w) ⊆ psnd (pfst w) := fun G => by
+    rw [hA']; rfl
+  obtain ⟨R, hR⟩ := exists_name_forall ℙ (n := 1) (Q := fun _ c => c 0 = sep (prod (c 1) (c 1))
+      fun w => pfst (psnd w) ⊆ pfst (pfst w) ∧ psnd (psnd w) ⊆ psnd (pfst w))
+    (by prove_up) (fun _ => A) fun G => ⟨SymmetricCollapse.HR G.chkEmb δ, by
+      simp only [Fin.cons_zero, Fin.cons_one]; exact hR' G⟩
+  exact ⟨A, R, fun G => ⟨hA' G, (hR G).trans (hR' G).symm⟩⟩
 
 end Larson2012
