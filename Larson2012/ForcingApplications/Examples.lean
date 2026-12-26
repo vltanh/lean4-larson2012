@@ -4,6 +4,7 @@ public import Larson2012.Basic.SetTheory.StationaryOrdinals
 public import Larson2012.ForcingApplications.Factors
 public import Larson2012.ForcingApplications.IterationExtensions
 public import Larson2012.Wellfoundedness.CollapseMap
+public import Larson2012.External.Presat.IteratedHull
 public import SetModel.Reflection.CompareTrees
 public import SetModel.Suslin.TreeTypes
 
@@ -365,10 +366,22 @@ noncomputable def realColl (κ : V) : V :=
 
 /-- **Example 4.7** (`ex:4.7`). If `κ` is a measurable cardinal, then the set `a` of the `X ≺ V_κ`
 such that `ot(X ∩ κ) = κ` and the transitive collapse of `X` is constructible from a real is
-stationary. -/
+stationary.
+
+As in the paper, a countable elementary submodel `Y` is extended `κ` times by the hull of a seed
+(`hullChain`), and the transitive collapses are the iteration of length `κ` of the collapse `M` of
+`Y`. That the last collapse belongs to `L[M]` is proved with the terms for the elements of the
+iterate and the indiscernibility of the seeds (`IsExtendable.exists_real_inL_col`). -/
 theorem example4_7 {κ : V} (hκ : IsMeasurable κ) :
     IsStatIn (power (Vs κ)) (Vs κ) (realColl κ) := by
-  sorry
+  obtain ⟨U, hU⟩ := isMeasurable_iff.1 hκ
+  have hV : Vs κ ≠ ∅ := nonempty_iff.2 ⟨_, ord_mem_Vs hU.isLim (empty_mem_lim hU.isLim)⟩
+  refine isStatIn_iff.2 ⟨hV, fun X hX => ((mem_sep).1 hX).1, fun f hf => ?_⟩
+  obtain ⟨f₁, hf₁, h1⟩ := remark1_2_mem hV
+  obtain ⟨f₂, hf₂, h2⟩ := exists_closedSeq_and hf hf₁
+  obtain ⟨A, hA, h3, h4, h5⟩ := exists_closedSeq_inL hκ hf₂
+  obtain ⟨h6, h7⟩ := h2 A hA h3
+  exact ⟨A, (mem_sep).2 ⟨mem_power.2 hA, h1 A hA h7, h4, h5⟩, mem_power.2 hA, h6⟩
 
 /-- **Example 4.7** (`ex:4.7-extension`). If `δ > κ` is a Woodin cardinal, then forcing with
 `ℙ_{<δ}` below `a` adds a real from which `V_κ` is constructible. The associated embedding maps `κ`
