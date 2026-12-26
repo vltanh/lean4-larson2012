@@ -93,13 +93,13 @@ theorem SameReal.level {a : V} {i : V → U} {i' : setSub a → U} (hi : ∀ x, 
   · exact (h k m ((h1 _).1 hk) ((h1 _).1 hm)).trans (h2 k m).symm
 
 /-- **Comparison of the sharps.** Let `i : V → U` and `e : W → U` be inclusions of transitive
-classes, with `V ⊆ W`, and let `j : V → N` be elementary, where a level `V_{j(Θ)}` of `N` is
-a model of ZFC and isomorphic to a transitive part of `U`, by `σ`. Let `R` be a set of `W` with the
-same reals as `N`. Suppose that `W` and this level have finite increasing sequences of inaccessible
-cardinals of each length in common. Then `R` is the set of the reals of `L(R)` in `W`, because the reals of
-`L(R)` belong to `L_κ(R)` for an inaccessible cardinal `κ`. A sentence belongs to the sharp of `R`,
-and to `(ℝ^#)^N`, if it is true in the levels `L_κ(R)` for such sequences, so that the two sharps
-are the same. -/
+classes, with `V ⊆ W`, and let `j : V → N` be elementary, where a level `V_{j(Θ)}` of `N` is a model
+of ZFC and isomorphic to a transitive part of `U`, by `σ`. Let `R` be a set of `W` with the same
+reals as `N`. Suppose that `W` and this level have finite increasing sequences of inaccessible
+cardinals of each length in common. Then `R` is the set of the reals of `L(R)` in `W`, because the
+reals of `L(R)` belong to `L_κ(R)` for an inaccessible cardinal `κ`. A sentence belongs to the sharp
+of `R`, and to `(ℝ^#)^N`, if it is true in the levels `L_κ(R)` for such sequences, so that the two
+sharps are the same. -/
 theorem sharps_of_level {W : Type u} [L.Structure W] [IsZFC W] {j : V ↪ₑ[L] N} {Θ : V}
     (hΘl : IsLim Θ) (hωΘ : omega ∈ Θ) [IsZFC (setSub (Vs Θ))] [IsZFC (setSub (j (Vs Θ)))]
     {i : EndEmb V U} {iW : EndEmb V W} {e : EndEmb W U} (he : ∀ x, e (iW x) = i x)
@@ -319,7 +319,8 @@ theorem exists_level_iso (hd : IsWoodinSeq d) (hN : IsLimModel G h' G' N jN k) (
 
 /-- **The sharp of the reals of the limit model**, if `j` maps `α` into `α`. The limit model has a
 wellfounded level that contains `ℝ^#` and finite increasing sequences of inaccessible cardinals of
-`V[H]` of each length. -/
+`V[H]` of each length. The theories of indiscernibles for the sets `V_{η+1} ∖ ω` are used only for
+the existence of the sharp of `R` in `V[H]`. -/
 theorem _root_.Larson2012.limitSharpEq_of_j_mem (hd : IsWoodinSeq d) (hα : IsInacc α)
     (hαβ : α ⊆ β) (hdα : supSeq d ∈ α)
     (hE : ∀ η, η ∈ α → omega ⊆ η → ∃ S, IsEMTheory (Vs (succ η) \ omega) S)

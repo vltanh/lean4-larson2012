@@ -11,8 +11,7 @@ public import SetModel.StationaryTower.HullPair
 * `j_mem_of_jonssonSet_mem`: a generic embedding `j` induced by a taller tower has this property,
   and `j(α) = α`, if the generic filter contains the set of the `X ⊆ V_α` with `X ∩ ⋃ a ∈ a` and
   `|X ∩ α| = α`, for some `a`.
-* `isInacc_of_isInacc_wf`: an ordinal of `V` that is an inaccessible cardinal in the ultrapower is
-  one in `V`.
+* `wfEmbOf`: the isomorphism of `V_α` with a transitive part of the ultrapower.
 -/
 
 @[expose] public section
@@ -149,13 +148,5 @@ noncomputable def wfEmbOf {h : Suits none β} (G : Generic (towF none β h)) (h�
 
 @[simp] theorem wfEmbOf_apply {h : Suits none β} (G : Generic (towF none β h)) (hα : IsOrd α)
     (hαβ : α ⊆ β) (x : setSub (Vs α)) : wfEmbOf G hα hαβ x = wf G x := rfl
-
-/-- An ordinal `κ < α` that is an inaccessible cardinal in the ultrapower is one in `V`, if `α` is
-inaccessible and at most the height of the tower. -/
-theorem isInacc_of_isInacc_wf (hα : IsInacc α) {h : Suits none β} (G : Generic (towF none β h))
-    (hαβ : α ⊆ β) {κ : V} (hκ : κ ∈ α) (hc : IsInacc (wf G κ)) : IsInacc κ := by
-  have := hα.isZFC_Vs
-  exact (full_setEmb_Vs hα.1.1).isInacc_iff.2
-    ((wfEmbOf G hα.1.1.1 hαβ).isInacc_of_map (δ := ⟨κ, ord_mem_Vs hα.1.1 hκ⟩) hc)
 
 end Larson2012
