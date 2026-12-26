@@ -1,6 +1,7 @@
 module
 
 public import Larson2012.Basic.SetTheory.Bijections
+public import Larson2012.Basic.SetTheory.FiniteSequences
 public import SetModel.UniversallyBaire.HomogeneousTrees
 public import SetModel.SetTheory.WoodinLimit
 
@@ -24,26 +25,18 @@ section ZF
 
 variable {V : Type u} [L.Structure V] [IsZF V] {S Y α π ρ j t n x y : V}
 
-theorem isFunc_cmp (hj : IsFunc j Y α) (ht : IsFunc t n Y) : IsFunc (cmp j t) n α := by
-  rw [cmp, ht.dom_eq]
-  exact (isFn_lam _).isFunc fun i hi => by rw [app_lam hi]; exact hj.app_mem (ht.app_mem hi)
-
-theorem app_cmp {i : V} (hi : i ∈ dom t) : app (cmp j t) i = app j (app t i) := app_lam hi
-
 theorem cmp_rst_of_subset (ht : IsFunc t x Y) (hn : n ⊆ x) :
     cmp j (rst t n) = rst (cmp j t) n := by
-  have h1 : IsFn (cmp j t) x := by rw [cmp, ht.dom_eq]; exact isFn_lam _
-  refine IsFn.ext (x := n) ?_ (h1.rst hn) fun i hi => ?_
-  · rw [cmp, (ht.rst hn).dom_eq]; exact isFn_lam _
-  · rw [app_cmp (by rwa [(ht.rst hn).dom_eq]), ht.app_rst hn hi, h1.app_rst hn hi,
-      app_cmp (by rw [ht.dom_eq]; exact hn i hi)]
+  refine (isFn_cmp (ht.rst hn)).ext ((isFn_cmp ht).rst hn) fun i hi => ?_
+  rw [app_cmp (ht.rst hn) hi, ht.app_rst hn hi, (isFn_cmp ht).app_rst hn hi, app_cmp ht (hn i hi)]
 
 /-- If `π ∘ ρ` is the identity on `Y`, then `π ∘ (ρ ∘ t) = t` for `t : n → Y`. -/
 theorem cmp_cmp_of_section (hρ : ∀ y, y ∈ Y → app π (app ρ y) = y) (ht : IsFunc t n Y) :
     cmp π (cmp ρ t) = t := by
-  have h1 : dom (cmp ρ t) = n := by rw [cmp, (isFn_lam _).dom_eq, ht.dom_eq]
-  refine IsFn.ext (x := n) (by rw [cmp, h1]; exact isFn_lam _) ht.isFn fun i hi => ?_
-  rw [app_cmp (by rwa [h1]), app_cmp (by rwa [ht.dom_eq]), hρ _ (ht.app_mem hi)]
+  have h1 : IsFunc (cmp ρ t) n (repl Y (app ρ)) :=
+    isFunc_cmp ht fun y hy => mem_repl_of_mem hy
+  refine (isFn_cmp h1).ext ht.isFn fun i hi => ?_
+  rw [app_cmp h1 hi, app_cmp ht hi, hρ _ (ht.app_mem hi)]
 
 /-- The tree of the pairs `(s, t)` of finite sequences, with `t` in `α`, such that
 `(s, π ∘ t) ∈ S`. -/
@@ -107,27 +100,27 @@ theorem proj_treePull (hπ : IsFunc π α Y) (hρ : IsFunc ρ Y α)
   refine ext fun x => ?_
   rw [mem_proj, mem_proj]
   refine and_congr_right fun hx => ⟨fun ⟨y, hy, hb⟩ => ?_, fun ⟨y, hy, hb⟩ => ?_⟩
-  · refine ⟨cmp (e π) y, isFunc_cmp (e.isFunc_iff.2 hπ) hy, fun m hm => ?_⟩
+  · refine ⟨cmp (e π) y, isFunc_cmp hy fun _ h => (e.isFunc_iff.2 hπ).app_mem h, fun m hm => ?_⟩
     have h1 := hb m hm
     rw [← cmp_rst_of_subset hy (mem_omega_subset hm)]
     obtain ⟨s, t, hs, ht, h2, h3⟩ := key hx hy m hm
     rw [h2, h3, ← e.map_opair, e.mem_iff] at h1
     rw [h2, h3, ← e.map_cmp, ← e.map_opair, e.mem_iff]
     exact (mem_treePull.1 h1).2
-  · refine ⟨cmp (e ρ) y, isFunc_cmp (e.isFunc_iff.2 hρ) hy, fun m hm => ?_⟩
+  · refine ⟨cmp (e ρ) y, isFunc_cmp hy fun _ h => (e.isFunc_iff.2 hρ).app_mem h, fun m hm => ?_⟩
     have h1 := hb m hm
     rw [← cmp_rst_of_subset hy (mem_omega_subset hm)]
     obtain ⟨s, t, hs, ht, h2, h3⟩ := key hx hy m hm
     rw [h2, h3, ← e.map_opair, e.mem_iff] at h1
     rw [h2, h3, ← e.map_cmp, ← e.map_opair, e.mem_iff]
     obtain ⟨n, hn, ht⟩ := mem_FinSeq.1 ht
-    refine mem_treePull.2 ⟨⟨hs, mem_FinSeq.2 ⟨n, hn, isFunc_cmp hρ ht⟩⟩, ?_⟩
+    refine mem_treePull.2 ⟨⟨hs, mem_FinSeq.2 ⟨n, hn, isFunc_cmp ht fun _ h => hρ.app_mem h⟩⟩, ?_⟩
     rwa [cmp_cmp_of_section h ht]
 
 end EndEmb
 
-/-- **Trees on ordinals.** Two trees on `ω × Y` and `ω × Y'` can be replaced by trees on `ω × α`, for
-one ordinal `α`, with the same projections in `V` and in all outer models. -/
+/-- **Trees on ordinals.** Two trees on `ω × Y` and `ω × Y'` can be replaced by trees on
+`ω × α`, for one ordinal `α`, with the same projections in `V` and in all outer models. -/
 theorem exists_ordinal_trees {V : Type u} [L.Structure V] [IsZFC V] {S T Y Y' : V}
     (hS : IsTreeOn S Y) (hT : IsTreeOn T Y') : ∃ α S' T', IsOrd α ∧ IsTreeOn S' α ∧ IsTreeOn T' α ∧
     (proj S' α = proj S Y ∧ proj T' α = proj T Y') ∧

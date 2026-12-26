@@ -57,7 +57,7 @@ noncomputable def wSet (T Z : V) : V :=
 
 /-- The condition of the first tree: `t` consists of a sequence of numbers and a sequence in `Z`,
 and `T` contains the node that they form with `s`. -/
-def CondF (T _k s t : V) : Prop := opair (zp s (seqFst t)) (seqSnd t) ∈ T
+def CondF (T _k s t : V) : Prop := opair (zp s (fsq t)) (snq t) ∈ T
 
 @[defn] protected theorem DP.condF {f₁ f₂ f₃ f₄ : (Fin n → V) → V} (h₁ : DT f₁) (_h₂ : DT f₂)
     (h₃ : DT f₃) (h₄ : DT f₄) : DP fun c => CondF (f₁ c) (f₂ c) (f₃ c) (f₄ c) := by
@@ -92,14 +92,14 @@ theorem IsWTree.mem_wSet (h : IsWTree κ Z T μ) (hx : x ∈ proj (fstTree Z T) 
     x ∈ wSet T Z := by
   have hx' := (mem_proj.1 hx).1
   obtain ⟨w, hw, h1⟩ := exists_of_mem_proj_iniTree (by prove_def) hx
-  have hy := isFunc_seqFst hw
-  have hg := isFunc_seqSnd hw
-  refine (mem_sep).2 ⟨mem_Rl.2 hx', seqFst w, mem_Rl.2 hy, (mem_sep).2
-    ⟨mem_funcs.2 (isFunc_zp hx' hy), seqSnd w, hg, fun k hk => ?_⟩⟩
+  have hy := isFunc_fsq hw
+  have hg := isFunc_snq hw
+  refine (mem_sep).2 ⟨mem_Rl.2 hx', fsq w, mem_Rl.2 hy, (mem_sep).2
+    ⟨mem_funcs.2 (isFunc_zp_prod hx' hy), snq w, hg, fun k hk => ?_⟩⟩
   have hk' := mem_omega_subset (succ_mem_omega hk)
   have h2 := h1 k hk
   unfold CondF at h2
-  rw [seqFst_rst hw hk', seqSnd_rst hw hk', ← rst_zp hx' hy hk'] at h2
+  rw [← rst_fsq hw hk', ← rst_snq hw hk', ← rst_zp_of_subset hx' hy hk'] at h2
   have h3 := h.restr _ _ k h2 hk
   have h4 : k ⊆ succ k := fun z hz => mem_succ.2 (.inl hz)
   rwa [rst_rst h4, rst_rst h4] at h3
@@ -111,14 +111,14 @@ theorem mem_proj_fstTree {U : Type u} [L.Structure U] [IsZF U] (e : EndEmb V U) 
     (h : ∀ k, k ∈ (omega : U) → opair (rst (zp x y) k) (rst g k) ∈ e T) :
     x ∈ proj (e (fstTree Z T)) (e (prod omega Z)) := by
   have hw : IsFunc (zp y g) omega (e (prod omega Z)) := by
-    rw [e.map_prod, e.map_omega]; exact isFunc_zp hy hg
+    rw [e.map_prod, e.map_omega]; exact isFunc_zp_prod hy hg
   refine e.mem_proj_iniTree (by prove_def) hx hw fun k s t hk _ _ hs ht => ?_
   have hk' := e.mem_omega_iff.2 (succ_mem_omega hk)
   have hk'' := mem_omega_subset hk'
   unfold CondF
-  rw [← e.mem_iff, e.map_opair, e.map_zp, e.map_seqFst, e.map_seqSnd, hs, ht,
-    seqFst_rst (isFunc_zp hy hg) hk'', seqSnd_rst (isFunc_zp hy hg) hk'', seqFst_zp hy hg,
-    seqSnd_zp hy hg, ← rst_zp hx hy hk'']
+  rw [← e.mem_iff, e.map_opair, e.map_zp, e.map_fsq', e.map_snq', hs, ht,
+    ← rst_fsq (isFunc_zp_prod hy hg) hk'', ← rst_snq (isFunc_zp_prod hy hg) hk'', fsq_zp hy hg,
+    snq_zp hy hg, ← rst_zp_of_subset hx hy hk'']
   exact h _ hk'
 
 end ZF
@@ -136,8 +136,9 @@ theorem IsWTree.not_ctblComplete (h : IsWTree κ Z T μ) (hω : omega ⊆ κ)
     ¬ CtblComplete Z (lam omega fun i => app μ (rst (zp x y) i)) := fun hc => by
   have hx' := (mem_proj.1 hx).1
   obtain ⟨f, hf, h2⟩ := exists_of_mem_proj_iniTree (by prove_def) hx
-  have hz := isFunc_zp hx' hy
-  have hU : ∀ s, s ∈ FinSeq (prod (omega : V) omega) → IsComplUF (app μ s) omega (funcs (dom s) Z) :=
+  have hz := isFunc_zp_prod hx' hy
+  have hU : ∀ s, s ∈ FinSeq (prod (omega : V) omega) →
+      IsComplUF (app μ s) omega (funcs (dom s) Z) :=
     fun s hs => (h.uf s hs).of_subset hω
   have h3 := (isMeasTower_iff_cohr hz hU).1 h1
   -- the indices of the restrictions of `y`
@@ -158,7 +159,7 @@ theorem IsWTree.not_ctblComplete (h : IsWTree κ Z T μ) (hω : omega ⊆ κ)
     rw [(hg _ hn').2, (hg n hn).2, rst_rst hnk, rst_rst fun z hz => mem_succ.2 (.inl hz),
       hf.app_rst (mem_omega_subset (succ_mem_omega hk)) h4',
       hf.app_rst (mem_omega_subset (succ_mem_omega hk)) h5',
-      ← rst_zp hx' hy (mem_omega_subset hn')] at h8
+      ← rst_zp_of_subset hx' hy (mem_omega_subset hn')] at h8
     exact h8 (mem_funcs.2 (hy.rst (mem_omega_subset hn'))) rfl (h3 _ hn')
   obtain ⟨σ, hσ, h4⟩ := hc.exists_thread (R := fun k u => ∀ n, n ∈ k → k = succ n →
       app (app f (app g (succ n))) u ∈ app (app f (app g n)) (rst u n)) fun k hk => by
@@ -189,16 +190,16 @@ theorem IsWTree.mem_proj_sndTree {ℙ : ForcingNotion V} (G : Generic ℙ) (h : 
   let X : V := FinSeq (prod omega Z)
   -- the ranks in the section of `T` over `x`
   let B : G.Ext := lam omega fun n => sep (i X) fun w => dom w = n ∧
-    opair (zp (rst x n) (seqFst w)) (seqSnd w) ∈ i T
+    opair (zp (rst x n) (fsq w)) (snq w) ∈ i T
   have hB : ∀ n, n ∈ (omega : G.Ext) → ∀ w, w ∈ app B n ↔ w ∈ i X ∧ dom w = n ∧
-      opair (zp (rst x n) (seqFst w)) (seqSnd w) ∈ i T := fun n hn w => by
+      opair (zp (rst x n) (fsq w)) (snq w) ∈ i T := fun n hn w => by
     rw [show app B n = _ from app_lam hn, mem_sep]
   have hX : ∀ w, w ∈ i X ↔ w ∈ FinSeq (prod omega (i Z)) := fun w => by
     rw [show i X = _ from i.map_FinSeq _, i.map_prod, i.map_omega]
   have hnt : ¬ Thr B := by
     rintro ⟨t, ht, m, hm, h1⟩
     have h2 : ∀ N, N ∈ (omega : G.Ext) → m ⊆ N → IsFunc (rst t N) N (prod omega (i Z)) ∧
-        opair (zp (rst x N) (seqFst (rst t N))) (seqSnd (rst t N)) ∈ i T := fun N hN hmN => by
+        opair (zp (rst x N) (fsq (rst t N))) (snq (rst t N)) ∈ i T := fun N hN hmN => by
       obtain ⟨h3, h4, h5⟩ := (hB N hN _).1 (h1 N hN hmN)
       obtain ⟨k, -, h6⟩ := mem_FinSeq.1 ((hX _).1 h3)
       rw [h6.dom_eq] at h4
@@ -207,16 +208,16 @@ theorem IsWTree.mem_proj_sndTree {ℙ : ForcingNotion V} (G : Generic ℙ) (h : 
       obtain ⟨N, hN, hmN, hkN⟩ := exists_omega_max hm hk
       rw [← ht.app_rst (mem_omega_subset hN) hkN]
       exact (h2 N hN hmN).1.app_mem hkN
-    have hy := isFunc_seqFst ht'
-    refine hxT (mem_proj_fstTree i hx hy (isFunc_seqSnd ht') fun k hk => ?_)
+    have hy := isFunc_fsq ht'
+    refine hxT (mem_proj_fstTree i hx hy (isFunc_snq ht') fun k hk => ?_)
     obtain ⟨N, hN, hmN, hkN⟩ := exists_omega_max hm hk
     have h3 := (h2 N hN hmN).2
     have hN' := mem_omega_subset hN
-    rw [seqFst_rst ht' hN', seqSnd_rst ht' hN', ← rst_zp hx hy hN'] at h3
+    rw [← rst_fsq ht' hN', ← rst_snq ht' hN', ← rst_zp_of_subset hx hy hN'] at h3
     obtain ⟨s, u, hsu, h4, h5⟩ := i.opair_mem.1 h3
     obtain ⟨k, hk', rfl⟩ := i.exists_omega hk
     have h6 := (isOrd_of_mem_omega hN).1 _ hkN
-    rw [← rst_rst h6, ← rst_rst h6 (f := seqSnd t), h4, h5, ← i.map_rst, ← i.map_rst,
+    rw [← rst_rst h6, ← rst_rst h6 (f := snq t), h4, h5, ← i.map_rst, ← i.map_rst,
       ← i.map_opair, i.mem_iff]
     exact h.restr _ _ _ hsu hk'
   obtain ⟨c, -, hc, hc'⟩ := exists_rank (Y := i X) hnt
@@ -238,11 +239,11 @@ theorem IsWTree.mem_proj_sndTree {ℙ : ForcingNotion V} (G : Generic ℙ) (h : 
     obtain ⟨s, hs, h1⟩ := i.exists_fin_func hn (Y := omega) (t := rst x (i n))
       (by rw [i.map_omega]; exact hx.rst (mem_omega_subset hn'))
     rw [← i.map_app, ← i.map_dom, ht.dom_eq, h1, ← i.map_zp, ← i.map_app]
-    have hst := isFunc_zp hs ht
+    have hst := isFunc_zp_prod hs ht
     have hU := h.uf _ (mem_FinSeq.2 ⟨n, hn, hst⟩)
     rw [hst.dom_eq] at hU
     have huX : ∀ u, u ∈ funcs n Z → zp (app ν m) u ∈ X := fun u hu =>
-      mem_FinSeq.2 ⟨n, hn, isFunc_zp ht (mem_funcs.1 hu)⟩
+      mem_FinSeq.2 ⟨n, hn, isFunc_zp_prod ht (mem_funcs.1 hu)⟩
     have h2 : ∀ u, u ∈ funcs n Z → ∃ v, v ∈ χ ∧
         rk (app c (opair (i n) (zp (i (app ν m)) (i u)))) = i v := fun u hu => by
       rw [← i.map_zp]; exact i.mem_map.1 (hrk _ _ hn' (i.mem_iff.2 (huX u hu)))
@@ -282,7 +283,7 @@ theorem IsWTree.mem_proj_sndTree {ℙ : ForcingNotion V} (G : Generic ℙ) (h : 
     rw [i.map_rst, hsx, rst_rst (i.subset_iff.2 hl)]
   have hb := mem_funcs.1 h1
   have ha := hs.rst hnk
-  have hw := isFunc_zp ha hb
+  have hw := isFunc_zp_prod ha hb
   have hbn := hb.rst hnn
   have hwF := mem_FinSeq.2 ⟨_, hnω', hw⟩
   -- the two large sets
@@ -295,7 +296,7 @@ theorem IsWTree.mem_proj_sndTree {ℙ : ForcingNotion V} (G : Generic ℙ) (h : 
   obtain ⟨W₁, hW₁', rfl⟩ := i.mem_map.1 hW₁
   obtain ⟨W₂, hW₂', rfl⟩ := i.mem_map.1 hW₂
   have h6 : zp (rst s n) (rst (app ν m') n) = rst (zp (rst s (succ n)) (app ν m')) n := by
-    rw [rst_zp ha hb hnn, rst_rst hnn]
+    rw [rst_zp_of_subset ha hb hnn, rst_rst hnn]
   rw [h6] at hW₁'
   have hU := h.uf _ hwF
   have hL := h.large _ hwF h3
@@ -303,7 +304,8 @@ theorem IsWTree.mem_proj_sndTree {ℙ : ForcingNotion V} (G : Generic ℙ) (h : 
   have hW₁s : W₁ ⊆ funcs n Z := by
     have h7 := (h.uf _ (mem_FinSeq.2 ⟨n, hnω, hw.rst hnn⟩)).subset _ hW₁'
     rwa [(hw.rst hnn).dom_eq] at h7
-  have hLift := h3.lift (by rw [hdw]; exact hw) (by rw [hdw]; exact mem_succ.2 (.inl (by simp))) hW₁s hW₁'
+  have hLift := h3.lift (by rw [hdw]; exact hw)
+    (by rw [hdw]; exact mem_succ.2 (.inl (by simp))) hW₁s hW₁'
   rw [hdw] at hU hL hLift
   have hW₂s := hU.subset _ hW₂'
   have hW₂'' : sep (funcs (succ n) Z) (fun u => u ∈ W₂) ∈ app μ (zp (rst s (succ n)) (app ν m')) :=
@@ -312,8 +314,9 @@ theorem IsWTree.mem_proj_sndTree {ℙ : ForcingNotion V} (G : Generic ℙ) (h : 
   have hu' := mem_funcs.1 hu
   rw [← i.mem_iff, i.map_app _ u, i.map_app _ (rst u n), hv _ hm, hv _ hm', h4 _ (i.mem_iff.2 hu1),
     h5 _ (i.mem_iff.2 hu2)]
-  have hzu := isFunc_zp hb hu'
-  have h7 : zp (rst (app ν m') n) (rst u n) = rst (zp (app ν m') u) n := (rst_zp hb hu' hnn).symm
+  have hzu := isFunc_zp_prod hb hu'
+  have h7 : zp (rst (app ν m') n) (rst u n) = rst (zp (app ν m') u) n :=
+    (rst_zp_of_subset hb hu' hnn).symm
   have h8 := i.mem_iff.2 huT
   have h9 := i.mem_iff.2 (h.restr _ _ _ huT hnω)
   rw [i.map_opair] at h8 h9
@@ -323,12 +326,12 @@ theorem IsWTree.mem_proj_sndTree {ℙ : ForcingNotion V} (G : Generic ℙ) (h : 
   have hX₂ : rst (zp (app ν m') u) n ∈ X := mem_FinSeq.2 ⟨_, hnω, hzu.rst hnn⟩
   have h10 := hc' (i n) hnωi (i (rst (zp (app ν m') u) n)) (i (zp (app ν m') u))
     ((hB _ hnωi _).2 ⟨i.mem_iff.2 hX₂, by rw [← i.map_dom, (hzu.rst hnn).dom_eq], by
-      rw [← i.map_seqFst, ← i.map_seqSnd, seqFst_rst hzu hnn, seqSnd_rst hzu hnn,
-        seqFst_zp hb hu', seqSnd_zp hb hu', hxs n (Subset.trans hnn hnk), ← i.map_zp, h6]
+      rw [← i.map_fsq', ← i.map_snq', ← rst_fsq hzu hnn, ← rst_snq hzu hnn,
+        fsq_zp hb hu', snq_zp hb hu', hxs n (Subset.trans hnn hnk), ← i.map_zp, h6]
       exact h9⟩)
     ((hB _ (succ_mem_omega hnωi) _).2 ⟨i.mem_iff.2 hX₁, by rw [← i.map_dom, hzu.dom_eq, i.map_succ],
       by
-        rw [← i.map_seqFst, ← i.map_seqSnd, seqFst_zp hb hu', seqSnd_zp hb hu', ← i.map_succ,
+        rw [← i.map_fsq', ← i.map_snq', fsq_zp hb hu', snq_zp hb hu', ← i.map_succ,
           hxs _ hnk, ← i.map_zp]
         exact h8⟩)
     (i.mem_iff.2 hX₂) (i.mem_iff.2 hX₁) (i.isFn_iff.2 (hzu.rst hnn).isFn)
@@ -348,7 +351,8 @@ theorem IsWTree.isCompl [Countable V] {ℙ : ForcingNotion V} (h : IsWTree κ Z 
   have hν' : IsFunc ν omega (FinSeq omega) := hν.isFunc fun n hn =>
     (hν1 n hn).elim id fun h => h ▸ empty_mem_FinSeq _
   obtain ⟨χ, hχ, hZχ, hPχ⟩ := exists_smallCard_above (FinSeq (prod omega Z)) ℙ.P
-  obtain ⟨α, T₀, T₁, hα, hT₀, hT₁, ⟨h₀, h₁⟩, hT⟩ := exists_ordinal_trees (isTreeOn_fstTree (Z := Z) (T := T))
+  obtain ⟨α, T₀, T₁, hα, hT₀, hT₁, ⟨h₀, h₁⟩, hT⟩ :=
+    exists_ordinal_trees (isTreeOn_fstTree (Z := Z) (T := T))
     (isTreeOn_sndTree (Z := Z) (μ := μ) (ν := ν) (χ := χ))
   refine ⟨T₀, T₁, α, IsCompl.of_forall (fun x hx => ((mem_sep).1 hx).1) hα hT₀ hT₁
     (fun x hx => h.mem_wSet (h₀ ▸ hx)) (fun x hx hxA => ?_) fun G x hx => ?_⟩
@@ -364,16 +368,17 @@ theorem IsWHomSuslin.exists_isWTree {A : V} (hA : IsWHomSuslin κ A) (hκ : IsLi
       ∀ z, z ∈ projM T (prod omega omega) Z → IsMeasTower Z (lam omega fun i =>
         app μ (rst z i)) ∧ CtblComplete Z (lam omega fun i => app μ (rst z i)) := by
   obtain ⟨hAR, Z, μ, hU, hA⟩ := hA
-  let μ' : V := lam (FinSeq (prod omega omega)) fun w => app μ (opair (seqFst w) (seqSnd w))
+  let μ' : V := lam (FinSeq (prod omega omega)) fun w => app μ (opair (fsq w) (snq w))
   have hμ' : ∀ w, w ∈ FinSeq (prod (omega : V) omega) →
-      app μ' w = app μ (opair (seqFst w) (seqSnd w)) := fun w hw => app_lam hw
+      app μ' w = app μ (opair (fsq w) (snq w)) := fun w hw => app_lam hw
   have hU' : ∀ s, s ∈ FinSeq (prod (omega : V) omega) →
       IsComplUF (app μ' s) κ (funcs (dom s) Z) := fun s hs => by
     obtain ⟨n, hn, hs'⟩ := mem_FinSeq.1 hs
-    have h1 := isFunc_seqFst hs'
-    have h2 := isFunc_seqSnd hs'
+    have h1 := isFunc_fsq hs'
+    have h2 := isFunc_snq hs'
     rw [hμ' s hs, hs'.dom_eq, ← h1.dom_eq]
-    exact hU _ _ (mem_FinSeq.2 ⟨n, hn, h1⟩) (mem_FinSeq.2 ⟨n, hn, h2⟩) (h1.dom_eq.trans h2.dom_eq.symm)
+    exact hU _ _ (mem_FinSeq.2 ⟨n, hn, h1⟩) (mem_FinSeq.2 ⟨n, hn, h2⟩)
+      (h1.dom_eq.trans h2.dom_eq.symm)
   obtain ⟨T, h1, h2, h3, h4, h5⟩ := exists_tree_of_measures hκ hω
     (prod_mem_Vs hκ (ord_mem_Vs hκ hω) (ord_mem_Vs hκ hω)) hU'
   refine ⟨Z, T, μ', ⟨h1, h2, hU', h4⟩, ext fun x => ?_, fun z hz => ((h5 z).1 hz).2⟩
@@ -383,13 +388,14 @@ theorem IsWHomSuslin.exists_isWTree {A : V} (hA : IsWHomSuslin κ A) (hκ : IsLi
         lam omega fun i => app μ' (rst (zp x y) i) := fun x y hx hy =>
     (isFn_lam _).ext (isFn_lam _) fun i hi => by
       have hi' := mem_omega_subset hi
-      rw [app_lam hi, app_lam hi, hμ' _ ((isFunc_zp hx hy).rst_mem_FinSeq hi), rst_zp hx hy hi',
-        seqFst_zp (hx.rst hi') (hy.rst hi'), seqSnd_zp (hx.rst hi') (hy.rst hi')]
+      rw [app_lam hi, app_lam hi, hμ' _ ((isFunc_zp_prod hx hy).rst_mem_FinSeq hi),
+        rst_zp_of_subset hx hy hi',
+        fsq_zp (hx.rst hi') (hy.rst hi'), snq_zp (hx.rst hi') (hy.rst hi')]
   refine ⟨fun hx => ⟨hAR x hx, ?_⟩, fun ⟨hx, y, hy, hz⟩ => (hA x hx).2 ⟨y, hy, ?_⟩⟩
   · obtain ⟨y, hy, h6⟩ := (hA x (hAR x hx)).1 hx
     have hx' := mem_Rl.1 (hAR x hx)
     rw [key x y hx' (mem_Rl.1 hy)] at h6
-    exact ⟨y, hy, (h5 _).2 ⟨isFunc_zp hx' (mem_Rl.1 hy), h6⟩⟩
+    exact ⟨y, hy, (h5 _).2 ⟨isFunc_zp_prod hx' (mem_Rl.1 hy), h6⟩⟩
   · rw [key x y (mem_Rl.1 hx) (mem_Rl.1 hy)]
     exact ((h5 _).1 hz).2
 
