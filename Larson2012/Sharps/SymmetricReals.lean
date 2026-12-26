@@ -99,11 +99,18 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {d δ η : V}
 theorem exists_enum_Vs_of_isWoodin (hδ : IsWoodin δ) {h : Suits (some omega) δ}
     (G : Generic (towF (some omega) δ h)) (hη : η ∈ δ) :
     ∃ c : G.Ext, ∀ x, x ∈ Vs η → ∃ n, n ∈ (omega : V) ∧ app c (G.chkEmb n) = G.chkEmb x := by
-  obtain ⟨-, π, hπ, -⟩ := exercise3_13_closed hδ h.omega_mem G (meetsSize_countable G)
+  obtain ⟨-, π, hπ, -⟩ := exercise3_13_closed hδ h.omega_mem G
   obtain ⟨β, hβ, f, hf⟩ := hδ.1.sizeLt_Vs hη
-  have h1 := hπ.leC_chk hδ (meetsSize_countable G) h.omega_mem (x := G.chkEmb (Vs η))
-    ⟨G.chkEmb β, G.chkEmb.mem_iff.2 hβ, G.chkEmb f, G.chkEmb.isInj_iff.2 hf⟩
-  rw [G.chkEmb.map_omega] at h1
+  have hβ' := G.chkEmb.mem_iff.2 hβ
+  rw [← hπ.map_j_csucc hδ h.omega_mem] at hβ'
+  obtain ⟨u, hu⟩ := hπ.trans _ _ hβ'
+  rw [hu] at hβ'
+  obtain ⟨g, hg⟩ := (leC_of_mem_j_csucc ((hπ.mem_iff _ _).1 hβ')).2
+  rw [show (uf G).j omega = omega from
+    (up_j_iff (P := fun _ c => c 0 = omega) (by prove_up) (uf G) ![omega]).2 rfl] at hg
+  have h1 : G.chkEmb (Vs η) ≼ᶜ (omega : G.Ext) := .trans
+    ⟨G.chkEmb f, G.chkEmb.isInj_iff.2 hf⟩ ⟨π g, by
+      rw [hu, ← hπ.emb.map_omega]; exact hπ.emb.isInj_iff.2 hg⟩
   obtain ⟨c, -, -, h2⟩ := exists_enum_omega ∅ h1
   refine ⟨c, fun x hx => ?_⟩
   obtain ⟨n, hn, h3⟩ := h2 _ (G.chkEmb.mem_iff.2 hx)
@@ -164,7 +171,7 @@ theorem exists_sameReal_ult (hδ : IsWoodin δ) {h : Suits (some omega) δ}
     (G : Generic (towF (some omega) δ h)) :
     (∀ r, r ∈ Rl G.Ext → ∃ u, SameReal G.chkEmb (uf G).j r u) ∧
       ∀ u, u ∈ Rl (uf G).Ult → ∃ r, SameReal G.chkEmb (uf G).j r u := by
-  obtain ⟨-, π, hπ, -, h1, -⟩ := exercise3_13_closed hδ h.omega_mem G (meetsSize_countable G)
+  obtain ⟨-, π, hπ, -, h1, -⟩ := exercise3_13_closed hδ h.omega_mem G
   have h2 : ∀ k, k ∈ (omega : V) → π ((uf G).j k) = G.chkEmb k := fun k hk => by
     have h3 := (isOrd_omega (V := V)).1 k hk
     rw [j_eq_wf_of_subset_omega h3, hπ.map_wf (ord_mem_Vs h.lim (h.lim.1.trans hk h.omega_mem))]
@@ -174,7 +181,8 @@ theorem exists_sameReal_ult (hδ : IsWoodin δ) {h : Suits (some omega) δ}
       hπ.emb.eq_iff]
   refine ⟨fun r hr => ?_, fun u hu => ⟨_, h3 u hu⟩⟩
   have hr' := mem_Rl.1 hr
-  obtain ⟨u, rfl⟩ := h1 r (by rw [G.chkEmb.map_omega]; exact hr'.isFn) fun y hy => by
+  obtain ⟨u, rfl⟩ := h1 omega h.omega_mem r (by
+      rw [G.chkEmb.map_omega]; exact hr'.isFn) fun y hy => by
     obtain ⟨x, hx⟩ := mem_ran.1 hy
     obtain ⟨m, hm, rfl⟩ := G.chkEmb.exists_omega (opair_mem_prod.1 (hr'.1 _ hx)).2
     exact ⟨_, (h2 m hm).symm⟩
