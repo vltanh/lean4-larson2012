@@ -93,16 +93,39 @@ theorem exercise3_12_false (hδ : IsWoodin δ) :
       ∀ b, b ∈ tow none δ → ∃ ξ, ξ ∈ δ ∧ ¬ SizeLt (compatSet none δ (app A ξ) b) δ := by
   sorry
 
+/-- **Theorem 3.10** for the tower `ℚ^χ_{<δ}` and `δ` many predense sets `D_ξ` (`ξ < δ`), where
+`χ < δ` is an infinite cardinal: there is a measurable cardinal `λ` with `χ < λ < δ` such that
+`D_ξ ∩ V_λ` is semi-proper for each `ξ < λ`. -/
+theorem theorem3_10_size (hδ : IsWoodin δ) (hχ : IsCard χ) (hω : omega ⊆ χ) (hχδ : χ ∈ δ) {D : V}
+    (hD : ∀ ξ, ξ ∈ δ → Predense (tow (some χ) δ) (app D ξ)) :
+    ∃ l, l ∈ δ ∧ χ ∈ l ∧ IsMeasurable l ∧
+      ∀ ξ, ξ ∈ l → IsSemiProperFor (some χ) l (app D ξ ∩ Vs l) := by
+  have hδO : IsOrd δ := hδ.1.1.1.1
+  obtain ⟨l, h1, h2, h3, h4⟩ := exists_isMeasurable_semiProper (o := some χ) (D := D) hδ
+    (fun γ h => Option.some.inj h ▸ ⟨hχ, hω, hχδ⟩) hχδ
+  exact ⟨l, h1, h2, h3, fun ξ hξ => h4 ξ hξ ⟨(hD ξ (hδO.trans hξ h1)).1, fun a ha _ =>
+    (hD ξ (hδO.trans hξ h1)).2 a ha⟩⟩
+
 /-- **Exercise 3.13** (`ex:3.13`). Theorem 3.10 for the tower `ℚ^χ_{<δ}` and predense sets `D_ξ`
 (`ξ < χ`), for an infinite cardinal `χ < δ`. -/
 theorem exercise3_13 (hδ : IsWoodin δ) (hχ : IsCard χ) (hω : omega ⊆ χ) (hχδ : χ ∈ δ) {D : V}
     (hD : ∀ ξ, ξ ∈ χ → Predense (tow (some χ) δ) (app D ξ)) :
     ∃ l, l ∈ δ ∧ χ ∈ l ∧ IsMeasurable l ∧
       ∀ ξ, ξ ∈ χ → IsSemiProperFor (some χ) l (app D ξ ∩ Vs l) := by
-  obtain ⟨l, h1, h2, h3, h4⟩ := exists_isMeasurable_semiProper (o := some χ) (D := D) hδ
-    (fun γ h => Option.some.inj h ▸ ⟨hχ, hω, hχδ⟩) hχδ
-  exact ⟨l, h1, h2, h3, fun ξ hξ => h4 ξ (h3.1.1.trans hξ h2) ⟨(hD ξ hξ).1, fun a ha _ =>
-    (hD ξ hξ).2 a ha⟩⟩
+  obtain ⟨D', -, h1⟩ := exists_fn (R := fun ξ y => (ξ ∈ χ → y = app D ξ) ∧
+    (ξ ∉ χ → y = tow (some χ) δ)) δ fun ξ _ => by
+      by_cases h : ξ ∈ χ
+      · exact ⟨_, fun _ => rfl, fun h' => (h' h).elim⟩
+      · exact ⟨_, fun h' => (h h').elim, fun _ => rfl⟩
+  obtain ⟨l, h2, h3, h4, h5⟩ := theorem3_10_size hδ hχ hω hχδ (D := D') fun ξ hξ => by
+    by_cases h : ξ ∈ χ
+    · rw [(h1 ξ hξ).1 h]; exact hD ξ h
+    · rw [(h1 ξ hξ).2 h]
+      exact ⟨Subset.refl _, fun a ha => ⟨a, ha, a, ha, .refl a, .refl a⟩⟩
+  have hδO : IsOrd δ := hδ.1.1.1.1
+  refine ⟨l, h2, h3, h4, fun ξ hξ => ?_⟩
+  rw [← (h1 ξ (hδO.trans hξ hχδ)).1 hξ]
+  exact h5 ξ (h4.1.1.trans hξ h3)
 
 /-- **Exercise 3.13** (`ex:3.13-closed`). It follows that the generic ultrapower by `ℚ^χ_{<δ}` is
 closed under sequences of length `χ`, that `j(χ⁺) = δ`, and that `V_δ^M = V_δ^{V[G]}`. -/
