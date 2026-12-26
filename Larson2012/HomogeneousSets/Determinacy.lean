@@ -38,9 +38,12 @@ theorem theorem8_8 {ω₁ : V} (h1 : IsOmega1 ω₁) (hA : IsHomSuslin ω₁ A) 
 
 /-- **Theorem 8.9** (`thm:8.9`, Martin and Steel). If `δ` is a Woodin cardinal and `A ⊆ ω^ω` is
 `δ⁺`-weakly homogeneously Suslin, then `ω^ω ∖ A` is `<δ`-homogeneously Suslin. The paper prints
-"weakly homogeneously Suslin", which is `ℵ_1`-weakly homogeneously Suslin; with this hypothesis the
-theorem would give the determinacy of `Π¹_2` sets from one Woodin cardinal and a measurable cardinal
-below it. -/
+"weakly homogeneously Suslin", which is `ℵ_1`-weakly homogeneously Suslin. With this hypothesis the
+theorem could be applied repeatedly with the same `δ`, because its conclusion gives its hypothesis
+for the next projection. By Theorem 8.7 for a measurable cardinal below `δ`, all projective sets
+would be homogeneously Suslin, so that one Woodin cardinal would give projective determinacy. This
+fails in the minimal inner model with a Woodin cardinal, whose reals have a projective well-order.
+-/
 theorem theorem8_9 (hδ : IsWoodin δ) (hA : IsWHomSuslin (csucc δ) A) :
     IsHomSuslinLt δ (Rl V \ A) :=
   hA.isHomSuslinLt_compl hδ

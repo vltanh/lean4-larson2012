@@ -16,7 +16,8 @@ absolute.
 
 * `extIn_prodF`: this holds for a factor of a product. `ForcEquiv.extIn`: for equivalent partial
   orders.
-* `extIn_colSeq`: for `|ℙ| ≤ |l|` and `Col(ω, l)`. `extIn_levyCol`: for `|ℙ| < κ` and `Col(ω, <κ)`.
+* `extIn_colSeq`: for an ordinal `l`, `|ℙ| ≤ |l|` and `Col(ω, l)`.
+* `extIn_levyCol`: for `|ℙ| < κ` and `Col(ω, <κ)`.
 * `complProj_of_finite`: the extensions by finite partial orders are equal to `V`.
 * `exists_trees_of_subset`: every set of reals has two trees that project to it and to its
   complement in `V`.
@@ -110,9 +111,8 @@ theorem ExtIn.of_prodF [Countable V] (h : ExtIn (prodF ℙ ℚ) ℝ) : ExtIn ℙ
 
 /-- The extensions by partial orders of size at most `|l|` are contained in extensions by
 `Col(ω, l)`. -/
-theorem extIn_colSeq [Countable V] {l : V} (hl : IsOrd l) (hω : omega ⊆ l) (hP : ℙ.P ≼ᶜ l) :
-    ExtIn ℙ (colSeq l) :=
-  (forcEquiv_prod_colSeq hl hω hP).extIn.of_prodF
+theorem extIn_colSeq [Countable V] {l : V} (hl : IsOrd l) (hP : ℙ.P ≼ᶜ l) : ExtIn ℙ (colSeq l) :=
+  (remark6_4_step hl hP).extIn.of_prodF
 
 /-- The extensions by partial orders of size less than `κ` are contained in extensions by
 `Col(ω, <κ)`. -/

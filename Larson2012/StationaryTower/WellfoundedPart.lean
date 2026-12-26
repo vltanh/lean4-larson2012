@@ -197,8 +197,8 @@ theorem gen_exists_subset (G : Generic (towF o α h)) {S : V} (hS : S ∈ Vs α)
 theorem gen_mem_Vs_of_subset {X a : V} (ha : a ∈ G) (hX : X ⊆ sUnion a) : X ∈ Vs α :=
   isTrans_mem_Vs h.lim hX (gen_sUnion_mem_Vs ha)
 
-/-- The element `im G X` is represented by `Y ↦ X ∩ Y` on every condition `a ∈ G` with
-`X ⊆ ⋃ a`. -/
+/-- Lemma 1.11(1) (`lem:1.11.1`): the element `im G X`, which is `j[X]`, is represented by
+`Y ↦ X ∩ Y` on every condition `a ∈ G` with `X ⊆ ⋃ a`. -/
 theorem im_eq {X a : V} (ha : a ∈ G) (hX : X ⊆ sUnion a) :
     im G X = cl G (lam a fun Y => X ∩ Y) := by
   have h1 : ∃ a, a ∈ (uf G).J ∧ X ⊆ sUnion a := ⟨a, ha, hX⟩
@@ -605,8 +605,8 @@ theorem wf_omega : wf G omega = omega := by
 /-! ### The restrictions of the embedding -/
 
 /-- For `X ∈ V_α`, the restriction of `j` to `X` belongs to the ultrapower. For `X = V_β` this is
-the restriction in the proof of Lemma 1.11(4) (`lem:1.11.4-restrict`). It is the inverse of the
-collapse of `j[T]`, for a transitive set `T ∈ V_α` with `X ⊆ T`. -/
+the restriction in the proof of Lemma 1.11(4) (`lem:1.11.4-restrict`). It is the restriction to `X`
+of the inverse of the collapse of `j[T]`, for a transitive set `T ∈ V_α` with `X ⊆ T`. -/
 theorem exists_j_restrict {X : V} (hX : X ∈ Vs α) :
     ∃ g : (uf G).Ult, IsFn g (wf G X) ∧ ∀ x, x ∈ X → app g (wf G x) = (uf G).j x := by
   obtain ⟨T, hT, ht, hXT, -⟩ := exists_isTrans_mem h.lim hX hX

@@ -28,9 +28,12 @@ a formula with a parameter `c`, and let `j : V → M` be the embedding of a gene
 
 ## References
 
-* J. R. Steel, *The derived model theorem*, Section 4.
+* J. R. Steel, *The derived model theorem* (version of May 29, 2008), Lemma 4.1 and Theorem 4.2.
+  Steel's hypotheses are generic absoluteness and correctness for the countable tower, both for one
+  formula. His trees search for a real that codes a countable elementary submodel, through the tree
+  of a `Σ¹₂` set, and the trees here search for a countable set that is not missed.
 * P. B. Larson, *The stationary tower. Notes on a course by W. Hugh Woodin*, University Lecture
-  Series 32, American Mathematical Society, 2004.
+  Series 32, American Mathematical Society, 2004, Section 3.3, as cited by Steel.
 -/
 
 @[expose] public section

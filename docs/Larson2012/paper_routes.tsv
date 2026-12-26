@@ -130,12 +130,18 @@ rem:4.3-tower	remark	1	ex:1.20
 ex:4.4	exercise	0	
 ex:4.4-illfounded	exercise	0	
 ex:4.4-omega1	exercise	0	
-thm:4.5	theorem	1	rem:4.3,rem:4.3-tower,cor:3.11
+# "j(P) forces V_{j(α)} ⊨ T in V[G]", in the proof of Theorem 4.5.
+thm:4.5-image	theorem	1	cor:3.11
+thm:4.5	theorem	1	rem:4.3,rem:4.3-tower,cor:3.11,thm:4.5-image
 # "We get that j[⋃b] ∈ j(b)" is Lemma 1.11(3).
 ex:4.6	example	1	lem:1.11.3
-ex:4.6-extension	example	1	cor:3.11
-ex:4.7	example	1	
-ex:4.7-extension	example	1	ex:4.7
+# "These facts hold in V[G] also", for the facts of the example.
+ex:4.6-extension	example	1	cor:3.11,ex:4.6
+# "Then M_α ∈ L[M] for all α ≤ κ", for the iterated hulls of a countable submodel.
+ex:4.7-iteration	example	1	
+ex:4.7	example	1	ex:4.7-iteration
+# "Still measurable in M and thus in V[G]", and j[⋃a] ∈ j(a).
+ex:4.7-extension	example	1	ex:4.7,cor:3.11,lem:1.11.3
 
 # Section 5. Factoring
 lem:5.1-stat	lemma	1	thm:3.10
@@ -155,9 +161,15 @@ sec6:closure	text	0
 sec6:dc	text	0	
 sec6:choice	text	0	
 thm:6.1	theorem	0	
-thm:6.2	theorem	1	lem:5.1,rem:4.1
+# The two claims of the proof of Theorem 6.2: M and V[G] have the same Chang model, and so do V[G]
+# and V[H], for a V-generic filter H for Col(ω, <δ).
+thm:6.2-ult	theorem	0	
+thm:6.2-ext	theorem	1	lem:5.1,rem:4.1
+thm:6.2	theorem	1	thm:6.2-ult,thm:6.2-ext,lem:5.1,rem:4.1
 ex:6.3	exercise	1	
-rem:6.4-absorption	remark	1	ex:6.3
+# "For any γ > |P|, Col(ω, <{γ}) can be replaced with P × Col(ω, <{γ})."
+rem:6.4-step	remark	1	ex:6.3
+rem:6.4-absorption	remark	1	ex:6.3,rem:6.4-step
 rem:6.4	remark	1	rem:6.4-absorption,thm:6.2
 ex:6.5	exercise	1	ex:5.3-countable,rem:5.4,thm:6.2
 
@@ -213,4 +225,5 @@ sec8:sharp-ub	text	1	thm:8.15,sec7:sharp
 sec8:preimage	text	0	
 # "Thus <δ-homogeneously Suslin" combines the two equivalences for limits of Woodin cardinals.
 sec8:sets	text	1	sec8:sharp-ub,sec8:preimage,rem:8.12-limit,rem:8.6-limit
-sec8:derived	text	0	
+# "The Tree Production Lemma is also used to show", without a proof.
+sec8:derived	text	1	thm:8.15

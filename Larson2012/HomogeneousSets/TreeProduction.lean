@@ -46,11 +46,14 @@ condition in `ℚ_{<δ}` forces that for each real number `r`, `M ⊨ φ(r, j(y)
 `ω × γ`, for some ordinal `γ`, such that `p[S] = {r ∈ ℝ : φ(r, y)}`, and `S` and `T` project to
 complements in any forcing extension by `Col(ω, <δ)`.
 
-The proof follows the argument of J. R. Steel, *The derived model theorem*, Section 4. One formula
-with a parameter in `V` expresses `V[r] ⊨ ψ(r, x)` in all extensions by partial orders in `V_δ`, so
-that it is correct for the countable tower. The countable subsets of `V_{ρ+1}`, for `ρ < δ`, that
-are missed by this formula or by its negation are then not stationary, and the trees that search for
-countable sets that are not missed project to complements. Of the cardinal `δ` only the strong
+The proof follows J. R. Steel, *The derived model theorem* (version of May 29, 2008), Lemma 4.1 and
+Theorem 4.2, with two differences. Steel's hypotheses are generic absoluteness and correctness for
+the countable tower, both for one formula, and the paper has the two formulas `φ` and `ψ`. One
+formula with a parameter in `V` expresses `V[r] ⊨ ψ(r, x)` in all extensions by partial orders in
+`V_δ`, so that it is correct for the countable tower. The countable subsets of `V_{ρ+1}`, for
+`ρ < δ`, that are missed by this formula or by its negation are then not stationary. Steel's trees
+search for a real that codes a countable elementary submodel, through the tree of a `Σ¹₂` set. The
+trees `S` and `T` search for a countable set that is not missed. Of the cardinal `δ` only the strong
 inaccessibility is used. -/
 theorem theorem8_15 {δ : V} (hδ : IsWoodin δ) {h : Suits (some omega) δ}
     (φ ψ : L.BoundedFormula Empty 2) (x y : V)
