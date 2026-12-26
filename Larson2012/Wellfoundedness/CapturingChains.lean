@@ -329,9 +329,15 @@ theorem IsSemiProperFor.exists_fun {o : Option V} {l E : V} (h : IsSemiProperFor
     obtain ⟨c, ⟨f, hf, h1⟩, h2⟩ := h
     exact ⟨f, hf, fun Z hZ _ hZγ hcl => h2 Z ((h1 Z).2 ⟨hZ, hcl⟩) hZγ⟩
 
-/-- **The step in the proof of Lemma 3.8**, by Lemma 3.5: a stage `X` that contains a function for
-the semi-proper set `E` can be extended to capture an element `d` of `E`. The Löwenheim-Skolem
-theorem gives an extension whose size is bounded by those of `X` and of the trace on `⋃ d`. -/
+/-- **Lemma 3.5** (`lem:3.5`), from left to right, in the form used for Lemma 3.8. Let `E` be a set
+of conditions that is semi-proper for either kind of tower, and let `X ≺ V_θ` have size less than
+`l`, for a regular `θ > l`. If `X` contains `l` and a function whose closed sets belong to `sp(E)`,
+then `X` can be extended to capture an element `d` of `E`. For the size-`χ` tower, `X ∩ V_{l+1}` has
+size `χ`, and so has `X ∩ χ`.
+
+The set of values in the proof of Lemma 3.5 is such an extension (`lemma3_5_values`). By the
+Löwenheim-Skolem theorem it contains one whose size is bounded by those of `X` and of the trace on
+`⋃ d`. -/
 theorem exists_capturesBy_sizeLt {o : Option V} {l θ E f X ρ : V} (hl : IsBethFixed l)
     (hθ : IsReg θ) (hlθ : l ∈ θ) (hE : E ⊆ tow none l) (hX : IsElemSub X (Vs θ)) (hlX : l ∈ X)
     (hf : IsFunc f (FinSeq (Vs (succ l))) (Vs (succ l))) (hfX : f ∈ X)

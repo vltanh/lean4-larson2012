@@ -293,10 +293,14 @@ theorem exists_mem_pr_pkEq (hG : MeetsSize G) (ho : ∀ χ, o = some χ → χ �
       ⟨nonempty_iff.2 ⟨_, (h.size χ rfl).2.1 _ empty_mem_omega⟩, fun χ' h =>
         Option.some.inj h ▸ .refl _⟩, fun χ' h => Option.some.inj h ▸ .refl _⟩
 
-/-- **Lemma 3.8** for both kinds of towers and an ordinal `γ < κ`: if for every family `D_ξ`
-(`ξ < γ`) of predense sets there is a `ℶ`-fixed point `l < κ` such that the sets `D_ξ ∩ V_l` are
-semi-proper, then the generic ultrapower is closed under sequences of length `γ`. The sets `D_ξ` are
-taken to contain only conditions of a rank above a given ordinal, so that `l` is large enough. -/
+/-- **Lemma 3.8** (`lem:3.8`) for both kinds of towers and an ordinal `γ < κ`: if for every family
+`D_ξ` (`ξ < γ`) of predense sets there is a `ℶ`-fixed point `l < κ` such that the sets `D_ξ ∩ V_l`
+are semi-proper, then the generic ultrapower is closed under sequences of length `γ`.
+
+Let `a` be a condition. The hypothesis is applied to the sets of the `b ∈ D_ξ` whose rank is at
+least `γ` and larger than the rank of `a`. The parts of these sets in `V_l` are not empty, by
+Exercise 3.3, so that `γ < l` and `a ∈ V_l`. In the paper `a ∈ V_l` comes from Exercise 3.7, which
+is false as printed (`exercise3_7_false`). -/
 theorem closedUnderSeq_of_semiProper (hγ : IsOrd γ) (hγκ : γ ∈ κ) (hG : MeetsSize G)
     (ho : ∀ χ, o = some χ → χ ∈ κ ∧ γ ≼ᶜ χ)
     (hD : ∀ D, (∀ ξ, ξ ∈ γ → Predense (tow o κ) (app D ξ)) → ∃ l, l ∈ κ ∧

@@ -31,13 +31,24 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {κ δ χ : V}
 for every family `D_ξ` (`ξ < γ`) of predense subsets of `ℙ_{<κ}` there is a `ℶ`-fixed point `λ < κ`
 such that each `D_ξ ∩ V_λ` is semi-proper. Then `Ult(V, G)` is closed under sequences of length `γ`,
 for every generic filter `G ⊆ ℙ_{<κ}`. The paper leaves `λ < κ` implicit; its proof needs it,
-because the set `c` that it defines from `λ` has to be a condition of `ℙ_{<κ}`.
+because the set `c` that it defines from `λ` has to be a condition of `ℙ_{<κ}`. The hypothesis that
+`κ` is strongly inaccessible is not used.
 
-The proof is that of the paper: `c` consists of the `X` with `X ∩ ⋃ b ∈ b` that capture an element
-of `D_ξ` for each `ξ ∈ X ∩ γ`, and it is stationary because the captures can be iterated `γ` times
-(`stat_captureSet`). At a limit step of this iteration the union must have size less than `λ`. For a
-singular `λ` this holds because all extensions have a common bound of their size below `λ`
-(`IsElemSub.exists_bound_of_singular`). -/
+For names `τ_ξ` (`ξ < γ`) of elements of `Ult(V, G)`, let `D_ξ` be the set of the conditions that
+decide a function representing `τ_ξ`, or that have no extension of this kind. Below a condition `a`,
+let `c` be the set of the `X` with `X ∩ ⋃ a ∈ a` that capture an element of `D_ξ` for each
+`ξ ∈ X ∩ γ`. It is stationary, because by Lemma 3.5 the captures can be iterated `γ` times
+(`stat_captureSet`). The functions given by the captured conditions form a function on `c` that
+represents the sequence of the `τ_ξ`, by normality (`closedUnderSeq_of_capturesAll`). Here `c` is a
+set of subsets of `V_λ`, and not of elementary submodels of a larger `V_δ`.
+
+The paper does not treat the limit steps of the iteration. There the union must have size less than
+`λ`. For a singular `λ` this holds because the sizes of all extensions have a common bound below `λ`
+(`IsElemSub.exists_bound_of_singular`).
+
+Departure from the paper: the paper finds `λ` with `a ∈ V_λ` by Exercise 3.7, which is false as
+printed (`exercise3_7_false`). Here the sets `D_ξ` are cut to the conditions of rank above that of
+`a`. Their parts in `V_λ` are semi-proper, so they are not empty by Exercise 3.3, and `a ∈ V_λ`. -/
 theorem lemma3_8 (_hκ : IsInacc κ) {γ : V} (hγ : IsCard γ) (hγκ : γ ∈ κ)
     (hD : ∀ D, (∀ ξ, ξ ∈ γ → Predense (tow none κ) (app D ξ)) →
       ∃ l, l ∈ κ ∧ IsBethFixed l ∧ ∀ ξ, ξ ∈ γ → IsSemiProper l (app D ξ ∩ Vs l))
@@ -48,8 +59,11 @@ theorem lemma3_8 (_hκ : IsInacc κ) {γ : V} (hγ : IsCard γ) (hγκ : γ ∈ 
       exact ⟨l, h1, (fun _ h => by cases h), h2, h3⟩
 
 /-- **Exercise 3.9** (`ex:3.9`). Lemma 3.8 for the tower `ℚ^χ_{<κ}` and a cardinal `γ ≤ χ`. The
-hypothesis asks for `χ < λ`, because for `λ < χ` the definition of semi-proper sets for `ℚ^χ_{<λ}`
-is empty: no elementary submodel of `V_{λ+1}` of size less than `λ` has size `χ`. -/
+proof is that of Lemma 3.8. The hypothesis that `κ` is strongly inaccessible is not used.
+
+The hypothesis on the predense sets asks for `χ < λ`. For `λ < χ` every set is semi-proper for
+`ℚ^χ_{<λ}`, because no `X ⊆ V_{λ+1}` satisfies `|X ∩ χ| = χ`. The hypothesis `MeetsSize G` says that
+`[χ]^χ ∈ G`. It holds for `χ = ω`, and the paper does not state it. -/
 theorem exercise3_9 (_hκ : IsInacc κ) (hχ : χ ∈ κ) {γ : V} (hγ : IsCard γ) (hγχ : γ ⊆ χ)
     (hD : ∀ D, (∀ ξ, ξ ∈ γ → Predense (tow (some χ) κ) (app D ξ)) →
       ∃ l, l ∈ κ ∧ χ ∈ l ∧ IsBethFixed l ∧
@@ -98,7 +112,12 @@ theorem isInacc_j_iff {o : Option V} {h : Suits o δ} {G : Generic (towF o δ h)
 /-- **Corollary 3.11** (`cor:3.11`). Suppose that `δ` is a Woodin cardinal, `G ⊆ ℙ_{<δ}` is a
 generic filter and `j : V → M` is the corresponding elementary embedding. Then `j(δ) = δ`, `M` is
 closed under sequences of length less than `δ`, and `V_δ^M = V_δ^{V[G]}`. Here `M` is the image of
-the Mostowski collapse `π` of `Ult(V, G)`, which is wellfounded. -/
+the Mostowski collapse `π` of `Ult(V, G)`, which is wellfounded.
+
+The closure under sequences of length `γ` follows from the proofs of Lemma 3.8 and Theorem 3.10,
+where `λ` is taken above `γ`. By Theorem 2.5, `j(δ) = δ`, because `δ` is a limit of completely
+Jónsson cardinals. So `δ` is strongly inaccessible in `M`, and `V_α^M = V_α^{V[G]}` is proved by
+induction on `α < δ` (`IsCollOf.exists_eq_of_mem_Vs`). -/
 theorem corollary3_11 (hδ : IsWoodin δ) {h : Suits none δ} (G : Generic (towF none δ h)) :
     (∀ γ, γ ∈ δ → ClosedUnderSeq G γ) ∧ ∃ π, IsCollOf G π ∧ π ((uf G).j δ) = G.chkEmb δ ∧
       (∀ γ, γ ∈ δ → ∀ s : G.Ext, IsFn s (G.chkEmb γ) →
@@ -129,10 +148,12 @@ theorem corollary3_11_inacc (hδ : IsWoodin δ) {h : Suits none δ} (G : Generic
     IsInacc ((uf G).j δ) ∧ IsOrdOf G ((uf G).j δ) δ :=
   ⟨isInacc_j_iff.2 hδ.1, theorem2_5_reg hδ.isLimJonsson hδ.1.1 G⟩
 
-/-- **Exercise 3.12** (`ex:3.12`), corrected: if `δ` is a Woodin cardinal, `γ < δ`, and `A_ξ`
+/-- **Corrected form of Exercise 3.12** (`ex:3.12`). If `δ` is a Woodin cardinal, `γ < δ`, and `A_ξ`
 (`ξ < γ`) are antichains in `ℙ_{<δ}`, then for densely many `b ∈ ℙ_{<δ}`, the set of the elements of
 `A_ξ` compatible with `b` has size less than `δ`, for each `ξ < γ`. The paper has `δ` many
-antichains, for which this is false (`exercise3_12_false`). -/
+antichains, for which this is false (`exercise3_12_false`). Each `X ∈ b` captures, for each
+`ξ ∈ X ∩ γ`, an element of `A_ξ` or a condition that is incompatible with all of them
+(`exists_sizeLt_compatSet`). -/
 theorem exercise3_12 (hδ : IsWoodin δ) {γ A : V} (hγ : γ ∈ δ)
     (hA : ∀ ξ, ξ ∈ γ → IsAnti (tow none δ) (app A ξ)) :
     ∀ b₀, b₀ ∈ tow none δ → ∃ b, b ∈ tow none δ ∧ Pr b b₀ ∧
@@ -186,7 +207,8 @@ theorem theorem3_10_size (hδ : IsWoodin δ) (hχ : IsCard χ) (hω : omega ⊆ 
     (hD ξ (hδO.trans hξ h1)).2 a ha⟩⟩
 
 /-- **Exercise 3.13** (`ex:3.13`). Theorem 3.10 for the tower `ℚ^χ_{<δ}` and predense sets `D_ξ`
-(`ξ < χ`), for an infinite cardinal `χ < δ`. -/
+(`ξ < χ`), for an infinite cardinal `χ < δ`. It follows from `theorem3_10_size`, with the whole
+tower as `D_ξ` for `ξ ≥ χ`. -/
 theorem exercise3_13 (hδ : IsWoodin δ) (hχ : IsCard χ) (hω : omega ⊆ χ) (hχδ : χ ∈ δ) {D : V}
     (hD : ∀ ξ, ξ ∈ χ → Predense (tow (some χ) δ) (app D ξ)) :
     ∃ l, l ∈ δ ∧ χ ∈ l ∧ IsMeasurable l ∧
@@ -210,7 +232,12 @@ theorem exercise3_13 (hδ : IsWoodin δ) (hχ : IsCard χ) (hω : omega ⊆ χ) 
 closed under sequences of length `χ`, that `j(χ⁺) = δ`, and that `H_δ^M = H_δ^{V[G]}`, where `H_δ`
 is the set of the elements of transitive sets of size less than `δ`. The paper prints
 `V_δ^M = V_δ^{V[G]}`, which is false (`exercise3_13_closed_false`): in `V[G]`, `P(P(χ))` has more
-than `δ` many elements, and at most `δ` many of them belong to `M`. -/
+than `δ` many elements, and at most `δ` many of them belong to `M`. The hypothesis `MeetsSize G`
+says that `[χ]^χ ∈ G`. It holds for `χ = ω`, and the paper does not state it.
+
+The equation `j(χ⁺) = δ` follows from the version of Exercise 3.12 for `χ` many antichains
+(`isOrdOf_j_csucc`), and the last claim from the closure, by induction along the relation `∈`
+(`IsCollOf.hereditarily_iff`). -/
 theorem exercise3_13_closed (hδ : IsWoodin δ) (hχδ : χ ∈ δ) {h : Suits (some χ) δ}
     (G : Generic (towF (some χ) δ h)) (hG : MeetsSize G) :
     ClosedUnderSeq G χ ∧ ∃ π, IsCollOf G π ∧ π ((uf G).j (csucc χ)) = G.chkEmb δ ∧

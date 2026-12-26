@@ -370,7 +370,8 @@ theorem exercise3_3 (hκ : IsBethFixed κ) (hD : D ⊆ tow none κ) (hs : IsSemi
   exact exists_pr_of_mem_sp h hD (hcD X ((hc X).2 ⟨mem_Pk.2 ⟨Subset.trans hXB hBV, μ, hμ, hXμ⟩,
     hXf⟩)) he (hX e (by simp)) (by rwa [h4])
 
-/-- **Exercise 3.3** (`ex:3.3-size`) for the size-`γ` tower. -/
+/-- **Exercise 3.3** (`ex:3.3-size`) for the size-`γ` tower, with the same proof as `exercise3_3`.
+The conclusion `PredenseIn` says that `D` is predense below the condition `[γ]^γ`. -/
 theorem exercise3_3_size {γ : V} (h : Suits (some γ) κ) (hD : D ⊆ tow (some γ) κ)
     (hs : IsSemiProperFor (some γ) κ D) :
     PredenseIn (some γ) κ D := by
@@ -457,7 +458,8 @@ theorem exercise3_4 (hκ : IsBethFixed κ) (hD : Predense (tow none κ) D) (hDκ
   obtain ⟨h5, h6, -⟩ := h1 X (mem_Pk.1 h3).1 h4
   exact mem_sp.2 ⟨mem_Pk.1 h3, h5, h6, X, h2 X hX⟩
 
-/-- **Exercise 3.4** (`ex:3.4-size`) for the size-`γ` tower. -/
+/-- **Exercise 3.4** (`ex:3.4-size`) for the size-`γ` tower, with the same proof as `exercise3_4`.
+The set `D` is only assumed to be predense below the condition `[γ]^γ`. -/
 theorem exercise3_4_size {γ : V} (h : Suits (some γ) κ) (hγ : γ ∈ κ)
     (hD : PredenseIn (some γ) κ D) (hDκ : D ∈ Vs κ) : IsSemiProperFor (some γ) κ D := by
   have hκL := h.lim
@@ -802,8 +804,9 @@ theorem IsSemiProper.extendsIn (hs : IsSemiProper κ D) (hκ : IsBethFixed κ)
   obtain ⟨-, -, -, W, hW⟩ := mem_sp.1 (hs.inter_mem_sp hκ hl' hX hκX hDX hXκ)
   exact ⟨_, lemma3_5_values hκ hD hl hκl hX hκX hW⟩
 
-/-- **Lemma 3.5**, from right to left, for one limit ordinal `l > κ`. A function on `V_{κ+1}` has
-only closed sets that are the traces of elementary submodels of `V_l` that contain `κ` and `D`. -/
+/-- **Lemma 3.5**, from right to left, for one limit ordinal `l > κ`. There is a function on the
+finite sequences of elements of `V_{κ+1}` all of whose closed sets are traces of elementary
+submodels of `V_l` that contain `κ` and `D`. -/
 theorem ExtendsIn.isSemiProper {l : V} (h : ExtendsIn κ D l) (hκ : IsBethFixed κ)
     (hD : D ⊆ tow none κ) (hl : IsLim l) (hκl : κ ∈ l) : IsSemiProper κ D := by
   have hω : omega ∈ l := hl.1.1 _ hκl _ hκ.2.1
@@ -885,7 +888,8 @@ noncomputable def cofSet (o : Option V) (α C : V) : V :=
 /-- **Exercise 3.7** (`ex:3.7-predense`). Let `C` be a club in the limit ordinal `α`. The set of the
 conditions `a` of `ℙ_{<α}`, or of `ℚ^κ_{<α}`, such that `X ∩ C` is cofinal in `X ∩ Ord` for every
 `X ∈ a`, is predense. For `γ ∈ C` with `⋃ a ⊆ V_γ`, the set of the `X ⊆ V_{γ+1}` with `X ∩ ⋃ a ∈ a`
-and `γ ∈ X` is a condition of this kind below `a`, because `γ` is the largest ordinal of `X`. -/
+and `γ ∈ X` is a condition of this kind below `a`, because `γ` is the largest ordinal of `X`. The
+paper assumes that `α` has uncountable cofinality, which is not needed. -/
 theorem exercise3_7_predense (h : Suits o α) {C : V} (hC : IsClubOrd C α) :
     Predense (tow o α) (cofSet o α C) := by
   refine ⟨fun a ha => ((mem_sep).1 ha).1, fun a ha => ?_⟩
@@ -954,7 +958,12 @@ theorem isSemiProper_of_singleton (hκ : IsBethFixed κ) {x : V} (hD : D ⊆ tow
 /-- **Exercise 3.7** (`ex:3.7-false`). The second claim of the exercise, that `κ ∈ C` whenever
 `D ∩ ℙ_{<κ}` is semi-proper, is false for the set `D` of the paper: `D ∩ ℙ_{<κ}` is semi-proper for
 every `ℶ`-fixed point `κ < α` and every set `C`. It contains the condition `{{x}}`, where `x = {1}`
-is not an ordinal, and every set that contains `x` and `{{x}}` captures this condition. -/
+is not an ordinal, and every set that contains `x` and `{{x}}` captures this condition.
+
+The claim also fails without such conditions. Let `γ` be a limit point of a club `C`, and let
+`κ > γ` be a `ℶ`-fixed point that is not in `C`. The set of the `X ⊆ V_γ` that contain with each
+ordinal the next element of `C` belongs to `D ∩ ℙ_{<κ}`, and it contains a club, so that almost all
+sets capture it. -/
 theorem exercise3_7_false (hα : IsLim α) (C : V) (hκ : IsBethFixed κ) (hκα : κ ∈ α) :
     IsSemiProper κ (cofSet none α C ∩ Vs κ) := by
   have hκL := hκ.isLim
@@ -1078,9 +1087,10 @@ theorem IsBethFixed.csucc_mem (hκ : IsBethFixed κ) {x : V} (hx : x ∈ Vs κ) 
     exact (hκ.1.2 μ hμ ((leC_of_subset h).trans
       ((csucc_leC_iff.2 (not_power_leC x)).trans h1))).elim
 
-/-- **Exercise 3.7** (`ex:3.7`), corrected: for a club `C` in the limit ordinal `α`, some predense
-`D ⊆ ℙ_{<α}` has the property that `κ ∈ C` for every `ℶ`-fixed point `κ < α` such that `D ∩ ℙ_{<κ}`
-is semi-proper.
+/-- **Corrected form of Exercise 3.7** (`ex:3.7`). For a club `C` in the limit ordinal `α`, some
+predense `D ⊆ ℙ_{<α}` has the property that `κ ∈ C` for every `ℶ`-fixed point `κ < α` such that
+`D ∩ ℙ_{<κ}` is semi-proper. The paper assumes that `α` has uncountable cofinality, which is not
+needed.
 
 The set `D` is the set `tagSet` for the antichain of the regular uncountable cardinals below `α`. If
 `κ ∉ C`, then `C ∩ κ` is bounded in `κ`, and a regular cardinal `λ < κ` above the bound is
@@ -1125,9 +1135,9 @@ theorem exercise3_7 (h : Suits none α) {C : V} (hC : IsClubOrd C α) :
   rw [mem_Vs hξO, rk_ord hξO] at h6
   exact mem_irrefl _ h6
 
-/-- **Exercise 3.7** (`ex:3.7-size`), corrected in the same way as `exercise3_7`, for the size-`l`
-tower: for a club `C` in `α`, some predense `D` has the property that `κ ∈ C` for every `ℶ`-fixed
-point `κ` with `l < κ < α` such that the part of `D` in `V_κ` is semi-proper.
+/-- **Corrected form of Exercise 3.7** (`ex:3.7-size`) for the size-`l` tower. For a club `C` in the
+limit ordinal `α`, some predense `D` has the property that `κ ∈ C` for every `ℶ`-fixed point `κ`
+with `l < κ < α` such that the part of `D` in `V_κ` is semi-proper.
 
 The set `D` is the set `tagSet` for the antichain of `exists_isAnti_size`, which has an element with
 the union `m + 1` for each regular `m` with `l < m < α`. For `l = ω` the elements of this antichain

@@ -131,10 +131,11 @@ theorem exists_closedSeq_omega (hω : omega ⊆ X) :
 private theorem ne_empty_of_subset (hX : X ≠ ∅) (h : X ⊆ Y) : Y ≠ ∅ :=
   let ⟨x, hx⟩ := nonempty_iff.1 hX; nonempty_iff.2 ⟨x, h x hx⟩
 
-/-- **Closed sets with a given trace.** For `X ⊆ Y` and `f : Y^{<ω} → Y` there is `g : X^{<ω} → X`
-such that every `A ⊆ X` that is closed under `g` is the trace on `X` of a set `B ⊆ Y` that is closed
-under `f`. The set `B` is the image of `A^{<ω}` under countably many functions, so that it injects
-into every infinite ordinal into which `A` injects. -/
+/-- **The argument of the upward parts of Lemma 1.3** (`lem:1.3.4`): closed sets with a given trace.
+For `X ⊆ Y` and `f : Y^{<ω} → Y` there is `g : X^{<ω} → X` such that every `A ⊆ X` that is closed
+under `g` is the trace on `X` of a set `B ⊆ Y` that is closed under `f`. The set `B` is the image of
+`A^{<ω}` under countably many functions, so that it injects into every infinite ordinal into which
+`A` injects. -/
 theorem exists_closedSeq_lift {f : V} (hX : X ≠ ∅) (hXY : X ⊆ Y)
     (hf : IsFunc f (FinSeq Y) Y) : ∃ g, IsFunc g (FinSeq X) X ∧ ∀ A, A ⊆ X → ClosedSeq g A →
       ∃ B, B ⊆ Y ∧ ClosedSeq f B ∧ A ⊆ B ∧ B ∩ X = A ∧
