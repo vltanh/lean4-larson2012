@@ -554,9 +554,9 @@ macro_rules
     | (with_reducible refine HP.mem ?_ ?_) <;> (prove_ht; done)
     | (with_reducible refine HP.eq ?_ ?_) <;> (prove_ht; done)
     | (with_reducible refine HP.isFunc ?_ ?_ ?_) <;> (prove_ht; done)
-    | with_reducible exact HP.memV (by prove_ht) ⟨_, fun _ _ => rfl⟩
-    | with_reducible refine HP.ballT (by prove_ht) ?_
-    | with_reducible refine HP.bexT (by prove_ht) ?_
+    | (with_reducible refine HP.memV ?_ ?_); focus (prove_ht; done); exact ⟨_, fun _ _ => rfl⟩
+    | (with_reducible refine HP.ballT ?_ ?_); focus (prove_ht; done)
+    | (with_reducible refine HP.bexT ?_ ?_); focus (prove_ht; done)
     | with_reducible refine HP.imp ?_ ?_)
 
 end SetModel

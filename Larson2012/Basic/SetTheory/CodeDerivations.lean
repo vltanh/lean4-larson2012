@@ -270,4 +270,88 @@ theorem exists_ren (hc : c ∈ Vs (omega : V)) (hk : k ∈ (omega : V)) (hm : m 
   · exact ⟨∅, h0, key ∅ _ h0 h0 (fun w hw => (notMem_empty _ hw).elim) ⟨f, hfH, m, hmH, c, hc, ∅,
       h0, rfl, .inr (.inr (.inr ⟨hshape, rfl⟩))⟩⟩
 
+/-! ### Sentences about definable elements -/
+
+/-- The finite sequence `s` composed with the assignment `σ`. -/
+noncomputable def assign (σ s : V) : V := lam (dom s) fun i => app σ (app s i)
+
+@[defn] protected theorem DT.assign {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
+    DT fun c => assign (f c) (g c) := by unfold assign; prove_def
+
+/-- One step in the construction of `Snt K d C F y`: the code `y` says that the formula `c` defines
+an element `x` from the variables with the numbers `f(0), f(1), …` and that `y'` holds with `x` as
+the value of the variable `k`. -/
+def SntStep (k c f y' y : V) : Prop := ∃ e, e ∈ Vs (omega : V) ∧
+  Ren (snoc f (succ k)) (succ (succ k)) c e ∧
+    y = cEx (cAnd (cAll (cIff e (cEq (succ k) k))) y')
+
+@[defn] protected theorem DP.sntStep {f g h k l : (Fin n → V) → V} (hf : DT f) (hg : DT g)
+    (hh : DT h) (hk : DT k) (hl : DT l) : DP fun c => SntStep (f c) (g c) (h c) (k c) (l c) := by
+  unfold SntStep; prove_def
+
+/-- The code `y` with `K` variables says that the formulas with the codes `C(i)` define elements
+from the variables with the numbers `F(i)(0), F(i)(1), …`, and that the formula with the code `d`
+holds of the sequence of these elements. The element for `C(i)` is the value of the variable `P(i)`,
+where `P(i) = K + i`, and `Q(i)` is the part of the sentence that begins with this element. -/
+def Snt (K d C F y : V) : Prop :=
+  ∃ P, P ∈ Vs (omega : V) ∧ ∃ Q, Q ∈ Vs (omega : V) ∧ ∃ X, X ∈ Vs (omega : V) ∧
+    IsFunc P (succ (dom C)) X ∧ IsFunc Q (succ (dom C)) X ∧ app P ∅ = K ∧ app Q ∅ = y ∧
+    (∀ i, i ∈ dom C → app P (succ i) = succ (app P i) ∧
+      SntStep (app P i) (app C i) (app F i) (app Q (succ i)) (app Q i)) ∧
+    ∃ f, f ∈ Vs (omega : V) ∧ IsFunc f (dom C) (app P (dom C)) ∧
+      (∀ i, i ∈ dom C → app f i = app P i) ∧ Ren f (app P (dom C)) d (app Q (dom C))
+
+@[defn] protected theorem DP.snt {f g h k l : (Fin n → V) → V} (hf : DT f) (hg : DT g)
+    (hh : DT h) (hk : DT k) (hl : DT l) : DP fun c => Snt (f c) (g c) (h c) (k c) (l c) := by
+  unfold Snt; prove_def
+
+theorem HP.sntStep {G : ∀ A : ZModel.{u}, (Fin n → A) → Prop} [IsCx G]
+    {f g h k l : ∀ A : ZModel.{u}, (Fin n → A) → A} (hf : HT G f) (hg : HT G g) (hh : HT G h)
+    (hk : HT G k) (hl : HT G l) :
+    HP G fun A c => SntStep (f A c) (g A c) (h A c) (k A c) (l A c) :=
+  HP.comp₅ (R := fun _ x y z w v => SntStep x y z w v) (by unfold SntStep; prove_hp) hf hg hh hk hl
+
+macro_rules
+  | `(tactic| hp_step) => `(tactic|
+    (with_reducible refine HP.sntStep ?_ ?_ ?_ ?_ ?_) <;> (prove_ht; done))
+
+theorem HP.snt {G : ∀ A : ZModel.{u}, (Fin n → A) → Prop} [IsCx G]
+    {f g h k l : ∀ A : ZModel.{u}, (Fin n → A) → A} (hf : HT G f) (hg : HT G g) (hh : HT G h)
+    (hk : HT G k) (hl : HT G l) :
+    HP G fun A c => Snt (f A c) (g A c) (h A c) (k A c) (l A c) :=
+  HP.comp₅ (R := fun _ x y z w v => Snt x y z w v) (by unfold Snt; prove_hp) hf hg hh hk hl
+
+macro_rules
+  | `(tactic| hp_step) => `(tactic|
+    (with_reducible refine HP.snt ?_ ?_ ?_ ?_ ?_) <;> (prove_ht; done))
+
+/-- The functions `C` and `F` give the codes and the variables of finitely many terms with
+parameters from a sequence of length `K`. -/
+def IsTup (C F K : V) : Prop := dom C ∈ (omega : V) ∧ ∃ X, X ∈ Vs (omega : V) ∧
+  IsFunc C (dom C) X ∧ IsFunc F (dom C) X ∧
+    ∀ i, i ∈ dom C → dom (app F i) ∈ (omega : V) ∧ IsFunc (app F i) (dom (app F i)) K
+
+@[defn] protected theorem DP.isTup {f g h : (Fin n → V) → V} (hf : DT f) (hg : DT g)
+    (hh : DT h) : DP fun c => IsTup (f c) (g c) (h c) := by unfold IsTup; prove_def
+
+theorem HP.isTup {G : ∀ A : ZModel.{u}, (Fin n → A) → Prop} [IsCx G]
+    {f g h : ∀ A : ZModel.{u}, (Fin n → A) → A} (hf : HT G f) (hg : HT G g) (hh : HT G h) :
+    HP G fun A c => IsTup (f A c) (g A c) (h A c) :=
+  HP.comp₃ (R := fun _ x y z => IsTup x y z) (by unfold IsTup; prove_hp) hf hg hh
+
+macro_rules
+  | `(tactic| hp_step) => `(tactic|
+    (with_reducible refine HP.isTup ?_ ?_ ?_) <;> (prove_ht; done))
+
+/-- **Semantics of the sentences about definable elements.** -/
+theorem Snt.iff (h : Snt K d C F y) (hK : K ∈ (omega : V)) (hCF : IsTup C F K)
+    (hs : s ∈ FinSeq M) (hd : dom s = K) : s ∈ Sat M y ↔ ∃ w, w ∈ FinSeq M ∧ dom w = dom C ∧
+      (∀ i, i ∈ dom C → DefBy M (app C i) (assign s (app F i)) (app w i)) ∧ w ∈ Sat M d := by
+  sorry
+
+/-- **Existence of the sentences about definable elements.** -/
+theorem exists_snt (hd : d ∈ Vs (omega : V)) (hK : K ∈ (omega : V)) (hCF : IsTup C F K) :
+    ∃ y, y ∈ Vs (omega : V) ∧ Snt K d C F y := by
+  sorry
+
 end SetModel
