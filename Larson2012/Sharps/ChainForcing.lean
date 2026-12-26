@@ -10,9 +10,9 @@ Let `l` be a strong limit cardinal of `V`, and let `g ∈ U` be a chain of `V`-g
 for partial orders in `V_l` such that each `V_α`, `α < l`, is countable in some `V[g_n]`. The
 partial order `chainP` of `U` consists of the `V`-generic filters for `Col(ω, <α)`, `α < l`, that
 belong to some `V[g_n]`, ordered by extension. If `K` is generic over `U` for it, then the union of
-the filters in `K` is a `V`-generic filter `H` for `Col(ω, <l)`, and the union of the models `V[g_n]`
-is the union of the models `V[H ∩ Col(ω, <α)]`, `α < l`. This is the argument in the proof of
-Theorem 6.2 of the paper, for a chain of extensions in place of the generic ultrapower.
+the filters in `K` is a `V`-generic filter `H` for `Col(ω, <l)`, and the union of the models
+`V[g_n]` is the union of the models `V[H ∩ Col(ω, <α)]`, `α < l`. This is the argument in the proof
+of Theorem 6.2 of the paper, for a chain of extensions in place of the generic ultrapower.
 -/
 
 @[expose] public section
@@ -29,7 +29,8 @@ variable {V U : Type u} [L.Structure V] [L.Structure U] [IsZFC V] [IsZFC U] [Cou
 /-- The pairs `(α, h)` such that `h` is a `V`-generic filter for `Col(ω, <α)` that belongs to an
 extension by a filter of the chain `g`, and that is compatible with the condition `q`. -/
 noncomputable def chainP (e : EndEmb V U) (l q : V) (g : U) : U := sep (HP e l) fun z =>
-  (∃ n t : U, n ∈ (omega : U) ∧ t ∈ e (power (prod (colP l) (Vs l))) ∧ psnd z = ev (app g n) (selN t)) ∧
+  (∃ n t : U, n ∈ (omega : U) ∧ t ∈ e (power (prod (colP l) (Vs l))) ∧
+    psnd z = ev (app g n) (selN t)) ∧
     e q ∩ colS (pfst z) ∈ psnd z
 
 omit [Countable V] in

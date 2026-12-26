@@ -2,6 +2,7 @@ module
 
 public import Larson2012.Sharps.TheoryOfReals
 public import Larson2012.Sharps.SymmetricReals
+public import Larson2012.Sharps.LimitCollapse
 public import Larson2012.HomogeneousSets.TreeProduction
 
 /-!
@@ -84,7 +85,8 @@ theorem sec7_limit (hd : IsWoodinSeq d) (hα : supSeq d ∈ α) {h : Suits none 
 /-- **Section 7** (`sec7:symmetric`). One can force over `V[G]` to find a `V`-generic filter
 `H ⊆ Col(ω, <λ)` such that the reals of `N` are the reals of the models `V[H ∩ Col(ω, <γ)]` for
 `γ < λ`. The paper prints `Col(ω, λ)`. As in the proof of Theorem 6.2, the conditions are the
-`V`-generic filters for `Col(ω, <γ)`, `γ < λ`, that belong to some `V[G_i]`, ordered by extension. -/
+`V`-generic filters for `Col(ω, <γ)`, `γ < λ`, that belong to some `V[G_i]`, ordered by
+extension. -/
 theorem sec7_symmetric (hd : IsWoodinSeq d) (_hα : supSeq d ∈ α) {h : Suits none α}
     (G : Generic (towF none α h)) (_hG : ctblGenSeq d ∈ G)
     {h' : ∀ i, i ∈ (omega : V) → Suits (some omega) (app d i)}
@@ -99,6 +101,19 @@ theorem sec7_symmetric (hd : IsWoodinSeq d) (_hα : supSeq d ∈ α) {h : Suits 
   refine ⟨ℚ, fun K => ?_⟩
   obtain ⟨H, e, R, -, h1⟩ := hℚ K
   exact ⟨H, e, R, h1⟩
+
+omit [Countable V] in
+/-- **Section 7** (`sec7:limit-wf`). If `α` is a Woodin cardinal, then the limit model `N` is
+wellfounded: it embeds in `Ult(V, G)`, which is wellfounded by Corollary 3.11. In terms of `V[G]`,
+the model `N` is isomorphic to a transitive class. -/
+theorem sec7_limit_wf (hW : IsWoodin α) (hd : IsWoodinSeq d) {h : Suits none α}
+    (G : Generic (towF none α h)) {h' : ∀ i, i ∈ (omega : V) → Suits (some omega) (app d i)}
+    {G' : ∀ i hi, Generic (towF (some omega) (app d i) (h' i hi))} {N : Type u} [L.Structure N]
+    [IsZF N] {jN : V ↪ₑ[L] N} {k : ∀ i hi, (uf (G' i hi)).Ult ↪ₑ[L] N}
+    (hN : IsLimModel G h' G' N jN k) :
+    ∃ π : N → G.Ext, (∀ x y, π x ∈ π y ↔ x ∈ y) ∧ ∀ x z, z ∈ π x → ∃ y, z = π y := by
+  obtain ⟨-, π, hπ, -⟩ := corollary3_11 hW G
+  exact hN.exists_collapse hd hπ
 
 /-- **Section 7** (`sec7:sharp`). If `α` is a Woodin cardinal or a completely Jónsson cardinal, so
 that `N` is wellfounded enough, and `V[H]` is a generic extension by a partial order of cardinality
