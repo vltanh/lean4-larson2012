@@ -129,10 +129,10 @@ cardinal `δ` and a generic filter `G` on `ℚ_{<δ}`, the generic ultrapower an
 theorem exists_sameSeq_tower (hδ : IsWoodin δ) (G : Generic (towF (some omega) δ h)) :
     ∃ (π : (uf G).Ult → G.Ext) (hπ : IsCollOf G π), π ((uf G).j (csucc omega)) = G.chkEmb δ ∧
       SameSeq hπ.emb (EndEmb.id G.Ext) := by
-  obtain ⟨-, π, hπ, h1, h2, -⟩ := exercise3_13_closed hδ hδ.1.2.1 G (meetsSize_countable G)
+  obtain ⟨-, π, hπ, h1, h2, -⟩ := exercise3_13_closed hδ hδ.1.2.1 G
   refine ⟨π, hπ, h1, fun a ha => hπ.exists_ord ha, fun a _ => ⟨a, rfl⟩, fun β s _ _ => ⟨_, rfl⟩,
     fun β s hβ hs => ?_⟩
-  obtain ⟨u, hu⟩ := h2 s (by rw [G.chkEmb.map_omega]; exact hs.isFn) fun y hy => by
+  obtain ⟨u, hu⟩ := h2 omega hδ.1.2.1 s (by rw [G.chkEmb.map_omega]; exact hs.isFn) fun y hy => by
     obtain ⟨n, hn⟩ := mem_ran.1 hy
     obtain ⟨u, hu⟩ := hπ.exists_ord (hβ.mem (opair_mem_prod.1 (hs.1 _ hn)).2)
     exact ⟨u, hu.symm⟩

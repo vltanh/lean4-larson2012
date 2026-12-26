@@ -9,21 +9,21 @@ public import SetModel.Determinacy.SequenceRecursion
 /-!
 # Mutually stationary sets of ordinals of countable cofinality
 
-`exists_closedSeq_mutuallyStat` is the theorem of Foreman and Magidor (*Mutually stationary
+`exists_closedSeq_mutuallyStat` is the theorem, due to Foreman and Magidor (*Mutually stationary
 sequences of sets and the non-saturation of the non-stationary ideal on `P_κ(λ)`*, Acta Math. 186,
-2001) that stationary sets `S k ⊆ k ∩ cof(ω)`, for regular uncountable cardinals `k ∈ K`, are
+2001), that stationary sets `S k ⊆ k ∩ cof(ω)`, for regular uncountable cardinals `k ∈ K`, are
 mutually stationary: each algebra on a set `Y ⊇ K ∪ ⋃ K` has a countable subalgebra `X` with
 `sup (X ∩ k) ∈ S k` for all `k ∈ K ∩ X`.
 
-The set `X` is the closure of a sequence of ordinals that is built in `ω` steps. The finite initial
-segments `s` are *positions*, and a set `G` of positions is *winning* for bounds `π k ≤ k` if for
-each position `s ∈ G` and each `k ∈ K` in its closure the elements of `k` in the closure are below
-`π k`, and `s` has extensions `s ⌢ γ` in `G` with `γ < π k` arbitrarily large (`IsWin`). The main
-step is `exists_commit`: a bound `π κ = κ` can be replaced by some `δ ∈ S κ`. Otherwise for each
-`δ ∈ S κ` the position `s` is removed at some stage of the process that removes the positions
-without the required extensions (`exists_removal`), and a set `N` that is closed under functions
-that choose the extensions, with `N ∩ κ = δ ∈ S κ`, contains a position whose stage is minimal,
-which is a contradiction.
+The argument used here is the following. The set `X` is the closure of a sequence of ordinals that
+is built in `ω` steps. The finite initial segments `s` are *positions*, and a set `G` of positions
+is *winning* for bounds `π k ≤ k` if for each position `s ∈ G` and each `k ∈ K` in its closure the
+elements of `k` in the closure are below `π k`, and `s` has extensions `s ⌢ γ` in `G` with `γ < π k`
+arbitrarily large (`IsWin`). The main step is `exists_commit`: a bound `π κ = κ` can be replaced by
+some `δ ∈ S κ`. Otherwise for each `δ ∈ S κ` the position `s` is removed at some stage of the
+process that removes the positions without the required extensions (`exists_removal`), and a set `N`
+that is closed under functions that choose the extensions, with `N ∩ κ = δ ∈ S κ`, contains a
+position whose stage is minimal, which is a contradiction.
 -/
 
 @[expose] public section
@@ -602,10 +602,15 @@ theorem seqSpan_leC (hf : IsFunc f (FinSeq Y) Y) {s : V} (hs : s ∈ FinSeq Y) :
   have h2 := (opair_mem_prod.1 (hs.1 _ hi)).1
   exact (mem_repl (by prove_def)).2 ⟨i, h2, (hs.opair_mem_iff h2).1 hi⟩
 
-/-- **Mutual stationarity** (Foreman and Magidor). Let `K ⊆ Y` be a set of regular uncountable
-cardinals `k ⊆ Y`, and for `k ∈ K` let `S k` be a stationary subset of `k` whose elements have
-cofinality `ω`. For each function `f : Y^{<ω} → Y` there is a countable set `X ⊆ Y` that is closed
-under `f` such that `sup (X ∩ k) ∈ S k` for all `k ∈ K ∩ X`. -/
+/-- **Mutual stationarity**, a theorem of Foreman and Magidor. Let `K ⊆ Y` be a set of regular
+uncountable cardinals `k ⊆ Y`, and for `k ∈ K` let `S k` be a stationary subset of `k` whose
+elements have cofinality `ω`. For each function `f : Y^{<ω} → Y` there is a countable set `X ⊆ Y`
+that is closed under `f` such that `sup (X ∩ k) ∈ S k` for all `k ∈ K ∩ X`.
+
+The set `X` is the union of the closures of an increasing sequence of positions. Each `k ∈ K` in one
+of these closures is treated at infinitely many later steps: the supremum of `X ∩ k` is fixed as an
+element of `S k` by `exists_commit`, and the later steps for `k` add ordinals that are cofinal in
+it. -/
 theorem exists_closedSeq_mutuallyStat (hf : IsFunc f (FinSeq Y) Y) (hKY : K ⊆ Y)
     (hK : ∀ k, k ∈ K → IsReg k ∧ omega ∈ k ∧ k ⊆ Y) {S : V}
     (hS : ∀ k, k ∈ K → StatO k (app S k) ∧ ∀ δ, δ ∈ app S k → δ ∈ k ∧ cof δ = omega) :

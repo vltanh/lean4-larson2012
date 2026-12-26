@@ -12,7 +12,11 @@ rem:2.6	+rem:2.2-local	the paper uses, without a citation, that complete Jónsso
 ex:2.8-antichain	-ex:2.8-stat	the proof of the first statement is repeated for the sets A_m, m ≠ λ, together with the complement of A_λ
 ex:2.10	+ex:2.10-equiv	the exercise states first that the lifts form an antichain, and the argument of the hint uses this
 ex:2.10-size	+ex:2.10-equiv	the exercise states first that the lifts form an antichain, and the argument of the hint uses this
-lem:5.1-stat	+lem:3.5-proof	each step of the construction captures an element of a semi-proper set without changing the trace below an ordinal, which is the argument of Lemma 3.5; the paper uses it without a citation
+lem:3.8	-ex:3.7	Exercise 3.7 is false as printed (`exercise3_7_false`); the predense sets are cut to the conditions of rank above that of the given condition a instead
+lem:3.8	+ex:3.3	the parts of the cut predense sets in V_λ are semi-proper, so they are not empty by Exercise 3.3, which gives a ∈ V_λ in place of Exercise 3.7
+lem:3.8	+ex:3.3-size	the proof is carried out for both towers at once; for the size towers the nonempty semi-proper sets come from this form of Exercise 3.3
+ex:3.13-closed	+ex:1.13-succ	one inclusion of j(χ⁺) = δ, that every ordinal below δ is below j(χ⁺), is this part of Exercise 1.13; the paper does not mention it
+lem:5.1-stat	+lem:3.5	each step of the construction captures an element of a semi-proper set without changing the trace below an ordinal, which is the argument of Lemma 3.5; the paper uses it without a citation
 lem:5.1	+lem:5.1-stat	the equivalence of a ∈ G with j[⋃a] ∈ j(a) is for conditions a, and the first part of the lemma says that a is a condition
 lem:5.1	+rem:1.5-glb	that the intersection of G with the smaller tower is a filter uses that the greatest lower bound of two of its conditions is in the smaller tower, which the paper does not mention
 sec8:derived	+ex:3.13-closed	the paper names only the Tree Production Lemma; its hypothesis is verified with the fact that the generic ultrapower by the countable tower has the reals of the generic extension
