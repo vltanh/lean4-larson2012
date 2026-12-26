@@ -28,10 +28,33 @@ theorem remark3_1_subset (γ κ : V) : tow (some γ) κ ⊆ tow none κ := fun _
 /-- **After Definition 3.1** (`rem:3.1-size`). For `D ⊆ ℚ^γ_{<κ}` and `X ∈ sp(D)` with `|X| ≥ γ`,
 the set `Y` can be chosen of the same size as `X`. The hypothesis `|X| ≥ γ` is needed, because `Y`
 contains a set of size `γ`. -/
-theorem remark3_1_size (hκ : IsBethFixed κ) {γ X : V} (hD : D ⊆ tow (some γ) κ)
-    (hX : X ∈ sp κ D) (hγ : γ ≼ᶜ X) (hω : omega ⊆ γ) :
-    ∃ Y, CapturesBy κ (Vs (succ κ)) D X Y ∧ Y ≼ᶜ X ∧ X ≼ᶜ Y := by
-  sorry
+theorem remark3_1_size {γ X : V} (hD : D ⊆ tow (some γ) κ) (hX : X ∈ sp κ D) (hγ : γ ≼ᶜ X)
+    (hω : omega ⊆ γ) : ∃ Y, CapturesBy κ (Vs (succ κ)) D X Y ∧ Y ≼ᶜ X ∧ X ≼ᶜ Y := by
+  obtain ⟨-, hX0, -, Y₀, hY₀, hXY, ⟨h1, h2⟩, d, hd, hdY, h3⟩ := mem_sp.1 hX
+  obtain ⟨μ, hμ, hμω, hXμ, hμX⟩ := exists_infinite_card ((leC_of_subset hω).trans hγ)
+  obtain ⟨f, hf, h4⟩ := remark1_2_mem hY₀.2.1
+  have h5 := (mem_tow_some.1 (hD d hd)).2.2 _ h3
+  obtain ⟨Y, hY, hYY, hYf, hYμ⟩ := exists_closedSeq hf (A := X ∪ (Y₀ ∩ sUnion d ∪ upair d d))
+    (fun z hz => by
+      rcases mem_union.1 hz with hz | hz
+      · exact hXY z hz
+      rcases mem_union.1 hz with hz | hz
+      · exact (mem_inter.1 hz).1
+      · rw [mem_upair, or_self] at hz; exact hz ▸ hdY) hμ.1 hμω
+    (union_leC_ord hμ.1 hμω hXμ (union_leC_ord hμ.1 hμω (h5.1.trans (hγ.trans hXμ))
+      (singleton_leC hμω)))
+  have h6 : X ⊆ Y := fun z hz => hY z (mem_union.2 (.inl hz))
+  refine ⟨Y, ⟨(h4 Y hYY hYf).trans hY₀, h6, ⟨fun z hz => mem_inter.2
+    ⟨h6 z (mem_inter.1 hz).1, (mem_inter.1 hz).2⟩, ?_⟩, d, hd, hY d (by simp), ?_⟩,
+      hYμ.trans hμX, leC_of_subset h6⟩
+  · refine Subset.antisymm (fun z hz => mem_inter.2 ⟨mem_inter.2 ⟨h6 z (mem_inter.1 hz).1,
+      (mem_inter.1 hz).2⟩, subset_Vs_rk _ z hz⟩) fun z hz => ?_
+    rw [h2]
+    simp only [mem_inter] at hz ⊢
+    exact ⟨⟨hYY z hz.1.1, hz.1.2⟩, hz.2⟩
+  · rwa [show Y ∩ sUnion d = Y₀ ∩ sUnion d from ext fun z => by
+      simp only [mem_inter]
+      exact ⟨fun hz => ⟨hYY z hz.1, hz.2⟩, fun hz => ⟨hY z (by simp [hz.1, hz.2]), hz.2⟩⟩]
 
 /-- **Exercise 3.2** (`ex:3.2`). If `α > ω` is a limit ordinal that is not a `ℶ`-fixed point, and
 `ℙ_{<α}` contains an antichain not contained in `ℙ_{<β}` for any `β < α`, then some predense subset
@@ -42,28 +65,311 @@ theorem exercise3_2 (h : Suits none α) (hα : ¬ IsBethFixed α)
     ∃ D, Predense (tow none α) D ∧ ¬ IsSemiProper α D := by
   sorry
 
-/-- **Exercise 3.3** (`ex:3.3`). Every semi-proper subset of `ℙ_{<κ}` is predense. -/
+/-- A set in `V_κ` has size less than `κ`, if `κ` is a `ℶ`-fixed point. -/
+theorem IsBethFixed.sizeLt_of_mem (hκ : IsBethFixed κ) {x : V} (hx : x ∈ Vs κ) : SizeLt x κ := by
+  have hκL := hκ.isLim
+  have hr := (mem_Vs hκL.1).1 hx
+  have h1 : x ⊆ Vs (rk x) := subset_Vs_rk x
+  refine (sizeLt_iff_card_mem hκL.1).2 ?_
+  rcases (isCard_card x).isOrd.mem_or_subset hκL.1 with h | h
+  · exact h
+  · exfalso
+    have h2 : κ ≼ᶜ Vs (rk x) := (leC_of_subset h).trans ((card_leC x).trans (leC_of_subset h1))
+    refine not_Vs_succ_leC (isOrd_rk x) h2 ((leC_of_subset ?_).trans hκ.2.2)
+    exact isTrans_Vs hκL.1 _ (Vs_mem_Vs hκL (hκL.2.2 _ hr))
+
+/-- The ordinals `μ` as in the definition of a size less than `κ` can be taken infinite. -/
+theorem IsBethFixed.exists_ord (hκ : IsBethFixed κ) {x : V} (hx : SizeLt x κ) :
+    ∃ μ, μ ∈ κ ∧ IsOrd μ ∧ omega ⊆ μ ∧ x ≼ᶜ μ := by
+  obtain ⟨γ, hγ, hxγ⟩ := hx
+  have hγO := hκ.1.1.mem hγ
+  rcases hγO.mem_or_subset isOrd_omega with h | h
+  · exact ⟨omega, hκ.2.1, isOrd_omega, Subset.refl _, hxγ.trans (leC_of_subset (isOrd_omega.1 _ h))⟩
+  · exact ⟨γ, hγ, hγO, h, hxγ⟩
+
+theorem mem_meet {a b x : V} : x ∈ meet a b ↔ x ⊆ sUnion a ∪ sUnion b ∧ x ∩ sUnion a ∈ a ∧
+    x ∩ sUnion b ∈ b := by rw [meet, mem_sep, mem_power]
+
+/-- If the set `meet a b` meets every club of `P(⋃ a ∪ ⋃ b)`, then it is a condition below the
+conditions `a` and `b`. -/
+theorem meet_mem_tow (h : Suits o α) {a b : V} (ha : a ∈ tow o α) (hb : b ∈ tow o α)
+    (hm : ∀ f, IsFunc f (FinSeq (sUnion a ∪ sUnion b)) (sUnion a ∪ sUnion b) →
+      ∃ Z, Z ∈ meet a b ∧ ClosedSeq f Z) :
+    meet a b ∈ tow o α ∧ Pr (meet a b) a ∧ Pr (meet a b) b := by
+  obtain ⟨haV, haS, has⟩ := mem_tow.1 ha
+  obtain ⟨hbV, hbS, hbs⟩ := mem_tow.1 hb
+  have hUa : sUnion a ⊆ sUnion a ∪ sUnion b := fun z hz => mem_union.2 (.inl hz)
+  have hUb : sUnion b ⊆ sUnion a ∪ sUnion b := fun z hz => mem_union.2 (.inr hz)
+  obtain ⟨z, hz⟩ := nonempty_iff.1 (stat_iff.1 haS).1
+  obtain ⟨h1, hU⟩ := (isStatIn_iff.2 ⟨nonempty_iff.2 ⟨z, hUa z hz⟩, fun x hx =>
+    mem_power.2 (mem_meet.1 hx).1, fun f hf => by
+      obtain ⟨Z, hZ, h1⟩ := hm f hf
+      exact ⟨Z, hZ, mem_power.2 (mem_meet.1 hZ).1, h1⟩⟩ :
+        IsStatIn (power (sUnion a ∪ sUnion b)) (sUnion a ∪ sUnion b) (meet a b)).stat
+  refine ⟨mem_tow.2 ⟨?_, h1, fun x hx => ?_⟩, ⟨hU ▸ hUa, fun x hx => (mem_meet.1 hx).2.1⟩,
+    ⟨hU ▸ hUb, fun x hx => (mem_meet.1 hx).2.2⟩⟩
+  · exact isTrans_mem_Vs h.lim (fun x hx => mem_power.2 (mem_meet.1 hx).1) (power_mem_Vs h.lim
+      (union_mem_Vs h.lim (sUnion_mem_Vs h.lim haV) (sUnion_mem_Vs h.lim hbV)))
+  · rw [hU]
+    obtain ⟨h2, h3, h4⟩ := mem_meet.1 hx
+    cases o with
+    | none => exact mem_power.2 h2
+    | some γ =>
+      have h5 := (mem_pkEq.1 (has _ h3)).2
+      have h6 := (mem_pkEq.1 (hbs _ h4)).2
+      obtain ⟨hγ, hγω, -⟩ := h.size γ rfl
+      refine mem_pkEq.2 ⟨h2, (leC_of_subset fun z hz => ?_).trans
+        (union_leC_ord hγ.1 hγω h5.1 h6.1), h5.2.trans (leC_of_subset fun z hz =>
+          (mem_inter.1 hz).1)⟩
+      rw [mem_union, mem_inter, mem_inter]
+      exact (mem_union.1 (h2 z hz)).imp (⟨hz, ·⟩) (⟨hz, ·⟩)
+
+/-- Two conditions `a, b ∈ Y ≺ V_κ` with `Y ∩ ⋃ a ∈ a` and `Y ∩ ⋃ b ∈ b` are compatible. Otherwise
+`Y` contains a function without closed sets in `meet a b`, and `Y ∩ (⋃ a ∪ ⋃ b)` is such a set. -/
+theorem exists_pr_of_captured (h : Suits o κ) {Y a b : V} (hY : IsElemSub Y (Vs κ))
+    (ha : a ∈ tow o κ) (hb : b ∈ tow o κ) (haY : a ∈ Y) (hbY : b ∈ Y) (h1 : Y ∩ sUnion a ∈ a)
+    (h2 : Y ∩ sUnion b ∈ b) : ∃ c, c ∈ tow o κ ∧ Pr c a ∧ Pr c b := by
+  have hl := h.lim
+  have hω := h.omega_mem
+  refine ⟨_, meet_mem_tow h ha hb ?_⟩
+  by_contra hcon
+  push Not at hcon
+  obtain ⟨f, hf, h3⟩ := hcon
+  have hUV := union_mem_Vs hl (sUnion_mem_Vs hl (mem_tow.1 ha).1)
+    (sUnion_mem_Vs hl (mem_tow.1 hb).1)
+  obtain ⟨g, hg, h4, h5⟩ := hY.exists_mem (P := fun f => IsFunc f (FinSeq (sUnion a ∪ sUnion b))
+    (sUnion a ∪ sUnion b) ∧ ∀ Z, Z ∈ Vs κ → (Z ⊆ sUnion a ∪ sUnion b ∧ Z ∩ sUnion a ∈ a ∧
+      Z ∩ sUnion b ∈ b) → ¬ ClosedSeq f Z) (by prove_in)
+    ⟨f, isTrans_mem_Vs hl hf.1 (prod_mem_Vs hl (FinSeq_mem_Vs hl hω hUV) hUV), hf,
+      fun Z _ hZ => h3 Z (mem_meet.2 hZ)⟩
+  refine h5 (Y ∩ (sUnion a ∪ sUnion b)) (isTrans_mem_Vs hl (fun z hz => (mem_inter.1 hz).2) hUV)
+    ⟨fun z hz => (mem_inter.1 hz).2, ?_, ?_⟩ fun s hs => ?_
+  · rwa [inter_inter_of fun z hz => mem_union.2 (.inl hz)]
+  · rwa [inter_inter_of fun z hz => mem_union.2 (.inr hz)]
+  · have h6 := hY.finSeq_mem hl hω (FinSeq_subset (fun z hz => (mem_inter.1 hz).1) s hs)
+    have h7 : DefF (Vs κ) Y fun z => app g z := by prove_in
+    exact mem_inter.2 ⟨hY.app_mem_of_defF hl h7 h6,
+      h4.app_mem (FinSeq_subset (fun z hz => (mem_inter.1 hz).2) s hs)⟩
+
+/-- If `Y ∩ V_κ` end-extends `X ∩ V_κ`, then `X` and `Y` have the same trace on `⋃ e` for each
+`e ∈ X ∩ V_κ`. -/
+theorem EndExtends.inter_sUnion_eq (hκ : IsOrd κ) {X Y e : V}
+    (h : EndExtends (Y ∩ Vs κ) (X ∩ Vs κ)) (he : e ∈ X) (heκ : e ∈ Vs κ) :
+    Y ∩ sUnion e = X ∩ sUnion e := by
+  have hU := sUnion_subset_Vs hκ heκ
+  refine ext fun z => ⟨fun hz => ?_, fun hz => ?_⟩
+  · obtain ⟨hzY, hz⟩ := mem_inter.1 hz
+    refine mem_inter.2 ⟨?_, hz⟩
+    have h1 : z ∈ Y ∩ Vs κ ∩ Vs (rk (X ∩ Vs κ)) := by
+      refine mem_inter.2 ⟨mem_inter.2 ⟨hzY, hU z hz⟩, (mem_Vs (isOrd_rk _)).2 ?_⟩
+      obtain ⟨u, hu, hz⟩ := mem_sUnion.1 hz
+      exact (isOrd_rk _).trans (rk_mem hz) ((isOrd_rk _).trans (rk_mem hu)
+        (rk_mem (mem_inter.2 ⟨he, heκ⟩)))
+    rw [← h.2] at h1
+    exact (mem_inter.1 h1).1
+  · obtain ⟨hzX, hz⟩ := mem_inter.1 hz
+    exact mem_inter.2 ⟨(mem_inter.1 (h.1 z (mem_inter.2 ⟨hzX, hU z hz⟩))).1, hz⟩
+
+/-- A condition `e` that has its trace in an element `X` of `sp(D)`, with `e ∈ X`, is compatible
+with an element of `D`. -/
+theorem exists_pr_of_mem_sp (h : Suits o κ) (hD : D ⊆ tow o κ) {X e : V} (hX : X ∈ sp κ D)
+    (he : e ∈ tow o κ) (heX : e ∈ X) (h1 : X ∩ sUnion e ∈ e) :
+    ∃ d, d ∈ D ∧ ∃ c, c ∈ tow o κ ∧ Pr c e ∧ Pr c d := by
+  obtain ⟨-, -, -, Y, hY, hXY, hYX, d, hd, hdY, h2⟩ := mem_sp.1 hX
+  have heκ := (mem_tow.1 he).1
+  have hdκ := (mem_tow.1 (hD d hd)).1
+  have h3 : ∀ {a}, a ∈ Vs κ → Y ∩ sUnion a ∈ a → Y ∩ Vs κ ∩ sUnion a ∈ a := fun ha h' => by
+    rwa [show Y ∩ Vs κ ∩ sUnion _ = Y ∩ sUnion _ from ext fun z => by
+      simp only [mem_inter]
+      exact ⟨fun h => ⟨h.1.1, h.2⟩, fun hz => ⟨⟨hz.1, sUnion_subset_Vs h.lim.1 ha z hz.2⟩, hz.2⟩⟩]
+  exact ⟨d, hd, exists_pr_of_captured h (hY.inter_Vs h.lim) he (hD d hd)
+    (mem_inter.2 ⟨hXY e heX, heκ⟩) (mem_inter.2 ⟨hdY, hdκ⟩)
+      (h3 heκ (by rwa [hYX.inter_sUnion_eq h.lim.1 heX heκ])) (h3 hdκ h2)⟩
+
+theorem suits_none (hκ : IsBethFixed κ) : Suits none κ :=
+  ⟨hκ.isLim, hκ.2.1, fun _ h => by cases h⟩
+
+/-- For a condition `e` there are sets in `subs o (V_{κ+1})` that contain `e`, have their trace on
+`⋃ e` in `e`, and are closed under a given function. -/
+theorem exists_closed_trace (h : Suits o κ) {e f : V} (he : e ∈ tow o κ)
+    (hf : IsFunc f (FinSeq (Vs (succ κ))) (Vs (succ κ))) :
+    ∃ B, B ∈ subs o (Vs (succ κ)) ∧ B ∩ sUnion e ∈ e ∧ e ∈ B ∧ ClosedSeq f B := by
+  have heκ := (mem_tow.1 he).1
+  have hsub := Vs_subset_succ h.lim.1
+  obtain ⟨g, hg, h1⟩ := exists_closedSeq_mem (hsub e heκ)
+  obtain ⟨k, hk, h2⟩ := exists_closedSeq_and hf hg
+  obtain ⟨B, hB, hBV, hBk⟩ := (isStatIn_iff.1 (h.isStatIn_lift he
+    (Subset.trans (sUnion_subset_Vs h.lim.1 heκ) hsub))).2.2 k hk
+  rw [mem_sep] at hB
+  obtain ⟨h3, h4⟩ := h2 B (mem_power.1 hBV) hBk
+  exact ⟨B, hB.1, hB.2, h1 B h4, h3⟩
+
+/-- **Exercise 3.3** (`ex:3.3`). Every semi-proper subset of `ℙ_{<κ}` is predense. For a condition
+`e` some `X ∈ sp(D)` has `e ∈ X` and `X ∩ ⋃ e ∈ e`. The extension `Y` of `X` has the same trace on
+`⋃ e` and captures some `d ∈ D`, so that `d` and `e` are compatible. -/
 theorem exercise3_3 (hκ : IsBethFixed κ) (hD : D ⊆ tow none κ) (hs : IsSemiProper κ D) :
     Predense (tow none κ) D := by
-  sorry
+  have h := suits_none hκ
+  refine ⟨hD, fun e he => ?_⟩
+  obtain ⟨c, ⟨f, hf, hc⟩, hcD⟩ := hs
+  have heκ := (mem_tow.1 he).1
+  obtain ⟨B, hB, h1, heB, hBf⟩ := exists_closed_trace h he hf
+  have hBV : B ⊆ Vs (succ κ) := mem_power.1 hB
+  -- a closed subset of `B` of size less than `κ` with the same trace on `⋃ e`
+  have h2 : B ∩ sUnion e ∪ upair e e ⊆ B := fun z hz => by
+    rcases mem_union.1 hz with hz | hz
+    · exact (mem_inter.1 hz).1
+    · rw [mem_upair, or_self] at hz; exact hz ▸ heB
+  obtain ⟨μ, hμ, hμO, hμω, h3⟩ := hκ.exists_ord (hκ.sizeLt_of_mem
+    (sUnion_mem_Vs h.lim heκ))
+  obtain ⟨X, hX, hXB, hXf, hXμ⟩ := exists_closedSeq_sub hf hBV hBf h2 hμO hμω
+    (union_leC_ord hμO hμω ((leC_of_subset fun z hz => (mem_inter.1 hz).2).trans h3)
+      (singleton_leC hμω))
+  have h4 : X ∩ sUnion e = B ∩ sUnion e := ext fun z => by
+    simp only [mem_inter]
+    exact ⟨fun hz => ⟨hXB z hz.1, hz.2⟩, fun hz => ⟨hX z (mem_union.2 (.inl (mem_inter.2 hz))),
+      hz.2⟩⟩
+  exact exists_pr_of_mem_sp h hD (hcD X ((hc X).2 ⟨mem_Pk.2 ⟨Subset.trans hXB hBV, μ, hμ, hXμ⟩,
+    hXf⟩)) he (hX e (by simp)) (by rwa [h4])
 
 /-- **Exercise 3.3** (`ex:3.3-size`) for the size-`γ` tower. -/
-theorem exercise3_3_size {γ : V} (hκ : IsBethFixed κ) (h : Suits (some γ) κ) (hγ : γ ∈ κ)
-    (hD : D ⊆ tow (some γ) κ) (hs : IsSemiProperFor (some γ) κ D) :
+theorem exercise3_3_size {γ : V} (h : Suits (some γ) κ) (hD : D ⊆ tow (some γ) κ)
+    (hs : IsSemiProperFor (some γ) κ D) :
     PredenseIn (some γ) κ D := by
-  sorry
+  refine ⟨hD, fun e he h0 => ?_⟩
+  obtain ⟨c, ⟨f, hf, hc⟩, hcD⟩ := hs
+  obtain ⟨B, hB, h1, heB, hBf⟩ := exists_closed_trace h he hf
+  obtain ⟨h2, h3⟩ := h0 γ rfl
+  have h4 := h.sUnion_subs (X := γ) ⟨nonempty_iff.2 ⟨∅, (h.size γ rfl).2.1 _ empty_mem_omega⟩,
+    fun γ' h' => by cases h'; exact leC_of_subset (Subset.refl _)⟩
+  change sUnion (pkEq γ γ) = γ at h4
+  rw [h4] at h2 h3
+  have h5 := h3 _ h1
+  rw [inter_inter_of h2] at h5
+  exact exists_pr_of_mem_sp h hD (hcD B ((hc B).2 ⟨hB, hBf⟩) (mem_pkEq.1 h5).2.2) he heB h1
 
-/-- **Exercise 3.4** (`ex:3.4`). Every predense subset of `ℙ_{<κ}` in `V_κ` is semi-proper, and the
-set `Y` in the definition can be `X` itself. -/
+/-- **Exercise 3.4**, for both kinds of towers: if the set of the `Z ∈ S` that capture no element of
+`D ⊆ V_β` is not stationary in `P(V_{β+1})`, then almost all sets `X ⊆ V_{κ+1}` whose trace on
+`V_{β+1}` is in `S` capture an element of `D`. -/
+theorem exists_closedSeq_capturesBy (hκ : IsLim κ) {β S : V} (hβ : β ∈ κ) (hDβ : D ⊆ Vs β)
+    (hS : S ⊆ power (Vs (succ β)))
+    (h : ¬ IsStatIn (power (Vs (succ β))) (Vs (succ β)) (missSet S D)) :
+    ∃ f, IsFunc f (FinSeq (Vs (succ κ))) (Vs (succ κ)) ∧ ∀ X, X ⊆ Vs (succ κ) → ClosedSeq f X →
+      IsElemSub X (Vs (succ κ)) ∧ D ∈ X ∧
+        (X ∩ Vs (succ β) ∈ S → CapturesBy κ (Vs (succ κ)) D X X) := by
+  have hβO := hκ.1.mem hβ
+  have hD1 := mem_Vs_succ_of_subset hβO hDβ
+  have hsub : Vs (succ β) ⊆ Vs (succ κ) :=
+    Subset.trans (isTrans_Vs hκ.1 _ (Vs_mem_Vs hκ (hκ.2.2 β hβ))) (Vs_subset_succ hκ.1)
+  have h1 : ∃ f, IsFunc f (FinSeq (Vs (succ β))) (Vs (succ β)) ∧
+      ∀ Z, Z ∈ missSet S D → ¬ ClosedSeq f Z := by
+    by_contra hcon
+    push Not at hcon
+    refine h (isStatIn_iff.2 ⟨nonempty_iff.2 ⟨D, hD1⟩, Subset.trans (missSet_subset S D) hS,
+      fun f hf => ?_⟩)
+    obtain ⟨Z, hZ, h1⟩ := hcon f hf
+    exact ⟨Z, hZ, hS Z (missSet_subset S D Z hZ), h1⟩
+  obtain ⟨f, hf, h1⟩ := h1
+  obtain ⟨f₁, hf₁, h2⟩ := exists_closedSeq_inter hsub hf
+  obtain ⟨f₂, hf₂, h3⟩ := remark1_2_mem (M := Vs (succ κ)) (nonempty_iff.2 ⟨D, hsub D hD1⟩)
+  obtain ⟨f₃, hf₃, h4⟩ := exists_closedSeq_mem (hsub D hD1)
+  obtain ⟨f₄, hf₄, h5⟩ := exists_closedSeq_and hf₁ hf₂
+  obtain ⟨g, hg, h6⟩ := exists_closedSeq_and hf₄ hf₃
+  refine ⟨g, hg, fun X hX hXg => ?_⟩
+  obtain ⟨h7, h8⟩ := h6 X hX hXg
+  obtain ⟨h9, h10⟩ := h5 X hX h7
+  have hE := h3 X hX h10
+  have hDX := h4 X h8
+  refine ⟨hE, hDX, fun hXS => ?_⟩
+  have h11 : ¬ X ∩ Vs (succ β) ∈ missSet S D := fun h => h1 _ h (h2 X h9)
+  rw [mem_missSet] at h11
+  push Not at h11
+  obtain ⟨d, hd, hdX, h12⟩ := h11 hXS (mem_inter.2 ⟨hDX, hD1⟩)
+  have hdβ : sUnion d ⊆ Vs (succ β) :=
+    Subset.trans (sUnion_subset_Vs hβO (hDβ d hd)) (Vs_subset_succ hβO)
+  rw [inter_inter_of hdβ] at h12
+  refine ⟨hE, Subset.refl _, ⟨Subset.refl _, ?_⟩, d, hd, (mem_inter.1 hdX).1, h12⟩
+  exact (inter_eq_left_of (subset_Vs_rk _)).symm
+
+/-- **Exercise 3.4** (`ex:3.4`). Every predense subset `D` of `ℙ_{<κ}` in `V_κ` is semi-proper, and
+the set `Y` in the definition can be `X` itself. For `D ⊆ V_β` the set of the `Z ⊆ V_{β+1}` with
+`D ∈ Z` that capture no element of `D` is incompatible with each element of `D`, so it is not
+stationary. -/
 theorem exercise3_4 (hκ : IsBethFixed κ) (hD : Predense (tow none κ) D) (hDκ : D ∈ Vs κ) :
     IsSemiProper κ D ∧ ∃ c, IsClubIn (Pk κ (Vs (succ κ))) (Vs (succ κ)) c ∧
       ∀ X, X ∈ c → CapturesBy κ (Vs (succ κ)) D X X := by
-  sorry
+  have h := suits_none hκ
+  have hκL := hκ.isLim
+  obtain ⟨β, hβ, hDβ⟩ := mem_Vs'.1 hDκ
+  have hβO := hκL.1.mem hβ
+  have hYκ := Vs_mem_Vs hκL (hκL.2.2 β hβ)
+  obtain ⟨f, hf, h1⟩ := exists_closedSeq_capturesBy hκL hβ hDβ (Subset.refl _) fun h2 => by
+    obtain ⟨h3, h4⟩ := h2.stat
+    obtain ⟨d, hd, c, hc, h5, h6⟩ := hD.2 _ (mem_tow_none.2 ⟨isTrans_mem_Vs hκL
+      (missSet_subset _ _) (power_mem_Vs hκL hYκ), h3⟩)
+    exact not_pr_missSet h2 hd (Vs_subset_succ hβO d (hDβ d hd))
+      (Subset.trans (sUnion_subset_Vs hβO (hDβ d hd)) (Vs_subset_succ hβO))
+        (mem_tow.1 hc).2.1 h5 h6
+  have h2 : ∀ X, X ∈ clubOf (Pk κ (Vs (succ κ))) f → CapturesBy κ (Vs (succ κ)) D X X :=
+    fun X hX => by
+      obtain ⟨h3, h4⟩ := mem_clubOf.1 hX
+      exact (h1 X (mem_Pk.1 h3).1 h4).2.2 (mem_power.2 fun z hz => (mem_inter.1 hz).2)
+  refine ⟨⟨_, isClubIn_clubOf hf, fun X hX => ?_⟩, _, isClubIn_clubOf hf, h2⟩
+  obtain ⟨h3, h4⟩ := mem_clubOf.1 hX
+  obtain ⟨h5, h6, -⟩ := h1 X (mem_Pk.1 h3).1 h4
+  exact mem_sp.2 ⟨mem_Pk.1 h3, h5, h6, X, h2 X hX⟩
 
 /-- **Exercise 3.4** (`ex:3.4-size`) for the size-`γ` tower. -/
-theorem exercise3_4_size {γ : V} (hκ : IsBethFixed κ) (h : Suits (some γ) κ) (hγ : γ ∈ κ)
+theorem exercise3_4_size {γ : V} (h : Suits (some γ) κ) (hγ : γ ∈ κ)
     (hD : PredenseIn (some γ) κ D) (hDκ : D ∈ Vs κ) : IsSemiProperFor (some γ) κ D := by
-  sorry
+  have hκL := h.lim
+  obtain ⟨hγC, hγω, -⟩ := h.size γ rfl
+  -- a level `β ≥ γ` that contains the elements of `D`
+  obtain ⟨β, hβ, hDβ, hγβ⟩ : ∃ β, β ∈ κ ∧ D ⊆ Vs β ∧ γ ⊆ β := by
+    obtain ⟨β, hβ, hDβ⟩ := mem_Vs'.1 hDκ
+    have hβO := hκL.1.mem hβ
+    rcases hβO.mem_or_subset hγC.1 with h1 | h1
+    · exact ⟨γ, hγ, Subset.trans hDβ (Vs_mono hβO hγC.1 (hγC.1.1 _ h1)), Subset.refl _⟩
+    · exact ⟨β, hβ, hDβ, h1⟩
+  have hβO := hκL.1.mem hβ
+  have hYκ := Vs_mem_Vs hκL (hκL.2.2 β hβ)
+  have hγY : γ ⊆ Vs (succ β) := fun z hz => Vs_subset_succ hβO z
+    ((mem_Vs hβO).2 (by rw [rk_ord (hγC.1.mem hz)]; exact hγβ z hz))
+  let S : V := sep (pkEq (Vs (succ β)) γ) fun Z => γ ≼ᶜ Z ∩ γ
+  have hS : S ⊆ power (Vs (succ β)) := fun Z hZ => by
+    simp only [S] at hZ
+    rw [mem_sep] at hZ; exact pkEq_subset _ _ Z hZ.1
+  obtain ⟨f, hf, h1⟩ := exists_closedSeq_capturesBy hκL hβ hDβ hS fun h2 => by
+    obtain ⟨h3, h4⟩ := h2.stat
+    have h5 : ∀ Z, Z ∈ missSet S D → Z ∈ pkEq (Vs (succ β)) γ ∧ γ ≼ᶜ Z ∩ γ := fun Z hZ => by
+      have := missSet_subset _ _ Z hZ
+      simp only [S] at this
+      rwa [mem_sep] at this
+    obtain ⟨d, hd, c, hc, h6, h7⟩ := hD.2 _ (mem_tow.2 ⟨isTrans_mem_Vs hκL
+      (Subset.trans (missSet_subset _ _) hS) (power_mem_Vs hκL hYκ), h3, fun Z hZ => by
+        rw [h4]; exact (h5 Z hZ).1⟩) fun γ' h' => by
+          cases h'
+          have h8 := h.sUnion_subs (X := γ) ⟨nonempty_iff.2 ⟨∅, hγω _ empty_mem_omega⟩,
+            fun γ' h' => by cases h'; exact leC_of_subset (Subset.refl _)⟩
+          change sUnion (pkEq γ γ) = γ at h8
+          refine ⟨by rw [h8, h4]; exact hγY, fun Z hZ => ?_⟩
+          rw [h8]
+          exact mem_pkEq.2 ⟨fun z hz => (mem_inter.1 hz).2, (leC_of_subset fun z hz =>
+            (mem_inter.1 hz).2).trans (leC_of_subset (Subset.refl _)), (h5 Z hZ).2⟩
+    exact not_pr_missSet h2 hd (Vs_subset_succ hβO d (hDβ d hd))
+      (Subset.trans (sUnion_subset_Vs hβO (hDβ d hd)) (Vs_subset_succ hβO))
+        (mem_tow.1 hc).2.1 h6 h7
+  refine ⟨_, isClubIn_clubOf hf, fun X hX hXγ => ?_⟩
+  obtain ⟨h3, h4⟩ := mem_clubOf.1 hX
+  obtain ⟨h5, h6, h7⟩ := mem_pkEq.1 h3
+  obtain ⟨h8, h9, h10⟩ := h1 X h5 h4
+  have h11 : X ∩ Vs (succ β) ∩ γ = X ∩ γ := inter_inter_of hγY
+  refine mem_sp.2 ⟨⟨h5, γ, hγ, h6⟩, h8, h9, X, h10 ?_⟩
+  simp only [S]
+  rw [mem_sep, mem_pkEq, h11]
+  exact ⟨⟨fun z hz => (mem_inter.1 hz).2, (leC_of_subset fun z hz => (mem_inter.1 hz).1).trans h6,
+    hXγ.trans (leC_of_subset fun z hz => mem_inter.2 ⟨(mem_inter.1 hz).1,
+      hγY z (mem_inter.1 hz).2⟩)⟩, hXγ⟩
 
 /-- The property of the extension lemma 3.5 for `V_l`: every `X ≺ V_l` of size less than `κ` with
 `κ, D ∈ X` has an extension `Y ≺ V_l` that end-extends it below `V_κ` and captures an element of

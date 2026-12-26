@@ -260,7 +260,7 @@ theorem badSet_pr {κ D γ : V} (hκ : IsLim κ) (hγ : γ ∈ κ)
 
 /-- A stationary set `d` has an element that is the trace on `⋃ d` of a subset of `U ⊇ ⋃ d` that is
 closed under a given function. -/
-theorem exists_closed_trace {d U f : V} (hd : Stat d) (hU : sUnion d ⊆ U)
+theorem Stat.exists_closed_trace {d U f : V} (hd : Stat d) (hU : sUnion d ⊆ U)
     (hf : IsFunc f (FinSeq U) U) : ∃ B, B ⊆ U ∧ B ∩ sUnion d ∈ d ∧ ClosedSeq f B := by
   obtain ⟨-, -, h1⟩ := isStatIn_iff.1 (lemma1_3_2 hU hd)
   obtain ⟨B, hB, -, h2⟩ := h1 f hf
@@ -474,7 +474,7 @@ theorem _root_.SetModel.StrongEmb.exists_mem_sp {D a b d : V} (hD : D ⊆ Vs κ)
   obtain ⟨f₄, hf₄, h4⟩ := exists_closedSeq_and hf₃
     (show IsFunc (lam (FinSeq U) fun _ => b) (FinSeq U) U from
       (isFn_lam _).isFunc fun s hs => by rw [app_lam hs]; exact hbU)
-  obtain ⟨B, hBU, hBd, hBcl⟩ := exists_closed_trace hd (fun z hz => mem_union.2 (.inl hz)) hf₄
+  obtain ⟨B, hBU, hBd, hBcl⟩ := hd.exists_closed_trace (fun z hz => mem_union.2 (.inl hz)) hf₄
   obtain ⟨hB3, hB4⟩ := h4 B hBU hBcl
   obtain ⟨hB1, hB2⟩ := h3 B hBU hB3
   have hbB : b ∈ B := by have h5 := app_empty_mem hB4; rwa [app_lam (empty_mem_FinSeq _)] at h5

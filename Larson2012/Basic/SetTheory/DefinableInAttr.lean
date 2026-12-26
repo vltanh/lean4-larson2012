@@ -91,11 +91,10 @@ def stepIn (g : MVarId) : MetaM (List MVarId) := g.withContext do
       if d.isImplementationDetail then continue
       let t ← instantiateMVars d.type
       if t.isAppOfArity ``Membership.mem 5 && t.appArg! == body then
-        if let some gs ← observing? (applyConst g `SetModel.DefF.const) then
-          let mut rest := []
-          for h in gs do
-            unless ← h.withContext h.assumptionCore do rest := rest ++ [h]
-          if rest.isEmpty then return []
+        let closed ← observing? do
+          for h in ← applyConst g `SetModel.DefF.const do
+            unless ← h.withContext h.assumptionCore do throwError "prove_in: not in the submodel"
+        if closed.isSome then return []
     if let some gs ← tagged then return gs
     return ← applyConst g `SetModel.DefF.const
   if isP then
