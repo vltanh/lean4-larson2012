@@ -8,6 +8,7 @@ public import Larson2012.External.Presat.EndExtension
 
 * `exists_closedSeq_isElem`: the sets that are closed under a suitable function on the finite
   sequences are elementary submodels of `(B, ∈, g, c)`. This is Remark 1.2 for `IsElem`.
+* `exists_isElem_between`: the downward Löwenheim–Skolem theorem for `IsElem`, by the hull.
 * `exists_isElem_trace`: for a stationary set `a` some elementary submodel `X` of size at most
   `|⋃ a| + ℵ_0` satisfies `X ∩ ⋃ a ∈ a`.
 * `isStatIn_of_isElem`: a set is stationary in `P(T)` if it contains `X ∩ T` for some elementary
@@ -72,6 +73,22 @@ theorem exists_closedSeq_isElem {B g c : V} (hB : IsAlg B g c) : ∃ f, IsFunc f
 theorem Hull_leC {B g c S μ : V} (hμ : omega ≼ᶜ μ) (hS : S ≼ᶜ μ) : Hull B g c S ≼ᶜ μ :=
   sizeLt_csucc_iff.1 (sizeLt_Hull (smallCard_csucc hμ) (sizeLt_csucc_iff.2 hS))
 
+/-- A subset `S` of an elementary submodel `X` is contained in an elementary submodel `Y ⊆ X` of
+size at most `|S| + ℵ_0`, by the hull of `S`. -/
+theorem exists_isElem_between {B g c X S : V} (hB : IsAlg B g c) (hX : IsElem B g c X)
+    (hS : S ⊆ X) : ∃ Y, IsElem B g c Y ∧ S ⊆ Y ∧ Y ⊆ X ∧
+      ∀ μ, omega ≼ᶜ μ → S ≼ᶜ μ → Y ≼ᶜ μ := by
+  have h1 : S ∪ upair c c ⊆ X := fun z hz => by
+    rcases mem_union.1 hz with hz | hz
+    · exact hS z hz
+    · rw [mem_upair, or_self] at hz
+      exact hz ▸ (isElem_iff.1 hX).const
+  refine ⟨Hull B g c (S ∪ upair c c), isElem_Hull hB (Subset.trans h1 hX.1) ⟨c, by simp⟩,
+    fun z hz => subset_Hull z (mem_union.2 (.inl hz)), Hull_subset h1 hX, fun μ hμ hSμ =>
+    Hull_leC hμ ?_⟩
+  have hκ := smallCard_csucc hμ
+  exact sizeLt_csucc_iff.1 (hκ.union (sizeLt_csucc_iff.2 hSμ) (hκ.singleton c))
+
 /-- For a stationary set `a`, some elementary submodel `X` of size at most `|⋃ a| + ℵ_0` satisfies
 `X ∩ ⋃ a ∈ a`. This follows from the projection lemma, by the hull of the trace. -/
 theorem exists_isElem_trace {B g c a : V} (hB : IsAlg B g c) (ha : Stat a) (haB : sUnion a ⊆ B) :
@@ -80,20 +97,13 @@ theorem exists_isElem_trace {B g c a : V} (hB : IsAlg B g c) (ha : Stat a) (haB 
   obtain ⟨C, h1, h2, h3⟩ := (isStatIn_iff.1 (lemma1_3_2 haB ha)).2.2 f hf
   have h4 := hf' C (mem_power.1 h2) h3
   have h5 := ((mem_sep).1 h1).2
-  have h6 : C ∩ sUnion a ∪ upair c c ⊆ C := fun z hz => by
-    rcases mem_union.1 hz with hz | hz
-    · exact (mem_inter.1 hz).1
-    · rw [mem_upair, or_self] at hz
-      exact hz ▸ (isElem_iff.1 h4).const
-  refine ⟨Hull B g c (C ∩ sUnion a ∪ upair c c),
-    isElem_Hull hB (Subset.trans h6 h4.1) ⟨c, by simp⟩, ?_, fun μ hμ haμ => Hull_leC hμ ?_⟩
-  · rwa [show Hull B g c (C ∩ sUnion a ∪ upair c c) ∩ sUnion a = C ∩ sUnion a from
-      ext fun z => ⟨fun hz => mem_inter.2 ⟨Hull_subset h6 h4 z (mem_inter.1 hz).1,
-        (mem_inter.1 hz).2⟩, fun hz => mem_inter.2 ⟨subset_Hull z (mem_union.2 (.inl hz)),
-        (mem_inter.1 hz).2⟩⟩]
-  · have hκ := smallCard_csucc hμ
-    exact sizeLt_csucc_iff.1 (hκ.union (sizeLt_csucc_iff.2 ((leC_of_subset fun z hz =>
-      (mem_inter.1 hz).2).trans haμ)) (hκ.singleton c))
+  obtain ⟨X, h6, h7, h8, h9⟩ := exists_isElem_between hB h4
+    (S := C ∩ sUnion a) fun z hz => (mem_inter.1 hz).1
+  have h10 : X ∩ sUnion a = C ∩ sUnion a := ext fun z =>
+    ⟨fun hz => mem_inter.2 ⟨h8 z (mem_inter.1 hz).1, (mem_inter.1 hz).2⟩,
+      fun hz => mem_inter.2 ⟨h7 z hz, (mem_inter.1 hz).2⟩⟩
+  exact ⟨X, h6, h10 ▸ h5, fun μ hμ haμ => h9 μ hμ ((leC_of_subset fun z hz =>
+    (mem_inter.1 hz).2).trans haμ)⟩
 
 /-- A family `a` of subsets of `T` is stationary in `P(T)` if for each parameter `p` some elementary
 submodel `X` of some algebra on some `V_l` contains `p` and satisfies `X ∩ T ∈ a`. -/
