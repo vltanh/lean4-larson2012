@@ -182,8 +182,8 @@ theorem remark1_7_size_iff {h : Suits (some κ) α} (G : Generic (towF (some κ)
 /-- **Remark 1.7** (`rem:1.7`), second claim, for both towers: every element of `Ult(V, G)` is
 represented by a function with domain `P(X)`, or `[X]^κ`, for some `X`. A function on `a ∈ G` is
 extended to `P(⋃ a)`, or to `[⋃ a]^κ`. -/
-theorem remark1_7_functions (G : Generic (towF o α h)) (hG : MeetsSize G)
-    (u : (uf G).Ult) : ∃ X f, X ∈ Vs α ∧ subs o X ∈ G ∧ IsFn f (subs o X) ∧ u = cl G f := by
+theorem remark1_7_functions (G : Generic (towF o α h)) (u : (uf G).Ult) :
+    ∃ X f, X ∈ Vs α ∧ subs o X ∈ G ∧ IsFn f (subs o X) ∧ u = cl G f := by
   obtain ⟨a, f, ha, hf, rfl⟩ := exists_cl u
   obtain ⟨g, hg, -, h1⟩ := exists_cl_subs ha hf
   exact ⟨sUnion a, g, gen_sUnion_mem_Vs ha, gen_subs ha, hg, h1.symm⟩
@@ -353,8 +353,8 @@ theorem remark1_9_maps (G : Generic (towF o α h)) :
 /-- **Remark 1.9** (`rem:1.9-limit`). `Ult(V, G)` is the direct limit of the ultrapowers
 `Ult(V, G_X)`: every element is in the range of some `k_{X,∞}`, that is, it is represented by a
 function whose domain is in some `G_X`. -/
-theorem remark1_9_limit (G : Generic (towF o α h)) (hG : MeetsSize G)
-    (u : (uf G).Ult) : ∃ X, ∃ hX : subs o X ∈ G, ∃ f : (ufAt G X hX).Fnc, u = cl G f.val := by
+theorem remark1_9_limit (G : Generic (towF o α h)) (u : (uf G).Ult) :
+    ∃ X, ∃ hX : subs o X ∈ G, ∃ f : (ufAt G X hX).Fnc, u = cl G f.val := by
   obtain ⟨a, f, ha, hf, rfl⟩ := exists_cl u
   exact ⟨sUnion a, gen_subs ha, ⟨f, a, ⟨ha, rfl⟩, hf⟩, rfl⟩
 
