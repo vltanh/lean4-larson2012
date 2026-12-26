@@ -67,7 +67,7 @@ theorem data_chk {ℙ : ForcingNotion V} (G : Generic ℙ) {r : ∀ B : ZModel.{
   have hκP : ℙ.P ∈ Vs κ := Vs_mono hη.succ hl.1 (hl.1.1 _ (hl.2.2 _ hηκ)) _ hP
   refine ⟨⟨(isPowBase_Vs hη hω).map i fun β hβ => G.exists_eq_chk_of_isOrd hβ, hu hP, hu hR,
     i.isPoset_iff.2 ℙ.isPoset, fun q hq => ?_, fun p q hp hpq => ?_, fun p q hp hq => ?_,
-      fun D hD _ hd => ?_⟩, hr, hu hw, he, fun y hy => ?_, hB, G.isInacc_chk hκ hκP, ?_, ?_,
+      fun D hD _ hd => ?_⟩, hr, hu hw, he, fun y hy => ?_, hB, G.isInacc_chk hκ hκP, ?_,
         i.isEM_iff.2 hM, by rw [← i.map_ot, hI]⟩
   · obtain ⟨q, hq', rfl⟩ := G.mem_gen.1 hq
     exact i.mem_iff.2 (G.mem_P hq')
@@ -89,8 +89,6 @@ theorem data_chk {ℙ : ForcingNotion V} (G : Generic ℙ) {r : ∀ B : ZModel.{
     refine ⟨i c, i.mem_iff.2 (mem_sdiff.2 ⟨hN c hc, ?_⟩), (G.ev_gen c).symm⟩
     obtain ⟨τ, -, rfl⟩ := mem_nmL.1 hc
     exact opair_notMem_omega
-  · rw [chk_mem_Vs G hl.1]
-    exact mem_Vs'.2 ⟨_, hl.2.2 _ hηκ, fun z hz => (mem_sdiff.1 hz).1⟩
   · exact mem_Vs'.2 ⟨_, i.mem_iff.2 hα, hA'⟩
 
 end Larson2012

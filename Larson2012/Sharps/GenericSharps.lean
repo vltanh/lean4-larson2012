@@ -81,9 +81,6 @@ themselves. -/
 noncomputable def valSeq (g p : V) : V := lam (dom p) fun k =>
   cases (app p k ∈ (omega : V)) (app p k) (ev g (app p k))
 
-@[defn] protected theorem DT.valSeq {f h : (Fin n → V) → V} (hf : DT f) (hh : DT h) :
-    DT fun c => valSeq (f c) (h c) := by unfold Larson2012.valSeq; prove_def
-
 @[defnu] protected theorem UT.valSeq {f h : ∀ A : ZModel.{u}, (Fin n → A) → A} (hf : UT f)
     (hh : UT h) : UT fun A c => valSeq (f A c) (h A c) := by unfold Larson2012.valSeq; prove_up
 
@@ -118,9 +115,6 @@ theorem exists_valSeq_eq (hA : ∀ a, a ∈ A → a ∉ (omega : V))
 
 /-- The last value of a finite sequence that is not empty. -/
 noncomputable def lastV (e : V) : V := app e (sUnion (dom e))
-
-@[defn] protected theorem DT.lastV {f : (Fin n → V) → V} (hf : DT f) :
-    DT fun c => lastV (f c) := by unfold Larson2012.lastV; prove_def
 
 @[defnu] protected theorem UT.lastV {f : ∀ A : ZModel.{u}, (Fin n → A) → A} (hf : UT f) :
     UT fun A c => lastV (f A c) := by unfold Larson2012.lastV; prove_up
@@ -209,8 +203,7 @@ structure Data (r : ∀ B : ZModel.{u}, B → B → B) (A A' v P R g w S κ I : 
   names : ∀ y, y ∈ A' → ∃ τ, τ ∈ A ∧ y = ev g τ
   base : IsBase A'
   inacc : IsInacc κ
-  mem_Vs : A ∈ Vs κ
-  mem_Vs' : A' ∈ Vs κ
+  mem_Vs : A' ∈ Vs κ
   model : IsEM A S κ I
   ot_eq : ot I = κ
 
@@ -235,7 +228,7 @@ theorem interp_mem_Lv {α X : V} (hα : IsOrd α) (hX : X ⊆ α) (hN : N ∈ (o
 theorem exists_reflect {ξ : V} (hξ : ξ ∈ κ) : ∃ α, α ∈ I ∧ ξ ∈ α ∧ IsLim α ∧
     ∀ c, c ∈ Vs (omega : V) → ∀ s, s ∈ FinSeq (Lv A' α) →
       (s ∈ Sat (Lv A' α) c ↔ s ∈ Sat (Lv A' κ) c) :=
-  exists_reflect_club h.inacc h.mem_Vs' (h.model.isClub h.gen.base.notMem h.isLim_ot) hξ
+  exists_reflect_club h.inacc h.mem_Vs (h.model.isClub h.gen.base.notMem h.isLim_ot) hξ
 
 /-- **The truth in `L_κ(A')`** of a formula with increasing indiscernibles does not depend on the
 sequence of the indiscernibles, and it is the truth in a level `L_ι(A')` for all models `Γ(S, α)`
@@ -397,7 +390,7 @@ theorem isRem : IsRem A' κ I where
 /-- **The sharp of `A'` in the extension** exists: it is the theory of the indiscernibles for
 `L_κ(A)` in `L_κ(A')`. -/
 theorem isEMTheory : IsEMTheory A' (emTh A' κ I) :=
-  h.isRem.isEMTheory h.isOrd (dc_of_choice V) h.base (h.inacc.isZFs_Lv h.mem_Vs') fun _ hδ hδ' =>
+  h.isRem.isEMTheory h.isOrd (dc_of_choice V) h.base (h.inacc.isZFs_Lv h.mem_Vs) fun _ hδ hδ' =>
     h.ot_eq ▸ subset_of_leC_omega h.inacc.1.isCard h.inacc.2.1 hδ hδ'
 
 /-- The sentences of the sharp of `A'` are those that are true in a level of `L(A')` for some

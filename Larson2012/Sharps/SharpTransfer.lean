@@ -49,9 +49,6 @@ variable {n : ℕ} {f g h k : ∀ A : ZModel.{u}, (Fin n → A) → A}
 @[defnu] protected theorem UP.isSharp (hf : UT f) (hg : UT g) :
     UP fun A c => IsSharp (f A c) (g A c) := by unfold Larson2012.IsSharp; prove_up
 
-@[defnu] protected theorem UP.isEnumHF (hf : UT f) : UP fun A c => IsEnumHF (f A c) := by
-  unfold Larson2012.IsEnumHF; prove_up
-
 @[defnu] protected theorem UT.decode (hf : UT f) (hg : UT g) :
     UT fun A c => decode (f A c) (g A c) := by unfold Larson2012.decode; prove_up
 

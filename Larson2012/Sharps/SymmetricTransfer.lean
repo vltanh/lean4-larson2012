@@ -38,26 +38,26 @@ noncomputable def levelEmb [IsZF V] {Θ : V}
 variable [IsZFC V]
 
 /-- **Hull pairs in elementarily equivalent models.** Let `δ_0 < δ_1 < …` be Woodin cardinals with
-the supremum `l`, `b` a condition of the countable tower at `δ_0` and `c₀` a parameter. There is a
-hull pair in a model `A` with elements `δ', l', b', c'` that have the same properties as
-`δ, l, b, c₀`, such that `b', c' ∈ X` and `b'` belongs to the first filter. -/
-theorem exists_hullPair_elem [Countable V] {δ l b c₀ : V}
+the supremum `l`, and `c₀` a parameter. There is a hull pair in a transitive model `A` of a model
+`N`, with elements `δ', l', c'` of `A` that have the same properties in `A` and in `N` as `δ, l, c₀`
+in `V`, such that `c' ∈ X`. -/
+theorem exists_hullPair_elem [Countable V] {δ l c₀ : V}
     (hδ : ∀ n, n ∈ (omega : V) → IsWoodin (app δ n))
     (hinc : ∀ n, n ∈ (omega : V) → app δ n ∈ app δ (succ n))
-    (hsup : ∀ ξ, ξ ∈ l ↔ ∃ n, n ∈ (omega : V) ∧ ξ ∈ app δ n) (hb : b ∈ condQ (app δ ∅)) :
+    (hsup : ∀ ξ, ξ ∈ l ↔ ∃ n, n ∈ (omega : V) ∧ ξ ∈ app δ n) :
     ∃ (A N : Type u) (_ : L.Structure A) (_ : L.Structure N) (_ : IsZFC A) (_ : IsZFC N)
-      (_ : Countable A) (_ : Countable N) (i : EndEmb A N) (δ' l' b' c' : A)
-      (P : HullPair i δ' l'), b' ∈ P.X ∧ c' ∈ P.X ∧ P.tr (sUnion b') ∈ b' ∧
-      ∀ Q : ∀ B : ZModel.{u}, B → B → B → B → Prop,
-        (UP fun B (c : Fin 4 → B) => Q B (c 0) (c 1) (c 2) (c 3)) →
-          (Q ⟨A⟩ δ' l' b' c' ↔ Q ⟨V⟩ δ l b c₀) := by
+      (_ : Countable A) (_ : Countable N) (i : EndEmb A N) (δ' l' c' : A)
+      (P : HullPair i δ' l'), c' ∈ P.X ∧
+      ∀ Q : ∀ B : ZModel.{u}, B → B → B → Prop,
+        (UP fun B (c : Fin 3 → B) => Q B (c 0) (c 1) (c 2)) →
+        (Q ⟨A⟩ δ' l' c' ↔ Q ⟨V⟩ δ l c₀) ∧ (Q ⟨N⟩ (i δ') (i l') (i c') ↔ Q ⟨V⟩ δ l c₀) := by
   have hlim : IsLim l := isLim_of_sup (fun n hn => (hδ n hn).1.1.1) hinc hsup
   obtain ⟨γ, hγ, hlγ, -⟩ := exists_card (Vs l)
   obtain ⟨κ, hκ, hγκ⟩ := exists_smallCard_mem hγ.1
   have hlκ : ∀ w, w ∈ Vs l → SizeLt (power w) κ := fun w hw =>
     ⟨γ, hγκ, (leC_of_subset (isTrans_Vs hlim.1 _ (power_mem_Vs hlim hw))).trans hlγ⟩
   obtain ⟨W, _, _, _, e, Θ, hΘ, hp, hcl, hr⟩ :=
-    exists_reflecting_extension hκ.1 (opair (opair δ l) (opair b c₀))
+    exists_reflecting_extension hκ.1 (opair (opair δ l) c₀)
   let f := levelEmb hr
   have : IsZFC (setSub (Vs Θ)) := by
     have : setSub (Vs Θ) ⊨ ZFC := (f.theory_model_iff ZFC).2 models_ZFC
@@ -67,27 +67,30 @@ theorem exists_hullPair_elem [Countable V] {δ l b c₀ : V}
   have hop' : ∀ {x y : W}, opair x y ∈ Vs Θ → x ∈ Vs Θ ∧ y ∈ Vs Θ := fun {x y} h =>
     have h1 := isTrans_Vs hΘ.1 _ h (upair x y) (by simp [opair])
     ⟨isTrans_Vs hΘ.1 _ h1 _ (by simp), isTrans_Vs hΘ.1 _ h1 _ (by simp)⟩
-  rw [hop, hop, hop] at hp
-  obtain ⟨⟨h1, h2⟩, h3, h4⟩ := And.imp hop' hop' (hop' hp)
-  have hQ : ∀ Q : ∀ B : ZModel.{u}, B → B → B → B → Prop,
-      (UP fun B (c : Fin 4 → B) => Q B (c 0) (c 1) (c 2) (c 3)) →
-        (Q ⟨W⟩ (e δ) (e l) (e b) (e c₀) ↔ Q ⟨V⟩ δ l b c₀) := fun Q hQ =>
-    hQ.map_iff e ![δ, l, b, c₀]
+  rw [hop, hop] at hp
+  obtain ⟨⟨h1, h2⟩, h4⟩ := And.imp hop' id (hop' hp)
+  have hQ : ∀ Q : ∀ B : ZModel.{u}, B → B → B → Prop,
+      (UP fun B (c : Fin 3 → B) => Q B (c 0) (c 1) (c 2)) →
+        (Q ⟨W⟩ (e δ) (e l) (e c₀) ↔ Q ⟨V⟩ δ l c₀) := fun Q hQ => hQ.map_iff e ![δ, l, c₀]
   have hW : ∀ n, n ∈ (omega : W) → IsWoodin (app (e δ) n) :=
-    (hQ (fun B δ _ _ _ => ∀ n, n ∈ (omega : B) → IsWoodin (app δ n))
+    (hQ (fun B δ _ _ => ∀ n, n ∈ (omega : B) → IsWoodin (app δ n))
       (by unfold IsWoodin; prove_up)).2 hδ
-  obtain ⟨P, h5, h6, h7⟩ := exists_hullPair_level (δ := ⟨e δ, h1⟩) (l := ⟨e l, h2⟩)
-    (b := ⟨e b, h3⟩) (c₀ := ⟨e c₀, h4⟩) hΘ hcl (fun n hn => (hW n hn).hasStrongEmb)
-    ((hQ (fun B δ _ _ _ => ∀ n, n ∈ (omega : B) → app δ n ∈ app δ (succ n)) (by prove_up)).2 hinc)
+  have h0 := (hW _ empty_mem_omega).1.1.1
+  have hb : (upair ∅ ∅ : W) ∈ condQ (app (e δ) ∅) :=
+    mem_condQ.2 ⟨one_mem_Vs h0, isStat_one, fun z hz => by
+      obtain rfl : z = ∅ := by simpa using hz
+      exact leC_of_subset fun w hw => (notMem_empty w hw).elim⟩
+  obtain ⟨P, -, h6, -⟩ := exists_hullPair_level (δ := ⟨e δ, h1⟩) (l := ⟨e l, h2⟩)
+    (b := ⟨upair ∅ ∅, one_mem_Vs hΘ⟩) (c₀ := ⟨e c₀, h4⟩) hΘ hcl (fun n hn => (hW n hn).hasStrongEmb)
+    ((hQ (fun B δ _ _ => ∀ n, n ∈ (omega : B) → app δ n ∈ app δ (succ n)) (by prove_up)).2 hinc)
     ((UP.map_iff (P := fun B (c : Fin 2 → B) => ∀ w, w ∈ Vs (c 0) → SizeLt (power w) (c 1))
       (by unfold SizeLt; prove_up) e ![l, κ]).2 hlκ)
-    ((hQ (fun B δ l _ _ => ∀ ξ, ξ ∈ l ↔ ∃ n, n ∈ (omega : B) ∧ ξ ∈ app δ n) (by prove_up)).2 hsup)
-    ((hQ (fun _ δ _ b _ => b ∈ condQ (app δ ∅)) (by prove_up)).2 hb)
-  refine ⟨setSub (Vs Θ), W, _, _, inferInstance, inferInstance, ?_, inferInstance, _, _, _, _, _, P,
-    h5, h6, h7, fun Q hQ' => ?_⟩
+    ((hQ (fun B δ l _ => ∀ ξ, ξ ∈ l ↔ ∃ n, n ∈ (omega : B) ∧ ξ ∈ app δ n) (by prove_up)).2 hsup) hb
+  refine ⟨setSub (Vs Θ), W, _, _, inferInstance, inferInstance, ?_, inferInstance, _, _, _, _, P,
+    h6, fun Q hQ' => ⟨?_, hQ Q hQ'⟩⟩
   · exact inferInstanceAs (Countable {x // x ∈ setSub (Vs Θ)})
   · rw [← hQ Q hQ']
-    exact (hQ'.map_iff f ![⟨e δ, h1⟩, ⟨e l, h2⟩, ⟨e b, h3⟩, ⟨e c₀, h4⟩]).symm
+    exact (hQ'.map_iff f ![⟨e δ, h1⟩, ⟨e l, h2⟩, ⟨e c₀, h4⟩]).symm
 
 end Hull
 
@@ -177,12 +180,8 @@ theorem AbsProp.transfer (hΦ : AbsProp Φ) {V : Type u} [L.Structure V] [IsZFC 
     ∃ γ', IsOrd γ' ∧ Φ ⟨V⟩ (Rl V) x r γ' := by
   obtain ⟨F, hF, hF'⟩ := exists_forced hΦ.up
   obtain ⟨q, -, hq⟩ := ((hF' V l x r γ).2 H).1 h
-  have h0 := (hδ _ empty_mem_omega).1.1.1
-  obtain ⟨A, N, _, _, _, _, _, _, i, δ', l', b', c', P, -, hc, -, hQ⟩ :=
-    exists_hullPair_elem (b := upair ∅ ∅) (c₀ := opair (opair q x) (opair r γ)) hδ hinc hsup
-      (mem_condQ.2 ⟨one_mem_Vs h0, isStat_one, fun z hz => by
-        obtain rfl : z = ∅ := by simpa using hz
-        exact leC_of_subset fun w hw => (notMem_empty w hw).elim⟩)
+  obtain ⟨A, N, _, _, _, _, _, _, i, δ', l', c', P, hc, hQ⟩ :=
+    exists_hullPair_elem (c₀ := opair (opair q x) (opair r γ)) hδ hinc hsup
   -- the properties of the parameters
   obtain ⟨Q₀, hQ₀, hQ₀'⟩ : ∃ Q₀ : ∀ B : ZModel.{u}, B → B → Prop,
       (UP fun B (c : Fin 2 → B) => Q₀ B (c 0) (c 1)) ∧ ∀ (B : ZModel.{u}) (l c : B), Q₀ B l c ↔
@@ -194,16 +193,16 @@ theorem AbsProp.transfer (hΦ : AbsProp Φ) {V : Type u} [L.Structure V] [IsZFC 
     prove_up
   have h1 : Q₀ ⟨V⟩ l (opair (opair q x) (opair r γ)) := by
     rw [hQ₀']; simp only [pfst_opair, psnd_opair]; exact ⟨hq, hx, hr, hγ⟩
-  have h2 : Q₀ ⟨A⟩ l' c' := (hQ (fun B _ l _ c => Q₀ B l c)
-    (hQ₀.subst (t := ![fun _ c => c 1, fun _ c => c 3])
-      fun i => by fin_cases i <;> dsimp <;> prove_up)).2 h1
+  have h2 : Q₀ ⟨A⟩ l' c' := (hQ (fun B _ l c => Q₀ B l c)
+    (hQ₀.subst (t := ![fun _ c => c 1, fun _ c => c 2])
+      fun i => by fin_cases i <;> dsimp <;> prove_up)).1.2 h1
   let c : P.X := ⟨c', hc⟩
   have h3 : Q₀ ⟨P.X⟩ P.lX c := (hQ₀.map_iff (Sub.inc P.X) ![P.lX, c]).1 h2
   obtain ⟨h3, h4, h5, h6⟩ := (hQ₀' _ _ _).1 h3
   have hinc' : ∀ n, n ∈ (omega : A) → app δ' n ∈ app δ' (succ n) :=
-    (hQ (fun B δ _ _ _ => ∀ n, n ∈ (omega : B) → app δ n ∈ app δ (succ n)) (by prove_up)).2 hinc
+    (hQ (fun B δ _ _ => ∀ n, n ∈ (omega : B) → app δ n ∈ app δ (succ n)) (by prove_up)).1.2 hinc
   have hs' : ∀ α, α ∈ l' → SizeLt (Vs α) l' :=
-    (hQ (fun B _ l _ _ => ∀ α, α ∈ l → SizeLt (Vs α) l) (by unfold SizeLt; prove_up)).2
+    (hQ (fun B _ l _ => ∀ α, α ∈ l → SizeLt (Vs α) l) (by unfold SizeLt; prove_up)).1.2
       fun α hα => sizeLt_Vs_of_sup hδ hsup hα
   obtain ⟨H₁, E, hq₁, hE, hR⟩ := P.exists_symReals_eq hinc' hs' ((hF' _ _ _ _ _).1 _ h3)
   obtain ⟨β, hβ, h7⟩ := P.exists_ord_eq h6
@@ -211,18 +210,18 @@ theorem AbsProp.transfer (hΦ : AbsProp Φ) {V : Type u} [L.Structure V] [IsZFC 
   rw [hE, hE, hE, hR, ← P.cY_j_real h4, ← P.cY_j_real h5, h7] at h8
   have h9 := (hΦ.iff P.cY _ _ _ _).1 h8
   -- the statement in `V` for the parameter
-  have hS : UP fun B (d : Fin 4 → B) => ∃ γ', IsOrd γ' ∧
-      Φ B (Rl B) (psnd (pfst (d 3))) (pfst (psnd (d 3))) γ' :=
+  have hS : UP fun B (d : Fin 3 → B) => ∃ γ', IsOrd γ' ∧
+      Φ B (Rl B) (psnd (pfst (d 2))) (pfst (psnd (d 2))) γ' :=
     .ex (.and (by prove_up) (hΦ.up.subst (t := ![fun B _ => Rl B,
-      fun _ c => psnd (pfst (c 3)), fun _ c => pfst (psnd (c 3)), fun _ c => c 4])
+      fun _ c => psnd (pfst (c 2)), fun _ c => pfst (psnd (c 2)), fun _ c => c 3])
         fun i => by fin_cases i <;> dsimp <;> prove_up))
   have h10 : P.j (psnd (pfst c)) = psnd (pfst (P.j c)) :=
     UT.map_eq (f := fun _ c => psnd (pfst (c 0))) (by prove_up) P.j ![c]
   have h11 : P.j (pfst (psnd c)) = pfst (psnd (P.j c)) :=
     UT.map_eq (f := fun _ c => pfst (psnd (c 0))) (by prove_up) P.j ![c]
   rw [h10, h11] at h9
-  have h12 := (hQ (fun B _ _ _ c => ∃ γ', IsOrd γ' ∧ Φ B (Rl B) (psnd (pfst c)) (pfst (psnd c)) γ')
-    hS).1 <| (hS.map_iff (Sub.inc P.Y) ![P.j c, P.j c, P.j c, P.j c]).2 ⟨β, hβ, h9⟩
+  have h12 := (hQ (fun B _ _ c => ∃ γ', IsOrd γ' ∧ Φ B (Rl B) (psnd (pfst c)) (pfst (psnd c)) γ')
+    hS).1.1 <| (hS.map_iff (Sub.inc P.Y) ![P.j c, P.j c, P.j c]).2 ⟨β, hβ, h9⟩
   simpa only [pfst_opair, psnd_opair] using h12
 
 end Larson2012
