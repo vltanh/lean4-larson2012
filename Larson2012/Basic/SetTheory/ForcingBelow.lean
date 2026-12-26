@@ -5,7 +5,8 @@ public import SetModel.Forcing.Iteration
 /-!
 # The forcing below a condition
 
-* `ForcingNotion.nonempty_generic`: over a countable model every forcing notion has a generic filter.
+* `ForcingNotion.nonempty_generic`: over a countable model every forcing notion has a generic
+  filter.
 * `ForcingNotion.exists_below`: the forcing below a condition `p`. Its extensions contain the
   extensions by generic filters that contain `p`.
 -/
