@@ -66,7 +66,7 @@ theorem exists_rk_cl_eq {f : V} (hγ : γ ∈ α) (hj : (uf G).j ζ = wf G γ)
 functions with values in `V_{ζ+1}` has a Mostowski collapse in `V[G]`: a set of such functions has
 an element whose class has minimal rank, and these ranks are represented by the functions
 `Y ↦ ot(Y ∩ ξ)`, `ξ ≤ γ`. -/
-theorem exists_isColl_level (hζ : IsOrd ζ) (hγ : γ ∈ α) (hj : (uf G).j ζ = wf G γ) :
+theorem exists_isColl_level (hγ : γ ∈ α) (hj : (uf G).j ζ = wf G γ) :
     ∃ c, IsColl G.gen (G.chkEmb (fnS (tow o α) (Vs (succ ζ)))) c := by
   let i := G.chkEmb
   have hγα : succ γ ∈ α := h.lim.2.2 _ hγ
@@ -129,7 +129,7 @@ theorem exists_level_collapse (hζ : IsOrd ζ) (hγ : γ ∈ α) (hj : (uf G).j 
     ∃ τ : EndEmb (setSub (Vs ((uf G).j ζ))) G.Ext,
       ∀ x, x ∈ Vs γ → ∀ hx : wf G x ∈ Vs ((uf G).j ζ), τ ⟨_, hx⟩ = G.chkEmb x := by
   let i := G.chkEmb
-  obtain ⟨c, hc⟩ := exists_isColl_level hζ hγ hj
+  obtain ⟨c, hc⟩ := exists_isColl_level hγ hj
   have hN := isTrans_Vs hζ.succ
   have hζV : Vs ζ ∈ Vs (succ ζ) := by rw [Vs_succ hζ]; exact mem_power.2 (Subset.refl _)
   have h0 : ∃ x, x ∈ Vs (succ ζ) := ⟨_, hζV⟩
