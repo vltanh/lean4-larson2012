@@ -50,7 +50,9 @@ theorem realize_liftF {n : ℕ} (φ : L.BoundedFormula Empty n) (f : Fin n → J
     aE_liftF hJ⟩
   exact TowerUF.not_aE_false ((h1.and (aE_liftF hJ h2)).mono fun _ h => h.2 h.1)
 
-/-- The elementary embedding `[f]_J ↦ [f]_{J'}` of the ultrapowers, for `J ⊆ J'`. -/
+/-- **Remark 5.4** (`rem:5.4`), for tower ultrafilters `J ⊆ J'` in place of generic filters: the map
+`[f]_J ↦ [f]_{J'}` is an elementary embedding of `Ult(V, J)` in `Ult(V, J')`. It commutes with the
+embeddings of `V` (`liftUlt_j`). -/
 noncomputable def liftUlt : J.Ult ↪ₑ[L] J'.Ult :=
   elemOf (fun u => J'.cls (liftF hJ (Function.surjInv J.cls_surjective u))) fun _ φ u => by
     rw [realize_liftF hJ φ fun i => Function.surjInv J.cls_surjective (u i)]

@@ -123,8 +123,9 @@ section Tower
 
 variable {h : Suits (some omega) δ}
 
-/-- **The generic ultrapower and `V[G]` have the same `ω`-sequences of ordinals**, for a Woodin
-cardinal `δ` and a generic filter `G` on `ℚ_{<δ}`. The collapse maps `j(ω₁)` to `δ`. -/
+/-- **Theorem 6.2**, first claim of the proof (`thm:6.2-ult`), in terms of sequences: for a Woodin
+cardinal `δ` and a generic filter `G` on `ℚ_{<δ}`, the generic ultrapower and `V[G]` have the same
+`ω`-sequences of ordinals. So they have the same Chang model. The collapse maps `j(ω₁)` to `δ`. -/
 theorem exists_sameSeq_tower (hδ : IsWoodin δ) (G : Generic (towF (some omega) δ h)) :
     ∃ (π : (uf G).Ult → G.Ext) (hπ : IsCollOf G π), π ((uf G).j (csucc omega)) = G.chkEmb δ ∧
       SameSeq hπ.emb (EndEmb.id G.Ext) := by
