@@ -50,11 +50,13 @@ theorem remark4_1_embedding (hσ : IsGenName (cbaF B R hB) (cbaF C S hC) σ) :
 
 /-- The name `τ = (A, Q)` of Remark 4.1: for every generic filter `g` on `C`, `(A_g, Q_g)` is the
 complete Boolean algebra of the classes `k(E)` of the elements `E` of `B` for the relation `∼`,
-where `E ∼ F` if and only if `E △ F ≤ π(A)` for some `A ∈ C ∖ g`. -/
+where `E ∼ F` if and only if `E △ F ≤ π(A)` for some `A ∈ C ∖ g`. The map `k` that sends each
+element of `B` to its class is an element of `V[g]`. -/
 def IsQuoName (hB : IsCBA B R) (hC : IsCBA C S) (σ A Q : V) : Prop :=
-  ∀ g : Generic (cbaF C S hC), IsCBA (g.val A) (g.val Q) ∧ ∃ k : V → g.Ext,
-    (∀ u, u ∈ g.val A ↔ ∃ E, E ∈ B ∧ u = k E) ∧
-    ∀ E F, E ∈ B → F ∈ B → (Le (g.val A) (g.val Q) (k E) (k F) ↔ QuoLe hB hC σ g E F)
+  ∀ g : Generic (cbaF C S hC), IsCBA (g.val A) (g.val Q) ∧ ∃ k : g.Ext, IsFn k (g.chkEmb B) ∧
+    (∀ u, u ∈ g.val A ↔ ∃ E, E ∈ B ∧ u = app k (g.chkEmb E)) ∧
+    ∀ E F, E ∈ B → F ∈ B →
+      (Le (g.val A) (g.val Q) (app k (g.chkEmb E)) (app k (g.chkEmb F)) ↔ QuoLe hB hC σ g E F)
 
 /-- **Remark 4.1** (`rem:4.1`). If `B` and `C` are complete Boolean algebras and `σ` is a `B`-name
 for a `V`-generic filter on `C` such that `[[Ǎ ∈ σ]] ≠ 0` for each nonzero `A ∈ C`, then there is a
