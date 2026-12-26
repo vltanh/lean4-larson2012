@@ -41,7 +41,7 @@ def adjoin {V : Type u} [L.Structure V] [IsZF V] {W : Type u} [L.Structure W] [I
 variable {V : Type u} [L.Structure V] [IsZFC V]
 
 /-- The full tower `ℙ_{<α}` is defined for the limit ordinals `α > ω`. -/
-theorem suits_none {α : V} (hα : IsLim α) (hω : omega ∈ α) : Suits none α :=
+theorem suits_none_of_isLim {α : V} (hα : IsLim α) (hω : omega ∈ α) : Suits none α :=
   ⟨hα, hω, fun _ h => by cases h⟩
 
 /-- The countable tower `ℚ_{<δ}` is defined for an inaccessible cardinal `δ`. -/
@@ -145,8 +145,8 @@ theorem main_corollary3_11 {δ : V} {J : Set V} {W : Type u} [L.Structure W] [Is
       (∀ x, IsJ J π x (j x)) ∧ (j δ : W) = i δ ∧
       (∀ γ, γ ∈ δ → ∀ s : W, IsFn s (i γ) → (∀ y, y ∈ ran s → y ∈ ultM J π) → s ∈ ultM J π) ∧
       ∀ x : W, x ∈ Vs (i δ) ↔ ∃ y : ultM J π, y ∈ Vs (j δ) ∧ (y : W) = x := by
-  have hJ' : IsGen (towF none δ (suits_none hδ.1.1.1 hδ.1.2.1)).P
-    (towF none δ (suits_none hδ.1.1.1 hδ.1.2.1)).R J := hJ
+  have hJ' : IsGen (towF none δ (suits_none_of_isLim hδ.1.1.1 hδ.1.2.1)).P
+    (towF none δ (suits_none_of_isLim hδ.1.1.1 hδ.1.2.1)).R J := hJ
   exact corollary3_11_ultM hδ hJ'.generic hW
 
 /-- **Theorem 4.5.** Suppose that `δ` is a Woodin cardinal, `α < δ`, `ℙ = (P, S)` and `ℚ = (Q, R)`
@@ -216,8 +216,8 @@ theorem main_lemma5_1 {δ : V} (hδ : IsWoodin δ) :
     refine ⟨_, h4, .of_subset (fun X hX => ((h3 X).1 hX).1) ?_, h5 ▸ h6, fun X hX =>
       ((h3 X).1 hX).2.2⟩
     rw [h5, stat_sUnion h1]
-  · have hG' : IsGen (towF none α (suits_none hα (hα.1.trans hδ.1.2.1 hδα))).P
-      (towF none α (suits_none hα (hα.1.trans hδ.1.2.1 hδα))).R G := hG
+  · have hG' : IsGen (towF none α (suits_none_of_isLim hα (hα.1.trans hδ.1.2.1 hδα))).P
+      (towF none α (suits_none_of_isLim hα (hα.1.trans hδ.1.2.1 hδα))).R G := hG
     exact lemma5_1 hδ hδα hG'.generic
 
 /-- **Theorem 6.2.** Suppose that `δ` is a Woodin limit of Woodin cardinals. Then in a forcing
