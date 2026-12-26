@@ -79,7 +79,8 @@ theorem exists_definition (h : CollapseLike e κ) {A : U} (hA : InChang A) :
   refine ⟨k.Ext, inferInstance, inferInstance, inferInstance, E, _, h3,
     opair (opair (k.val a) α') (opair γ' n'), ?_, fun x => ?_⟩
   · rw [h4]; exact Subtype.property _
-  · have h5 : ∀ hx : InChang x, (x ∈ A ↔ DefMem ⟨Chang U⟩ (opair (opair s α) (opair γ n)) ⟨x, hx⟩) :=
+  · have h5 : ∀ hx : InChang x,
+        (x ∈ A ↔ DefMem ⟨Chang U⟩ (opair (opair s α) (opair γ n)) ⟨x, hx⟩) :=
       fun hx => by
         rw [show x ∈ A ↔ (⟨x, hx⟩ : Chang U) ∈ (⟨A, hA⟩ : Chang U) from
           (SetModel.coe_mem_coe (x := ⟨x, hx⟩) (y := ⟨A, hA⟩)), h2]

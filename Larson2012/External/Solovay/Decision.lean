@@ -49,8 +49,9 @@ theorem exists_decision (h : CollapseLike e κ) (c : W) {ℚ : ForcingNotion W} 
     · refine congrArg (Q M (d 0)) (funext fun i => ?_)
       fin_cases i <;> rfl
   let v : Fin 4 → W := ![chk κ, chk c, genN ℚ.P, chk σ]
-  have hv : ∀ H : Generic ℚ, (fun i => H.val (v i)) = ![H.chkEmb κ, H.chkEmb c, H.gen, H.chkEmb σ] :=
-    fun H => funext fun i => by fin_cases i <;> rfl
+  have hv : ∀ H : Generic ℚ,
+      (fun i => H.val (v i)) = ![H.chkEmb κ, H.chkEmb c, H.gen, H.chkEmb σ] := fun H =>
+    funext fun i => by fin_cases i <;> rfl
   have hd : ∀ {P : ∀ M : ZModel.{u}, (Fin 4 → M) → Prop}, UP P → DP fun d : Fin 1 → W =>
       d 0 ∈ ℚ.P ∧ ∀ H : Generic ℚ, d 0 ∈ H → P ⟨H.Ext⟩ fun i => H.val (v i) := fun hP =>
     (UP.forced ℚ hP).subst (t := Fin.cons (fun d => d 0) fun i _ => v i)

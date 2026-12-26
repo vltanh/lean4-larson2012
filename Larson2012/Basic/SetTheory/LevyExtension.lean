@@ -24,6 +24,51 @@ universe u
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {δ : V} (H : Generic (levyCol δ))
 
+omit [IsZFC V] in
+/-- A name for an `ω`-sequence of elements of `V`: if the conditions of a generic filter `k ⊆ H`
+decide its values, then the sequence belongs to `V[k]`. -/
+theorem exists_name_of_decides [IsZF V] {ℙ ℚ : ForcingNotion V} (H : Generic ℙ) (k : Generic ℚ)
+    (hk : ∀ q, q ∈ k → q ∈ H) {y : H.Ext} (hy : IsFn y omega) {Q : V → V → V → Prop}
+    (hQ : DP fun c : Fin 3 → V => Q (c 0) (c 1) (c 2))
+    (hQ1 : ∀ n v, (∃ p, p ∈ H ∧ Q p n v) → app y (H.chkEmb n) = H.chkEmb v)
+    (hdec : ∀ n, n ∈ (omega : V) → ∃ q, q ∈ k ∧ ∃ v, Q q n v) {s : H.Ext}
+    (hs : ∀ x, x ∈ s ↔ ∃ q, q ∈ k ∧ x = H.chkEmb q) : ∃ a, y = ev s (H.chkEmb a) := by
+  have hQd : ∀ {n : ℕ} {f g h : (Fin n → V) → V},
+      DT f → DT g → DT h → DP fun c => Q (f c) (g c) (h c) :=
+    fun hf hg hh => DP.comp₃ hQ hf hg hh
+  obtain ⟨β, hβ⟩ := H.exists_eq_chk_of_isOrd (isOrd_rk (repl omega (app y)))
+  have hβO : IsOrd β := H.chkEmb.isOrd_iff.1 (hβ ▸ isOrd_rk _)
+  have hyβ : ∀ n q v, n ∈ (omega : V) → q ∈ k → Q q n v → v ∈ Vs β := fun n q v hn hq h => by
+    have h1 := rk_mem (mem_repl_of_mem (F := app y) (H.chkEmb.mem_omega_iff.2 hn))
+    rw [hQ1 n v ⟨q, hk q hq, h⟩, ← hβ, ← H.chkEmb.map_rk, H.chkEmb.mem_iff] at h1
+    exact (mem_Vs hβO).2 h1
+  have hs' : ∀ q, H.chkEmb q ∈ s ↔ q ∈ k := fun q =>
+    (hs _).trans ⟨fun ⟨q', h1, h2⟩ => H.chkEmb.eq_iff.1 h2 ▸ h1, fun h1 => ⟨q, h1, rfl⟩⟩
+  let T : V := sep (prod (prod omega (Vs β)) ℚ.P) fun w =>
+    Q (psnd w) (pfst (pfst w)) (psnd (pfst w))
+  have hT : ∀ q n v, opair (opair n v) q ∈ T ↔ ((n ∈ (omega : V) ∧ v ∈ Vs β) ∧ q ∈ ℚ.P) ∧
+      Q q n v := fun q n v => by
+    rw [show opair (opair n v) q ∈ T ↔ _ from mem_sep, opair_mem_prod, opair_mem_prod]
+    simp only [pfst_opair, psnd_opair]
+  refine ⟨selN T, ?_⟩
+  rw [← evEmb_val H.chkEmb hs']
+  refine SetModel.ext fun x => ?_
+  rw [EndEmb.mem_map]
+  constructor
+  · intro hx
+    obtain ⟨n', hn', rfl⟩ := hy.mem_iff.1 hx
+    obtain ⟨n, hn, rfl⟩ := H.chkEmb.exists_omega hn'
+    obtain ⟨q, hq, v, h3⟩ := hdec n hn
+    refine ⟨k.chkEmb (opair n v), k.mem_sel.2 ⟨_, q, (hT _ _ _).2
+      ⟨⟨⟨hn, hyβ n q v hn hq h3⟩, k.mem_P hq⟩, h3⟩, hq, rfl⟩, ?_⟩
+    rw [k.chkEmb_apply, evEmb_chk, H.chkEmb.map_opair, hQ1 n v ⟨q, hk q hq, h3⟩]
+  · rintro ⟨w, hw, rfl⟩
+    obtain ⟨x, q, h1, hq, rfl⟩ := k.mem_sel.1 hw
+    obtain ⟨n, v, hn, hv, rfl⟩ := mem_prod.1 (opair_mem_prod.1 ((mem_sep).1 h1).1).1
+    rw [evEmb_chk, H.chkEmb.map_opair, hy.mem_iff]
+    exact ⟨_, H.chkEmb.mem_omega_iff.2 hn, by
+      rw [hQ1 n v ⟨q, hk q hq, ((hT _ _ _).1 h1).2⟩]⟩
+
 /-- **Countable sequences are in bounded extensions.** An `ω`-sequence of elements of `V` in the
 extension by the Levy collapse of an inaccessible cardinal belongs to the extension by the
 restriction of the filter to a smaller ordinal. -/
@@ -32,13 +77,6 @@ theorem exists_restrict_of_seq (hδ : IsInacc δ) {y : H.Ext} (hy : IsFn y omega
     ∃ γ, γ ∈ δ ∧ ∃ (k : Generic (levyCol γ)) (s : H.Ext), (∀ q, q ∈ k ↔ q ∈ H ∧ q ∈ colP γ) ∧
       (∀ x, x ∈ s ↔ ∃ q, q ∈ k ∧ x = H.chkEmb q) ∧ ∃ a, y = ev s (H.chkEmb a) := by
   have hδO : IsOrd δ := hδ.1.1.1
-  obtain ⟨β, hβ⟩ := H.exists_eq_chk_of_isOrd (isOrd_rk (repl omega (app y)))
-  have hβO : IsOrd β := H.chkEmb.isOrd_iff.1 (hβ ▸ isOrd_rk _)
-  have hyβ : ∀ n, n ∈ (omega : H.Ext) → ∃ v, v ∈ Vs β ∧ app y n = H.chkEmb v := fun n hn => by
-    obtain ⟨v, hv⟩ := hy' n hn
-    have h1 := rk_mem (mem_repl_of_mem (F := app y) hn)
-    rw [hv, ← hβ, ← H.chkEmb.map_rk, H.chkEmb.mem_iff] at h1
-    exact ⟨v, (mem_Vs hβO).2 h1, hv⟩
   obtain ⟨Q, hQ, hQ1, hQ2⟩ := H.exists_decides y
   have hQd : ∀ {n : ℕ} {f g h : (Fin n → V) → V},
       DT f → DT g → DT h → DP fun c => Q (f c) (g c) (h c) :=
@@ -64,7 +102,7 @@ theorem exists_restrict_of_seq (hδ : IsInacc δ) {y : H.Ext} (hy : IsFn y omega
       H.up hq (le_colR.2 ⟨h1.1, colP_mono hγδ _ hqγ, fun z hz => (mem_inter.1 hz).1⟩)
     rcases h1.2 with h3 | h3
     · exact ⟨_, h2, hqγ, h3⟩
-    · obtain ⟨v, -, h4⟩ := hyβ _ (H.chkEmb.mem_omega_iff.2 hn)
+    · obtain ⟨v, h4⟩ := hy' _ (H.chkEmb.mem_omega_iff.2 hn)
       obtain ⟨r, hr, h5⟩ := (hQ1 n v).2 h4
       obtain ⟨t, ht, h6, h7⟩ := H.dir hr h2
       exact (h3 ⟨t, H.mem_P ht, (le_colR.1 h7).2.2, v, hQ2 _ _ _ _ h5 h6⟩).elim
@@ -77,34 +115,9 @@ theorem exists_restrict_of_seq (hδ : IsInacc δ) {y : H.Ext} (hy : IsFn y omega
       exact ⟨q, (hk q).2 ⟨H.chk_mem_gen.1 h1, hq⟩, rfl⟩
     · rintro ⟨q, hq, rfl⟩
       exact ⟨H.chk_mem_gen.2 ((hk q).1 hq).1, H.chkEmb.mem_iff.2 ((hk q).1 hq).2⟩
-  have hs' : ∀ q, H.chkEmb q ∈ H.gen ∩ H.chkEmb (colP γ) ↔ q ∈ k := fun q =>
-    (hs _).trans ⟨fun ⟨q', h1, h2⟩ => H.chkEmb.eq_iff.1 h2 ▸ h1, fun h1 => ⟨q, h1, rfl⟩⟩
-  let T : V := sep (prod (prod omega (Vs β)) (colP γ)) fun w =>
-    Q (psnd w) (pfst (pfst w)) (psnd (pfst w))
-  have hT : ∀ q n v, opair (opair n v) q ∈ T ↔ ((n ∈ (omega : V) ∧ v ∈ Vs β) ∧ q ∈ colP γ) ∧
-      Q q n v := fun q n v => by
-    rw [show opair (opair n v) q ∈ T ↔ _ from mem_sep, opair_mem_prod, opair_mem_prod]
-    simp only [pfst_opair, psnd_opair]
-  refine ⟨γ, hγ, k, _, hk, hs, selN T, ?_⟩
-  rw [← evEmb_val H.chkEmb hs']
-  refine SetModel.ext fun x => ?_
-  rw [EndEmb.mem_map]
-  constructor
-  · intro hx
-    obtain ⟨n', hn', rfl⟩ := hy.mem_iff.1 hx
-    obtain ⟨n, hn, rfl⟩ := H.chkEmb.exists_omega hn'
-    obtain ⟨v, hv, h2⟩ := hyβ _ hn'
-    obtain ⟨q, hq, hqγ, v', h3⟩ := hdec n hn
-    obtain rfl : v' = v := H.chkEmb.eq_iff.1 (((hQ1 n v').1 ⟨q, hq, h3⟩).symm.trans h2)
-    refine ⟨k.chkEmb (opair n v'), k.mem_sel.2 ⟨_, q, (hT _ _ _).2 ⟨⟨⟨hn, hv⟩, hqγ⟩, h3⟩,
-      (hk q).2 ⟨hq, hqγ⟩, rfl⟩, ?_⟩
-    rw [k.chkEmb_apply, evEmb_chk, H.chkEmb.map_opair, h2]
-  · rintro ⟨w, hw, rfl⟩
-    obtain ⟨x, q, h1, hq, rfl⟩ := k.mem_sel.1 hw
-    obtain ⟨n, v, hn, hv, rfl⟩ := mem_prod.1 (opair_mem_prod.1 ((mem_sep).1 h1).1).1
-    rw [evEmb_chk, H.chkEmb.map_opair, hy.mem_iff]
-    exact ⟨_, H.chkEmb.mem_omega_iff.2 hn, by
-      rw [(hQ1 n v).1 ⟨q, ((hk q).1 hq).1, ((hT _ _ _).1 h1).2⟩]⟩
+  exact ⟨γ, hγ, k, _, hk, hs, H.exists_name_of_decides k (fun q hq => ((hk q).1 hq).1) hy hQ
+    (fun n v => (hQ1 n v).1) (fun n hn =>
+      let ⟨q, hq, hqγ, h⟩ := hdec n hn; ⟨q, (hk q).2 ⟨hq, hqγ⟩, h⟩) hs⟩
 
 theorem caught_levyCol (hδ : IsInacc δ) : H.chkEmb.Caught δ := fun F hF hFv => by
   obtain ⟨γ, hγ, k, s, -, hs, h⟩ := H.exists_restrict_of_seq hδ hF hFv
