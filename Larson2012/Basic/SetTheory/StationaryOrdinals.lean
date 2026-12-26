@@ -33,7 +33,8 @@ noncomputable def closStep (f x : V) : V := x ∪ bigU (succ x) fun y => succ (a
 @[defn] protected theorem DT.closStep {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
     DT fun c => closStep (f c) (g c) := by unfold SetModel.closStep; prove_def
 
-/-- The increasing sequence of ordinals in which `closStep f` of each entry is below the next one. -/
+/-- The increasing sequence of ordinals in which `closStep f` of each entry is below the next
+one. -/
 noncomputable def closSeq (f ξ : V) : V :=
   recV (fun ξ g => bigU ξ fun η => succ (closStep f (app g η))) ξ
 

@@ -510,10 +510,10 @@ theorem exists_incompat_liftC (h : Suits o δ) (hδ : IsInacc δ) {C A : V} (hC 
 of size `δ` in `ℙ_{<δ}` to levels in `C`. If `κ < δ` is not in `C`, then `B ∩ ℙ_{<κ}` is not
 predense in `ℙ_{<κ}`.
 
-By the hint of the paper: `C ∩ κ` is bounded in `κ`, so `B ∩ V_κ ⊆ V_β` for some `β < κ`. This set is
-not predense in `ℙ_{<δ}`, because `B` has other elements. By Exercise 2.9 for `δ`, the set of the `X`
-that capture no element of `B ∩ V_κ` is stationary in `P(V_{β+1})`, and then Exercise 2.9 for `κ`
-gives the claim. -/
+By the hint of the paper: `C ∩ κ` is bounded in `κ`, so `B ∩ V_κ ⊆ V_β` for some `β < κ`. This set
+is not predense in `ℙ_{<δ}`, because `B` has other elements. By Exercise 2.9 for `δ`, the set of the
+`X` that capture no element of `B ∩ V_κ` is stationary in `P(V_{β+1})`, and then Exercise 2.9 for
+`κ` gives the claim. -/
 theorem exercise2_10 (h : Suits none δ) (hδ : IsInacc δ) {C A : V} (hC : IsClubOrd C δ)
     (hCl : ∀ γ, γ ∈ C → IsLim γ) (hA : IsAnti (tow none δ) A) (hAδ : δ ≼ᶜ A)
     (hκ : Suits none κ) (hκδ : κ ∈ δ) (hκC : κ ∉ C) :
