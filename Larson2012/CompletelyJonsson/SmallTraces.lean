@@ -34,7 +34,8 @@ theorem mem_smallTraceSet {A : V} : A ∈ smallTraceSet κ l ↔
 /-- The argument is that of Remark 2.2: the lift of the condition `[κ]^ω` to the subsets of `V_l`
 of size `κ` is stationary. -/
 theorem exists_mem_smallTraceSet (hl : IsComplJonsson l) (hκ : IsCard κ) (hω : omega ∈ κ)
-    (hκl : κ ∈ l) {f : V} (hf : IsFunc f (FinSeq l) l) : ∃ A, A ∈ smallTraceSet κ l ∧ ClosedSeq f A := by
+    (hκl : κ ∈ l) {f : V} (hf : IsFunc f (FinSeq l) l) :
+    ∃ A, A ∈ smallTraceSet κ l ∧ ClosedSeq f A := by
   have hlL := hl.1.1.1
   have hlO := hlL.1
   have hωκ : omega ⊆ κ := hκ.1.1 _ hω
