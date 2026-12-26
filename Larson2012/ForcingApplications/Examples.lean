@@ -13,6 +13,14 @@ public import SetModel.Suslin.TreeTypes
 
 Theories are sets of codes of sentences, in the coding of `SetModel.SetTheory.Satisfaction`: the
 sentence with the code `c` is true in `(M, ∈)` if and only if `∅ ∈ Sat M c`.
+
+* `theorem4_5`: a theory that holds in some `V_α` of an extension by `ℙ` holds in some `V_β` of a
+  further extension of each extension by `ℚ`. The step in the generic ultrapower is
+  `forces_modelsTh_image`.
+* `cofPts`, `example4_6`, `example4_6_extension`: the condition that changes the cofinality of a
+  regular cardinal `λ` to `γ`.
+* `realColl`, `example4_7`, `example4_7_extension`: the condition that adds a real from which `V_κ`
+  is constructible, for a measurable cardinal `κ`.
 -/
 
 @[expose] public section
