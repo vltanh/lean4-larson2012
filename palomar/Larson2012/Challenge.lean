@@ -19,12 +19,18 @@ Separation and replacement range over the predicates that first-order formulas w
 A statement "the partial order forces ..." of the paper is a statement about all `V`-generic filters
 `G` and all generic extensions `V[G]`. In Theorems 4.5, 6.2 and 8.15, where such a statement is a
 hypothesis or the existence of a generic filter matters, `V` is countable, so that every condition
-belongs to a generic filter (`exists_gen`). A theorem about all countable models of ZFC is a theorem
-of ZFC, by the completeness theorem. Corollary 3.11, Lemma 5.1 and Remark 6.4 hold for every `V` and
-every generic filter `G` over it.
+belongs to a generic filter (`exists_gen`). A first-order statement that holds in all countable
+models of ZFC is a theorem of ZFC, by the completeness theorem, and by the forcing theorem "every
+generic filter ..." is such a statement for each formula. Corollary 3.11, Lemma 5.1 and Remark 6.4
+hold for every `V` and every generic filter `G` over it, and Theorems 2.4 and 3.10 and the theorem
+of Section 7 for every `V`.
 
 **Conventions.**
 
+* For ordinals, `α ∈ β` is `α < β`. `app f x` is `f(x)`, and `x ≼ᶜ y` says that `x` injects into
+  `y`. The letter `l` stands for the `λ` of the paper. `G`, `W`, `i` and `π` are not elements of `V`:
+  `G` is a set of elements of `V`, `W` is a second model, and `i` and `π` are functions from `V` to
+  `W`.
 * `IsGen P R G`: `G` is a `V`-generic filter on the partial order `(P, R)` of `V`.
   `IsGenExt G W i`: the model `W`, with the embedding `i : V → W`, is the generic extension `V[G]`,
   the least transitive model of ZFC that contains `V` and `G`. `exists_genExt` and `genExt_unique`
@@ -59,12 +65,18 @@ others depend to known notions.
   for every `V` and every generic filter `G` the extension `V[G]` exists and is unique up to
   isomorphism. So the statements about all `G` and all `V[G]` are not vacuous for a countable `V`,
   and `IsGenExt` determines `V[G]`.
+* `genExt_countable`: `V[G]` is countable if `V` is, so that generic filters over `V[G]` exist too
+  (Theorem 4.5).
 * `sat_code`: satisfaction in the sets of `V`, defined by `Sat`, is truth in Mathlib's first-order
   logic. The truth of a theory `T` in `V_α`, elementary submodels (`IsElemSub`), elementary
   embeddings (`IsElemEmb`) and with them Woodin cardinals, and the constructible hierarchy are
   defined with `Sat`.
 * `inL_least`: `L(X)`, defined by `InL`, is the least transitive class model of ZF that contains the
   ordinals and `X`. The models `L(ℝ)`, `L(Ord^ω)` and `V[r]` are defined with `InL`.
+* `chang_least`, `adjoin_least`: `L(Ord^ω)` and `V[r]` are the least transitive class models of ZF
+  with the sequences of ordinals of length `ω`, and with `V` and `r`.
+* `countable_tower`: for a Woodin cardinal `δ` the ultrapower by `ℚ_{<δ}` has a collapse `M`, which
+  contains the reals of `V[G]`. So the hypothesis of Theorem 8.15 is about all these reals.
 
 **Theorems of the paper.**
 
@@ -88,9 +100,19 @@ others depend to known notions.
   Determinacy in `L(ℝ)`.
 * `theorem8_15`: Woodin's Tree Production Lemma.
 
-**Correction.** Definition 3.1 of the paper says that `D` is semi-proper if `sp(D)` is club in
-`[V_κ]^{<κ}`. The elements of `sp(D)` are subsets of `V_{κ+1}`, and the definition is that `sp(D)`
-contains a club of `[V_{κ+1}]^{<κ}` (`IsSemiProper`).
+**Corrections.** Definition 3.1 of the paper says that `D` is semi-proper if `sp(D)` is club in
+`[V_κ]^{<κ}`. The elements of `sp(D)` are subsets of `V_{κ+1}`, so the definition used here is that
+`sp(D)` contains a club of `[V_{κ+1}]^{<κ}` (`IsSemiProper`). In Theorem 4.5 the ordinals `α` and
+`β` are positive, because `V_0` is empty and a structure is nonempty.
+
+**Left out.** This file states the main results. It does not state the lemmas of Section 1, Theorem
+2.5, Lemmas 3.5 and 3.8, Solovay's Theorem 6.1, the facts on `ℝ^#` in Section 7, the results on
+towers of measures, homogeneously Suslin sets and universally Baire sets in Section 8 (8.4 to 8.14),
+or the exercises, the examples and the other remarks. They are in the library, with corrections where
+the paper needs them. Of Remark 6.4 this file states the claim for a Woodin limit of Woodin
+cardinals. The paper adds that a limit of Woodin cardinals with a measurable cardinal above it
+suffices, and that even this can be weakened. These claims have no proof in the paper, and they are
+not formalized.
 -/
 
 @[expose] public section
@@ -447,10 +469,11 @@ def IsCrit (j κ : V) : Prop := (∀ α, α ∈ κ → app j α = α) ∧ κ ∈
 
 /-- `δ` is a **Woodin cardinal**: it is inaccessible, and for every `A ⊆ V_δ` there is `κ < δ` that
 is `l`-strong for `A` for all `l < δ`. This is witnessed by elementary embeddings `j : V_θ → N` with
-critical point `κ`, where `N` is transitive, `κ⁺ ≤ θ < δ`, `l < j(κ)`, `V_l ⊆ N` and
-`j(A ∩ V_κ) ∩ V_l = A ∩ V_l`. The domain `V_θ` contains the subsets of `V_κ` and the ordinals below
-`κ⁺`, so the extender derived from `j` gives an embedding of the universe with the same properties.
--/
+critical point `κ`, where `N` is transitive, `κ⁺ ≤ θ < δ`, `l < j(κ)`, `V_l ⊆ N` and `j(A ∩ V_κ) ∩
+V_l = A ∩ V_l`. The domain `V_θ` contains the subsets of `V_κ` and the ordinals below `κ⁺`, so the
+extender derived from `j` gives an embedding of the universe with the same properties. The
+definition is equivalent to the one by functions `f : δ → δ`: there are `κ < δ` closed under `f` and
+`j : V → M` with critical point `κ` and `V_{j(f)(κ)} ⊆ M`. -/
 def IsWoodin (δ : V) : Prop :=
   IsInacc δ ∧ ∀ A, A ⊆ Vs δ →
     ∃ κ, κ ∈ δ ∧ ∀ l, l ∈ δ →
@@ -473,9 +496,10 @@ structure IsGen [IsZF V] (P R : V) (G : Set V) : Prop where
   dir : ∀ p q, p ∈ G → q ∈ G → ∃ r, r ∈ G ∧ Le P R r p ∧ Le P R r q
   meets : ∀ D : V, (∀ p, p ∈ P → ∃ d, d ∈ D ∧ Le P R d p) → ∃ d, d ∈ D ∧ d ∈ G
 
-/-- The model `W`, with the embedding `i` of `V`, is the generic extension `V[G]`: `V` is a
+/-- The model `W` of ZFC, with the embedding `i` of `V`, is the generic extension `V[G]`: `V` is a
 transitive class of `W`, the image of `G` is a set `g` of `W`, and `W` is the only transitive class
-of `W` that contains `V` and `g` and satisfies ZFC. -/
+of `W` that contains `V` and `g` and satisfies ZFC. That `W` satisfies ZFC is a separate assumption
+`[IsZFC W]` of the theorems. -/
 structure IsGenExt [IsZFC V] (G : Set V) (W : Type u) [L.Structure W] (i : V → W) : Prop where
   mem_iff : ∀ x y, i x ∈ i y ↔ x ∈ y
   trans : ∀ x w, w ∈ i x → ∃ y, w = i y
@@ -724,6 +748,12 @@ theorem genExt_unique {V : Type u} [L.Structure V] [IsZFC V] {P R : V} {G : Set 
     ∃ e : W ≃[L] U, ∀ x, e (i x) = k x := by
   sorry
 
+/-- A generic extension of a countable model is countable, so that generic filters over it exist. -/
+theorem genExt_countable {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {P R : V} {G : Set V}
+    (hP : IsPoset P R) (hG : IsGen P R G) {W : Type u} [L.Structure W] [IsZFC W] {i : V → W}
+    (hW : IsGenExt G W i) : Countable W := by
+  sorry
+
 /-- Satisfaction in a set `M` of `V` is truth in Mathlib's first-order logic. Every formula `φ` with
 `n` free variables has a code `c ∈ V_ω` such that for every `M` and all `a₀, ..., aₙ₋₁ ∈ M` the
 sequence `⟨a₀, ..., aₙ₋₁⟩` belongs to `Sat M c` if and only if `φ(a₀, ..., aₙ₋₁)` is true in the
@@ -740,6 +770,34 @@ theorem inL_least {V : Type u} [L.Structure V] [IsZF V] (X : V) :
       InL X X) ∧
     ∀ N : V → Prop, IsZF (classSub N) → (∀ x y, N x → y ∈ x → N y) → (∀ α, IsOrd α → N α) →
       N X → ∀ x, InL X x → N x := by
+  sorry
+
+/-- The Chang model is the least transitive class that satisfies ZF and contains the ordinals and the
+sequences of ordinals of length `ω`. -/
+theorem chang_least {V : Type u} [L.Structure V] [IsZF V] :
+    (IsZF (Chang V) ∧ (∀ x y : V, InChang x → y ∈ x → InChang y) ∧
+      (∀ α : V, IsOrd α → InChang α) ∧ ∀ β s : V, IsOrd β → IsFunc s omega β → InChang s) ∧
+    ∀ N : V → Prop, IsZF (classSub N) → (∀ x y, N x → y ∈ x → N y) → (∀ α, IsOrd α → N α) →
+      (∀ β s : V, IsOrd β → IsFunc s omega β → N s) → ∀ x, InChang x → N x := by
+  sorry
+
+/-- For a real `r` of `V[G]`, the model `V[r]` satisfies ZFC, and it is the least transitive class of
+`V[G]` that satisfies ZF and contains `V` and `r`. -/
+theorem adjoin_least {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {P R : V} {G : Set V}
+    (hP : IsPoset P R) (hG : IsGen P R G) {W : Type u} [L.Structure W] [IsZFC W] {i : V → W}
+    (hW : IsGenExt G W i) {r : W} (hr : r ∈ Rl W) :
+    (IsZFC (adjoin i r) ∧ (∀ x y, x ∈ adjoin i r → y ∈ x → y ∈ adjoin i r) ∧
+      (∀ x, i x ∈ adjoin i r) ∧ r ∈ adjoin i r) ∧
+    ∀ N : W → Prop, IsZF (classSub N) → (∀ x y, N x → y ∈ x → N y) → (∀ x, N (i x)) → N r →
+      ∀ z, z ∈ adjoin i r → N z := by
+  sorry
+
+/-- For a Woodin cardinal `δ`, the generic ultrapower by `ℚ_{<δ}` has a collapse, and the collapse
+contains the reals of `V[G]`. -/
+theorem countable_tower {V : Type u} [L.Structure V] [IsZFC V] {δ : V} {G : Set V} {W : Type u}
+    [L.Structure W] [IsZFC W] {i : V → W} (hδ : IsWoodin δ)
+    (hG : IsGen (tow (some omega) δ) (towerRel (tow (some omega) δ)) G) (hW : IsGenExt G W i) :
+    (∃ π, IsUltMap G i π) ∧ ∀ π, IsUltMap G i π → ∀ r, r ∈ Rl W → r ∈ ultM G π := by
   sorry
 
 /-- **Theorem 2.4.** Measurable cardinals are completely Jónsson, and are limits of completely
@@ -808,8 +866,8 @@ theorem lemma5_1 {V : Type u} [L.Structure V] [IsZFC V] {δ : V} (hδ : IsWoodin
 /-- **Theorem 6.2.** Suppose that `δ` is a Woodin limit of Woodin cardinals. Then in a forcing
 extension `W = V[G]` there is an elementary embedding `e` from the Chang model of `V` to the Chang
 model of a forcing extension `U = V[K]` of `V` by `Col(ω, <δ)`. Here `U` is a transitive class of
-`V[G]` with the same embedding of `V`, and the restriction of `e` to each set of `V` belongs to
-`V[G]`. -/
+`V[G]` with the same embedding of `V`. The embedding is a proper class. That it exists in `V[G]` is
+expressed by the last clause: the restriction of `e` to each set of `V` belongs to `V[G]`. -/
 theorem theorem6_2 {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {δ : V}
     (hδ : IsWoodin δ) (hl : ∀ α, α ∈ δ → ∃ β, α ∈ β ∧ β ∈ δ ∧ IsWoodin β) :
     ∃ P R : V, IsPoset P R ∧ ∀ G, IsGen P R G →
