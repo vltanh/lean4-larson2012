@@ -2,6 +2,7 @@ module
 
 public import Larson2012.StationaryTower.CriticalPointLemmas
 public import Larson2012.StationaryTower.ConstructibleUltrapower
+public import Larson2012.StationaryTower.DominatingFunction
 
 /-!
 # The critical point (Section 1, 1.15 to 1.23)
@@ -165,14 +166,104 @@ theorem exercise1_20 {h : Suits (some κ) α} (hα : csucc κ ∈ α) :
     · exact (leC_of_subset fun z hz => (mem_inter.1 hz).1).trans
         ((mem_tow_some.1 (gen_mem_tow hb)).2.2 X hX).1
 
+/-- For every generic filter `G ⊆ ℚ_{<α}`, the condition `ω₁ ∖ ω` belongs to `G`: the ordinal of
+Exercise 1.19 is `ω₁`, because almost all elements of a condition contain a given countable set. -/
+theorem omega1_sdiff_omega_mem {ω₁ : V} (h1 : IsOmega1 ω₁) (hα : ω₁ ∈ α) {h : Suits (some omega) α}
+    (G : Generic (towF (some omega) α h)) : OnLevel G ω₁ (ω₁ \ omega) := by
+  obtain rfl := isOmega1_iff.1 h1
+  have hU := Crit.sUnion_pkEq_csucc h
+  have hG : pkEq (csucc omega) omega ∈ G := gen_subs_of_fits (o := some omega)
+    (meetsSize_countable G) (ord_mem_Vs h.lim hα)
+    ⟨nonempty_iff.2 ⟨_, mem_csucc_self isOrd_omega⟩, fun κ hκ => by
+      obtain rfl := Option.some.inj hκ
+      exact leC_of_subset (subset_csucc isOrd_omega)⟩
+  obtain ⟨l, hl, hlω, h2, h3⟩ := exercise1_19 G hG hα
+  have hm : ∀ {l' X : V}, X ∈ sep (pkEq (csucc omega) omega) (fun X => X ∩ l' ∈ l') ↔
+      X ∈ pkEq (csucc omega) omega ∧ X ∩ l' ∈ l' := mem_sep (by prove_def)
+  have h4 : l = csucc omega := by
+    by_contra hne
+    have h5 : l ∈ csucc omega := hl.mem_of_subset (isOrd_csucc omega) hlω hne
+    obtain ⟨h6, -⟩ := gen_subset_of_countable h2 (S := l) (by rw [h3]; exact hlω)
+      (mem_csucc.1 h5).2
+    obtain ⟨X, hX⟩ := gen_ne_empty h6
+    obtain ⟨hX, hlX⟩ := (mem_sep (by prove_def)).1 hX
+    have h7 := (hm.1 hX).2
+    rw [Subset.antisymm (fun z hz => (mem_inter.1 hz).2) fun z hz => mem_inter.2 ⟨hlX z hz, hz⟩]
+      at h7
+    exact mem_irrefl l h7
+  subst h4
+  have h5 := gen_mono h2 (b := csucc omega \ omega) (fun X hX => ?_) fun X hX => ?_
+  · rwa [h3] at h5
+  · obtain ⟨h6, h7⟩ := hm.1 hX
+    obtain ⟨h8, -, h9⟩ := mem_pkEq.1 h6
+    rw [inter_eq_left_of h8] at h7
+    exact mem_sdiff.2 ⟨h7, fun h10 => isCard_omega.2 X h10 h9⟩
+  · obtain ⟨h6, h7⟩ := mem_sdiff.1 hX
+    obtain ⟨h8, h9⟩ := mem_csucc.1 h6
+    rw [h3]
+    exact mem_pkEq.2 ⟨(isOrd_csucc omega).1 X h6, h9,
+      leC_of_subset ((h8.mem_or_subset isOrd_omega).resolve_left h7)⟩
+
 /-- **Exercise 1.21** (`ex:1.21`). If `V = L` and `α > ω₁`, then some function `f : ω₁ → ω₁`
 satisfies `[f]_G > β` for all `β < α`, for every generic filter `G ⊆ ℚ_{<α}`. Also
-`j(ω₁) > [f]_G`. The domain of `f` in the countable tower is the condition `ω₁ ∖ ω`. -/
+`j(ω₁) > [f]_G`. The domain of `f` in the countable tower is the condition `ω₁ ∖ ω`.
+
+The value `f(γ)` is the least `β` such that `γ` is countable in `L_β`. For almost all countable
+`X ⊆ ω₁ ∪ β`, the collapse of `X ∩ β` is less than `f(X ∩ ω₁)`, by the condensation argument of
+`Crit.exists_ot_mem_enumLevel`. -/
 theorem exercise1_21 (hL : ∀ x : V, InL ∅ x) {ω₁ : V} (h1 : IsOmega1 ω₁) (hα : ω₁ ∈ α)
     {h : Suits (some omega) α} : ∃ f, IsFunc f (ω₁ \ omega) ω₁ ∧
       ∀ G : Generic (towF (some omega) α h), ω₁ \ omega ∈ G ∧ cl G f ∈ (uf G).j ω₁ ∧
         ∀ β, β ∈ α → wf G β ∈ cl G f := by
-  sorry
+  let f : V := lam (ω₁ \ omega) Crit.enumLevel
+  have hf : ∀ γ, γ ∈ ω₁ \ omega → app f γ = Crit.enumLevel γ := fun γ hγ => app_lam hγ
+  have hfF : IsFunc f (ω₁ \ omega) ω₁ := (isFn_lam _).isFunc fun γ hγ => by
+    rw [app_lam hγ]; exact (Crit.enumLevel_spec hL h1 (mem_sdiff.1 hγ).1).1
+  have hfn : IsFn f (ω₁ \ omega) := isFn_lam _
+  refine ⟨f, hfF, fun G => ?_⟩
+  obtain ⟨hG, hU⟩ := omega1_sdiff_omega_mem h1 hα G
+  refine ⟨hG, ?_, fun β hβ => ?_⟩
+  · rw [← cl_const hG ω₁]
+    refine (cl_mem_iff hG hG hfn (isFn_lam _)).2 ⟨_, hG, .refl _, .refl _, fun A hA => ?_⟩
+    rw [inter_eq_left_of (subset_sUnion hA), app_lam hA]
+    exact hfF.app_mem hA
+  · have hβO := h.lim.1.mem hβ
+    have hS : ω₁ ∪ β ∈ α := h.lim.1.union_mem hα hβ
+    have hSV := ord_mem_Vs h.lim hS
+    have hω₁ : (omega : V) ∈ ω₁ := (h1.2 _).2 ⟨isOrd_omega, .refl _⟩
+    have hFit : Fits (some omega) (ω₁ ∪ β) :=
+      ⟨nonempty_iff.2 ⟨_, mem_union.2 (.inl hω₁)⟩, fun κ hκ => by
+        obtain rfl := Option.some.inj hκ
+        exact leC_of_subset fun z hz => mem_union.2 (.inl (h1.1.1 _ hω₁ z hz))⟩
+    have hc : pkEq (ω₁ ∪ β) omega ∈ G :=
+      gen_subs_of_fits (o := some omega) (meetsSize_countable G) hSV hFit
+    have hcU : sUnion (pkEq (ω₁ ∪ β) omega) = ω₁ ∪ β := gen_sUnion_subs (o := some omega) hc
+    obtain ⟨g, hg, h2⟩ := Crit.exists_ot_mem_enumLevel hL h1 hβO
+      (fun z hz => mem_union.2 (.inr hz)) (fun z hz => mem_union.2 (.inl hz))
+    obtain ⟨hd, hdU⟩ := gen_club hc (X := ω₁ ∪ β) (by rw [hcU]; exact Subset.refl _) hg
+    rw [hcU] at hdU
+    have hdm := fun A => mem_sep (V := V) (x := A) (a := pkEq (ω₁ ∪ β) omega)
+      (P := fun A => ClosedSeq g (A ∩ (ω₁ ∪ β))) (by prove_def)
+    generalize sep (pkEq (ω₁ ∪ β) omega) (fun A => ClosedSeq g (A ∩ (ω₁ ∪ β))) = d at hd hdU hdm
+    rw [(remark1_12_transitive G hd (hdU ▸ fun z hz => mem_union.2 (.inr hz))).2 hβO.1]
+    obtain ⟨e, he, hed, heG⟩ := gen_dir hd hG
+    refine (cl_mem_iff hd hG (isFn_lam _) hfn).2 ⟨e, he, hed, heG, fun A hA => ?_⟩
+    have h3 := hed.2 A hA
+    have h4 := heG.2 A hA
+    rw [app_lam h3, hf _ h4]
+    rw [hdU] at h3 ⊢
+    rw [hU] at h4 ⊢
+    obtain ⟨h5, h6⟩ := (hdm _).1 h3
+    have h7 : A ∩ (ω₁ ∪ β) ⊆ ω₁ ∪ β := fun z hz => (mem_inter.1 hz).2
+    rw [inter_eq_left_of h7] at h6
+    have h8 : A ∩ (ω₁ ∪ β) ∩ ω₁ = A ∩ ω₁ := ext fun z => by
+      simp only [mem_inter, mem_union]; tauto
+    obtain ⟨h9, h10⟩ := mem_sdiff.1 h4
+    have h11 := h2 _ h7 h6 (h8 ▸ h9) fun z hz => by
+      have h12 := ((h1.1.mem h9).mem_or_subset isOrd_omega).resolve_left h10 z hz
+      rw [← h8] at h12
+      exact (mem_inter.1 h12).1
+    rwa [h8] at h11
 
 /-- **Remark 1.22** (`rem:1.22`). Assume `V = L`. If the critical point of the generic embedding
 induced by `ℙ_{<α}` or `ℚ^κ_{<α}` is a successor cardinal `γ⁺`, then `Ult(V, G)` satisfies `V = L`
