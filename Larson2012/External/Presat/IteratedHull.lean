@@ -320,9 +320,9 @@ theorem defP_termSet : DefP (Vs Λ) X fun z => pfst z ∈ (omega : V) ∧
     forall₂_congr fun v hv => imp_congr_right fun _ => ?_
   rw [termSet, mem_sep, and_iff_right hv]
 
-/-- **The collapses of the iterated hulls belong to `L(M)`.** Let `Λ` be a regular cardinal, and let
-`M` be the transitive collapse of `X`. Then the transitive collapse of the stage `ξ ≤ κ` of the
-chain belongs to `L(M)`.
+/-- The collapses of the iterated hulls belong to `L(M)` (`ex:4.7-iteration`, the general form). Let
+`Λ` be a regular cardinal, and let `M` be the transitive collapse of `X`. Then the transitive
+collapse of the stage `ξ ≤ κ` of the chain belongs to `L(M)`.
 
 Each element of the stage is `f(γ_s)` for a function `f ∈ X` and a finite sequence `γ_s` of seeds
 with indices below `ξ`. The membership relation between two such elements is decided by the iterated
