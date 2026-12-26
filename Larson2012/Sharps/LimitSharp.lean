@@ -9,9 +9,11 @@ public import Larson2012.CompletelyJonsson.WoodinLimit
 /-!
 # The sharp of the reals of the limit model
 
-* `exists_sharp_comparison`: if two transitive classes `W` and `N` of a model `U` have the ordinals
-  of `U`, and if the reals of `N` are the elements of a set `R` of `W`, then `R^#` in `W` and `ℝ^#`
-  in `N` contain the same sentences.
+* `map_sentence_eq`: the collapse of an elementary extension of `V` in a larger model fixes the
+  sentences of the language of `ℝ^#`.
+* `codeSet_iff_of_sameReal`: two theories with the same image in a larger model have the same codes.
+* `exists_isSharp_of_isWoodin`: below a Woodin cardinal, sets of reals of small extensions have
+  sharps.
 -/
 
 @[expose] public section
@@ -87,25 +89,19 @@ theorem map_enumHF_eq {u : V} (hu : IsEnumHF u) : σ (j u) = i u :=
 
 end Values
 
-/-- **The comparison of two sharps.** Let `W` and `N` be transitive classes of `U` that contain the
-ordinals of `U`. If the reals of `N` are the elements of the set `R` of `W`, then `R^#` in `W` and
-`ℝ^#` in `N` contain the same sentences, by the uniqueness of the sharp in `U`. -/
-theorem sharp_comparison [IsZFC U] {i : EndEmb V U} {σ : EndEmb N U} {e : EndEmb W U}
-    (hσ : ∀ x, x ∈ Vs (omega : V) → σ (j x) = i x)
-    (he' : ∀ α : U, IsOrd α → ∃ β, e β = α) (hσ' : ∀ α : U, IsOrd α → ∃ β, σ β = α) {R B : W}
-    {B' : N} (h1 : ∀ r, r ∈ e R → ∃ r', SameReal i j r r')
-    (h2 : ∀ r', r' ∈ Rl N → ∃ r, r ∈ e R ∧ SameReal i j r r') (hB : IsSharp R B)
-    (hB' : IsSharp (Rl N) B') : e R = σ (Rl N) ∧ e B = σ B' := by
-  have h3 : e R = σ (Rl N) := ext fun r => by
-    rw [σ.mem_map]
-    constructor
-    · intro hr
-      obtain ⟨r', h4⟩ := h1 r hr
-      exact ⟨r', h4.2.1, (h4.map_eq hσ).symm⟩
-    · rintro ⟨r', hr', rfl⟩
-      obtain ⟨r, hr, h4⟩ := h2 r' hr'
-      rwa [h4.map_eq hσ]
-  exact ⟨h3, sec7_unique (e.isSharp_map he' hB) (h3 ▸ σ.isSharp_map hσ' hB')⟩
+/-- If the reals of `N` are the elements of the set `R` of `W`, then `Rl N` and `R` have the same
+image in `U`. -/
+theorem map_Rl_eq_of_sameReal [IsZF U] {i : EndEmb V U} {σ : EndEmb N U} {R : U}
+    (hσ : ∀ x, x ∈ Vs (omega : V) → σ (j x) = i x) (h1 : ∀ r, r ∈ R → ∃ r', SameReal i j r r')
+    (h2 : ∀ r', r' ∈ Rl N → ∃ r, r ∈ R ∧ SameReal i j r r') : σ (Rl N) = R := ext fun r => by
+  rw [σ.mem_map]
+  constructor
+  · rintro ⟨r', hr', rfl⟩
+    obtain ⟨r, hr, h4⟩ := h2 r' hr'
+    rwa [h4.map_eq hσ]
+  · intro hr
+    obtain ⟨r', h4⟩ := h1 r hr
+    exact ⟨r', h4.2.1, (h4.map_eq hσ).symm⟩
 
 /-- Two sharps with the same image in `U`, as sets of reals. -/
 theorem codeSet_iff_of_sameReal [IsZF U] {i : EndEmb V U} {σ : EndEmb N U} {e : EndEmb W U}
@@ -130,7 +126,7 @@ extension, because `α` remains a Woodin cardinal and there are measurable cardi
 theorem exists_isSharp_of_isWoodin {α : V} (hα : IsWoodin α) {ℙ : ForcingNotion V} (G : Generic ℙ)
     (hP : ℙ.P ∈ Vs α) (hR : ℙ.R ∈ Vs α) {A : G.Ext} (hA : IsRealsOf A) : ∃ B, IsSharp A B := by
   have h1 := isWoodin_chk G hα hP hR
-  obtain ⟨κ, -, h2, -⟩ := h1.exists_isMeasurable (empty_mem_lim h1.1.isLim)
+  obtain ⟨κ, -, -, h2⟩ := h1.exists_isMeasurable (empty_mem_lim h1.1.isLim)
   exact exists_isSharp_of_isComplJonsson (theorem2_4 h2).1 hA
 
 end Existence
