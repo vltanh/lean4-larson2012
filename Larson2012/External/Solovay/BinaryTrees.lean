@@ -43,6 +43,10 @@ theorem mem_two {a : V} : a ∈ succ (succ (∅ : V)) ↔ a = ∅ ∨ a = succ �
   rw [mem_succ, mem_succ]
   exact or_congr_left ⟨fun h => h.resolve_left (notMem_empty a), .inr⟩
 
+/-- The set `{0, 1}^n` contains the constant sequence `0`. -/
+theorem zero_mem_pw (n : V) : lam n (fun _ => ∅) ∈ pw n :=
+  mem_pw.2 ((isFn_lam n).isFunc fun i hi => by rw [app_lam hi]; exact mem_two.2 (.inl rfl))
+
 theorem isFin_pw {n : V} (hn : n ∈ (omega : V)) : IsFin (pw n) :=
   (isFin_of_mem_omega hn).funcs (isFin_of_mem_omega 
     (succ_mem_omega (succ_mem_omega empty_mem_omega)))
