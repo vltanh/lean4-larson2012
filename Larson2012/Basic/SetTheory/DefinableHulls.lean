@@ -6,8 +6,8 @@ public import SetModel.Determinacy.RepresentedOrdinals
 /-!
 # Hulls of definable elements
 
-Let `M` be a set and `S ⊆ M`. The hull `dhull M S` consists of the elements of `M` that are definable
-in `(M, ∈)` from finite sequences of elements of `S`.
+Let `M` be a set and `S ⊆ M`. The hull `dhull M S` consists of the elements of `M` that are
+definable in `(M, ∈)` from finite sequences of elements of `S`.
 
 * `mem_dhull_of_defBy`: an element that is definable from elements of the hull belongs to the hull.
 * `mem_dhull_of_up`: if `M` is a transitive model of ZF, then the hull is closed under the uniformly
