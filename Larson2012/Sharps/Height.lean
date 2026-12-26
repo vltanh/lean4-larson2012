@@ -1,20 +1,16 @@
 module
 
-public import Larson2012.Sharps.Defs
-public import Larson2012.Basic.SetTheory.CardinalArithmetic
-public import SetModel.Determinacy.PartitionMeasures
-public import SetModel.Suslin.OrdinalDeterminacy
+public import Larson2012.Sharps.IncreasingSequences
 
 /-!
 # The height of `Γ(A^#, κ)` (Section 7)
 
 Let `L_β(A)` with the set `I` of indiscernibles be a model `Γ(B, α)`.
 
-* `exists_isIncr`: a set of ordinals has an increasing sequence of each finite length that its order
-  type allows.
 * `IsEM.leC`: if `ι ∈ I` has a limit index, then `ι` injects into every infinite ordinal into which
   `A` and the index of `ι` inject, because the ordinals below `ι` are definable from `A` and the
   indiscernibles below `ι`.
+* `IsEM.closed`: the indiscernibles are closed in the height of the model.
 * `IsEM.height_eq`, `IsEM.isClub`, `IsEM.card_mem`: for a cardinal `κ > |A|`, the height of
   `Γ(B, κ)` is `κ`, its indiscernibles are closed and unbounded in `κ`, and `κ` is an indiscernible
   of `Γ(B, α)` for `α > κ`.
@@ -46,24 +42,6 @@ def IsEMTheory (A B : V) : Prop :=
 
 theorem isSharp_iff {A B : V} : IsSharp A B ↔ IsRealsOf A ∧ IsEMTheory A B := Iff.rfl
 
-/-! ### Increasing sequences and assignments -/
-
-theorem IsIncr.mono (h : IsIncr e N S) (hST : S ⊆ T) : IsIncr e N T :=
-  ⟨h.1.isFn.isFunc fun _ ha => hST _ (h.1.app_mem ha), h.2⟩
-
-/-- The increasing enumeration of an initial segment of a set of ordinals. -/
-theorem exists_isIncr (hS : ∀ a, a ∈ S → IsOrd a) (hNO : IsOrd N) (hN : N ⊆ ot S) :
-    ∃ e, IsIncr e N S ∧ ∀ i, i ∈ N → col S (app e i) = i := by
-  obtain ⟨g, hg, h1⟩ := exists_fn_of_unique (R := fun ξ a => a ∈ S ∧ col S a = ξ) N
-    (fun ξ hξ => by
-      obtain ⟨a, ha, h1⟩ := mem_ot.1 (hN ξ hξ)
-      exact ⟨a, ha, h1.symm⟩)
-    fun _ _ a b h1 h2 => col_inj_ot hS h1.1 h2.1 (h1.2.trans h2.2.symm)
-  refine ⟨g, ⟨hg.isFunc fun i hi => (h1 i hi).1, fun i j hj hij => ?_⟩, fun i hi => (h1 i hi).2⟩
-  have hi : i ∈ N := hNO.1 _ hj _ hij
-  rw [← col_mem_col_iff_ot hS (h1 i hi).1, (h1 i hi).2, (h1 j hj).2]
-  exact hij
-
 /-- A real is not an ordinal. -/
 theorem not_isOrd_of_mem_Rl {x : V} (hx : x ∈ Rl V) : ¬ IsOrd x := fun h => by
   have h0 := (mem_Rl.1 hx).opair_app_mem empty_mem_omega
@@ -91,57 +69,73 @@ theorem IsRealsOf.omega_leC (hA : IsRealsOf A) : omega ≼ᶜ A := by
     simp only [cstR] at h1
     rwa [app_lam empty_mem_omega, app_lam empty_mem_omega] at h1
 
-theorem app_interp_omega {i : V} (hi : i ∈ dom p) (h : app p i ∈ (omega : V)) :
-    app (interp e p) i = app e (app p i) := by rw [interp, app_lam hi, cases_pos h]
-
-theorem app_interp_real {i : V} (hi : i ∈ dom p) (h : app p i ∉ (omega : V)) :
-    app (interp e p) i = app p i := by rw [interp, app_lam hi, cases_neg h]
-
-theorem isFn_interp (e p : V) : IsFn (interp e p) (dom p) := isFn_lam _
-
-/-- The values of the assignment are elements of `A` and of `S`. -/
-theorem interp_mem (hA : ∀ a, a ∈ A → a ∉ (omega : V)) (hN : N ∈ (omega : V)) (he : IsFunc e N S)
-    (hp : p ∈ FinSeq (A ∪ N)) : interp e p ∈ FinSeq (A ∪ S) := by
-  obtain ⟨k, hk, hp⟩ := mem_FinSeq.1 hp
-  have hd := hp.dom_eq
-  refine mem_FinSeq.2 ⟨k, hk, (hd ▸ isFn_interp e p).isFunc fun i hi => ?_⟩
-  have hi' : i ∈ dom p := hd ▸ hi
-  have h1 := mem_union.1 (hp.app_mem hi)
-  by_cases h : app p i ∈ (omega : V)
-  · rw [app_interp_omega hi' h]
-    exact mem_union.2 (.inr (he.app_mem
-      (h1.resolve_left fun h2 => hA _ h2 h)))
-  · rw [app_interp_real hi' h]
-    exact mem_union.2 (.inl (h1.resolve_right fun h2 => h (mem_omega_subset hN _ h2)))
-
 /-! ### Closed unbounded sets of indiscernibles -/
 
 theorem IsEM.isOrd_mem (h : IsEM A B β I) : ∀ a, a ∈ I → IsOrd a := fun a ha =>
   h.isOrd.mem (h.subset a ha)
 
-/-- An element of a set of ordinals whose order type is a limit is below another element. -/
-theorem exists_mem_above (hS : ∀ a, a ∈ S → IsOrd a) (hl : IsLim (ot S)) (hι : ι ∈ S) :
-    ∃ ι', ι' ∈ S ∧ ι ∈ ι' ∧ col S ι' = succ (col S ι) := by
-  obtain ⟨ι', h1, h2⟩ := mem_ot.1 (hl.2.2 _ (col_mem_ot hι))
-  exact ⟨ι', h1, (col_mem_col_iff_ot hS hι).1 (h2 ▸ mem_succ.2 (.inr rfl)), h2.symm⟩
-
-/-- A finite sequence of elements of `A` and natural numbers has entries in `A ∪ N` for some
-`N < ω`. -/
-theorem exists_mem_FinSeq_union (hp : p ∈ FinSeq (A ∪ omega)) :
-    ∃ N, N ∈ (omega : V) ∧ p ∈ FinSeq (A ∪ N) := by
-  refine FinSeq_induction (Q := fun p => ∃ N, N ∈ (omega : V) ∧ p ∈ FinSeq (A ∪ N))
-    ⟨∅, empty_mem_omega, empty_mem_FinSeq _⟩ (fun s x hx ⟨N, hN, hs⟩ => ?_) hp
-  rcases mem_union.1 hx with hx | hx
-  · exact ⟨N, hN, snoc_mem_FinSeq hs (mem_union.2 (.inl hx))⟩
-  · have hO := isOrd_omega (V := V)
-    refine ⟨N ∪ succ x, hO.union_mem hN (succ_mem_omega hx), snoc_mem_FinSeq
-      (FinSeq_mono (fun z hz => ?_) _ hs) (by simp)⟩
-    rcases mem_union.1 hz with hz | hz <;> simp [hz]
+/-- **The indiscernibles are closed.** Let `γ < β` be a limit of indiscernibles, and suppose that
+the least indiscernible `ι` that is not below `γ` is greater than `γ`. The order type of `I ∩ ι` is
+a limit ordinal, so by remarkability `γ` is defined by a formula from elements of `A` and a finite
+set of indiscernibles below `ι`. The theory `B` says that the ordinal that this formula defines is
+below the indiscernibles with a larger index. One of them is below `γ`, a contradiction. -/
+theorem IsEM.closed (h : IsEM A B β I) (hA : ∀ a, a ∈ A → a ∉ (omega : V)) {γ : V} (hγ : γ ∈ β)
+    (hγl : IsLim γ) (hcof : ∀ ξ, ξ ∈ γ → ∃ ι, ι ∈ I ∧ ι ∈ γ ∧ ξ ∈ ι) : γ ∈ I := by
+  have hO := h.isOrd_mem
+  -- the set of the indiscernibles below `γ` has a limit order type
+  have hlim : ∀ S, (∀ a, a ∈ S ↔ a ∈ I ∧ a ∈ γ) → IsLim (ot S) := fun S hS => by
+    obtain ⟨ξ, hξ⟩ := hγl.2.1
+    obtain ⟨ι, h1, h2, -⟩ := hcof ξ hξ
+    refine isLim_ot (fun a ha => hO a ((hS a).1 ha).1) ⟨ι, (hS ι).2 ⟨h1, h2⟩⟩ fun a ha => ?_
+    obtain ⟨b, h3, h4, h5⟩ := hcof a ((hS a).1 ha).2
+    exact ⟨b, (hS b).2 ⟨h3, h4⟩, h5⟩
+  by_cases hex : ∃ ι, ι ∈ I ∧ ι ∉ γ
+  · obtain ⟨ι₀, h1, h2⟩ := hex
+    obtain ⟨ι, hιO, ⟨hι, hιγ⟩, hmin⟩ := (hO ι₀ h1).exists_least (P := fun ι => ι ∈ I ∧ ι ∉ γ)
+      ⟨h1, h2⟩
+    rcases hιO.trichotomy hγl.1 with h' | rfl | hlt
+    · exact (hιγ h').elim
+    · exact hι
+    have hS : ∀ a, a ∈ I ∩ ι ↔ a ∈ I ∧ a ∈ γ := fun a => by
+      rw [mem_inter]
+      exact ⟨fun h => ⟨h.1, by_contra fun h' => hmin a h.2 ⟨h.1, h'⟩⟩,
+        fun h => ⟨h.1, hιO.1 _ hlt _ h.2⟩⟩
+    have hSI : I ∩ ι ⊆ I := fun a ha => (mem_inter.1 ha).1
+    -- the definition of `γ`
+    obtain ⟨N, e, c, p, hN, he, hc, hp, h3⟩ := h.remarkable ι hι (hlim _ hS) γ hlt
+    obtain ⟨ι', hι', h4⟩ := he.exists_above (fun a ha => hO a (hSI a ha)) (hlim _ hS) hN
+    have he' := he.mono hSI
+    have hNs : N ∈ succ N := mem_succ.2 (.inr rfl)
+    obtain ⟨d, hd, h5⟩ := exists_defBy_mem_code hc (mem_FinSeq_dom hp).1
+    have hp1 : p ∈ FinSeq (A ∪ succ N) := FinSeq_mono (fun z hz => mem_union.2
+      ((mem_union.1 hz).imp id fun h => mem_succ.2 (.inl h))) _ hp
+    have hNA : N ∈ A ∪ succ N := mem_union.2 (.inr hNs)
+    have hM : A ∪ I ⊆ Lv A β := fun z hz => (mem_union.1 hz).elim
+      (isTrans_Lv A β _ (self_mem_Lv A β) z) fun h' => ord_subset_Lv A h.isOrd _ (h.subset _ h')
+    -- the sentence that says that the defined ordinal is below the next indiscernible
+    have key : ∀ κ, κ ∈ I → (∀ i, i ∈ N → app e i ∈ κ) → (opair d (snoc p N) ∈ B ↔ γ ∈ κ) :=
+      fun κ hκ hκ' => by
+        have h6 := he'.snoc_of hN hκ hκ'
+        have h7 : interp (snoc e κ) p = interp e p := interp_congr hN hA hp fun i hi =>
+          app_snoc_of_mem he'.1 hκ hi
+        have h8 : app (snoc e κ) N = κ := app_snoc_last he'.1 hκ
+        have h9 := FinSeq_mono hM _ (interp_mem hA hN he'.1 hp)
+        have h10 : κ ∈ Lv A β := hM _ (mem_union.2 (.inr hκ))
+        rw [h.theory _ _ d _ (succ_mem_omega hN) h6 hd (snoc_mem_FinSeq hp1 hNA),
+          interp_snoc_num hp1 hNA (by rw [h7]; exact h9) (by rw [h8]; exact h10) hN, h7, h8]
+        exact h5 _ _ _ γ h9 h10 (isFn_interp e p).dom_eq ⟨ord_subset_Lv A h.isOrd _ hγ, h3⟩
+    have h11 := (key ι' (hSI _ hι') h4).1 ((key ι hι fun i hi =>
+      (mem_inter.1 (he.1.app_mem hi)).2).2 hlt)
+    exact (mem_asymm h11 ((hS ι').1 hι').2).elim
+  · push Not at hex
+    obtain ⟨ι, h1, h2⟩ := h.unbounded (hlim I fun a => ⟨fun h => ⟨h, hex a h⟩, And.left⟩) γ hγ
+    exact (mem_asymm h2 (hex ι h1)).elim
 
 /-- If the order type of the set `I` of indiscernibles is a limit, then `I` is closed and unbounded
 in the height of the model. -/
-theorem IsEM.isClub (h : IsEM A B β I) (hl : IsLim (ot I)) : IsClub β I := by
-  refine ⟨h.subset, h.unbounded hl, fun γ hγ h0 h1 => h.closed γ hγ ⟨h.isOrd.mem hγ, h0, ?_⟩ h1⟩
+theorem IsEM.isClub (h : IsEM A B β I) (hA : ∀ a, a ∈ A → a ∉ (omega : V)) (hl : IsLim (ot I)) :
+    IsClub β I := by
+  refine ⟨h.subset, h.unbounded hl, fun γ hγ h0 h1 => h.closed hA hγ ⟨h.isOrd.mem hγ, h0, ?_⟩ h1⟩
   intro ξ hξ
   obtain ⟨ι, h2, h3, h4⟩ := h1 ξ hξ
   have hι := h.isOrd_mem ι h2
@@ -242,7 +236,7 @@ theorem IsEM.card_mem (h : IsEM A B β I)
   have hκI := (isOrd_ot h.isOrd_mem).1 _ hI
   obtain ⟨ι, h1, h2⟩ := mem_ot.1 hI
   have h3 : κ ⊆ ι := h2 ▸ (IsOrd.col (h.isOrd_mem ι h1)).2
-  refine h.closed κ (hκ.1.mem_of_subset_of_mem h.isOrd h3 (h.subset _ h1)) hκl fun ξ hξ => ?_
+  refine h.closed hAω (hκ.1.mem_of_subset_of_mem h.isOrd h3 (h.subset _ h1)) hκl fun ξ hξ => ?_
   obtain ⟨ι', h4, h5⟩ := mem_ot.1 (hκI _ (hκl.2.2 ξ hξ))
   refine ⟨ι', h4, h.mem_card hAω hκ hA hω hκI h4 (h5 ▸ hκl.2.2 ξ hξ), ?_⟩
   exact (IsOrd.col (h.isOrd_mem ι' h4)).2 _ (h5 ▸ mem_succ.2 (.inr rfl))
@@ -268,7 +262,7 @@ theorem IsEM.theory_eq {B' β' I' z : V} (hA : ∀ a, a ∈ A → a ∉ (omega :
   have hl := hs.1.1
   obtain rfl := h.height_eq hA hκ hAκ hs.2.1 hI
   obtain rfl := h'.height_eq hA hκ hAκ hs.2.1 hI'
-  have hC := (h.isClub (hI ▸ hl)).inter hs (h'.isClub (hI' ▸ hl))
+  have hC := (h.isClub hA (hI ▸ hl)).inter hs (h'.isClub hA (hI' ▸ hl))
   obtain ⟨c, p, hc, hp, rfl⟩ := mem_prod.1 hz
   obtain ⟨N, hN, hp⟩ := exists_mem_FinSeq_union hp
   obtain ⟨e, he, -⟩ := exists_isIncr (S := I ∩ I') (N := N)

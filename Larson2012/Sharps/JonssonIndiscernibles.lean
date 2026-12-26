@@ -10,8 +10,9 @@ public import Larson2012.Wellfoundedness.CapturingChains
 
 Let `κ` be a completely Jónsson cardinal and `A ∈ V_κ`.
 
-* The countably closed sets of size less than an ordinal `l` that contain `l` and the elements of
-  `A` form a condition of `ℙ_{<κ}` (`exists_seqClosed_cond`).
+* For some ordinals `l < μ < κ`, the countably closed subsets of `V_μ` that contain `l` and the
+  elements of `A`, but not all ordinals below `l`, form a condition of `ℙ_{<κ}`
+  (`exists_seqClosed_cond`).
 * Therefore an elementary submodel `Y` of some `V_θ` has a countably closed trace on some `V_μ` with
   `μ < κ`, contains `l` and does not contain all ordinals below `l`, and `|Y ∩ κ| = κ`
   (`IsComplJonsson.exists_submodel`).

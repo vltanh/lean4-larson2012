@@ -72,8 +72,18 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {A B B' : V}
 /-! ### The models `Γ(A^#, α)` -/
 
 /-- **Section 7** (`sec7:models`). The models `Γ(A^#, α)` satisfy `V = L(ℝ)`, and their reals are
-exactly the elements of `A`. That they satisfy ZF (`IsZFs.isZF`) is part of the definition
-`IsEM`. -/
+exactly the elements of `A`.
+
+The other properties in the paper's description of these models are parts of the definition `IsEM`:
+the model satisfies ZF (`IsZFs.isZF`), and every set in it is definable from a finite set of
+indiscernibles and elements of `A`. The theory `A^#` is complete and consistent, because it is the
+theory of the finite increasing sequences of indiscernibles in the model for `α = ω`. The model for
+`α` is a transitive set and not a set of terms. It is determined by `A^#` and `α`
+(`sec7_model_unique`), and the sentences in `A^#` decide the relations `∈` and `=` between the
+elements that two terms define.
+
+The instance `IsZF (setSub (Lv A β))` follows from `h.isZF`. It is needed only to write the
+statement. -/
 theorem sec7_models (hB : IsSharp A B) {β I : V} (h : IsEM A B β I) [IsZF (setSub (Lv A β))] :
     (∀ z : setSub (Lv A β), InL (Rl (setSub (Lv A β))) z) ∧
       ∀ z : setSub (Lv A β), z ∈ Rl (setSub (Lv A β)) ↔ z.val ∈ A := by
@@ -81,6 +91,18 @@ theorem sec7_models (hB : IsSharp A B) {β I : V} (h : IsEM A B β I) [IsZF (set
   have h1 := h.isZF.inL h.isOrd (self_mem_Lv A β) z
   rwa [show (⟨A, self_mem_Lv A β⟩ : setSub (Lv A β)) = Rl (setSub (Lv A β)) from
     Subtype.ext (hB.1.coe_Rl h.isOrd h.isZF).symm] at h1
+
+/-- **Section 7** (`sec7:unique-model`). There is one model `Γ(A^#, α)` for each ordinal `α`. For
+two models with the same order type of the indiscernibles, the order isomorphism of the
+indiscernibles extends to an isomorphism of the models, because the theory `A^#` decides the
+relations between the elements that are definable from indiscernibles and elements of `A`
+(`IsFrame.unique`). -/
+theorem sec7_model_unique (hB : IsSharp A B) {β β' I I' : V} (h : IsEM A B β I)
+    (h' : IsEM A B β' I') (h1 : ot I = ot I') : β = β' ∧ I = I' := by
+  obtain ⟨φ, h2⟩ := h.exists_isFrame h'.isOrd_mem h1
+  obtain ⟨φ', h3⟩ := h'.exists_isFrame h'.isOrd_mem rfl
+  have h4 := h2.unique h3 hB.1.notMem_omega
+  exact ⟨h4.1, h4.2.1⟩
 
 /-- **Section 7** (`sec7:measure`), the first fact. If `U` is a normal uniform measure on a cardinal
 `κ`, then there is a set `X ∈ U` such that for each `N < ω` any two increasing `N`-tuples from `X`
@@ -90,7 +112,7 @@ satisfied by the finite tuples from `X` is `ℝ^#`.
 The set `X` is homogeneous for the satisfaction relation of `L_κ(ℝ)` (`IsMeasOn.exists_homog`), and
 the models `Γ(ℝ^#, α)` for countable `α` are the collapses of the hulls of the elements of `ℝ` and
 the first `α` elements of `X` (`IsRem.exists_isEM`). -/
-theorem sec7_measure {κ U : V} (hκ : IsCard κ) (hω : omega ∈ κ) (hU : IsComplUF U κ κ)
+theorem sec7_measure {κ U : V} (hκ : IsCard κ) (hU : IsComplUF U κ κ)
     (hu : ∀ ξ, ξ ∈ κ → upair ξ ξ ∉ U)
     (hn : ∀ f, IsFn f κ → (sep κ fun ξ => app f ξ ∈ ξ) ∈ U →
       ∃ γ, (sep κ fun ξ => app f ξ = γ) ∈ U) :
@@ -99,21 +121,57 @@ theorem sec7_measure {κ U : V} (hκ : IsCard κ) (hω : omega ∈ κ) (hU : IsC
         (interp e p ∈ Sat (Lv (Rl V) κ) c ↔ interp e' p ∈ Sat (Lv (Rl V) κ) c)) ∧
       IsSharp (Rl V) (sep (sentences (Rl V)) fun z => ∃ N e, N ∈ (omega : V) ∧ IsIncr e N X ∧
         psnd z ∈ FinSeq (Rl V ∪ N) ∧ interp e (psnd z) ∈ Sat (Lv (Rl V) κ) (pfst z)) := by
+  have hω := hU.omega_mem_of_regressive hκ hu hn
   have h1 : IsMeasOn U κ := ⟨hκ, hω, hU, hu⟩
   have hR : IsRealsOf (Rl V) := ⟨Subset.refl _, fun _ hx _ => hx⟩
   obtain ⟨X, h2, h3, h4⟩ := h1.exists_isEMTheory hn
     (hR.mem_Vs h1.isLim hω) hR.isBase
   exact ⟨X, h2, h3.indisc, hR, h4⟩
 
+/-- **Section 7** (`sec7:height`), the third fact. For all cardinals `κ > |A|`, the ordinal height
+of `Γ(A^#, κ)` is `κ`, and `κ` is an indiscernible of `Γ(A^#, α)` for all `α > κ`. For a limit
+ordinal `α` the indiscernibles of `Γ(A^#, α)` form a club of order type `α`.
+
+The paper states the last claim for all `α`. For a successor ordinal `α` there is a largest
+indiscernible, and it is an element of the model, so the indiscernibles are not unbounded.
+
+The indiscernibles are closed by remarkability (`IsEM.closed`). The ordinals below the indiscernible
+with a limit index `ξ < κ` are definable from elements of `A` and indiscernibles with an index below
+`ξ`, so there are fewer than `κ`. -/
+theorem sec7_height (hB : IsSharp A B) {κ : V} (hκ : IsCard κ) (hA : SizeLt A κ) :
+    (∀ β I, IsEM A B β I → ot I = κ → β = κ) ∧
+      (∀ β I, IsEM A B β I → κ ∈ ot I → κ ∈ I) ∧
+      ∀ β I, IsEM A B β I → IsLim (ot I) → IsClub β I := by
+  have hω := omega_mem_of_sizeLt hB.1.omega_leC hκ hA
+  have hAω := hB.1.notMem_omega
+  exact ⟨fun _ _ h => h.height_eq hAω hκ hA hω, fun _ _ h => h.card_mem hAω hκ hA hω,
+    fun _ _ h => h.isClub hAω⟩
+
 /-- **Section 7** (`sec7:jonsson`), the first fact, last sentence: a completely Jónsson cardinal is
-enough for the existence of `ℝ^#`.
+enough. If `κ` is completely Jónsson, then there is a closed unbounded set `X ⊆ κ` such that for
+each `N < ω` any two increasing `N`-tuples from `X` satisfy the same formulas in `L_κ(ℝ)`, allowing
+constants for real numbers. The theory that is satisfied by the finite tuples from `X` is `ℝ^#`.
 
 A submodel `Y ≺ V_θ` with `|Y ∩ κ| = κ`, `ℝ ⊆ Y` and a countably closed trace on some `V_μ`, where
 `μ < κ` and not all ordinals below `μ` are in `Y`, gives an elementary embedding of `L_κ(ℝ)` into
 itself (`IsComplJonsson.exists_submodel`, `IsElemSub.exists_isCrit`). The partition argument of the
-case of a normal measure is applied at its critical point (`IsCrit.exists_isEMTheory`). -/
-theorem sec7_jonsson {κ : V} (hκ : IsComplJonsson κ) : ∃ B, IsSharp (Rl V) B :=
-  exists_isSharp_of_isComplJonsson hκ ⟨Subset.refl _, fun _ hx _ => hx⟩
+case of a normal measure is applied at its critical point (`IsCrit.exists_isEMTheory`), and this
+gives `ℝ^#` (`exists_isSharp_of_isComplJonsson`). By the third fact (`sec7_height`) the model
+`Γ(ℝ^#, κ)` is `L_κ(ℝ)`, and `X` is the set of its indiscernibles. -/
+theorem sec7_jonsson {κ : V} (hκ : IsComplJonsson κ) :
+    ∃ X, IsClub κ X ∧ (∀ N e e' c p, N ∈ (omega : V) → IsIncr e N X → IsIncr e' N X →
+        c ∈ Vs (omega : V) → p ∈ FinSeq (Rl V ∪ N) →
+        (interp e p ∈ Sat (Lv (Rl V) κ) c ↔ interp e' p ∈ Sat (Lv (Rl V) κ) c)) ∧
+      IsSharp (Rl V) (sep (sentences (Rl V)) fun z => ∃ N e, N ∈ (omega : V) ∧ IsIncr e N X ∧
+        psnd z ∈ FinSeq (Rl V ∪ N) ∧ interp e (psnd z) ∈ Sat (Lv (Rl V) κ) (pfst z)) := by
+  obtain ⟨B, hB⟩ := exists_isSharp_of_isComplJonsson hκ ⟨Subset.refl _, fun _ hx _ => hx⟩
+  have hI := hκ.1
+  obtain ⟨β, X, h, h1⟩ := hB.2.2 κ hI.1.1.1
+  obtain rfl := (sec7_height hB hI.1.isCard (hI.sizeLt_of_mem (hB.1.mem_Vs hI.1.1 hI.2.1))).1 _ _
+    h h1
+  refine ⟨X, h.isClub hB.1.notMem_omega (h1 ▸ hI.1.1), fun N e e' c p hN he he' hc hp => ?_, ?_⟩
+  · rw [← h.theory N e c p hN he hc hp, h.theory N e' c p hN he' hc hp]
+  · rwa [h.eq_emTh hB.2.1 (h1 ▸ h.isOrd.1 _ hI.2.1)] at hB
 
 /-- **Section 7** (`sec7:unique`), the second fact: `A^#` is unique. For `κ = |A|⁺` the models
 `Γ(B, κ)` and `Γ(B', κ)` are both `L_κ(A)`, and their sets of indiscernibles are closed and
@@ -135,27 +193,19 @@ theorem sec7_countable (hA : IsRealsOf A) (hB : B ⊆ sentences A) :
     IsSharp A B ↔ ∀ α, IsOrd α → α ≼ᶜ omega → ∃ β I, IsEM A B β I ∧ ot I = α :=
   (and_iff_right hA).trans (isEMTheory_iff_countable (dc_of_choice V) hA.isBase hB)
 
-/-- **Section 7** (`sec7:height`), the third fact. For all cardinals `κ > |A|`, the ordinal height
-of `Γ(A^#, κ)` is `κ`, and `κ` is an indiscernible of `Γ(A^#, α)` for all `α > κ`. That the
-indiscernibles of `Γ(A^#, α)` form a club of order type `α`, for limit ordinals `α`, is part of the
-definition `IsEM`. The ordinals below the indiscernible with a limit index `ξ < κ` are definable
-from elements of `A` and indiscernibles with an index below `ξ`, so there are fewer than `κ`. -/
-theorem sec7_height (hB : IsSharp A B) {κ : V} (hκ : IsCard κ) (hA : SizeLt A κ) :
-    (∀ β I, IsEM A B β I → ot I = κ → β = κ) ∧
-      ∀ β I, IsEM A B β I → κ ∈ ot I → κ ∈ I := by
-  have hω := omega_mem_of_sizeLt hB.1.omega_leC hκ hA
-  have hAω := hB.1.notMem_omega
-  exact ⟨fun _ _ h => h.height_eq hAω hκ hA hω, fun _ _ h => h.card_mem hAω hκ hA hω⟩
-
 /-- **Section 7** (`sec7:sets`), the fourth fact. Every set of reals in `L(A)` is definable from
 `A^#` and a finite sequence of elements of `A`: for some formula with the code `c` and constants
-`p`, the real `x ∈ A` belongs to `X` if and only if the sentence `(c, p⌢x)` belongs to `A^#`. The
+`p`, the set `X` consists of the `x ∈ A` for which the sentence `(c, p⌢x)` belongs to `A^#`. The
 set `X` belongs to a model `Γ(A^#, α)`, and a formula defines it there from elements of `A` and
-indiscernibles. -/
-theorem sec7_sets (hB : IsSharp A B) {X : V} (hX : InL A X) (hXA : X ⊆ A) :
+indiscernibles. The entries of `p` that are natural numbers are the constants for them. -/
+theorem sec7_sets (hB : IsSharp A B) {X : V} (hX : InL A X) (hXR : X ⊆ Rl V) :
     ∃ c p, c ∈ Vs (omega : V) ∧ p ∈ FinSeq (A ∪ omega) ∧
-      ∀ x, x ∈ A → (x ∈ X ↔ opair c (snoc p x) ∈ B) :=
-  IsEMTheory.exists_sentence hB.2 hB.1.notMem_omega hX
+      X = sep A fun x => opair c (snoc p x) ∈ B := by
+  obtain ⟨c, p, hc, hp, h⟩ := IsEMTheory.exists_sentence hB.2 hB.1.notMem_omega hX
+  have h1 : X ⊆ A := fun x hx => hB.1.2 x (hXR x hx) (hX.mem hx)
+  refine ⟨c, p, hc, hp, ext fun x => ?_⟩
+  rw [mem_sep]
+  exact ⟨fun hx => ⟨h1 x hx, (h x (h1 x hx)).1 hx⟩, fun hx => (h x hx.1).2 hx.2⟩
 
 /-- **Section 8, last paragraphs** (`sec8:preimage`). Every set of reals in `L(ℝ)` is a continuous
 preimage of `ℝ^#`, coded as a set of reals. The paper says "every set of reals". By `sec7_sets`, the
@@ -163,26 +213,44 @@ real `x` belongs to the set if and only if the sentence `(c, p⌢x)` belongs to 
 and `p`, and a code of this sentence depends continuously on `x`. -/
 theorem sec8_preimage (hB : IsSharp (Rl V) B) {u X : V} (hu : IsEnumHF u) (hX : InL (Rl V) X)
     (hXR : X ⊆ Rl V) : ∃ F, IsCts F ∧ X = pre (Rl V) F (codeSet u B) := by
-  obtain ⟨c, p, hc, hp, h1⟩ := sec7_sets hB hX hXR
+  obtain ⟨c, p, hc, hp, rfl⟩ := sec7_sets hB hX hXR
   obtain ⟨F, hF, h2⟩ := exists_isCts_decode hu hc hp
   refine ⟨F, hF, ext fun x => ?_⟩
-  rw [mem_pre, codeSet, mem_sep]
-  refine ⟨fun hx => ⟨hXR _ hx, hF.1.app_mem (hXR _ hx), ?_⟩, fun ⟨hx, _, h3⟩ => ?_⟩
-  · rw [h2 x (hXR _ hx)]; exact (h1 x (hXR _ hx)).1 hx
-  · rw [h2 x hx] at h3; exact (h1 x hx).2 h3
+  rw [mem_pre, codeSet, mem_sep, mem_sep]
+  exact and_congr_right fun hx => by rw [h2 x hx]; exact (and_iff_right (hF.1.app_mem hx)).symm
 
-/-- **Section 7** (`sec7:chang`). `ℝ^#` is a definable element of the Chang model: it belongs to the
-Chang model, and it is the only set that is `ℝ^#` in the sense of the Chang model. The Chang model
-contains the models `Γ(ℝ^#, α)` for countable `α`, because the set of the indiscernibles is a
-countable set of ordinals. The theory is computed from `Γ(ℝ^#, ω)`, and the Chang model satisfies
-the criterion by countable ordinals. -/
-theorem sec7_chang (hB : IsSharp (Rl V) B) : ∃ (R₀ B₀ : Chang V), R₀.val = Rl V ∧ B₀.val = B ∧
-    R₀ = Rl (Chang V) ∧ IsSharp R₀ B₀ ∧ ∀ B₁, IsSharp R₀ B₁ → B₁ = B₀ := by
+/-- The Chang model contains `ℝ^#`, and this is the only set that is `ℝ^#` in the sense of the Chang
+model. The Chang model contains the models `Γ(ℝ^#, α)` for countable `α`, because the set of the
+indiscernibles is a countable set of ordinals. The theory is computed from `Γ(ℝ^#, ω)`, and the
+Chang model satisfies the criterion by countable ordinals. -/
+theorem IsSharp.exists_chang (hB : IsSharp (Rl V) B) : ∃ (R₀ B₀ : Chang V), R₀.val = Rl V ∧
+    B₀.val = B ∧ R₀ = Rl (Chang V) ∧ IsSharp R₀ B₀ ∧ ∀ B₁, IsSharp R₀ B₁ → B₁ = B₀ := by
   have hR : IsRealsOf (Rl (Chang V)) := ⟨fun _ h => h, fun _ h _ => h⟩
   obtain ⟨B₀, h1, h2, h3⟩ := IsEMTheory.exists_inner (changEmb V)
     (fun α hα => ⟨⟨α, chang_least.2.1 α hα⟩, rfl⟩)
     (fun S hS h => ⟨⟨S, inChang_of_countable hS h⟩, rfl⟩) chang_dc hR.isBase hR.omega_leC
     (B := B) (by rw [changEmb_Rl]; exact hB.2)
   exact ⟨_, B₀, changEmb_Rl, h1, rfl, ⟨hR, h2⟩, fun B₁ h => h3 B₁ h.2⟩
+
+theorem up_isSharp_rl : UP.{u} fun M (c : Fin 1 → M) => IsSharp (Rl M) (c 0) := by
+  unfold IsSharp IsRealsOf
+  simp only [isEM_iff]
+  unfold IsIncr interp cases sentences ot
+  prove_up
+
+/-- **Section 7** (`sec7:chang`). `ℝ^#` is a definable element of the Chang model: one formula
+without parameters defines it in the Chang model of every model of ZFC in which `ℝ^#` exists. The
+formula says of `x` that it is `ℝ^#`, and the set `ℝ^#` is the only element of the Chang model that
+is `ℝ^#` in the sense of the Chang model (`IsSharp.exists_chang`). -/
+theorem sec7_chang : ∃ φ : L.BoundedFormula Empty 1,
+    ∀ {V : Type u} [L.Structure V] [IsZFC V] {B : V}, IsSharp (Rl V) B →
+      ∃ B₀ : Chang V, B₀.val = B ∧ IsSharp (Rl (Chang V)) B₀ ∧
+        ∀ x : Chang V, φ.Realize Empty.elim ![x] ↔ x = B₀ := by
+  obtain ⟨φ, hφ⟩ := up_isSharp_rl.{u}
+  refine ⟨φ, fun {V} _ _ {B} hB => ?_⟩
+  obtain ⟨_, B₀, -, h1, rfl, h2, h3⟩ := hB.exists_chang
+  refine ⟨B₀, h1, h2, fun x => (hφ ⟨Chang V⟩ ![x]).symm.trans ⟨h3 x, ?_⟩⟩
+  rintro rfl
+  exact h2
 
 end Larson2012

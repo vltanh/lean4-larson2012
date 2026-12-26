@@ -221,21 +221,9 @@ theorem IsEM.exists_defBy_below (h : IsEM A B β I) (hA : ∀ a, a ∈ A → a �
   exact ⟨c, _, hc, interp_mem hA hN he.1 hp, ord_subset_Lv A h.isOrd _
     (h.isOrd.1 _ (h.subset _ hι) _ hx), h1⟩
 
-/-- A nonempty set of ordinals without a largest element has a limit ordinal as its order type. -/
-theorem isLim_ot (hS : ∀ a, a ∈ S → IsOrd a) (h0 : ∃ a, a ∈ S)
-    (h1 : ∀ a, a ∈ S → ∃ b, b ∈ S ∧ a ∈ b) : IsLim (ot S) := by
-  obtain ⟨a, ha⟩ := h0
-  refine ⟨isOrd_ot hS, ⟨_, col_mem_ot ha⟩, fun ξ hξ => ?_⟩
-  obtain ⟨a, ha, rfl⟩ := mem_ot.1 hξ
-  obtain ⟨b, hb, hab⟩ := h1 a ha
-  have hbO : IsOrd (col S b) := (hS b hb).col.1
-  exact (hS a ha).col.1.succ.mem_of_subset_of_mem (isOrd_ot hS) (β := col S b) (fun z hz =>
-    (mem_succ.1 hz).elim (hbO.1 _ ((col_mem_col_iff_ot hS ha).2 hab) z)
-      fun h => h ▸ (col_mem_col_iff_ot hS ha).2 hab) (col_mem_ot hb)
-
 /-- An indiscernible with a limit index is the supremum of the smaller indiscernibles. -/
-theorem IsEM.exists_between (h : IsEM A B β I) {ι z : V} (hι : ι ∈ I) (hl : IsLim (ot (I ∩ ι)))
-    (hz : z ∈ ι) : ∃ ι', ι' ∈ I ∧ ι' ∈ ι ∧ z ∈ ι' := by
+theorem IsEM.exists_between (h : IsEM A B β I) (hA : ∀ a, a ∈ A → a ∉ (omega : V)) {ι z : V}
+    (hι : ι ∈ I) (hl : IsLim (ot (I ∩ ι))) (hz : z ∈ ι) : ∃ ι', ι' ∈ I ∧ ι' ∈ ι ∧ z ∈ ι' := by
   by_contra hcon
   push Not at hcon
   have hιO := h.isOrd_mem ι hι
@@ -265,7 +253,7 @@ theorem IsEM.exists_between (h : IsEM A B β I) {ι z : V} (hι : ι ∈ I) (hl 
     refine (hδ.mem hx).succ.mem_of_subset_of_mem hδ (fun y hy => ?_) (h1 b hb)
     exact (mem_succ.1 hy).elim ((hO b hb).1 _ hxb y) fun h => h ▸ hxb
   have hsz : succ z ⊆ ι := fun y hy => (mem_succ.1 hy).elim (hιO.1 _ hz y) fun h => h ▸ hz
-  have hδI : δ ∈ I := h.closed δ (hδ.mem_of_subset_of_mem h.isOrd (Subset.trans hδz hsz)
+  have hδI : δ ∈ I := h.closed hA (hδ.mem_of_subset_of_mem h.isOrd (Subset.trans hδz hsz)
     (h.subset _ hι)) hδl fun x hx => by
       obtain ⟨a, ha, hxa⟩ := h3 x hx
       exact ⟨a, (mem_inter.1 ha).1, h1 a ha, hxa⟩
@@ -277,7 +265,6 @@ theorem IsEM.exists_between (h : IsEM A B β I) {ι z : V} (hι : ι ∈ I) (hl 
 and of indiscernibles. -/
 theorem IsEM.of_defBy (hA : ∀ a, a ∈ A → a ∉ (omega : V)) (hβ : IsOrd β) (hZ : IsZFs (Lv A β))
     (hI : I ⊆ β)
-    (hc : ∀ γ, γ ∈ β → IsLim γ → (∀ ξ, ξ ∈ γ → ∃ ι, ι ∈ I ∧ ι ∈ γ ∧ ξ ∈ ι) → γ ∈ I)
     (hu : IsLim (ot I) → ∀ γ, γ ∈ β → ∃ ι, ι ∈ I ∧ γ ∈ ι)
     (ht : ∀ N e c p, N ∈ (omega : V) → IsIncr e N I → c ∈ Vs (omega : V) → p ∈ FinSeq (A ∪ N) →
       (opair c p ∈ B ↔ interp e p ∈ Sat (Lv A β) c))
@@ -285,7 +272,7 @@ theorem IsEM.of_defBy (hA : ∀ a, a ∈ A → a ∉ (omega : V)) (hβ : IsOrd �
     (hr : ∀ ι, ι ∈ I → IsLim (ot (I ∩ ι)) → ∀ x, x ∈ ι → ∃ d s, d ∈ Vs (omega : V) ∧
       s ∈ FinSeq (A ∪ (I ∩ ι)) ∧ DefBy (Lv A β) d s x) : IsEM A B β I := by
   have hO : ∀ a, a ∈ I → IsOrd a := fun a ha => hβ.mem (hI a ha)
-  refine ⟨hβ, hZ, hI, hc, hu, ht, fun x hx => ?_, fun ι hι hl x hx => ?_⟩
+  refine ⟨hβ, hZ, hI, hu, ht, fun x hx => ?_, fun ι hι hl x hx => ?_⟩
   · obtain ⟨d, s, h1, h2, h3⟩ := hd x hx
     obtain ⟨N, e, p, hN, he, hp, rfl⟩ := exists_interp hA hO h2
     exact ⟨N, e, d, p, hN, he, h1, hp, h3.2⟩

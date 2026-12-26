@@ -502,50 +502,9 @@ theorem exists_isEM (hφα : IsFn φ α) : ∃ β I, IsEM A B β I ∧ ot I = α
       (hF.1.isZF.mem_of_isOrd hF.1.isOrd h2 ((h.cor D hD).fst_mem hz))
     obtain ⟨η, hη, rfl⟩ := hF.2.2.2 ι hι
     exact ⟨_, hφI ((mem_idxS.1 hD).1 _ hη), ((h.cor D hD).mem_iff hz (hφ η D hD hη)).1 hzι⟩
-  refine ⟨β, I, IsEM.of_defBy h.base.notMem hβ (hN ▸ hZ) hIβ (fun γ hγ hγl h1 => ?_) hunb
+  refine ⟨β, I, IsEM.of_defBy h.base.notMem hβ (hN ▸ hZ) hIβ hunb
     (fun M e c p hM he hc hp => hN ▸ h.theory hφ (fun ι hι => (hI ι).1 hι) hM he hc hp)
     (fun x hx => ?_) (fun ι hι hl x hx => ?_), hot⟩
-  · -- closed
-    obtain ⟨l, hl, h2, h3⟩ := h.isOrd.exists_least (P := fun ξ => ¬ (ξ ∈ α ∧ app φ ξ ∈ γ))
-      fun h' => mem_irrefl _ h'.1
-    have h4 : ∀ ξ, ξ ∈ l → ξ ∈ α ∧ app φ ξ ∈ γ := fun ξ hξ => not_not.1 (h3 ξ hξ)
-    have hlα : l ⊆ α := fun ξ hξ => (h4 ξ hξ).1
-    -- every ordinal below `γ` is below an indiscernible with an index below `l`
-    have h5 : ∀ ξ, ξ ∈ γ → ∃ η, η ∈ l ∧ ξ ∈ app φ η := by
-      intro ξ hξ
-      obtain ⟨ι, hι, hιγ, hξι⟩ := h1 ξ hξ
-      obtain ⟨η, hη, rfl⟩ := (hI ι).1 hι
-      refine ⟨η, by_contra fun h6 => h2 ?_, hξι⟩
-      have h7 := ((hαO η hη).not_mem_iff hl).1 h6
-      have h8 := hl.mem_of_subset_of_mem h.isOrd h7 hη
-      refine ⟨h8, ?_⟩
-      rcases (hl.subset_iff (hαO η hη)).1 h7 with h9 | rfl
-      · exact hγl.1.trans ((h.enum_iff hφ h8 hη).1 h9) hιγ
-      · exact hιγ
-    have hll : IsLim l := by
-      obtain ⟨ξ, hξ⟩ := hγl.2.1
-      obtain ⟨η, hη, -⟩ := h5 ξ hξ
-      refine ⟨hl, ⟨η, hη⟩, fun ζ hζ => ?_⟩
-      obtain ⟨η, hη, h6⟩ := h5 _ (h4 ζ hζ).2
-      have h7 := (h.enum_iff hφ (h4 ζ hζ).1 (h4 η hη).1).2 h6
-      exact (hl.mem hζ).succ.mem_of_subset_of_mem hl (fun y hy => (mem_succ.1 hy).elim
-        ((hl.mem hη).1 _ h7 y) fun h => h ▸ h7) hη
-    by_cases h6 : l ∈ α
-    · -- `γ` is the indiscernible with the index `l`
-      refine (hI γ).2 ⟨l, h6, ?_⟩
-      rcases (h.enum_isOrd hφ h6).trichotomy hγl.1 with h7 | h7 | h7
-      · exact (h2 ⟨h6, h7⟩).elim
-      · exact h7
-      · obtain ⟨D, z, hD, hlD, h8, h9, hz⟩ := hbelow h6 hll h7
-        have hF := h.frame D hD
-        obtain ⟨ι, hι, h10, h11⟩ := hF.1.exists_between (hF.app_mem hlD) h8 h9
-        obtain ⟨η, hη, rfl⟩ := hF.2.2.2 ι hι
-        have h12 := (h4 η ((hF.2.2.1 η l hη hlD).2 h10)).2
-        exact (mem_asymm h12 (((h.cor D hD).mem_iff hz (hφ η D hD hη)).1 h11)).elim
-    · obtain rfl : l = α := Subset.antisymm hlα ((hl.not_mem_iff h.isOrd).1 h6)
-      obtain ⟨ι, hι, h7⟩ := hunb (hot.symm ▸ hll) γ hγ
-      obtain ⟨ξ, hξ, rfl⟩ := (hI ι).1 hι
-      exact (mem_asymm h7 (h4 ξ hξ).2).elim
   · -- definable
     obtain ⟨D, z, hD, hz⟩ := h.onto x (hN ▸ hx)
     have hF := h.frame D hD

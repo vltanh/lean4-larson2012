@@ -125,26 +125,6 @@ theorem exists_cons {M : V} (hN : N ∈ (omega : V)) (he : IsFunc e N M) (hx : x
   · exact h1 ▸ hx
   · exact h1 ▸ he.app_mem hi
 
-/-- The assignment for a sequence of constants whose last entry is a natural number. -/
-theorem interp_snoc_num {M : V} (hp : p ∈ FinSeq M) (hm : m ∈ M) (hs : interp e p ∈ FinSeq N)
-    (hem : app e m ∈ N) (hmω : m ∈ (omega : V)) :
-    interp e (snoc p m) = snoc (interp e p) (app e m) := by
-  have hd := dom_snoc hp hm
-  have hdi : dom (interp e p) = dom p := (isFn_interp e p).dom_eq
-  have h0 : IsFn (snoc (interp e p) (app e m)) (dom (snoc p m)) := by
-    rw [hd, ← hdi, ← dom_snoc hs hem]
-    exact (mem_FinSeq_dom (snoc_mem_FinSeq hs hem)).2.isFn
-  refine (isFn_interp e _).ext h0 fun i hi => ?_
-  rw [hd] at hi
-  rcases mem_succ.1 hi with h | rfl
-  · have h1 := app_snoc hp hm h
-    rw [app_snoc hs hem (hdi.symm ▸ h)]
-    by_cases h2 : app p i ∈ (omega : V)
-    · rw [app_interp_omega (hd.symm ▸ hi) (h1.symm ▸ h2), app_interp_omega h h2, h1]
-    · rw [app_interp_real (hd.symm ▸ hi) (h1.symm ▸ h2), app_interp_real h h2, h1]
-  · have h1 := app_snoc_dom hp hm
-    rw [app_interp_omega (hd.symm ▸ hi) (h1.symm ▸ hmω), h1, ← hdi, app_snoc_dom hs hem]
-
 /-- The constants of a sentence can be renumbered: there is a sequence `p'` of constants such that
 the assignment of `x ⌢ e` for `p'` is the assignment of `e` for `p`, followed by `x`. -/
 theorem exists_interp_cons (hA : ∀ a, a ∈ A → a ∉ (omega : V)) (hN : N ∈ (omega : V))
@@ -180,32 +160,6 @@ theorem exists_interp_cons (hA : ∀ a, a ∈ A → a ∉ (omega : V)) (hN : N �
     · rw [app_interp_real hj' (h2 ▸ h), app_interp_real hj h, h2]
   have h3 : interp f p ∈ FinSeq (A ∪ γ) := interp_mem hA hN hf hp
   rw [interp_snoc_num hqm h0 (h2 ▸ h3) (hv0 ▸ mem_union.2 (.inr hx)) empty_mem_omega, h2, hv0]
-
-/-- For each formula there is a formula that says that the element that it defines belongs to a
-given set. -/
-theorem exists_defBy_mem_code {d : V} (hd : d ∈ Vs (omega : V)) (hl : l ∈ (omega : V)) :
-    ∃ d', d' ∈ Vs (omega : V) ∧ ∀ M q x y, q ∈ FinSeq M → x ∈ M → dom q = l → DefBy M d q y →
-      (snoc q x ∈ Sat M d' ↔ y ∈ x) := by
-  have hl1 := succ_mem_omega hl
-  have hf : IsFunc (lam l fun i => i) l (succ l) :=
-    (isFn_lam _).isFunc fun i hi => by rw [app_lam hi]; exact mem_succ.2 (.inl hi)
-  obtain ⟨e, he, h1⟩ := exists_rename_snoc hd hl hl1 hf
-  refine ⟨cEx (cAnd e (cMem (succ l) l)), cEx_mem (cAnd_mem he (cMem_mem
-    (mem_Vs_omega_of_mem_omega hl1) (mem_Vs_omega_of_mem_omega hl))),
-    fun M q x y hq hx hdq hy => ?_⟩
-  have hqx := snoc_mem_FinSeq hq hx
-  have hdx : dom (snoc q x) = succ l := by rw [dom_snoc hq hx, hdq]
-  rw [mem_Sat_cEx hqx]
-  have key : ∀ z, z ∈ M → (snoc (snoc q x) z ∈ Sat M (cAnd e (cMem (succ l) l)) ↔
-      z = y ∧ z ∈ x) := fun z hz => by
-    have h4 : app (snoc (snoc q x) z) l = x := by
-      rw [app_snoc hqx hz (hdx.symm ▸ mem_succ.2 (.inr rfl)), ← hdq, app_snoc_dom hq hx]
-    have h5 : app (snoc (snoc q x) z) (succ l) = z := by rw [← hdx, app_snoc_dom hqx hz]
-    rw [mem_Sat_cAnd (snoc_mem_FinSeq hqx hz), mem_Sat_cMem (snoc_mem_FinSeq hqx hz), h4, h5,
-      ← h1 _ _ _ z hq hqx hz hdq hdx fun i hi => by
-        rw [app_lam hi, app_snoc hq hx (hdq.symm ▸ hi)], hy.2 z hz]
-  exact ⟨fun ⟨z, hz, h'⟩ => by obtain ⟨rfl, h6⟩ := (key z hz).1 h'; exact h6,
-    fun h' => ⟨y, hy.1, (key y hy.1).2 ⟨rfl, h'⟩⟩⟩
 
 /-- The satisfaction relation of `L_γ(A)`: the pairs of a sentence of the language of `A^#` and a
 finite sequence of ordinals below `γ` that satisfies it. -/
