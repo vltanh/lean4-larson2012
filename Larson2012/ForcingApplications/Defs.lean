@@ -43,19 +43,44 @@ notion. -/
 def ForcEquiv (ℙ ℚ : ForcingNotion V) : Prop :=
   ∃ (𝔹 : ForcingNotion V) (e f : V), IsDenseEmb ℙ 𝔹 e ∧ IsDenseEmb ℚ 𝔹 f
 
+/-- A relation given by a definable preorder on the set `P`. -/
+theorem le_sep_iff {P p q : V} {Q : V → V → Prop}
+    (hQ : DP fun c : Fin 1 → V => Q (pfst (c 0)) (psnd (c 0))) :
+    Le P (sep (prod P P) fun w => Q (pfst w) (psnd w)) p q ↔ p ∈ P ∧ q ∈ P ∧ Q p q := by
+  rw [Le, mem_sep hQ, opair_mem_prod, pfst_opair, psnd_opair]
+  tauto
+
 /-- The product of two forcing notions. -/
 noncomputable def prodF (ℙ ℚ : ForcingNotion V) : ForcingNotion V where
   P := prod ℙ.P ℚ.P
   R := sep (prod (prod ℙ.P ℚ.P) (prod ℙ.P ℚ.P)) fun w =>
     Le ℙ.P ℙ.R (pfst (pfst w)) (pfst (psnd w)) ∧ Le ℚ.P ℚ.R (psnd (pfst w)) (psnd (psnd w))
-  isPoset := by sorry
+  isPoset := by
+    have h : ∀ {p q}, Le (prod ℙ.P ℚ.P) _ p q ↔ _ := fun {p q} => le_sep_iff (V := V)
+      (P := prod ℙ.P ℚ.P) (p := p) (q := q) (Q := fun p q =>
+        Le ℙ.P ℙ.R (pfst p) (pfst q) ∧ Le ℚ.P ℚ.R (psnd p) (psnd q)) (by prove_def)
+    obtain ⟨p, hp⟩ := ℙ.isPoset.1
+    obtain ⟨q, hq⟩ := ℚ.isPoset.1
+    refine ⟨⟨_, opair_mem_prod.2 ⟨hp, hq⟩⟩, fun z hz => h.2 ⟨hz, hz, ?_⟩, fun x y z h1 h2 => ?_⟩
+    · obtain ⟨a, b, ha, hb, rfl⟩ := mem_prod.1 hz
+      rw [pfst_opair, psnd_opair]
+      exact ⟨ℙ.isPoset.refl ha, ℚ.isPoset.refl hb⟩
+    · obtain ⟨hx, -, h3, h4⟩ := h.1 h1
+      obtain ⟨-, hz, h5, h6⟩ := h.1 h2
+      exact h.2 ⟨hx, hz, ℙ.isPoset.trans h3 h5, ℚ.isPoset.trans h4 h6⟩
 
 /-- The forcing notion `Col(ω, X)`: the finite sequences of elements of `X`, ordered by reverse
 inclusion. -/
 noncomputable def colSeq (X : V) : ForcingNotion V where
   P := FinSeq X
   R := sep (prod (FinSeq X) (FinSeq X)) fun w => psnd w ⊆ pfst w
-  isPoset := by sorry
+  isPoset := by
+    have h : ∀ {p q}, Le (FinSeq X) _ p q ↔ _ := fun {p q} => le_sep_iff (V := V)
+      (P := FinSeq X) (p := p) (q := q) (Q := fun p q => q ⊆ p) (by prove_def)
+    refine ⟨⟨∅, empty_mem_FinSeq X⟩, fun p hp => h.2 ⟨hp, hp, Subset.refl p⟩, fun p q r h1 h2 => ?_⟩
+    obtain ⟨hp, -, h3⟩ := h.1 h1
+    obtain ⟨-, hr, h4⟩ := h.1 h2
+    exact h.2 ⟨hp, hr, Subset.trans h4 h3⟩
 
 /-! ### Iterations -/
 
