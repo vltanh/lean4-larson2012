@@ -221,9 +221,16 @@ def IsSemiProper (κ D : V) : Prop :=
 For the size-`γ` tower `ℚ^γ_{<κ}`, the club is taken in `[V_{κ+1}]^γ`.
 
 The paper says that `ℚ^γ_{<κ}` needs no separate definition. With `[V_{κ+1}]^{<κ}` the set of the
-`[V_β]^γ` for `γ < β < κ` is not semi-proper, because no `X` that contains `V_{γ+1}` can be extended
-to capture an element of it: the trace on `V_β` has size greater than `γ`. Exercises 3.4 and 3.15
-would then be false for `ℚ^γ_{<κ}`. -/
+`[V_β]^γ` for `γ < β < κ`, which is predense in `ℚ^γ_{<κ}`, is not semi-proper, because no `X` that
+contains `V_{γ+1}` can be extended to capture an element of it: the trace on `V_β` has size greater
+than `γ`. Exercise 3.15 would then be false for `ℚ^γ_{<κ}`. For the same reason, the set
+`{[V_β]^ω}`, for one `β` with `ω < β < κ`, would be an example against Exercise 3.4 for the
+countable tower: it is an element of `V_κ`, and it is predense in `ℚ_{<κ}`, because almost all
+countable `X` have an infinite trace on `V_β`.
+
+The paper states Exercise 3.4 only for `ℙ_{<κ}`. With the definition given here, the form of it for
+`ℚ^γ_{<κ}` is `exercise3_4_size`. It concerns the sets `X` with `|X ∩ γ| = γ`, which are almost all
+`X` in the case `γ = ω`. -/
 def IsSemiProperFor : Option V → V → V → Prop
   | none, κ, D => IsSemiProper κ D
   | some γ, κ, D => ∃ c, IsClubIn (pkEq (Vs (succ κ)) γ) (Vs (succ κ)) c ∧ c ⊆ sp κ D

@@ -23,21 +23,32 @@ universe u
 
 variable {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {κ δ A : V}
 
-/-- **Remark 8.12** (`rem:8.12`). For an infinite cardinal `κ`, the definition of `κ`-universally
-Baire does not change if "by partial orders of cardinality at most `κ`" is replaced by
-"by `Col(ω, κ)`". For a partial order `ℙ` of size at most `κ`, McAloon's theorem (Exercise 6.3)
-gives that each extension by `ℙ` is contained in an extension by `Col(ω, κ)` (`extIn_colSeq`), and
-that two trees project to complements is absolute between them.
+/-- **Remark 8.12** (`rem:8.12`). For an infinite cardinal `κ`, and for `κ ≤ 1`, the definition of
+`κ`-universally Baire does not change if "by partial orders of cardinality at most `κ`" is replaced
+by "by `Col(ω, κ)`". For a partial order `ℙ` of size at most an infinite `κ`, McAloon's theorem
+(Exercise 6.3) gives that each extension by `ℙ` is contained in an extension by `Col(ω, κ)`
+(`extIn_colSeq`), and that two trees project to complements is absolute between them. For `κ ≤ 1`
+none of these partial orders adds a set, and both conditions hold for every set of reals.
 
 The paper has any cardinal `κ`. For a finite `κ ≥ 2` the statement is false
 (`remark8_12_false_of_finite`). -/
-theorem remark8_12 (hκ : IsCard κ) (hω : omega ⊆ κ) : IsUBIn κ A ↔
+theorem remark8_12 (hκ : IsCard κ) (hκ' : omega ⊆ κ ∨ κ ⊆ succ ∅) : IsUBIn κ A ↔
     ∃ γ S T, IsOrd γ ∧ IsTreeOn S γ ∧ IsTreeOn T γ ∧ A = proj S γ ∧
-      ComplProj (colSeq κ) S T γ :=
-  ⟨fun ⟨γ, S, T, hγ, hS, hT, hA, h⟩ =>
-    ⟨γ, S, T, hγ, hS, hT, hA, h _ (FinSeq_leC_ord hκ.1 hω)⟩,
-  fun ⟨γ, S, T, hγ, hS, hT, hA, h⟩ =>
-    ⟨γ, S, T, hγ, hS, hT, hA, fun _ hP => h.of_extIn hγ hS hT (extIn_colSeq hκ.1 hP)⟩⟩
+      ComplProj (colSeq κ) S T γ := by
+  rcases hκ' with hω | h1
+  · exact ⟨fun ⟨γ, S, T, hγ, hS, hT, hA, h⟩ =>
+      ⟨γ, S, T, hγ, hS, hT, hA, h _ (FinSeq_leC_ord hκ.1 hω)⟩,
+    fun ⟨γ, S, T, hγ, hS, hT, hA, h⟩ =>
+      ⟨γ, S, T, hγ, hS, hT, hA, fun _ hP => h.of_extIn hγ hS hT (extIn_colSeq hκ.1 hP)⟩⟩
+  · have h2 : κ ∈ (omega : V) := hκ.1.mem_of_subset_of_mem isOrd_omega h1
+      (succ_mem_omega empty_mem_omega)
+    have h3 : A ⊆ Rl V → IsUBIn κ A ∧ ∃ γ S T, IsOrd γ ∧ IsTreeOn S γ ∧ IsTreeOn T γ ∧
+        A = proj S γ ∧ ComplProj (colSeq κ) S T γ := fun hA => by
+      obtain ⟨γ, S, T, hγ, hS, hT, hA', h⟩ := exists_trees_of_subset hA
+      exact ⟨⟨γ, S, T, hγ, hS, hT, hA', fun ℙ hP => complProj_of_finite h2 hP hγ hS hT h⟩,
+        γ, S, T, hγ, hS, hT, hA', complProj_colSeq_of_subset_one h1 hγ hS hT h⟩
+    exact ⟨fun ⟨γ, S, _, _, _, _, hA, _⟩ => (h3 (hA ▸ fun _ hx => ((mem_sep).1 hx).1)).2,
+      fun ⟨γ, S, _, _, _, _, hA, _⟩ => (h3 (hA ▸ fun _ hx => ((mem_sep).1 hx).1)).1⟩
 
 /-- **Remark 8.12** (`rem:8.12`) is false for every finite cardinal `κ ≥ 2`. A partial order with at
 most `κ` elements adds nothing, so that every set of reals is `κ`-universally Baire
@@ -73,7 +84,8 @@ theorem theorem8_13 (hκ : IsCard κ) (hA : IsWHomSuslin κ A) : IsUBLt κ A := 
     have hκl := hκ.isLim (hκ.1.1 _ hω)
     obtain ⟨S, T, γ, h1⟩ := hA.isCompl (ℙ := colSeq l) hκl hω
       (FinSeq_mem_Vs hκl hω (ord_mem_Vs hκl hl))
-    exact (remark8_12 hlc h).2 ⟨γ, S, T, h1.isOrd, h1.tree₀, h1.tree₁, h1.proj₀.symm, h1.generic⟩
+    exact (remark8_12 hlc (.inl h)).2
+      ⟨γ, S, T, h1.isOrd, h1.tree₀, h1.tree₁, h1.proj₀.symm, h1.generic⟩
 
 /-- **Theorem 8.14** (`thm:8.14`, Woodin). Suppose that `δ` is a Woodin cardinal and that `S` and
 `T` are trees on `ω × γ`, for some ordinal `γ`, such that `S` and `T` project to complements in all
