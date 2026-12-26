@@ -15,6 +15,8 @@ public import SetModel.StationaryTower.Normality
 * `im G X`: the element `j[X]` of `Ult(V, G)`, for `X ∈ V_α`.
 * `wf G x`: the element of `Ult(V, G)` that is identified with `x ∈ V_α` when the wellfounded part
   of `Ult(V, G)` is identified with its Mostowski collapse.
+* `ClosedUnderSeq G γ`: `Ult(V, G)` is closed under sequences of length `γ` in `V[G]`.
+* `IsCollOf G π`: `π` is the Mostowski collapse of `Ult(V, G)` onto a transitive class of `V[G]`.
 * `IsCritOf e l`: the ordinal `l` is the critical point of the map `e` of `V` in a model of set
   theory, which can be ill-founded.
 -/
@@ -213,6 +215,23 @@ def IllFounded (u : (uf G).Ult) : Prop :=
     (∀ k, k ∈ (omega : V) → app s (G.chkEmb k) = G.chkEmb (r k)) ∧
     (∀ k, k ∈ (omega : V) → ∃ a, a ∈ G ∧ IsFn (r k) a) ∧
     cl G (r ∅) ∈ u ∧ ∀ k, k ∈ (omega : V) → cl G (r (succ k)) ∈ cl G (r k)
+
+/-- `Ult(V, G)` is **closed under sequences of length `γ`** in `V[G]`, for `γ < α`: if `s ∈ V[G]` is a
+function on `γ` whose values are functions of `V` that represent elements of `Ult(V, G)`, then the
+sequence of these elements is in `Ult(V, G)`. It is a function there with domain `γ`, as an element
+of the wellfounded part. -/
+def ClosedUnderSeq (γ : V) : Prop := ∀ (s : G.Ext) (r : V → V), IsFn s (G.chkEmb γ) →
+  (∀ ξ, ξ ∈ γ → app s (G.chkEmb ξ) = G.chkEmb (r ξ)) →
+  (∀ ξ, ξ ∈ γ → ∃ a, a ∈ G ∧ IsFn (r ξ) a) →
+  ∃ g : (uf G).Ult, IsFn g (wf G γ) ∧ ∀ ξ, ξ ∈ γ → app g (wf G ξ) = cl G (r ξ)
+
+/-- `π` is the Mostowski collapse of `Ult(V, G)` onto a transitive class `M` of `V[G]`, and its
+restriction to the functions in any set of `V` is in `V[G]`. -/
+structure IsCollOf (π : (uf G).Ult → G.Ext) : Prop where
+  mem_iff : ∀ x y, π x ∈ π y ↔ x ∈ y
+  trans : ∀ x z, z ∈ π x → ∃ y, z = π y
+  amenable : ∀ S : V, ∃ g : G.Ext, ∀ f, f ∈ S → (∃ a, a ∈ G ∧ IsFn f a) →
+    ∀ y, opair (G.chkEmb f) y ∈ g ↔ y = π (cl G f)
 
 end ZFC
 

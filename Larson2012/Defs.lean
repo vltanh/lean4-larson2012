@@ -20,7 +20,11 @@ nonempty, and the clubs are given by functions from the finite sequences of elem
   `Larson2012.Tower` makes it a forcing notion.
 * `IsComplJonsson κ`: `κ` is completely Jónsson.
 * `IsElemSub X M`: `X ≺ M`. `EndExtends Y X`: the set `Y` end-extends `X`.
-* `sp κ D`, `IsSemiProper κ D`: Definition 3.1.
+* `sp κ D`, `IsSemiProper κ D`: Definition 3.1, and `IsSemiProperFor o κ D` for both kinds of towers.
+* `IsAnti P A`, `EquivIn P a b`, `PredenseIn o κ D`: antichains, equivalence of conditions and
+  predense sets in a tower.
+* `IsClubOrd C α`: `C` is a closed unbounded subset of the ordinal `α`.
+* `IsSupercompactFor κ l`, `IsStronglyCompact κ`: Definition 3.14 and strongly compact cardinals.
 -/
 
 @[expose] public section
@@ -211,6 +215,79 @@ def IsSemiProper (κ D : V) : Prop :=
 
 @[defn] protected theorem DP.isSemiProper {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
     DP fun c => IsSemiProper (f c) (g c) := by unfold IsSemiProper; prove_def
+
+/-- **Definition 3.1** for the tower with the parameter `o`. For `ℙ_{<κ}` it is `IsSemiProper κ D`.
+For the size-`γ` tower `ℚ^γ_{<κ}`, the club is taken in `[V_{κ+1}]^γ`, and only the `X` with
+`|X ∩ γ| = γ` are considered. This condition on `X` is empty for `γ = ω`, where it holds on a club.
+
+The paper says that `ℚ^γ_{<κ}` needs no separate definition. With `[V_{κ+1}]^{<κ}` the set of the
+`[V_β]^γ` for `β < κ` is not semi-proper, because no `X` that contains `V_{γ+1}` can be extended to
+capture an element of it. Exercises 3.4 and 3.15 would then be false for `ℚ^γ_{<κ}`. -/
+def IsSemiProperFor : Option V → V → V → Prop
+  | none, κ, D => IsSemiProper κ D
+  | some γ, κ, D => ∃ c, IsClubIn (pkEq (Vs (succ κ)) γ) (Vs (succ κ)) c ∧
+      ∀ X, X ∈ c → γ ≼ᶜ X ∩ γ → X ∈ sp κ D
+
+@[defn] protected theorem DP.isSemiProperFor (o : Option V) {f g : (Fin n → V) → V} (hf : DT f)
+    (hg : DT g) : DP fun c => IsSemiProperFor o (f c) (g c) := by
+  cases o with
+  | none => change DP fun c => IsSemiProper (f c) (g c); prove_def
+  | some γ =>
+    change DP fun c => ∃ d, IsClubIn (pkEq (Vs (succ (f c))) γ) (Vs (succ (f c))) d ∧
+      ∀ X, X ∈ d → γ ≼ᶜ X ∩ γ → X ∈ sp (f c) (g c)
+    prove_def
+
+/-! ### Antichains and predense sets -/
+
+/-- The set `A` is an antichain in the tower with the set `P` of conditions. -/
+def IsAnti (P A : V) : Prop :=
+  A ⊆ P ∧ ∀ a, a ∈ A → ∀ b, b ∈ A → a ≠ b → ¬ ∃ d, d ∈ P ∧ Pr d a ∧ Pr d b
+
+@[defn] protected theorem DP.isAnti {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
+    DP fun c => IsAnti (f c) (g c) := by unfold IsAnti; prove_def
+
+/-- The conditions `a` and `b` are equivalent: they are compatible with the same conditions. -/
+def EquivIn (P a b : V) : Prop :=
+  ∀ c, c ∈ P → ((∃ d, d ∈ P ∧ Pr d c ∧ Pr d a) ↔ ∃ d, d ∈ P ∧ Pr d c ∧ Pr d b)
+
+@[defn] protected theorem DP.equivIn {f g h : (Fin n → V) → V} (hf : DT f) (hg : DT g)
+    (hh : DT h) : DP fun c => EquivIn (f c) (g c) (h c) := by unfold EquivIn; prove_def
+
+/-- `D` is predense in the tower with the parameter `o`. For the size-`γ` tower this is meant below
+the condition `[γ]^γ`, which every generic filter contains if `γ = ω`. -/
+def PredenseIn (o : Option V) (α D : V) : Prop :=
+  D ⊆ tow o α ∧ ∀ a, a ∈ tow o α → (∀ γ, o = some γ → Pr a (pkEq γ γ)) →
+    ∃ b, b ∈ D ∧ ∃ d, d ∈ tow o α ∧ Pr d a ∧ Pr d b
+
+/-- `C` is a closed unbounded subset of the ordinal `α`. -/
+def IsClubOrd (C α : V) : Prop :=
+  C ⊆ α ∧ (∀ β, β ∈ α → ∃ γ, γ ∈ C ∧ β ⊆ γ) ∧
+    ∀ β, β ∈ α → IsLim β → (∀ ξ, ξ ∈ β → ∃ γ, γ ∈ C ∧ γ ∈ β ∧ ξ ⊆ γ) → β ∈ C
+
+@[defn] protected theorem DP.isClubOrd {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
+    DP fun c => IsClubOrd (f c) (g c) := by unfold IsClubOrd; prove_def
+
+/-! ### Supercompact and strongly compact cardinals -/
+
+/-- **Definition 3.14.** The cardinal `κ` is **`l`-supercompact**. The embeddings are embeddings
+`j : V_θ → N` of rank initial segments of the universe, for all regular `θ > l`, instead of
+embeddings of the universe: `N` is transitive and closed under sequences of length `l`, the
+critical point of `j` is `κ`, and `l < j(κ)`. The restriction of an embedding `j : V → M` to `V_θ`
+has these properties. -/
+def IsSupercompactFor (κ l : V) : Prop :=
+  ∀ θ, IsReg θ → κ ∈ θ → l ∈ θ → ∃ N, ∃ j, IsTrans N ∧ IsElemEmb j (Vs θ) N ∧ IsCrit j κ ∧
+    l ∈ app j κ ∧ ∀ f, IsFunc f l N → f ∈ N
+
+@[defn] protected theorem DP.isSupercompactFor {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
+    DP fun c => IsSupercompactFor (f c) (g c) := by unfold IsSupercompactFor; prove_def
+
+/-- The cardinal `κ` is **strongly compact**: it is regular and uncountable, and every `κ`-complete
+filter `F` on a set `S` is contained in a `κ`-complete ultrafilter. -/
+def IsStronglyCompact (κ : V) : Prop :=
+  IsReg κ ∧ omega ∈ κ ∧ ∀ S F, (∀ A, A ∈ F → A ⊆ S) → S ∈ F → ∅ ∉ F →
+    (∀ A B, A ∈ F → A ⊆ B → B ⊆ S → B ∈ F) →
+    (∀ γ f, γ ∈ κ → IsFunc f γ F → sep S (fun s => ∀ ξ, ξ ∈ γ → s ∈ app f ξ) ∈ F) →
+    ∃ U, F ⊆ U ∧ IsComplUF U κ S
 
 end ZF
 
