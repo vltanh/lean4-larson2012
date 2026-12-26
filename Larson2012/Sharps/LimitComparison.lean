@@ -262,6 +262,40 @@ theorem exists_collapsed_level (hd : IsWoodinSeq d) (hN : IsLimModel G h' G' N j
     rw [hnE, ← ht', hκ']
     exact h4
 
+/-- **The sharp of the reals of the limit model.** Suppose that `j` maps `α` into `α`. Let `V[H]` be
+a transitive class of `V[G][K]`, and `R` a set of `V[H]` with the same reals as `N`. Then `R` has a
+sharp in `V[H]`, and `(ℝ^#)^N` is this sharp: the two sets contain the same sentences of `V`, and
+the same reals code elements of them. -/
+theorem exists_sharps_of_j_mem (hd : IsWoodinSeq d) (hN : IsLimModel G h' G' N jN k)
+    (hα : IsInacc α) (hαβ : α ⊆ β) (hdα : supSeq d ∈ α) (hG : ctblGenSeq d ∈ G)
+    (hJ : ∀ ζ, ζ ∈ α → ∃ γ, γ ∈ α ∧ (uf G).j ζ = wf G γ)
+    (hE : ∀ η, η ∈ α → omega ⊆ η → ∃ S, IsEMTheory (Vs (succ η) \ omega) S)
+    {ℚ : ForcingNotion G.Ext} (K : Generic ℚ) (H : Generic (levyCol (supSeq d)))
+    (e : EndEmb H.Ext K.Ext) {R : H.Ext} (he : ∀ x, e (H.chkEmb x) = K.chkEmb (G.chkEmb x))
+    (h1 : ∀ r, r ∈ e R → ∃ r', SameReal (fun x => K.chkEmb (G.chkEmb x)) jN r r')
+    (h2 : ∀ r', r' ∈ Rl N → ∃ r, r ∈ e R ∧ SameReal (fun x => K.chkEmb (G.chkEmb x)) jN r r')
+    {B₀ : V} (hB₀ : IsSharp (Rl V) B₀) : ∃ B : H.Ext, IsSharp R B ∧
+      (∀ z, z ∈ sentences (Rl V) → (H.chkEmb z ∈ B ↔ z ∈ B₀)) ∧
+      ∀ u, IsEnumHF u → ∀ r r', SameReal (fun x => K.chkEmb (G.chkEmb x)) jN (e r) r' →
+        (r ∈ codeSet (H.chkEmb u) B ↔ r' ∈ codeSet (jN u) (jN B₀)) := by
+  obtain ⟨Θ, hΘl, hωΘ, hΘZ, hNZ, σ₀, hσ₀, hseq⟩ :=
+    hN.exists_collapsed_level hd hα hαβ hdα hG hJ
+  have hlP : ∀ {κ}, IsInacc κ → supSeq d ∈ κ → (levyCol (supSeq d)).P ∈ Vs κ := fun hκ h =>
+    (levyCol_mem_Vs hκ.1.1 hκ.2.1 h).1
+  obtain ⟨h3, h4⟩ := sharps_of_level hΘl hωΘ (i := K.chkEmb.comp G.chkEmb) (iW := H.chkEmb)
+    (e := e) he (σ := K.chkEmb.comp σ₀) (fun x hx hx' => congrArg K.chkEmb (hσ₀ x hx hx')) h1 h2
+    (fun n hn hn' => by
+      obtain ⟨t, κ, t', κ', h3, -, h4, h5, h6, h7, h8⟩ := hseq n hn hn'
+      refine ⟨H.chkEmb t, H.chkEmb κ, t', κ', ⟨H.isInacc_chk h3.1 (hlP h3.1 h4),
+        H.chkEmb.isIncr_iff.2 h3.2.1, H.chkEmb.forall_mem.2 fun i hi => ?_⟩, h6,
+          (congrArg K.chkEmb h7).trans (he t).symm, (congrArg K.chkEmb h8).trans (he κ).symm⟩
+      rw [← H.chkEmb.map_app]
+      exact H.isInacc_chk (h3.2.2 i hi) (hlP (h3.2.2 i hi) (h5 i hi))) hB₀
+  have h5 := levyCol_mem_Vs hα.1.1 hα.2.1 hdα
+  obtain ⟨B, hB⟩ := exists_isEMTheory_ext hα hE h5.1 h5.2 H
+    ((H.isInacc_chk hα h5.1).mem_Vs_of_subset_Rl h3.1) h3.isBase
+  exact ⟨B, isSharp_iff.2 ⟨h3, hB⟩, h4 B (isSharp_iff.2 ⟨h3, hB⟩)⟩
+
 end IsLimModel
 
 end Larson2012
