@@ -114,7 +114,7 @@ theorem relP_chang_iff_of_mem_Vs (hΦ : UP Φ) (hδ : HasStrongEmb δ)
   -- each extension of `V[H]` by the Levy collapse is one of `V`
   have h3 : ∀ K' : Generic (levyCol (H.chkEmb δ)), ∃ K : Generic (levyCol δ),
       (relP (InChang (V := K.Ext)) Φ ![] ↔ relP (InChang (V := K'.Ext)) Φ ![]) := fun K' => by
-    obtain ⟨G, E, -, hE⟩ := exists_generic_prod (ℚ := levyCol δ) H (H.chkEmb.map_colP δ).symm
+    obtain ⟨G, E, -, -, hE⟩ := exists_generic_prod (ℚ := levyCol δ) H (H.chkEmb.map_colP δ).symm
       (H.chkEmb.map_colR δ).symm K'
     obtain ⟨K, F, -, hF⟩ := ha.exists_ext G
     refine ⟨K, ?_⟩
