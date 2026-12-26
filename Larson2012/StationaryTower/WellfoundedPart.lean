@@ -23,7 +23,8 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {o : Option V} {α κ : V} {h : 
 theorem mem_tow_of_mem {a : V} (ha : a ∈ G) : a ∈ tow o α := G.mem_P ha
 
 theorem cl_eq_cls {f a : V} (ha : a ∈ G) (hf : IsFn f a) :
-    cl G f = (uf G).cls ⟨f, a, ha, hf⟩ := dite_eq_left (c := ∃ a, a ∈ (uf G).J ∧ IsFn f a) ⟨a, ha, hf⟩
+    cl G f = (uf G).cls ⟨f, a, ha, hf⟩ :=
+  dite_eq_left (c := ∃ a, a ∈ (uf G).J ∧ IsFn f a) ⟨a, ha, hf⟩
 
 theorem cl_lam {a : V} (ha : a ∈ G) {F : V → V}
     (hF : DT fun c : Fin 1 → V => F (c 0) := by prove_def) :
@@ -34,11 +35,25 @@ theorem exists_eq_cl (u : (uf G).Ult) : ∃ a f, a ∈ G ∧ IsFn f a ∧ u = cl
   obtain ⟨⟨f, a, ha, hf⟩, rfl⟩ := (uf G).cls_surjective u
   exact ⟨a, f, ha, hf, (cl_eq_cls ha hf).symm⟩
 
-/-- If the traces on `⋃ a` of the elements of a condition `c ∈ G` lie in `a` and have the property
-`D`, then the subset of `a` defined by `D` belongs to `G`, and its union is `⋃ a`. -/
-theorem sep_mem_of_ae {a c : V} (ha : a ∈ tow o α) (hc : c ∈ G) (hca : Pr c a) {D : V → Prop}
-    (hD : DP fun c : Fin 1 → V => D (c 0)) (h1 : ∀ Y, Y ∈ c → D (Y ∩ sUnion a)) :
-    sep a D ∈ G ∧ sUnion (sep a D) = sUnion a := by
+/-! ### The level of a set in the generic filter -/
+
+/-- A condition that a condition in `G` projects to is in `G`. -/
+theorem mem_of_pr {a c : V} (hc : c ∈ G) (ha : a ∈ tow o α) (hca : Pr c a) : a ∈ G :=
+  G.up hc (le_towF.2 ⟨mem_tow_of_mem hc, ha, hca⟩)
+
+theorem onLevel_self {a : V} (ha : a ∈ G) : OnLevel G (sUnion a) a := ⟨ha, rfl⟩
+
+/-- The subset of a condition `a` defined by `D` belongs to `G` at the level `⋃ a` if and only if the
+traces on `⋃ a` of the elements of some condition `c ∈ G` lie in `a` and have the property `D`. -/
+theorem onLevel_sep_iff {a : V} (ha : a ∈ tow o α) {D : V → Prop}
+    (hD : DP fun c : Fin 1 → V => D (c 0) := by prove_def) :
+    OnLevel G (sUnion a) (sep a D) ↔ ∃ c, c ∈ G ∧ Pr c a ∧ ∀ Y, Y ∈ c → D (Y ∩ sUnion a) := by
+  constructor
+  · rintro ⟨h1, h2⟩
+    refine ⟨_, h1, .of_subset (fun Y hY => ((mem_sep hD).1 hY).1) h2, fun Y hY => ?_⟩
+    obtain ⟨h3, h4⟩ := (mem_sep hD).1 hY
+    rwa [inter_eq_left_of (subset_sUnion h3)]
+  rintro ⟨c, hc, hca, h1⟩
   have h2 : ∀ Y, Y ∈ c → Y ∩ sUnion a ∈ sep a D := fun Y hY =>
     (mem_sep hD).2 ⟨hca.2 Y hY, h1 Y hY⟩
   have h3 := lemma1_3_1 (mem_tow.1 ha).2.1.1 hca.1 (mem_tow.1 (mem_tow_of_mem hc)).2.1
@@ -48,10 +63,60 @@ theorem sep_mem_of_ae {a c : V} (ha : a ∈ tow o α) (hc : c ∈ G) (hca : Pr c
     obtain ⟨Y, hY, rfl⟩ := (mem_repl (by prove_def)).1 hA
     exact ⟨_, h2 Y hY, hAd⟩
   have h5 := stat_sUnion h4
-  refine ⟨G.up hc (le_towF.2 ⟨mem_tow_of_mem hc, mem_tow_of_subset h.lim ha
-    (fun A hA => ((mem_sep hD).1 hA).1) (by rw [Stat, h5]; exact h4) h5,
-    by rw [h5]; exact hca.1, ?_⟩), h5⟩
+  refine ⟨mem_of_pr hc (mem_tow_of_subset h.lim ha (fun A hA => ((mem_sep hD).1 hA).1)
+    (by rw [Stat, h5]; exact h4) h5) ⟨by rw [h5]; exact hca.1, ?_⟩, h5⟩
   rw [h5]; exact h2
+
+/-- The sets of `G` at the level `X` are closed under supersets in `subs o X`. -/
+theorem OnLevel.mono {X a b : V} (ha : OnLevel G X a) (hab : a ⊆ b) (hb : b ⊆ subs o X) :
+    OnLevel G X b := by
+  obtain ⟨ha, rfl⟩ := ha
+  obtain ⟨h1, h2, h3⟩ := mem_tow.1 (mem_tow_of_mem ha)
+  have h4 : IsStatIn (power (sUnion a)) (sUnion a) b := by
+    refine ⟨h2.1, fun A hA => subs_subset o _ A (hb A hA), fun d hd => ?_⟩
+    obtain ⟨A, hA, hAd⟩ := h2.2.2 d hd
+    exact ⟨A, hab A hA, hAd⟩
+  have h5 := stat_sUnion h4
+  refine ⟨mem_of_pr ha (mem_tow.2 ⟨isTrans_mem_Vs h.lim (fun A hA => subs_subset o _ A (hb A hA))
+    (power_mem_Vs h.lim (sUnion_mem_Vs h.lim h1)), by rw [Stat, h5]; exact h4, by rwa [h5]⟩)
+    ⟨by rw [h5]; exact Subset.refl _, fun A hA => ?_⟩, h5⟩
+  rw [h5, inter_eq_left_of (subset_sUnion hA)]; exact hab A hA
+
+theorem OnLevel.inter {X a b : V} (ha : OnLevel G X a) (hb : OnLevel G X b) :
+    OnLevel G X (a ∩ b) := by
+  obtain ⟨ha, rfl⟩ := ha
+  obtain ⟨hb, h1⟩ := hb
+  obtain ⟨c, hc, h2, h3⟩ := (uf G).dir _ _ ha hb
+  rw [show a ∩ b = sep a fun Y => Y ∈ b from ext fun z => by rw [mem_inter, mem_sep] ]
+  exact (onLevel_sep_iff (mem_tow_of_mem ha)).2 ⟨c, hc, h2, fun Y hY => h1 ▸ h3.2 Y hY⟩
+
+/-- Two sets of `G` at the same level intersect. -/
+theorem OnLevel.exists_mem {X a b : V} (ha : OnLevel G X a) (hb : OnLevel G X b) :
+    ∃ Y, Y ∈ a ∧ Y ∈ b := by
+  obtain ⟨Y, hY⟩ := nonempty_iff.1 fun h1 => (uf G).empty_notMem (h1 ▸ (ha.inter hb).1)
+  exact ⟨Y, mem_inter.1 hY⟩
+
+/-- A set of `G` that is split in two parts has a part in `G` at the same level. -/
+theorem OnLevel.split {X a : V} (ha : OnLevel G X a) {D : V → Prop}
+    (hD : DP fun c : Fin 1 → V => D (c 0) := by prove_def) :
+    OnLevel G X (sep a D) ∨ OnLevel G X (sep a fun Y => ¬ D Y) := by
+  obtain ⟨ha, rfl⟩ := ha
+  have ha' := mem_tow_of_mem ha
+  obtain ⟨c, hc, h1, h2⟩ := (uf G).ultra a ha (sep a D)
+  refine h2.imp (fun h2 => (onLevel_sep_iff ha' hD).2 ⟨c, hc, h1, fun Y hY =>
+    ((mem_sep hD).1 (h2 Y hY)).2⟩) fun h2 => (onLevel_sep_iff ha' hD.not).2 ⟨c, hc, h1,
+      fun Y hY h3 => h2 Y hY ((mem_sep hD).2 ⟨h1.2 Y hY, h3⟩)⟩
+
+/-- The part of a set of `G` where `D` fails is in `G` at the same level if and only if the part
+where `D` holds is not. -/
+theorem onLevel_not_iff {a : V} (ha : a ∈ G) {D : V → Prop}
+    (hD : DP fun c : Fin 1 → V => D (c 0) := by prove_def) :
+    OnLevel G (sUnion a) (sep a fun Y => ¬ D Y) ↔ ¬ OnLevel G (sUnion a) (sep a D) := by
+  refine ⟨fun h1 h2 => ?_, ((onLevel_self ha).split hD).resolve_left⟩
+  obtain ⟨Y, h3, h4⟩ := h1.exists_mem h2
+  exact ((mem_sep hD.not).1 h3).2 ((mem_sep hD).1 h4).2
+
+/-! ### Łoś's theorem -/
 
 /-- **Łoś's theorem** for uniformly definable predicates and functions on a condition `a ∈ G`. -/
 theorem up_cl_iff_exists {P : ∀ A : ZModel.{u}, (Fin n → A) → Prop} (hP : UP.{u} P) {a : V}
@@ -73,18 +138,12 @@ theorem up_cl_iff_exists {P : ∀ A : ZModel.{u}, (Fin n → A) → Prop} (hP : 
 
 /-- **Łoś's theorem** on a condition `a ∈ G`: a uniformly definable predicate holds of the classes of
 functions on `a` if and only if the set of the points of `a` where it holds of the values belongs to
-`G` and has the union `⋃ a`. Without the condition on the union this is false: the set of the
-`Y ⊆ {0, 1}` with `Y ⊆ {0}` belongs to every generic filter on the full tower. -/
+`G` at the level `⋃ a`. -/
 theorem up_cl_iff {P : ∀ A : ZModel.{u}, (Fin n → A) → Prop} (hP : UP.{u} P) {a : V}
     (ha : a ∈ G) {F : Fin n → V → V} (hF : ∀ i, DT fun c : Fin 1 → V => F i (c 0)) :
-    P ⟨(uf G).Ult⟩ (fun i => cl G (lam a (F i))) ↔ sep a (fun Y => P ⟨V⟩ fun i => F i Y) ∈ G ∧
-      sUnion (sep a fun Y => P ⟨V⟩ fun i => F i Y) = sUnion a := by
-  have hD : DP fun c : Fin 1 → V => P ⟨V⟩ fun i => F i (c 0) := (hP.dp ⟨V⟩).subst hF
-  rw [up_cl_iff_exists hP ha hF]
-  refine ⟨fun ⟨c, hc, h1, h2⟩ => sep_mem_of_ae (mem_tow_of_mem ha) hc h1 hD h2,
-    fun ⟨h1, h2⟩ => ⟨_, h1, .of_subset (fun Y hY => ((mem_sep hD).1 hY).1) h2, fun Y hY => ?_⟩⟩
-  obtain ⟨h3, h4⟩ := (mem_sep hD).1 hY
-  rwa [inter_eq_left_of (subset_sUnion h3)]
+    P ⟨(uf G).Ult⟩ (fun i => cl G (lam a (F i))) ↔
+      OnLevel G (sUnion a) (sep a fun Y => P ⟨V⟩ fun i => F i Y) := by
+  rw [up_cl_iff_exists hP ha hF, onLevel_sep_iff (mem_tow_of_mem ha) ((hP.dp ⟨V⟩).subst hF)]
 
 /-- A uniformly definable predicate that holds of the values of functions on `a ∈ G` holds of their
 classes. -/
@@ -122,7 +181,7 @@ theorem cl_const {a : V} (ha : a ∈ G) (x : V) : cl G (lam a fun _ => x) = (uf 
 @[simp] theorem j_subset_j_iff {x y : V} : (uf G).j x ⊆ (uf G).j y ↔ x ⊆ y :=
   up_j_iff (P := fun _ c => c 0 ⊆ c 1) (by prove_up) (uf G) ![x, y]
 
-/-! ### The conditions in the generic filter -/
+/-! ### Fineness and normality of the generic filter -/
 
 /-- The generic filter is fine: each element of `⋃ a` is in almost all sets. -/
 theorem exists_mem_fine {a x : V} (ha : a ∈ G) (hx : x ∈ sUnion a) :
@@ -199,6 +258,34 @@ theorem exists_mem_subset_sUnion {S p : V} (hS : S ∈ Vs α) (hp : p ∈ G) :
       refine ⟨_, le_towF.2 ⟨h1, hq, by rw [h2]; exact fun z hz => mem_union.2 (.inl hz),
         fun B hB => ((mem_sep).1 hB).2⟩, by rw [h2]; exact fun z hz => mem_union.2 (.inr hz)⟩
   exact ⟨a, ha, (le_towF.1 h1).2.2, h2⟩
+
+/-- In the full tower, `P(X)` belongs to every generic filter. -/
+theorem onLevel_power {h : Suits none α} (G : Generic (towF none α h)) {X : V} (hX : X ∈ Vs α)
+    (h0 : X ≠ ∅) : OnLevel G X (power X) := by
+  have h1 : Fits none X := ⟨h0, fun κ hκ => by cases hκ⟩
+  have h2 : sUnion (power X) = X := h.sUnion_subs h1
+  obtain ⟨p, hp⟩ := G.exists_mem
+  obtain ⟨a, ha, -, h3⟩ := exists_mem_subset_sUnion hX hp
+  refine ⟨mem_of_pr ha (h.subs_mem h1 hX) ⟨by rwa [h2], fun Y _ => ?_⟩, h2⟩
+  rw [h2]; exact mem_power.2 fun z hz => (mem_inter.1 hz).2
+
+/-- The set `P(X)` or `[X]^κ` belongs to every generic filter that satisfies `MeetsSize`. -/
+theorem onLevel_subs (hG : MeetsSize G) {X : V} (hX : X ∈ Vs α) (hF : Fits o X) :
+    OnLevel G X (subs o X) := by
+  cases o with
+  | none => exact onLevel_power G hX hF.1
+  | some κ =>
+    obtain ⟨x, hx⟩ := nonempty_iff.1 hF.1
+    let f : V := lam (FinSeq X) fun _ => x
+    have hf : IsFunc f (FinSeq X) X := (isFn_lam _).isFunc fun s hs => by rw [app_lam hs]; exact hx
+    have h1 := remark1_7_size G hG hX (hF.2 κ rfl) (isClubIn_clubOf (S := pkEq X κ) hf)
+    refine OnLevel.mono (a := clubOf (pkEq X κ) f) ⟨h1, ?_⟩ (fun A hA => (mem_clubOf.1 hA).1)
+      (Subset.refl _)
+    refine Subset.antisymm (fun z hz => ?_) fun z hz => ?_
+    · obtain ⟨A, hA, hz⟩ := mem_sUnion.1 hz
+      exact (mem_pkEq.1 (mem_clubOf.1 hA).1).1 z hz
+    · obtain ⟨B, h2, h3, h4⟩ := h.exists_closed hF hf hz
+      exact mem_sUnion.2 ⟨B, mem_clubOf.2 ⟨h3, h4⟩, h2⟩
 
 theorem mem_Vs_of_subset_sUnion {X a : V} (ha : a ∈ G) (hX : X ⊆ sUnion a) : X ∈ Vs α :=
   isTrans_mem_Vs h.lim hX (sUnion_mem_Vs h.lim (mem_tow.1 (mem_tow_of_mem ha)).1)
@@ -279,5 +366,152 @@ theorem im_mem_j_power {X : V} (hX : X ∈ Vs α) : im G X ∈ (uf G).j (power X
   have h1 : (uf G).j (power X) = power ((uf G).j X) :=
     (up_j_iff (P := fun _ c => c 0 = power (c 1)) (by prove_up) (uf G) ![power X, X]).2 rfl
   rw [h1]; exact mem_power.2 (im_subset_j hX)
+
+/-! ### The identification of `V_α` with a part of the ultrapower -/
+
+theorem tc_singleton_mem_Vs {l x : V} (hl : IsLim l) (hx : x ∈ Vs l) :
+    tc (upair x x) ∈ Vs l := by
+  have h1 := hl.2.2 _ ((mem_Vs hl.1).1 hx)
+  refine isTrans_mem_Vs hl (tc_subset (isTrans_Vs (hl.1.mem h1)) fun z hz => ?_) (Vs_mem_Vs hl h1)
+  rw [mem_upair, or_self] at hz
+  exact hz ▸ mem_Vs_succ_rk x
+
+theorem self_mem_tc_singleton (x : V) : x ∈ tc (upair x x) := subset_tc _ x (by simp)
+
+/-- Finitely many elements of `V_α` belong to one transitive set in `V_α`. -/
+theorem exists_isTrans_mem {l x y : V} (hl : IsLim l) (hx : x ∈ Vs l) (hy : y ∈ Vs l) :
+    ∃ T, T ∈ Vs l ∧ IsTrans T ∧ x ∈ T ∧ y ∈ T := by
+  refine ⟨_, tc_singleton_mem_Vs hl (upair_mem_Vs hl hx hy), isTrans_tc _, ?_, ?_⟩ <;>
+    exact isTrans_tc _ _ (self_mem_tc_singleton _) _ (by simp)
+
+/-- For a transitive set `T`, the set `j[T]` is extensional. -/
+theorem isExt_im {T : V} (hT : T ∈ Vs α) (ht : IsTrans T) : IsExt (im G T) := by
+  intro u v hu hv h1
+  obtain ⟨x, hx, rfl⟩ := (mem_im hT).1 hu
+  obtain ⟨y, hy, rfl⟩ := (mem_im hT).1 hv
+  refine congrArg _ (ext fun z => ⟨fun hz => ?_, fun hz => ?_⟩)
+  · exact j_mem_j_iff.1 ((h1 _ ((j_mem_im hT).2 (ht x hx z hz))).1 (j_mem_j_iff.2 hz))
+  · exact j_mem_j_iff.1 ((h1 _ ((j_mem_im hT).2 (ht y hy z hz))).2 (j_mem_j_iff.2 hz))
+
+/-- The element `wf G x` is the value at `j(x)` of the collapse of `j[T]`, for every transitive set
+`T ∈ V_α` with `x ∈ T`. -/
+theorem wf_eq {T x : V} (hT : T ∈ Vs α) (ht : IsTrans T) (hx : x ∈ T) :
+    wf G x = col (im G T) ((uf G).j x) := by
+  have h1 : tc (upair x x) ⊆ T := tc_subset ht fun z hz => by
+    rw [mem_upair, or_self] at hz; exact hz ▸ hx
+  have h2 := isTrans_mem_Vs h.lim h1 hT
+  refine col_congr (T := im G (tc (upair x x))) (fun _ _ _ _ _ hz => hz)
+    (fun z hz => iff_of_true hz ((im_subset_im h2 hT).2 h1 z hz)) (fun y hy _ z hzy hz => ?_)
+    ((j_mem_im h2).2 (self_mem_tc_singleton x)) ((j_mem_im h2).2 (self_mem_tc_singleton x))
+  obtain ⟨y, hy', rfl⟩ := (mem_im h2).1 hy
+  obtain ⟨z, -, rfl⟩ := (mem_im hT).1 hz
+  exact (j_mem_im h2).2 (isTrans_tc _ y hy' z (j_mem_j_iff.1 hzy))
+
+/-- **The elements of `wf G x`** are the `wf G y` for `y ∈ x`. -/
+theorem mem_wf {x : V} (hx : x ∈ Vs α) {z : (uf G).Ult} :
+    z ∈ wf G x ↔ ∃ y, y ∈ x ∧ z = wf G y := by
+  have hT := tc_singleton_mem_Vs h.lim hx
+  have ht := isTrans_tc (upair x x)
+  have hxT := self_mem_tc_singleton x
+  rw [wf_eq hT ht hxT, mem_col]
+  constructor
+  · rintro ⟨u, h1, h2, rfl⟩
+    obtain ⟨y, hy, rfl⟩ := (mem_im hT).1 h2
+    exact ⟨y, j_mem_j_iff.1 h1, (wf_eq hT ht hy).symm⟩
+  · rintro ⟨y, hy, rfl⟩
+    have hyT := ht x hxT y hy
+    exact ⟨_, j_mem_j_iff.2 hy, (j_mem_im hT).2 hyT, wf_eq hT ht hyT⟩
+
+theorem wf_mem_wf_iff {x y : V} (hx : x ∈ Vs α) (hy : y ∈ Vs α) : wf G x ∈ wf G y ↔ x ∈ y := by
+  obtain ⟨T, hT, ht, hxT, hyT⟩ := exists_isTrans_mem h.lim hx hy
+  rw [wf_eq hT ht hxT, wf_eq hT ht hyT, (isExt_im hT ht).col_mem_iff ((j_mem_im hT).2 hxT),
+    j_mem_j_iff]
+
+theorem wf_eq_wf_iff {x y : V} (hx : x ∈ Vs α) (hy : y ∈ Vs α) : wf G x = wf G y ↔ x = y := by
+  refine ⟨fun h1 => ?_, fun h1 => h1 ▸ rfl⟩
+  obtain ⟨T, hT, ht, hxT, hyT⟩ := exists_isTrans_mem h.lim hx hy
+  rw [wf_eq hT ht hxT, wf_eq hT ht hyT] at h1
+  exact j_eq_j_iff.1 ((isExt_im hT ht).col_inj ((j_mem_im hT).2 hxT) ((j_mem_im hT).2 hyT) h1)
+
+theorem Suits.mem_Vs_of_mem (h : Suits o α) {x y : V} (hy : y ∈ x) (hx : x ∈ Vs α) : y ∈ Vs α :=
+  isTrans_Vs h.lim.1 x hx y hy
+
+theorem wf_subset_wf_iff {x y : V} (hx : x ∈ Vs α) (hy : y ∈ Vs α) :
+    wf G x ⊆ wf G y ↔ x ⊆ y := by
+  constructor
+  · intro h1 z hz
+    exact (wf_mem_wf_iff (h.mem_Vs_of_mem hz hx) hy).1
+      (h1 _ ((mem_wf hx).2 ⟨z, hz, rfl⟩))
+  · intro h1 z hz
+    obtain ⟨w, hw, rfl⟩ := (mem_wf hx).1 hz
+    exact (mem_wf hy).2 ⟨w, h1 w hw, rfl⟩
+
+/-- The map `wf G`, as an isomorphism of `V_α` with a transitive part of the ultrapower. -/
+noncomputable def wfEmb (G : Generic (towF o α h)) : EndEmb (setSub (Vs α)) (uf G).Ult where
+  toFun x := wf G x
+  mem_iff' x y := (wf_mem_wf_iff x.property y.property).trans coe_mem_coe
+  inj x y h1 := Subtype.ext ((wf_eq_wf_iff x.property y.property).1 h1)
+  exists_eq' x u hu := by
+    obtain ⟨y, hy, rfl⟩ := (mem_wf x.property).1 hu
+    exact ⟨⟨y, h.mem_Vs_of_mem hy x.property⟩, rfl⟩
+
+@[simp] theorem wfEmb_apply (x : setSub (Vs α)) : wfEmb G x = wf G x := rfl
+
+/-! ### Operations on the wellfounded part -/
+
+theorem wf_eq_of {x : V} (hx : x ∈ Vs α) {u : (uf G).Ult}
+    (h1 : ∀ z, z ∈ u ↔ ∃ y, y ∈ x ∧ z = wf G y) : wf G x = u :=
+  ext fun z => by rw [mem_wf hx, h1]
+
+theorem wf_empty : wf G (∅ : V) = ∅ :=
+  wf_eq_of (ord_mem_Vs h.lim (empty_mem_lim h.lim)) fun z => by simp
+
+theorem wf_upair {x y : V} (hx : x ∈ Vs α) (hy : y ∈ Vs α) :
+    wf G (upair x y) = upair (wf G x) (wf G y) :=
+  wf_eq_of (upair_mem_Vs h.lim hx hy) fun z => by
+    simp only [mem_upair, or_and_right, exists_or, exists_eq_left]
+
+theorem wf_opair {x y : V} (hx : x ∈ Vs α) (hy : y ∈ Vs α) :
+    wf G (opair x y) = opair (wf G x) (wf G y) := by
+  rw [opair, wf_upair (upair_mem_Vs h.lim hx hx) (upair_mem_Vs h.lim hx hy), wf_upair hx hx,
+    wf_upair hx hy]; rfl
+
+theorem wf_union {x y : V} (hx : x ∈ Vs α) (hy : y ∈ Vs α) : wf G (x ∪ y) = wf G x ∪ wf G y :=
+  wf_eq_of (union_mem_Vs h.lim hx hy) fun z => by
+    simp only [mem_union, mem_wf hx, mem_wf hy, or_and_right, exists_or]
+
+theorem wf_succ {x : V} (hx : x ∈ Vs α) : wf G (succ x) = succ (wf G x) := by
+  rw [succ, wf_union hx (upair_mem_Vs h.lim hx hx), wf_upair hx hx]; rfl
+
+theorem wf_inter {x y : V} (hx : x ∈ Vs α) (hy : y ∈ Vs α) : wf G (x ∩ y) = wf G x ∩ wf G y := by
+  refine wf_eq_of (isTrans_mem_Vs h.lim (fun z hz => (mem_inter.1 hz).1) hx) fun z => ?_
+  rw [mem_inter, mem_wf hx, mem_wf hy]
+  constructor
+  · rintro ⟨⟨a, ha, rfl⟩, b, hb, h1⟩
+    rw [wf_eq_wf_iff (h.mem_Vs_of_mem ha hx) (h.mem_Vs_of_mem hb hy)] at h1
+    exact ⟨a, mem_inter.2 ⟨ha, h1 ▸ hb⟩, rfl⟩
+  · rintro ⟨a, ha, rfl⟩
+    obtain ⟨h1, h2⟩ := mem_inter.1 ha
+    exact ⟨⟨a, h1, rfl⟩, a, h2, rfl⟩
+
+theorem isTrans_wf {x : V} (hx : x ∈ Vs α) (ht : IsTrans x) : IsTrans (wf G x) := fun u hu v hv => by
+  obtain ⟨y, hy, rfl⟩ := (mem_wf hx).1 hu
+  obtain ⟨z, hz, rfl⟩ := (mem_wf (h.mem_Vs_of_mem hy hx)).1 hv
+  exact (mem_wf hx).2 ⟨z, ht y hy z hz, rfl⟩
+
+/-- For an ordinal `β`, the element `wf G β` is an ordinal of the ultrapower, not above `j(β)`. -/
+theorem isOrd_wf {β : V} (hβ : IsOrd β) : IsOrd (wf G β) ∧ wf G β ⊆ (uf G).j β :=
+  IsOrd.col ((up_j_iff (P := fun _ c => IsOrd (c 0)) (by prove_up) (uf G) ![β]).2 hβ)
+
+theorem isOrdOf_wf {β : V} (hβ : β ∈ α) : IsOrdOf G (wf G β) β :=
+  fun _ => mem_wf (ord_mem_Vs h.lim hβ)
+
+/-- An ordinal of the ultrapower that is not of the form `wf G γ` with `γ < β` is at least
+`wf G β`. -/
+theorem wf_subset_of_forall_ne {β : V} (hβ : β ∈ α) {u : (uf G).Ult} (hu : IsOrd u)
+    (h1 : ∀ γ, γ ∈ β → u ≠ wf G γ) : wf G β ⊆ u := by
+  refine (hu.mem_or_subset (isOrd_wf (h.lim.1.mem hβ)).1).resolve_left fun h2 => ?_
+  obtain ⟨γ, hγ, rfl⟩ := (isOrdOf_wf hβ _).1 h2
+  exact h1 γ hγ rfl
 
 end Larson2012
