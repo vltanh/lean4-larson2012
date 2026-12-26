@@ -27,11 +27,11 @@ sec8:derived	+rem:6.4-absorption	the paper names only the Tree Production Lemma;
 thm:6.2-ext	-lem:5.1	Lemma 5.1 is stated for the full tower `ℙ_{<α}`, and the proof of Theorem 6.2 uses it for the countable tower: Remark 5.2 is this form of the lemma
 thm:6.2-ext	+rem:5.2	Lemma 5.1 is stated for the full tower `ℙ_{<α}`, and the proof of Theorem 6.2 uses it for the countable tower: Remark 5.2 is this form of the lemma
 thm:6.2-ext	+lem:5.1-stat	that G ∩ ℚ_{<β} is generic for unboundedly many Woodin cardinals β < δ uses, by density, the compatibility claim of Lemma 5.1; the paper cites the lemma as a whole
-thm:6.2-ext	-rem:4.1	that V[G ∩ ℚ_{<β}] is a generic extension of V[h] is taken from the quotient of a forcing notion by a given generic filter (`Generic.exists_quotient`); the paper obtains it from the proof of Remark 4.1 for a fixed filter h
+thm:6.2-ext	-rem:4.1	the statement of Remark 4.1 needs a name that is generic for every filter; for one filter h the paper refers to the proof of the remark, and `Generic.exists_quotient` is this proof for partial orders, with the conditions that have a reduction in h
 thm:6.2	-lem:5.1	Lemma 5.1 is stated for the full tower `ℙ_{<α}`, and the proof of Theorem 6.2 uses it for the countable tower: Remark 5.2 is this form of the lemma
 thm:6.2	+rem:5.2	Lemma 5.1 is stated for the full tower `ℙ_{<α}`, and the proof of Theorem 6.2 uses it for the countable tower: Remark 5.2 is this form of the lemma
 thm:6.2	+lem:5.1-stat	that G ∩ ℚ_{<β} is generic for unboundedly many Woodin cardinals β < δ uses, by density, the compatibility claim of Lemma 5.1; the paper cites the lemma as a whole
-thm:6.2	-rem:4.1	that V[G ∩ ℚ_{<β}] is a generic extension of V[h] is taken from the quotient of a forcing notion by a given generic filter (`Generic.exists_quotient`); the paper obtains it from the proof of Remark 4.1 for a fixed filter h
+thm:6.2	-rem:4.1	the statement of Remark 4.1 needs a name that is generic for every filter; for one filter h the paper refers to the proof of the remark, and `Generic.exists_quotient` is this proof for partial orders, with the conditions that have a reduction in h
 thm:6.2-ext	+thm:6.2-ult	that δ is the ω₁ of V[G] is used by the paper without a proof; it follows from the first claim of the proof of Theorem 6.2
 ex:6.5	-thm:6.2	the hint says to mimic the proof of Theorem 6.2; the theorem itself does not apply, because λ is singular
 ex:6.5	+rem:1.5-glb	that the trace of G on a smaller tower is a filter uses the greatest lower bound of two of its conditions, which the paper does not mention
