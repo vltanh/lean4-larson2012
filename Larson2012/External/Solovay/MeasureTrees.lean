@@ -101,6 +101,31 @@ theorem Stab.mono {T a m m' : V} (hT : IsTr T) (h : Stab T a m) (hm : m ∈ (ome
   have h4 := hT.2 _ h2 m hm
   rwa [rst_rst hmm] at h4
 
+/-- The intersection of two trees with small complements has a small complement. -/
+theorem Full.inter {T T' a x : V} (ha : IsFin a) (hx : x ∈ a)
+    (h : Full T (prod a (succ (succ ∅)))) (h' : Full T' (prod a (succ (succ ∅)))) :
+    Full (T ∩ T') a := fun n hn => by
+  obtain ⟨K, _, _, _, c, hc⟩ := exists_isCount V
+  have ha' := hc.pos ha hx
+  have h2 : IsFin (succ (succ (∅ : V))) :=
+    isFin_of_mem_omega (succ_mem_omega (succ_mem_omega empty_mem_omega))
+  have h3 : c (prod a (succ (succ ∅))) = c a * 2 := by rw [hc.prod ha h2, hc.two]
+  have h4 : 0 < c (prod a (succ (succ ∅))) := by rw [h3]; positivity
+  have h5 := (small_iff hc (ha.prod h2) h4 hn fun z hz => (mem_sdiff.1 hz).1).1 (h n hn)
+  have h6 := (small_iff hc (ha.prod h2) h4 hn fun z hz => (mem_sdiff.1 hz).1).1 (h' n hn)
+  refine (small_iff hc ha ha' hn fun z hz => (mem_sdiff.1 hz).1).2 ?_
+  have h7 : ∀ {T : V}, IsFin (pw n \ T) := (isFin_pw hn).subset fun z hz => (mem_sdiff.1 hz).1
+  rw [show pw n \ (T ∩ T') = (pw n \ T) ∪ (pw n \ T') from SetModel.ext fun z => by
+    simp only [mem_sdiff, mem_inter, mem_union]; tauto]
+  have h8 := div_le_div_of_nonneg_right (hc.union_le (h7 (T := T)) (h7 (T := T')))
+    (hc.pw_pos hn).le
+  rw [add_div] at h8
+  rw [h3] at h5 h6
+  have h9 : 1 / c a = 1 / (c a * 2) + 1 / (c a * 2) := by
+    have := ha'.ne'
+    field_simp; norm_num
+  linarith
+
 /-- **Small sequences of trees.** The intersection of the trees `R_i`, `i < ω`, contains a tree with
 a small complement, in the sense that its branches are branches of all `R_i`. -/
 theorem exists_inter {R k : V} (hk : k ∈ (omega : V)) (hR : ∀ i, i ∈ (omega : V) →

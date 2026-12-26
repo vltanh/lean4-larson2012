@@ -114,6 +114,58 @@ def IsTr (T : V) : Prop := T ⊆ FinSeq (succ (succ ∅)) ∧
 @[defn] protected theorem DP.isTr {n : ℕ} {f : (Fin n → V) → V} (hf : DT f) :
     DP fun c => IsTr (f c) := by unfold Larson2012.IsTr; prove_def
 
+/-- If the restriction `s ↾ m` has a length of at least `n`, then so has `s`, and the two have the
+same restriction to `n`. -/
+theorem rst_rst_of_subset_dom {s m n : V} (h : n ⊆ dom (rst s m)) :
+    n ⊆ dom s ∧ rst (rst s m) n = rst s n := by
+  refine ⟨fun z hz => ?_, rst_rst fun z hz => ?_⟩
+  · obtain ⟨y, hy⟩ := mem_dom.1 (h z hz); exact mem_dom.2 ⟨y, (mem_rst_iff.1 hy).1⟩
+  · obtain ⟨y, hy⟩ := mem_dom.1 (h z hz); exact (opair_mem_rst.1 hy).2
+
+/-- The nodes of a tree whose restriction to `n` has a given property form a tree. -/
+theorem IsTr.sep_rst {S n : V} (hS : IsTr S) {Q : V → Prop} (hQ : DP fun c : Fin 1 → V => Q (c 0)) :
+    IsTr (sep S fun s => n ⊆ dom s → Q (rst s n)) := by
+  have hQ' : ∀ {k : ℕ} {f : (Fin k → V) → V}, DT f → DP fun c => Q (f c) := fun hf => hQ.comp₁ hf
+  have h : ∀ s, s ∈ sep S (fun s => n ⊆ dom s → Q (rst s n)) ↔
+    s ∈ S ∧ (n ⊆ dom s → Q (rst s n)) := fun s => mem_sep
+  refine ⟨fun s hs => hS.1 s ((h s).1 hs).1, fun s hs m hm => (h _).2
+    ⟨hS.2 s ((h s).1 hs).1 m hm, fun h1 => ?_⟩⟩
+  obtain ⟨h2, h3⟩ := rst_rst_of_subset_dom h1
+  rw [h3]; exact ((h s).1 hs).2 h2
+
+/-- The function `x` on `ω` is a branch of the tree `T`. -/
+def Thru (x T : V) : Prop := ∀ n, n ∈ (omega : V) → rst x n ∈ T
+
+@[defn] protected theorem DP.thru {n : ℕ} {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
+    DP fun c => Thru (f c) (g c) := by unfold Larson2012.Thru; prove_def
+
+/-- A branch of the union of finitely many trees is a branch of one of them. -/
+theorem Thru.exists_mem {x F X : V} (hF : F ∈ fins X) (hT : ∀ T, T ∈ F → IsTr T)
+    (hx : Thru x (sUnion F)) : ∃ T, T ∈ F ∧ Thru x T := by
+  refine (fins_induction (P := fun F => (∀ T, T ∈ F → IsTr T) → Thru x (sUnion F) →
+    ∃ T, T ∈ F ∧ Thru x T) (fun _ hx => ?_) (fun F T _ _ ih hT hx => ?_) hF) hT hx
+  · obtain ⟨T, hT, -⟩ := mem_sUnion.1 (hx ∅ empty_mem_omega)
+    exact (notMem_empty T hT).elim
+  · by_cases h : Thru x T
+    · exact ⟨T, mem_union.2 (.inr (by simp)), h⟩
+    unfold Thru at h
+    push Not at h
+    obtain ⟨n, hn, h⟩ := h
+    have hT' : ∀ T, T ∈ F → IsTr T := fun T hT' => hT T (mem_union.2 (.inl hT'))
+    obtain ⟨T', hT', h1⟩ := ih hT' fun m hm => by
+      have hmn := isOrd_omega.union_mem hm hn
+      obtain ⟨T', h1, h2⟩ := mem_sUnion.1 (hx _ hmn)
+      rcases mem_union.1 h1 with h1 | h1
+      · refine mem_sUnion.2 ⟨T', h1, ?_⟩
+        have := (hT' T' h1).2 _ h2 m hm
+        rwa [rst_rst fun z hz => mem_union.2 (.inl hz)] at this
+      · rw [mem_upair, or_self] at h1
+        subst h1
+        have := (hT T' (mem_union.2 (.inr (by simp)))).2 _ h2 n hn
+        rw [rst_rst fun z hz => mem_union.2 (.inr hz)] at this
+        exact (h this).elim
+    exact ⟨T', mem_union.2 (.inl hT'), h1⟩
+
 /-- The set of the elements of `T` of length `n`. -/
 noncomputable def lev (T n : V) : V := T ∩ pw n
 
@@ -138,6 +190,31 @@ def Full (T a : V) : Prop := ∀ n, n ∈ (omega : V) → prod (pw n \ T) a ≼�
 
 @[defn] protected theorem DP.full {n : ℕ} {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
     DP fun c => Full (f c) (g c) := by unfold Larson2012.Full; prove_def
+
+theorem Full.mono {T a b : V} (h : Full T b) (hab : a ≼ᶜ b) : Full T a := fun n hn => by
+  obtain ⟨f, hf, hf'⟩ := hab
+  refine LeC.trans (leC_of (F := fun z => opair (pfst z) (app f (psnd z))) (fun z hz => ?_)
+    fun z z' hz hz' he => ?_) (h n hn)
+  · obtain ⟨s, y, hs, hy, rfl⟩ := mem_prod.1 hz
+    rw [pfst_opair, psnd_opair]; exact opair_mem_prod.2 ⟨hs, hf.app_mem hy⟩
+  · obtain ⟨s, y, hs, hy, rfl⟩ := mem_prod.1 hz
+    obtain ⟨s', y', hs', hy', rfl⟩ := mem_prod.1 hz'
+    simp only [pfst_opair, psnd_opair] at he
+    obtain ⟨h1, h2⟩ := opair_inj.1 he
+    rw [h1, hf' y y' hy hy' h2]
+
+/-- The size of a finite set is at most `2^m`, for some `m < ω`. -/
+theorem exists_leC_pw {a : V} (ha : IsFin a) : ∃ m, m ∈ (omega : V) ∧ a ≼ᶜ pw m := by
+  classical
+  obtain ⟨m, hm, h⟩ := exists_equ ha
+  refine ⟨m, hm, h.1.trans (leC_of (F := fun i => lam m fun j => if j = i then succ ∅ else ∅)
+    (fun i _ => mem_pw.2 ((isFn_lam m).isFunc fun j hj => ?_)) fun i i' hi hi' he => ?_)⟩
+  · rw [app_lam hj]; split_ifs <;> simp
+  · have h1 := congrArg (fun f => app f i) he
+    rw [app_lam hi, app_lam hi, ite_eq_left rfl] at h1
+    by_contra h2
+    rw [ite_eq_right h2] at h1
+    exact notMem_empty ∅ (h1 ▸ mem_succ.2 (.inr rfl))
 
 theorem equ_pw_succ {n : V} (hn : n ∈ (omega : V)) :
     Equ (pw (succ n)) (prod (pw n) (succ (succ ∅))) := by

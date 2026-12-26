@@ -28,10 +28,10 @@ section ZF
 variable {V : Type u} [L.Structure V] [IsZF V]
 
 /-- A tree `T` of finite sequences of `0` and `1` that has positive measure. -/
-def IsPos (T : V) : Prop := IsTr T ∧ ∃ j, j ∈ (omega : V) ∧ Thick T (pw j)
+def PosTr (T : V) : Prop := IsTr T ∧ ∃ j, j ∈ (omega : V) ∧ Thick T (pw j)
 
-@[defn] protected theorem DP.isPos {n : ℕ} {f : (Fin n → V) → V} (hf : DT f) :
-    DP fun c => IsPos (f c) := by unfold Larson2012.IsPos; prove_def
+@[defn] protected theorem DP.posTr {n : ℕ} {f : (Fin n → V) → V} (hf : DT f) :
+    DP fun c => PosTr (f c) := by unfold Larson2012.PosTr; prove_def
 
 theorem IsTr.union {T T' : V} (h : IsTr T) (h' : IsTr T') : IsTr (T ∪ T') :=
   ⟨fun s hs => (mem_union.1 hs).elim (h.1 s) (h'.1 s), fun s hs m hm => mem_union.2
@@ -73,6 +73,77 @@ theorem thick_or_thick {R R₀ R₁ j : V} (h₀ : IsTr R₀) (h₁ : IsTr R₁)
     field_simp; norm_num
   linarith
 
+/-- **Splitting along a tree.** A tree `S` of positive measure meets a given tree `T` in a tree of
+positive measure, or it contains a tree of positive measure that is disjoint from `T` on some
+level. -/
+theorem PosTr.inter_or {S T : V} (hS : PosTr S) (hT : IsTr T) : PosTr (S ∩ T) ∨
+    ∃ S', PosTr S' ∧ S' ⊆ S ∧ ∃ n, n ∈ (omega : V) ∧ ∀ s, s ∈ S' → s ∈ pw n → s ∉ T := by
+  obtain ⟨hS, j, hj, h⟩ := hS
+  by_cases h1 : Thick (S ∩ T) (pw (succ j))
+  · exact .inl ⟨hS.inter hT, _, succ_mem_omega hj, h1⟩
+  have h1' := h1
+  unfold Thick at h1'
+  push Not at h1'
+  obtain ⟨n, hn, h2⟩ := h1'
+  have h3 := hS.sep_rst (n := n) (Q := fun s => s ∈ T) (by prove_def)
+  have h4 := hS.sep_rst (n := n) (Q := fun s => s ∉ T) (by prove_def)
+  have hr : ∀ {s}, s ∈ pw n → rst s n = s := fun hs => by
+    have := (mem_pw.1 hs).rst_self; exact this
+  refine .inr ⟨_, ⟨h4, _, succ_mem_omega hj, (thick_or_thick h3 h4 hj h fun s hs => ?_).resolve_left
+    fun h5 => h2 (LeC.trans (h5 n hn) (leC_of_subset (prod_mono (fun s hs => ?_)
+      (Subset.refl _))))⟩, fun s hs => ((mem_sep).1 hs).1, n, hn, fun s hs hs' => ?_⟩
+  · by_cases h5 : rst s n ∈ T
+    · exact mem_union.2 (.inl ((mem_sep).2 ⟨hs, fun _ => h5⟩))
+    · exact mem_union.2 (.inr ((mem_sep).2 ⟨hs, fun _ => h5⟩))
+  · obtain ⟨h5, h6⟩ := mem_lev.1 hs
+    obtain ⟨h5, h7⟩ := (mem_sep).1 h5
+    have h8 := h7 (by rw [(mem_pw.1 h6).dom_eq]; exact Subset.refl n)
+    rw [hr h6] at h8
+    exact mem_lev.2 ⟨mem_inter.2 ⟨h5, h8⟩, h6⟩
+  · have h8 := ((mem_sep).1 hs).2 (by rw [(mem_pw.1 hs').dom_eq]; exact Subset.refl n)
+    rwa [hr hs'] at h8
+
+/-- A tree of positive measure contains a tree of positive measure with only one node on a given
+level. -/
+theorem PosTr.exists_single {S n : V} (hS : PosTr S) (hn : n ∈ (omega : V)) :
+    ∃ S', PosTr S' ∧ S' ⊆ S ∧ ∀ s, s ∈ S' → s ∈ pw n → ∀ t, t ∈ S' → t ∈ pw n → s = t := by
+  refine omega_induction (P := fun n => ∃ S', PosTr S' ∧ S' ⊆ S ∧
+    ∀ s, s ∈ S' → s ∈ pw n → ∀ t, t ∈ S' → t ∈ pw n → s = t) (by prove_def) ?_ ?_ hn
+  · refine ⟨S, hS, Subset.refl S, fun s _ hs t _ ht => ?_⟩
+    rw [pw_zero, mem_upair, or_self] at hs ht
+    rw [hs, ht]
+  · rintro n hn ⟨S', ⟨hS', j, hj, h⟩, h1, h2⟩
+    have hnn : n ∈ succ n := mem_succ.2 (.inr rfl)
+    have hsub : n ⊆ succ n := fun z hz => mem_succ.2 (.inl hz)
+    have h3 : ∀ a, IsTr (sep S' fun s => succ n ⊆ dom s → app (rst s (succ n)) n = a) := fun a =>
+      hS'.sep_rst (Q := fun s => app s n = a) (by prove_def)
+    have h4 : ∃ a, Thick (sep S' fun s => succ n ⊆ dom s → app (rst s (succ n)) n = a)
+        (pw (succ j)) := by
+      refine (thick_or_thick (h3 ∅) (h3 (succ ∅)) hj h fun s hs => ?_).elim (fun h => ⟨_, h⟩)
+        fun h => ⟨_, h⟩
+      by_cases hd : succ n ⊆ dom s
+      · have hs' := (mem_FinSeq_dom (hS'.1 s hs)).2.rst hd
+        exact mem_union.2 ((mem_two.1 (hs'.app_mem hnn)).imp
+          (fun h => (mem_sep).2 ⟨hs, fun _ => h⟩) fun h => (mem_sep).2 ⟨hs, fun _ => h⟩)
+      · exact mem_union.2 (.inl ((mem_sep).2 ⟨hs, fun h => (hd h).elim⟩))
+    obtain ⟨a, h4⟩ := h4
+    refine ⟨_, ⟨h3 a, _, succ_mem_omega hj, h4⟩, fun s hs => h1 s ((mem_sep).1 hs).1,
+      fun s hs hs' t ht ht' => ?_⟩
+    obtain ⟨h5, h6⟩ := (mem_sep).1 hs
+    obtain ⟨h7, h8⟩ := (mem_sep).1 ht
+    have hsF := mem_pw.1 hs'
+    have htF := mem_pw.1 ht'
+    have h9 := h2 _ (hS'.2 s h5 n hn) (rst_mem_pw hs' hsub) _ (hS'.2 t h7 n hn)
+      (rst_mem_pw ht' hsub)
+    refine hsF.ext htF fun i hi => ?_
+    rcases mem_succ.1 hi with hi | rfl
+    · rw [← hsF.app_rst hsub hi, h9, htF.app_rst hsub hi]
+    · have h10 := h6 (by rw [hsF.dom_eq]; exact Subset.refl _)
+      have h11 := h8 (by rw [htF.dom_eq]; exact Subset.refl _)
+      rw [hsF.app_rst (Subset.refl _) hnn] at h10
+      rw [htF.app_rst (Subset.refl _) hnn] at h11
+      rw [h10, h11]
+
 end ZF
 
 variable {V : Type u} [L.Structure V] [IsZFC V]
@@ -81,7 +152,7 @@ variable {V : Type u} [L.Structure V] [IsZFC V]
 tree of positive measure that belongs to `D`. Then the union of finitely many members of `D` has
 nearly the full measure. -/
 theorem exists_fins_full {D k : V} (hD : ∀ T, T ∈ D → IsTr T)
-    (hdense : ∀ T, IsPos T → ∃ T', T' ∈ D ∧ T' ⊆ T ∧ IsPos T') (hk : k ∈ (omega : V)) :
+    (hdense : ∀ T, PosTr T → ∃ T', T' ∈ D ∧ T' ⊆ T ∧ PosTr T') (hk : k ∈ (omega : V)) :
     ∃ F, F ∈ fins D ∧ Full (sUnion F) (pw k) := by
   by_contra hcon
   push Not at hcon

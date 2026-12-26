@@ -3,7 +3,10 @@ module
 public import Larson2012.ChangModel.ForcedComparison
 public import Larson2012.ChangModel.McAloon
 public import Larson2012.ChangModel.SmallForcing
+public import Larson2012.External.Solovay.Baire
 public import Larson2012.External.Solovay.Definition
+public import Larson2012.External.Solovay.Measure
+public import Larson2012.External.Solovay.PerfectSet
 
 /-!
 # Absoluteness for the Chang model (Section 6)
@@ -44,7 +47,19 @@ the Cantor space `2^ω`. -/
 theorem theorem6_1 {κ : V} (hκ : IsInacc κ) (G : Generic (levyCol κ)) :
     (∀ A : G.Ext, InChang A → A ⊆ cantor G.Ext → LebMeas A) ∧
     ∀ A : G.Ext, InChang A → A ⊆ Rl G.Ext → HasPSP A ∧ HasBP (Rl G.Ext) (openR G.Ext) A := by
-  sorry
+  refine ⟨fun A hA hA' => ?_, fun A hA hA' => ⟨?_, ?_⟩⟩ <;> by_contra h
+  · obtain ⟨W, _, _, _, κ', hκ', G', B, h1, h2, h3⟩ := exists_countable_ext hκ G (n := 1)
+      (Q := fun M c => InChang (c 0) ∧ c 0 ⊆ cantor M ∧ ¬ LebMeas (c 0)) (by prove_up) (fun _ => A)
+      ⟨hA, hA', h⟩
+    exact h3 ((G'.collapseLike hκ').lebMeas h1 h2)
+  · obtain ⟨W, _, _, _, κ', hκ', G', B, h1, h2, h3⟩ := exists_countable_ext hκ G (n := 1)
+      (Q := fun M c => InChang (c 0) ∧ c 0 ⊆ Rl M ∧ ¬ HasPSP (c 0)) (by prove_up) (fun _ => A)
+      ⟨hA, hA', h⟩
+    exact h3 ((G'.collapseLike hκ').hasPSP h1 h2)
+  · obtain ⟨W, _, _, _, κ', hκ', G', B, h1, h3⟩ := exists_countable_ext hκ G (n := 1)
+      (Q := fun M c => InChang (c 0) ∧ ¬ HasBP (Rl M) (openR M) (c 0)) (by prove_up) (fun _ => A)
+      ⟨hA, h⟩
+    exact h3 ((G'.collapseLike hκ').hasBP h1)
 
 /-- The Chang model is not necessarily a model of the Axiom of Choice (Section 6, first paragraph,
 `sec6:choice`): it is not one after forcing with `Col(ω, <κ)`, for a strongly inaccessible `κ`. The
