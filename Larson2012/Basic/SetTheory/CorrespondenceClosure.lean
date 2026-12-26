@@ -140,4 +140,54 @@ theorem diag_mem_corCl (h : Cor M M' ρ) (hZ : IsZFs M) (hZ' : IsZFs M')
   obtain ⟨y, hy⟩ := h1 x hx
   rwa [h.corCl.eq_of_mem_Vs_omega hZ'.1 h1 x hx y hy] at hy
 
+/-- Every element of `M'` that is definable from the range of an elementary correspondence has a
+preimage in `M`. -/
+theorem exists_preimage_of_defBy {d : V} (h : Cor M M' ρ) (hd : d ∈ Vs (omega : V))
+    (hq : q ∈ FinSeq ρ) (hx : DefBy M' d (snq q) x') :
+    ∃ x, DefBy M d (fsq q) x ∧ opair x x' ∈ corCl M M' ρ := by
+  obtain ⟨d', hd', h1⟩ := exists_defBy_code hd (mem_FinSeq_dom hq).1
+  have h2 := (h.2 d' hd' q hq).2 ((h1 M' _ (snq_mem_FinSeq h.1 hq) (dom_snq q)).2 ⟨x', hx⟩)
+  obtain ⟨x, hx'⟩ := (h1 M _ (fsq_mem_FinSeq h.1 hq) (dom_fsq q)).1 h2
+  exact ⟨x, hx', opair_mem_corCl.2 ⟨d, q, hd, hq, hx', hx⟩⟩
+
+/-- The definable closure is monotone. -/
+theorem corCl_mono_rel {ρ' : V} (h : ρ ⊆ ρ') : corCl M M' ρ ⊆ corCl M M' ρ' := fun w hw => by
+  obtain ⟨u, v, -, -, rfl⟩ := mem_prod.1 (corCl_subset _ _ _ w hw)
+  obtain ⟨d, q, hd, hq, h1⟩ := opair_mem_corCl.1 hw
+  exact opair_mem_corCl.2 ⟨d, q, hd, FinSeq_mono h _ hq, h1⟩
+
+/-- Corresponding finite sequences are the two sides of a finite sequence of corresponding pairs. -/
+theorem exists_pairs_of_mem_corCl {s' : V} (h : Cor M M' ρ) (hZ : IsZFs M)
+    (hZ' : IsZFs M') (hs : s' ∈ FinSeq M') (hss : opair s s' ∈ corCl M M' ρ) :
+    ∃ q, q ∈ FinSeq (corCl M M' ρ) ∧ fsq q = s ∧ snq q = s' := by
+  have := hZ.isZF
+  have := hZ'.isZF
+  obtain ⟨hd, hs'⟩ := mem_FinSeq_dom hs
+  have hsM := h.corCl.fst_mem hss
+  have hsM' := h.corCl.snd_mem hss
+  have h0 := diag_mem_corCl h hZ hZ' (mem_Vs_omega_of_mem_omega hd)
+  have hfn : IsFn s (dom s') := by
+    have h1 := (h.corCl.up_iff (P := fun _ v => IsFn (v 0) (v 1)) (by prove_up)
+      (c := ![⟨s, hsM⟩, ⟨dom s', h.corCl.fst_mem h0⟩])
+      (c' := ![⟨s', hsM'⟩, ⟨dom s', h.corCl.snd_mem h0⟩]) fun i => by
+        fin_cases i <;> [exact hss; exact h0]).2 ((setEmb hZ'.1).isFn_iff.1 hs'.isFn)
+    exact (setEmb hZ.1).isFn_iff.2 h1
+  have happ : ∀ i, i ∈ dom s' → opair (app s i) (app s' i) ∈ corCl M M' ρ := fun i hi => by
+    have h1 := diag_mem_corCl h hZ hZ' (mem_Vs_omega_of_mem_omega (mem_omega_subset hd _ hi))
+    have h2 := opair_mem_corCl_of_up h hZ hZ' (P := fun _ v => v 2 = app (v 0) (v 1)) (by prove_up)
+      (v := ![⟨s, hsM⟩, ⟨i, h.corCl.fst_mem h1⟩]) (v' := ![⟨s', hsM'⟩, ⟨i, h.corCl.snd_mem h1⟩])
+      (fun j => by fin_cases j <;> [exact hss; exact h1]) (x := app _ _) (x' := app _ _)
+      (fun z => Iff.rfl) fun z => Iff.rfl
+    rwa [show ((app ⟨s, hsM⟩ ⟨i, h.corCl.fst_mem h1⟩ : setSub M) : V) = app s i from
+      (setEmb hZ.1).map_app _ _, show ((app ⟨s', hsM'⟩ ⟨i, h.corCl.snd_mem h1⟩ : setSub M') : V) =
+        app s' i from (setEmb hZ'.1).map_app _ _] at h2
+  obtain ⟨q, hq⟩ : ∃ q, q = lam (dom s') fun i => opair (app s i) (app s' i) := ⟨_, rfl⟩
+  have h1 : IsFn q (dom s') := hq ▸ isFn_lam _
+  have h2 : ∀ i, i ∈ dom s' → app q i = opair (app s i) (app s' i) := fun i hi => hq ▸ app_lam hi
+  have h3 := h1.dom_eq
+  refine ⟨q, mem_FinSeq_of_isFunc hd (h1.isFunc fun i hi => h2 i hi ▸ happ i hi),
+    (h3 ▸ isFn_fsq q).ext hfn fun i hi => ?_, (h3 ▸ isFn_snq q).ext hs'.isFn fun i hi => ?_⟩
+  · rw [app_fsq_of_mem (h3.symm ▸ hi), h2 i hi, pfst_opair]
+  · rw [app_snq_of_mem (h3.symm ▸ hi), h2 i hi, psnd_opair]
+
 end SetModel
