@@ -154,6 +154,53 @@ noncomputable def selfGenSeq (o : Option V) (d : V) : V :=
     ∀ i, i ∈ (omega : V) → ∀ D, D ∈ X → Predense (tow o (app d i)) D →
       ∃ e, e ∈ X ∧ e ∈ D ∧ X ∩ sUnion e ∈ e
 
+/-- The supremum `λ` of an increasing `ω`-sequence of Woodin cardinals is a limit ordinal above
+them. -/
+theorem IsWoodinSeq.isLim_supSeq {d : V} (hd : IsWoodinSeq d) : IsLim (supSeq d) ∧
+    ∀ i, i ∈ (omega : V) → app d i ∈ supSeq d := by
+  obtain ⟨h1, h2, h3⟩ := hd
+  have h0 : ∀ {y}, y ∈ ran d ↔ ∃ i, i ∈ (omega : V) ∧ app d i = y := fun {y} =>
+    mem_ran.trans ⟨fun ⟨i, hi⟩ => have h := (opair_mem_prod.1 (h1.1 _ hi)).1
+      ⟨i, h, ((h1.opair_mem_iff h).1 hi).symm⟩, fun ⟨i, hi, h⟩ => ⟨i, h ▸ h1.opair_app_mem hi⟩⟩
+  have h4 : ∀ {z}, z ∈ supSeq d ↔ ∃ i, i ∈ (omega : V) ∧ z ∈ app d i := fun {z} => by
+    rw [supSeq, mem_sUnion]
+    simp only [h0]
+    exact ⟨fun ⟨_, ⟨i, hi, h⟩, hz⟩ => ⟨i, hi, h ▸ hz⟩, fun ⟨i, hi, hz⟩ => ⟨_, ⟨i, hi, rfl⟩, hz⟩⟩
+  have h5 : ∀ i, i ∈ (omega : V) → app d i ∈ supSeq d := fun i hi =>
+    h4.2 ⟨_, succ_mem_omega hi, h3 i hi⟩
+  refine ⟨⟨isOrd_sUnion fun y hy => ?_, ⟨_, h5 ∅ empty_mem_omega⟩, fun z hz => ?_⟩, h5⟩
+  · obtain ⟨i, hi, rfl⟩ := h0.1 hy
+    exact (h2 i hi).1.1.1.1
+  · obtain ⟨i, hi, hz⟩ := h4.1 hz
+    exact h4.2 ⟨i, hi, (h2 i hi).1.1.1.2.2 z hz⟩
+
+/-- The conditions with elements of size at least `β` are predense in `ℙ_{<δ}`, for `β < δ`: below a
+condition `b` there is the set of the `X ⊆ V_l` with `X ∩ ⋃ b ∈ b` and `|X ∩ l| = l`, for a
+completely Jónsson cardinal `l > β`. -/
+theorem predense_large (hδ : IsWoodin δ) (hβ : β ∈ δ) :
+    Predense (tow none δ) (sep (tow none δ) fun a => ∀ X, X ∈ a → β ≼ᶜ X) := by
+  have hL : IsLim δ := hδ.1.1.1
+  refine ⟨fun a ha => ((mem_sep).1 ha).1, fun b hb => ?_⟩
+  obtain ⟨h1, h2⟩ := mem_tow_none.1 hb
+  obtain ⟨l, hl, hαl, hm, -⟩ := exists_isMeasurable_semiProper (o := none) (D := ∅) hδ
+    (fun γ h => by cases h) (hL.1.union_mem hβ ((mem_Vs hL.1).1 h1))
+  have hlO := hL.1.mem hl
+  have hβl : β ∈ l := (hL.1.mem hβ).mem_of_subset_of_mem hlO
+    (fun z hz => mem_union.2 (.inl hz)) hαl
+  have hbl : b ∈ tow none l := mem_tow_none.2 ⟨(mem_Vs hlO).2 ((isOrd_rk b).mem_of_subset_of_mem hlO
+    (fun z hz => mem_union.2 (.inr hz)) hαl), h2⟩
+  have h3 := (theorem2_4 hm).1.2 b hbl
+  have h4 := stat_sUnion h3
+  have h5 : jonssonSet l b ∈ tow none δ := mem_tow_none.2 ⟨isTrans_mem_Vs hL h3.2.1
+    (power_mem_Vs hL (Vs_mem_Vs hL hl)), by rw [Stat, h4]; exact h3⟩
+  have h6 : ∀ {X}, X ∈ jonssonSet l b → X ∩ sUnion b ∈ b ∧ l ≼ᶜ X ∩ l := fun h =>
+    ((mem_sep).1 h).2
+  refine ⟨_, (mem_sep).2 ⟨h5, fun X hX => ?_⟩, _, h5, ⟨?_, fun X hX => (h6 hX).1⟩, .refl _⟩
+  · exact (leC_of_subset (hlO.1 β hβl)).trans ((h6 hX).2.trans
+      (leC_of_subset fun z hz => (mem_inter.1 hz).1))
+  · rw [h4]
+    exact isTrans_Vs hlO _ (sUnion_mem_Vs (hm.isInacc.1.1) (mem_tow_none.1 hbl).1)
+
 /-- **Exercise 5.3** (`ex:5.3-countable`), corrected, for countable sets: for an increasing sequence
 `⟨δ_i : i < ω⟩` of Woodin cardinals with supremum `λ`, the set of the countable `X ≺ V_{λ+1}` with
 `⟨δ_i : i < ω⟩ ∈ X` such that, for all `i < ω` and every predense `D ⊆ ℚ_{<δ_i}` in `X`, there is
@@ -177,8 +224,21 @@ contains `δ_0` is generic for `ℙ_{<δ_1}`. The set of the conditions in `ℙ_
 have size at least `δ_0` is predense, because `δ_1` is a limit of completely Jónsson cardinals. -/
 theorem exercise5_3_false {d : V} (hd : IsWoodinSeq d) :
     ¬ IsStatIn (power (Vs (succ (supSeq d)))) (Vs (succ (supSeq d)))
-      (sep (selfGenSeq none d) fun X => SizeLt X (app d ∅)) := by
-  sorry
+      (sep (selfGenSeq none d) fun X => SizeLt X (app d ∅)) := fun hs => by
+  obtain ⟨hL, h1⟩ := hd.isLim_supSeq
+  have h0 : (∅ : V) ∈ (omega : V) := empty_mem_omega
+  have hD := predense_large (hd.2.1 _ (succ_mem_omega h0)) (hd.2.2 ∅ h0)
+  obtain ⟨f, hf, h2⟩ := exists_closedSeq_const (X := Vs (succ (supSeq d))) (by
+    rw [Vs_succ hL.1, mem_power]
+    exact fun a ha => Vs_mono (hL.1.mem (h1 _ (succ_mem_omega h0))) hL.1
+      (hL.1.1 _ (h1 _ (succ_mem_omega h0))) a (mem_tow.1 (hD.1 a ha)).1 :
+    (sep (tow none (app d (succ ∅))) fun a => ∀ X, X ∈ a → app d ∅ ≼ᶜ X) ∈ _)
+  obtain ⟨X, hX, -, h3⟩ := (isStatIn_iff.1 hs).2.2 f hf
+  obtain ⟨hX, γ, hγ, h4⟩ := (mem_sep).1 hX
+  obtain ⟨e, -, he, h5⟩ := ((mem_sep).1 hX).2.2.2 _ (succ_mem_omega h0) _ (h2 X h3) hD
+  have h6 := ((mem_sep).1 he).2 _ h5
+  exact (hd.2.1 ∅ h0).1.1.isCard.2 γ hγ
+    (h6.trans ((leC_of_subset fun z hz => (mem_inter.1 hz).1).trans h4))
 
 section Factor
 
