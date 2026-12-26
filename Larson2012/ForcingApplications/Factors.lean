@@ -1,7 +1,7 @@
 module
 
 public import Larson2012.ForcingApplications.QuotientNames
-public import Larson2012.StationaryTower.GenericEmbedding
+public import Larson2012.StationaryTower.CriticalPoints
 public import SetModel.Reflection.WoodinModelTrees
 public import SetModel.StationaryTower.ImageOfTrees
 
@@ -557,7 +557,6 @@ theorem suits_countable {α : V} (hl : IsLim α) (hω : omega ∈ α) : Suits (s
   exact not_power_leC omega ((leC_of_subset fun x hx => (isTrans_Vs hl.1) _ (power_mem_Vs hl
     (ord_mem_Vs hl hω)) x hx).trans h)
 
-omit [Countable V] in
 /-- **Remark 4.3** (`rem:4.3-tower`). If `P ∈ V_α` for a limit ordinal `α > ω`, then forcing with
 `ℚ_{<α}` makes `P(P)^V` countable, and so does forcing with `ℙ_{<α}` below the condition
 `[P(P)]^{ℵ_0}`.
@@ -597,18 +596,50 @@ theorem exercise4_4 (hL : ∀ x : V, InL ∅ x) {ℙ : ForcingNotion V} (H : Gen
 
 /-- **Exercise 4.4** (`ex:4.4-illfounded`). The model must be ill-founded if the set is not in `L`:
 a transitive class of `V[H]` that contains all ordinals and satisfies `V = L` is contained in `V`.
--/
-theorem exercise4_4_illfounded (hL : ∀ x : V, InL ∅ x) {ℙ : ForcingNotion V} (H : Generic ℙ)
-    {M : H.Ext → Prop} (hM : ∀ x y, M x → y ∈ x → M y) (hO : ∀ β, IsOrd β → M β)
+The levels `L_β` are the same in the class, in `V[H]` and in `V`, and `V[H]` has the ordinals of
+`V`. -/
+theorem exercise4_4_illfounded (_hL : ∀ x : V, InL ∅ x) {ℙ : ForcingNotion V} (H : Generic ℙ)
+    {M : H.Ext → Prop} (hM : ∀ x y, M x → y ∈ x → M y) (_hO : ∀ β, IsOrd β → M β)
     [IsZF (classSub M)] (hML : ∀ y : classSub M, InL ∅ y) (x : H.Ext) (hx : M x) :
     ∃ y, x = H.chkEmb y := by
-  sorry
+  obtain ⟨α, hα, h1⟩ := hML ⟨x, hx⟩
+  have h2 := (classEmb hM).mem_iff.2 h1
+  rw [(classEmb hM).map_Lv, (classEmb hM).map_empty] at h2
+  refine H.chkEmb.exists_of_inL (X := ∅) (fun β hβ => H.exists_eq_chk_of_isOrd hβ) (u := x) ?_
+  rw [H.chkEmb.map_empty]
+  exact ⟨_, (classEmb hM).isOrd_iff.2 hα, h2⟩
+
+omit [Countable V] in
+/-- The critical point of the embedding of the countable tower is `ω₁`, if `ω₁ < α`: the ordinals
+below `ω₁` are countable, so that `j` is the identity on them, and `ω₁` belongs to `j(ω₁)` by
+Exercise 1.13. -/
+theorem isCritOf_omega1 {ω₁ α : V} (h1 : IsOmega1 ω₁) (hα : ω₁ ∈ α)
+    {h : Suits (some omega) α} (G : Generic (towF (some omega) α h)) : IsCritOf (uf G).j ω₁ := by
+  have h2 : ∀ {y β : V}, β ∈ ω₁ → y ⊆ β → ∀ z, z ∈ (uf G).j y → ∃ w, w ∈ y ∧ z = (uf G).j w :=
+    fun {y β} hβ hy z hz => by
+      have hy' : y ∈ Vs α :=
+        isTrans_mem_Vs h.lim (Subset.trans hy (h1.1.1 β hβ)) (ord_mem_Vs h.lim hα)
+      rw [← im_eq_j_of_leC hy' (ord_mem_Vs h.lim h.omega_mem) im_omega
+        ((leC_of_subset hy).trans ((h1.2 β).1 hβ).2)] at hz
+      exact (mem_im hy').1 hz
+  have h3 : csucc omega = ω₁ := (isOmega1_iff.1 h1).symm
+  refine ⟨h1.1, fun β hβ => h2 hβ (Subset.refl β), wf G ω₁, by
+    have := exercise1_13_succ G (δ := ω₁) hα; rwa [h3] at this,
+    fun γ hγ h4 => ?_⟩
+  have hγα := h.lim.1.1 _ hα γ hγ
+  have h5 : (uf G).j γ = wf G γ := j_eq_wf (ord_mem_Vs h.lim hγα) fun y hy => h2 hγ (by
+    have h6 : y ∈ succ γ := tc_subset (h1.1.mem hγ).succ.1 (fun z hz => by
+      rw [mem_upair, or_self] at hz; exact hz ▸ mem_succ.2 (.inr rfl)) y hy
+    exact (mem_succ.1 h6).elim ((h1.1.mem hγ).1 y) fun h7 => h7 ▸ Subset.refl _)
+  rw [h5, wf_eq_wf_iff (ord_mem_Vs h.lim hα) (ord_mem_Vs h.lim hγα)] at h4
+  exact mem_irrefl γ (h4 ▸ hγ)
 
 /-- **Exercise 4.4** (`ex:4.4-omega1`). The `ω₁` of a generic ultrapower of `L` by a partial order
-of the form `ℚ_{<α}` is ill-founded. -/
+of the form `ℚ_{<α}` is ill-founded, by Remark 1.22 for the critical point `ω₁`. -/
 theorem exercise4_4_omega1 (hL : ∀ x : V, InL ∅ x) {ω₁ α : V} (h1 : IsOmega1 ω₁) (hα : ω₁ ∈ α)
     {h : Suits (some omega) α} (G : Generic (towF (some omega) α h)) :
     IllFounded G ((uf G).j ω₁) := by
-  sorry
+  obtain rfl := isOmega1_iff.1 h1
+  exact (remark1_22 hL G isReg_omega.isCard (Subset.refl _) hα (isCritOf_omega1 h1 hα G)).2.2
 
 end Larson2012
