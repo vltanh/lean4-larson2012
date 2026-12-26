@@ -1,6 +1,7 @@
 module
 
-public import Larson2012.Sharps.Basic
+public import Larson2012.Sharps.TheoryOfReals
+public import Larson2012.Sharps.WoodinSequences
 public import Larson2012.HomogeneousSets.TreeProduction
 
 /-!
@@ -102,6 +103,22 @@ theorem sec7_sharp (hd : IsWoodinSeq d) (hα : supSeq d ∈ α) (h : IsWoodin α
   sorry
 
 end Limit
+
+/-- **Remark 6.4** (`rem:6.4-reals`), last sentences, for `L(ℝ)`. If `δ` is a limit of Woodin
+cardinals and there is a measurable cardinal above `δ`, then no forcing of cardinality less than `δ`
+can change the theory of `L(ℝ)`: the first `ω` Woodin cardinals above the cardinality of the forcing
+have a supremum `λ ≤ δ`, and `sec7_sharp` applies to them. The paper claims this for the Chang
+model, without a proof. -/
+theorem remark6_4_reals {δ κ : V} (hδ : IsOrd δ)
+    (hW : ∀ α, α ∈ δ → ∃ β, α ∈ β ∧ β ∈ δ ∧ IsWoodin β) (hκ : δ ∈ κ) (hm : IsMeasurable κ)
+    {ℙ : ForcingNotion V} (hP : SizeLt ℙ.P δ) (H : Generic ℙ) :
+    classSub (InL (Rl V)) ≅[L] classSub (InL (Rl H.Ext)) := by
+  obtain ⟨β, hβ, h1⟩ := hP
+  obtain ⟨d, h2, h3, h4⟩ := exists_woodinSeq hδ hW hβ
+  have h5 : β ∈ supSeq d := (mem_supSeq_iff h2).2 ⟨∅, empty_mem_omega, h3⟩
+  have h6 : supSeq d ∈ κ := (isOrd_supSeq h2).mem_of_subset_of_mem hm.1.1 h4 hκ
+  obtain ⟨B, h7, B', h8, h9⟩ := sec7_sharp h2 h6 (.inr (theorem2_4 hm).1) ⟨β, h5, h1⟩ H
+  exact elementarilyEquivalent_of_isSharp h7 h8 H.chkEmb h9
 
 /-! ### Consequences for the sets of reals of `L(ℝ)` -/
 
