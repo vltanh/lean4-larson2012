@@ -5,7 +5,13 @@ public import Larson2012.HomogeneousSets.Bridges
 /-!
 # Games on homogeneously Suslin sets
 
-D. A. Martin, *Measurable cardinals and analytic games*, Fund. Math. 66 (1970).
+* D. A. Martin, *Measurable cardinals and analytic games*, Fund. Math. 66 (1970), 287–291.
+* I. Neeman, *Determinacy in L(ℝ)*, Handbook of Set Theory, Section 4.
+
+Martin's proof for analytic games has the auxiliary game, in which one player also gives ordinals,
+and the integration of a strategy for the other player. The theorem for homogeneously Suslin sets is
+that of Neeman's Section 4, and the definition of these sets is due independently to Kechris and
+Martin.
 
 * `IsHomSuslin.isDet`: the games with a homogeneously Suslin payoff set are determined.
 

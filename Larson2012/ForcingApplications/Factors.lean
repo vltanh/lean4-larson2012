@@ -77,25 +77,6 @@ theorem mem_bval {A : V} {H : Generic (cbaF B R hB)} : bval hB σ A ∈ H ↔ H.
 theorem bval_mem (A : V) : bval hB σ A ∈ B := by
   rw [bval_eq]; exact hB.lub_mem fun b hb => (mem_cbaP.1 ((mem_sep).1 hb).1).1
 
-variable {hB} {hC} in
-/-- The preorder of the quotient in terms of the complements: `E ∖ F ≤ π(A)` for some `A ∈ C ∖ g` if
-and only if `E ∧ π(A) ≤ F` for some `A ∈ g`. -/
-theorem quoLe_iff (hσ : IsGenName (cbaF B R hB) (cbaF C S hC) σ) {g : Generic (cbaF C S hC)}
-    {E F : V} : QuoLe hB hC σ g E F ↔ QLe hB σ g E F := by
-  have h : ∀ {H : Generic (cbaF B R hB)} {A : V}, H.chkEmb (bcompl C S A) ∈ H.val σ ↔
-      H.chkEmb A ∉ H.val σ := fun {H A} => by
-    rw [← hσ.names.mem_gen, hC.gen_bcompl, hσ.names.mem_gen]
-  constructor
-  · rintro ⟨A, hA, hAg, h1⟩
-    refine ⟨bcompl C S A, hC.gen_bcompl.2 hAg, fun H hE h2 => ?_⟩
-    by_contra h3
-    exact h.1 h2 (mem_bval.1 (hB.gen_up (hB.gen_bmeet.2 ⟨hE, hB.gen_bcompl.2 h3⟩) h1))
-  · rintro ⟨p, hp, h1⟩
-    refine ⟨bcompl C S p, hC.bcompl_mem, fun h2 => hC.gen_bcompl.1 h2 hp,
-      (hB.le_iff hB.bmeet_mem (bval_mem hB _)).2 fun H h2 => mem_bval.2 (h.2 fun h3 => ?_)⟩
-    obtain ⟨h4, h5⟩ := hB.gen_bmeet.1 h2
-    exact hB.gen_bcompl.1 h5 (h1 H h4 h3)
-
 /-- **Remark 4.1** (`rem:4.1-embedding`). The map `π(A) = [[Ǎ ∈ σ]]` is an embedding of `C` in `B`:
 it preserves the order in both directions, complements and all least upper bounds. Each of these
 holds because the generic filter `H` on `B` contains `π(A)` if and only if the generic filter `σ_H`
@@ -131,6 +112,27 @@ theorem remark4_1_embedding (hσ : IsGenName (cbaF B R hB) (cbaF C S hC) σ) :
       obtain ⟨A, hA, rfl⟩ := (mem_repl).1 hx
       exact ⟨A, hA, h.1 h1⟩
 
+variable {hB} {hC} in
+/-- The preorder of the quotient in terms of the complements: `E ∖ F ≤ π(A)` for some `A ∈ C ∖ g` if
+and only if `E ∧ π(A) ≤ F` for some `A ∈ g`. -/
+theorem quoLe_iff (hσ : IsGenName (cbaF B R hB) (cbaF C S hC) σ) {g : Generic (cbaF C S hC)}
+    {E F : V} : QuoLe hB hC σ g E F ↔ QLe hB σ g E F := by
+  -- `π` preserves complements, so `σ_H` contains the complement of `A` if and only if it omits `A`
+  have h : ∀ {H : Generic (cbaF B R hB)} {A : V}, A ∈ C →
+      (H.chkEmb (bcompl C S A) ∈ H.val σ ↔ H.chkEmb A ∉ H.val σ) := fun {H A} hA => by
+    rw [← mem_bval (hB := hB), (remark4_1_embedding hB hC hσ).2.2.1 A hA, hB.gen_bcompl, mem_bval]
+  constructor
+  · rintro ⟨A, hA, hAg, h1⟩
+    refine ⟨bcompl C S A, hC.gen_bcompl.2 hAg, fun H hE h2 => ?_⟩
+    by_contra h3
+    exact (h hA).1 h2 (mem_bval.1 (hB.gen_up (hB.gen_bmeet.2 ⟨hE, hB.gen_bcompl.2 h3⟩) h1))
+  · rintro ⟨p, hp, h1⟩
+    have hpC : p ∈ C := (mem_cbaP.1 (g.mem_P hp)).1
+    refine ⟨bcompl C S p, hC.bcompl_mem, fun h2 => hC.gen_bcompl.1 h2 hp,
+      (hB.le_iff hB.bmeet_mem (bval_mem hB _)).2 fun H h2 => mem_bval.2 ((h hpC).2 fun h3 => ?_)⟩
+    obtain ⟨h4, h5⟩ := hB.gen_bmeet.1 h2
+    exact hB.gen_bcompl.1 h5 (h1 H h4 h3)
+
 /-- The name `τ = (A, Q)` of Remark 4.1: for every generic filter `g` on `C`, `(A_g, Q_g)` is the
 complete Boolean algebra of the classes `k(E)` of the elements `E` of `B` for the relation `∼`,
 where `E ∼ F` if and only if `E △ F ≤ π(A)` for some `A ∈ C ∖ g`. The map `k` that sends each
@@ -150,20 +152,26 @@ theorem isQuoName_iff (hσ : IsGenName (cbaF B R hB) (cbaF C S hC) σ) {A Q : V}
 /-- **Remark 4.1** (`rem:4.1`). If `B` and `C` are complete Boolean algebras and `σ` is a `B`-name
 for a `V`-generic filter on `C` such that `[[Ǎ ∈ σ]] ≠ 0` for each nonzero `A ∈ C`, then there is a
 `C`-name `τ` for a complete Boolean algebra, the quotient of `B` by the image of the complement of
-the generic filter, such that `B` is forcing equivalent to `C ∗ τ`. -/
+the generic filter, such that `B` is forcing equivalent to `C ∗ τ`. The paper omits "nonzero", and
+`[[0 ∈ σ]] = 0` for every such name `σ`.
+
+The forcing equivalence is given by a dense embedding of `C ∗ τ` in `B` (`isDenseEmb_iter`). Its
+value at `(D, s)` is the least upper bound of the elements `E ∧ π(D')`, for `D' ≤ D` and `E ∈ B`
+such that `D'` forces `s = ρ_E`, where `ρ_E` is a name for the class of `E`. At a condition that is
+given by a pair `(D, ρ_E)` it has the value `ν(D, ρ_E) = E ∧ π(D)` of the paper
+(`iterVal_eq_nu`). -/
 theorem remark4_1 (hσ : IsGenName (cbaF B R hB) (cbaF C S hC) σ) :
     ∃ A Q A' Q', IsQuoName hB hC σ A Q ∧
       (∀ g : Generic (cbaF C S hC), g.val A' = cbaP (g.val A) (g.val Q) ∧
         g.val Q' = cbaR (g.val A) (g.val Q)) ∧
       ∃ h, ForcEquiv (iterF (cbaF C S hC) A' Q' h) (cbaF B R hB) := by
-  obtain ⟨A, Q, A', Q', h⟩ := exists_quo_names hσ.names hσ.exists_mem
-  obtain ⟨K, hK⟩ := exists_classMap_name fun g => (h g).1
-  exact ⟨A, Q, A', Q', (isQuoName_iff hσ).2 fun g => (h g).1, fun g => (h g).2, fun g => by
-    rw [(h g).2.1, (h g).2.2]; exact (hK g).1.isPoset_cba,
-    (isDenseEmb_iter hσ.names hK (fun g => (h g).2.1) (fun g => (h g).2.2) _).forcEquiv⟩
+  obtain ⟨A, Q, A', Q', h, hP, e, he⟩ := exists_quo_iter hσ.names hσ.exists_mem
+  exact ⟨A, Q, A', Q', (isQuoName_iff hσ).2 fun g => (h g).1, fun g => (h g).2, hP, he.forcEquiv⟩
 
 /-- The set of the pairs `(A, E)` that represent the conditions `(A, ρ_E)` of `C ∗ τ` in Remark 4.1:
-`A ∈ C` is not zero, `E ∈ B`, and `E ∧ π(A') ≠ 0` for all nonzero `A' ≤ A`. -/
+`A ∈ C` is not zero, `E ∈ B`, and `E ∧ π(A') ≠ 0` for all nonzero `A' ≤ A`. The paper omits
+"nonzero" for `A` and for `A'`. The conditions of `C` are its nonzero elements, and no `E` satisfies
+the last clause for `A' = 0`, because `π(0) = 0`. -/
 noncomputable def pairP (hB : IsCBA B R) (C S σ : V) : V :=
   sep (prod (cbaP C S) B) fun z => ∀ A, Le (cbaP C S) (cbaR C S) A (pfst z) →
     bmeet B R (psnd z) (bval hB σ A) ∈ cbaP B R
@@ -305,8 +313,9 @@ theorem isDenseEmb_nuMap (hσ : IsGenName (cbaF B R hB) (cbaF C S hC) σ) :
     exact ⟨_, hz, le_cbaR.2 ⟨h0 hz, hb, (hB.le_iff (mem_cbaP.1 (h0 hz)).1 (mem_cbaP.1 hb).1).2
       fun H' h => ((mem_nuMap hσ hz).1 h).1⟩⟩
 
-/-- **Remark 4.1** (`rem:4.1-pairs`). The conditions of `C ∗ τ` can be represented as pairs
-`(A, ρ_E)`, and the map `ν(A, ρ_E) = E ∧ π(A)` is a dense embedding of the pairs into `B`. -/
+/-- **Remark 4.1** (`rem:4.1-pairs`). The map `ν(A, ρ_E) = E ∧ π(A)` is a dense embedding of the
+pairs `(A, ρ_E)` into `B`, and the partial order of the pairs is forcing equivalent to `C ∗ τ`. The
+pairs represent the conditions of `C ∗ τ` by `remark4_1_pairs_dense`. -/
 theorem remark4_1_pairs (hσ : IsGenName (cbaF B R hB) (cbaF C S hC) σ) :
     IsDenseEmb (pairF hB hC hσ) (cbaF B R hB) (nuMap hB C S σ) ∧
     ∀ A Q A' Q', IsQuoName hB hC σ A Q →
@@ -317,6 +326,145 @@ theorem remark4_1_pairs (hσ : IsGenName (cbaF B R hB) (cbaF C S hC) σ) :
   obtain ⟨K, hK⟩ := exists_classMap_name ((isQuoName_iff hσ).1 hQ)
   exact ⟨_, _, _, isDenseEmb_nuMap hσ,
     isDenseEmb_iter hσ.names hK (fun g => (hQ' g).1) (fun g => (hQ' g).2) h⟩
+
+/-- `K` is a name for the map that sends each element of `B` to its class, for the name `(A, Q)` of
+the quotient algebra. The value of `K` at `E` is the value of the name `ρ_E` of Remark 4.1. -/
+def IsClassMapName (hB : IsCBA B R) (hC : IsCBA C S) (σ A Q K : V) : Prop :=
+  ∀ g : Generic (cbaF C S hC), IsFn (g.val K) (g.chkEmb B) ∧
+    (∀ u, u ∈ g.val A ↔ ∃ E, E ∈ B ∧ u = app (g.val K) (g.chkEmb E)) ∧
+    ∀ E F, E ∈ B → F ∈ B → (Le (g.val A) (g.val Q) (app (g.val K) (g.chkEmb E))
+      (app (g.val K) (g.chkEmb F)) ↔ QuoLe hB hC σ g E F)
+
+variable {hB} {hC} in
+/-- The pairs `(D, E)` of Remark 4.1 are those for which `D` forces that the class of `E` is not
+zero. -/
+theorem mem_pairP_iff_class (hσ : IsGenName (cbaF B R hB) (cbaF C S hC) σ) {A Q A' K : V}
+    (hK : ∀ g : Generic (cbaF C S hC), IsQuoAt hB σ g (g.val A) (g.val Q) (g.val K))
+    (hA' : ∀ g : Generic (cbaF C S hC), g.val A' = cbaP (g.val A) (g.val Q)) {D E : V} :
+    opair D E ∈ pairP hB C S σ ↔ D ∈ cbaP C S ∧ E ∈ B ∧
+      ∀ g : Generic (cbaF C S hC), D ∈ g → app (g.val K) (g.chkEmb E) ∈ g.val A' := by
+  rw [mem_pairP hσ]
+  refine and_congr_right fun hD => and_congr_right fun hE => ⟨fun h g hg => ?_,
+    fun h D' hD' => ?_⟩
+  · obtain ⟨-, -, h1, h2⟩ := hK g
+    rw [hA']
+    refine mem_cbaP.2 ⟨(h1 _).2 ⟨E, hE, rfl⟩, _,
+      (h1 _).2 ⟨bcompl B R E, hB.bcompl_mem, rfl⟩, fun h3 => ?_⟩
+    obtain ⟨p, hp, h4⟩ := (h2 _ _ hE hB.bcompl_mem).1 h3
+    obtain ⟨D', -, h5, h6⟩ := g.dir hg hp
+    obtain ⟨H, hEH, hH⟩ := h D' h5
+    exact hB.gen_bcompl.1 (h4.mono hσ.names h6 H hEH (hσ.names.mem_gen.1 hH)) hEH
+  · obtain ⟨g, hg⟩ := exists_generic (cbaF C S hC) hD'.1
+    obtain ⟨-, -, h1, h2⟩ := hK g
+    have h3 := h g (g.up hg hD')
+    rw [hA'] at h3
+    obtain ⟨-, u, hu, h4⟩ := mem_cbaP.1 h3
+    obtain ⟨F, hF, rfl⟩ := (h1 u).1 hu
+    have h5 : ¬ QuoRel hB σ E F D' := fun h5 => h4 ((h2 E F hE hF).2 ⟨D', hg, h5⟩)
+    unfold QuoRel at h5
+    push Not at h5
+    obtain ⟨H, hEH, hH, -⟩ := h5
+    exact ⟨H, hEH, hσ.names.mem_gen.2 hH⟩
+
+variable {hB} {hC} in
+/-- **Remark 4.1** (`rem:4.1-pairs`). The conditions of `C ∗ τ` can be represented as pairs
+`(D, ρ_E)`, where `ρ_E` is a name for the class of `E`. The condition `(D, s)` is given by the pair
+`(D, E)` if `D` forces that `s = ρ_E` (`FCls`).
+
+* The pairs `(D, E)` of the paper are those for which `D` forces that `ρ_E` is an element of `τ`.
+* Below each condition `(D, s)` of `C ∗ τ` there is one that is given by a pair `(D', E)`, with
+  `D' ≤ D` and the same `s`. So the conditions that are given by pairs are dense in `C ∗ τ`.
+* Below each pair `(D, E)` there is a pair `(D', E)` that gives a condition of `C ∗ τ`.
+* For conditions that are given by pairs, the order of `C ∗ τ` is the order of the pairs.
+
+For a condition `(D, s)` the element `E` with `s = ρ_E` depends on the generic filter, so that `D`
+has to be extended to a condition that decides it. In the other direction, the conditions of `C ∗ τ`
+contain only the names `s` that occur in `τ`, and `D` has to be extended to a condition that decides
+which of them is equal to `ρ_E`. -/
+theorem remark4_1_pairs_dense (hσ : IsGenName (cbaF B R hB) (cbaF C S hC) σ) {A Q A' Q' : V}
+    (hQ : IsQuoName hB hC σ A Q)
+    (hQ' : ∀ g : Generic (cbaF C S hC), g.val A' = cbaP (g.val A) (g.val Q) ∧
+      g.val Q' = cbaR (g.val A) (g.val Q)) :
+    ∃ K, IsClassMapName hB hC σ A Q K ∧
+      (∀ D E, opair D E ∈ pairP hB C S σ ↔ D ∈ cbaP C S ∧ E ∈ B ∧
+        ∀ g : Generic (cbaF C S hC), D ∈ g → app (g.val K) (g.chkEmb E) ∈ g.val A') ∧
+      (∀ D s, opair D s ∈ iterP (cbaF C S hC) A' → ∃ D' E, opair D' E ∈ pairP hB C S σ ∧
+        Le (iterP (cbaF C S hC) A') (iterR (cbaF C S hC) A' Q') (opair D' s) (opair D s) ∧
+        FCls (cbaF C S hC) K D' s E) ∧
+      (∀ D E, opair D E ∈ pairP hB C S σ → ∃ D' s, opair D' s ∈ iterP (cbaF C S hC) A' ∧
+        Le (pairP hB C S σ) (pairR hB hC σ) (opair D' E) (opair D E) ∧
+        FCls (cbaF C S hC) K D' s E) ∧
+      ∀ D s E D' s' E', opair D s ∈ iterP (cbaF C S hC) A' →
+        opair D' s' ∈ iterP (cbaF C S hC) A' → E ∈ B → E' ∈ B →
+        FCls (cbaF C S hC) K D s E → FCls (cbaF C S hC) K D' s' E' →
+        (Le (iterP (cbaF C S hC) A') (iterR (cbaF C S hC) A' Q') (opair D s) (opair D' s') ↔
+          Le (pairP hB C S σ) (pairR hB hC σ) (opair D E) (opair D' E')) := by
+  obtain ⟨K, hK⟩ := exists_classMap_name ((isQuoName_iff hσ).1 hQ)
+  have hC' := (cbaF C S hC).isPoset
+  have hP := fun {D E} => mem_pairP_iff_class (D := D) (E := E) hσ hK fun g => (hQ' g).1
+  have hU : UP.{u} fun _ (c : Fin 3 → _) => c 0 = app (c 1) (c 2) := by prove_up
+  -- a condition of `C ∗ τ` whose name is the class of `E` is given by a pair
+  have key : ∀ {D s E}, opair D s ∈ iterP (cbaF C S hC) A' → E ∈ B →
+      FCls (cbaF C S hC) K D s E → opair D E ∈ pairP hB C S σ := fun hz hE h =>
+    hP.2 ⟨h.1, hE, fun g hg => by rw [← h.2 g hg]; exact (mem_iterP.1 hz).2.2 g hg⟩
+  have hmono : ∀ {D D' s}, opair D s ∈ iterP (cbaF C S hC) A' →
+      Le (cbaP C S) (cbaR C S) D' D → opair D' s ∈ iterP (cbaF C S hC) A' := fun hz h =>
+    mem_iterP.2 ⟨(mem_iterP.1 hz).1, h.1, fun g hg => (mem_iterP.1 hz).2.2 g (g.up hg h)⟩
+  refine ⟨K, fun g => ⟨(hK g).2.1, (hK g).2.2.1, fun E F hE hF =>
+    ((hK g).2.2.2 E F hE hF).trans (quoLe_iff hσ).symm⟩, fun D E => hP, fun D s hz => ?_,
+    fun D E hz => ?_, fun D s E D' s' E' hz hz' hE hE' h h' => ?_⟩
+  · obtain ⟨-, hD, h1⟩ := mem_iterP.1 hz
+    obtain ⟨g, hg⟩ := exists_generic (cbaF C S hC) hD
+    have h2 := h1 g hg
+    rw [(hQ' g).1] at h2
+    obtain ⟨E, hE, h3⟩ := ((hK g).2.2.1 _).1 (mem_cbaP.1 h2).1
+    obtain ⟨q, hq, h4⟩ := hU.exists_forced g ![s, K, chk E] h3
+    obtain ⟨D', -, h5, h6⟩ := g.dir hg hq
+    have h7 : FCls (cbaF C S hC) K D' s E := ⟨h5.1, fun g' hg' => h4 g' (g'.up hg' h6)⟩
+    have h8 := hmono hz h5
+    refine ⟨D', E, key h8 hE h7, le_iterR.2 ⟨h8, hz, h5, h5.1, fun g' hg' => ?_⟩, h7⟩
+    have h9 := (mem_iterP.1 h8).2.2 g' hg'
+    rw [(hQ' g').1] at h9 ⊢
+    rw [(hQ' g').2]
+    exact (hK g').1.isPoset_cba.refl h9
+  · obtain ⟨hD, hE, h1⟩ := hP.1 hz
+    obtain ⟨g, hg⟩ := exists_generic (cbaF C S hC) hD
+    obtain ⟨q, s, h2, hq, h3, h4⟩ := exists_mem_iterP g (h1 g hg) hg
+    obtain ⟨r, hr, h5⟩ := hU.exists_forced g ![s, K, chk E] h4.symm
+    obtain ⟨D', -, h6, h7⟩ := g.dir hq hr
+    have h8 : FCls (cbaF C S hC) K D' s E := ⟨h6.1, fun g' hg' => h5 g' (g'.up hg' h7)⟩
+    have h9 := hmono h2 h6
+    exact ⟨D', s, h9, (le_pairR hσ).2 ⟨key h9 hE h8, hz, hC'.trans h6 h3, fun H h _ => h⟩, h8⟩
+  · rw [le_iterR, le_pairR hσ, ← forces_quoLe_iff hσ]
+    have h1 := key hz hE h
+    have h2 := key hz' hE' h'
+    refine ⟨fun ⟨_, _, h3, _, h4⟩ => ⟨h1, h2, h3, fun g hg => ?_⟩, fun ⟨_, _, h3, h4⟩ =>
+      ⟨hz, hz', h3, h.1, fun g hg => ?_⟩⟩
+    · have h5 := h4 g hg
+      rw [(hQ' g).1, (hQ' g).2, h.2 g hg, h'.2 g (g.up hg h3), le_cbaR,
+        (hK g).2.2.2 E E' hE hE', ← quoLe_iff hσ] at h5
+      exact h5.2.2
+    · have h5 := (hP.1 h1).2.2 g hg
+      have h6 := (hP.1 h2).2.2 g (g.up hg h3)
+      rw [(hQ' g).1] at h5 h6 ⊢
+      rw [(hQ' g).2, h.2 g hg, h'.2 g (g.up hg h3), le_cbaR]
+      exact ⟨h5, h6, ((hK g).2.2.2 E E' hE hE').2 ((quoLe_iff hσ).1 (h4 g hg))⟩
+
+variable {hB} {hC} in
+/-- The dense embedding of `C ∗ τ` in `B` of `isDenseEmb_iter` extends the map `ν`: at a condition
+`(D, s)` that is given by the pair `(D, E)` its value is `ν(D, ρ_E) = E ∧ π(D)`. -/
+theorem iterVal_eq_nu (hσ : IsGenName (cbaF B R hB) (cbaF C S hC) σ) {A Q K : V}
+    (hK : ∀ g : Generic (cbaF C S hC), IsQuoAt hB σ g (g.val A) (g.val Q) (g.val K)) {D s E : V}
+    (hE : E ∈ B) (h : FCls (cbaF C S hC) K D s E) :
+    iterVal hB (cbaF C S hC) σ K D s = bmeet B R E (bval hB σ D) := by
+  refine hB.eq_of_gen (hB.lub_mem iterSet_subset) hB.bmeet_mem fun H => ?_
+  rw [mem_iterVal hσ.names, hB.gen_bmeet, mem_bval, ← hσ.names.mem_gen]
+  refine ⟨fun ⟨hD, F, hF, h1⟩ => ⟨?_, hD⟩, fun ⟨hEH, hD⟩ => ⟨hD, E, hEH, h.2 _ hD⟩⟩
+  obtain ⟨h2, -, h3, h4⟩ := hK (hσ.names.gen H)
+  have hFB := hB.gen_mem' hF
+  refine QLe.mem hσ.names ((h4 F E hFB hE).1 ?_) hF
+  rw [← h1, ← h.2 _ hD]
+  exact h2.poset.refl ((h3 _).2 ⟨E, hE, h.2 _ hD⟩)
 
 /-- **Exercise 4.2** (`ex:4.2`). The embedding `ν` of Remark 4.1 maps `V`-generic filters for `C ∗
 τ` to `V`-generic filters for `B`: the upward closure of the image is a generic filter. The inverse
@@ -472,9 +620,9 @@ theorem remark4_3_false_of_finite : ∃ ℙ ℚ : ForcingNotion V,
 for a partial order such that `ℙ ∗ τ` is forcing equivalent to `ℚ`.
 
 Departure from the paper: the paper applies Remark 4.1, which is stated for complete Boolean
-algebras `B` and `C`. The proof here is the argument of Remark 4.1 for the regular open algebra `B`
-of `ℚ`, with the partial order `ℙ` itself in place of `C`, so that `τ` is a `ℙ`-name: `ℚ` and
-`ℙ ∗ τ` have dense embeddings in `B`. -/
+algebras `B` and `C`. The proof here uses its general form (`exists_quo_iter`) for the regular open
+algebra `B` of `ℚ`, with the partial order `ℙ` itself in place of `C`, so that `τ` is a `ℙ`-name:
+`ℚ` and `ℙ ∗ τ` have dense embeddings in `B`. -/
 theorem remark4_3 {ℙ ℚ : ForcingNotion V} (hP : omega ≼ᶜ ℙ.P)
     (hc : ∀ H : Generic ℚ, H.chkEmb (power ℙ.P) ≼ᶜ omega) :
     ∃ A R h, ForcEquiv (iterF ℙ A R h) ℚ := by
@@ -483,73 +631,36 @@ theorem remark4_3 {ℙ ℚ : ForcingNotion V} (hP : omega ≼ᶜ ℙ.P)
     obtain ⟨E, hE, -⟩ := hQ.exists_ext_pull H
     have h1 := E.leC (hc (hQ.pull H))
     rwa [hE, E.map_omega] at h1
-  obtain ⟨A, Q, A', Q', h⟩ := exists_quo_names hσ.names hσ.exists_mem
-  obtain ⟨K, hK⟩ := exists_classMap_name fun g => (h g).1
-  exact ⟨A', Q', fun g => by rw [(h g).2.1, (h g).2.2]; exact (hK g).1.isPoset_cba, roF ℚ, _, _,
-    isDenseEmb_iter hσ.names hK (fun g => (h g).2.1) (fun g => (h g).2.2) _, hQ⟩
+  obtain ⟨-, -, A', Q', -, h, e, he⟩ := exists_quo_iter hσ.names hσ.exists_mem
+  exact ⟨A', Q', h, roF ℚ, _, _, he, hQ⟩
 
 omit [Countable V] in
-/-- If almost all elements of `c ∈ G` have a countable trace on `X ⊆ ⋃ c`, then `X` is countable in
-`V[G]`. For an injection `e(A)` of `A ∩ X` in `ω`, for each `A ∈ c`, the function `A ↦ e(A)(x)` is
-constant on an element of `G`, and different `x ∈ X` have different constants. -/
+/-- Exercise 1.20 (`ex:1.20`), the general form for `κ = ω`, with a set `X` in place of `V_β`: if
+the elements of `c ∈ G` have a countable trace on `X ⊆ ⋃ c`, then `X` is countable in `V[G]`. Almost
+all elements of the lift of `c` to `⋃ c ∪ ω` contain `ω`. Surjections of `ω` onto their traces on
+`X` give a surjection of `ω` onto `X` in `V[G]`, by normality and genericity
+(`exists_onto_of_leC_inter`). -/
 theorem gen_countable {o : Option V} {α X c : V} {h : Suits o α} {G : Generic (towF o α h)}
     (hc : c ∈ G) (hX : X ⊆ sUnion c) (hω : ∀ A, A ∈ c → A ∩ X ≼ᶜ omega) :
     G.chkEmb X ≼ᶜ omega := by
-  -- `e` maps each element `A` of `c` to an injection of `A ∩ X` in `ω`
-  obtain ⟨e, -, he⟩ := exists_fn (R := fun A f => IsInj f (A ∩ X) omega) c hω
-  let F : V := lam (prod X omega) fun z => sep c fun A =>
-    pfst z ∈ A ∧ app (app e A) (pfst z) = psnd z
-  have hF : ∀ {x n : V}, x ∈ X → n ∈ (omega : V) → app F (opair x n) =
-      sep c fun A => x ∈ A ∧ app (app e A) x = n := fun hx hn => by
-    refine (app_lam (opair_mem_prod.2 ⟨hx, hn⟩)).trans ?_
-    simp only [pfst_opair, psnd_opair]
-  have h1 : ∀ x, x ∈ X → ∃ n, n ∈ (omega : V) ∧ OnLevel G (sUnion c) (app F (opair x n)) :=
-      fun x hx => by
-    obtain ⟨hd, h2⟩ := gen_fine hc (hX x hx)
-    have h3 : cl G (lam (sep c fun A => x ∈ A) fun A => app (app e A) x) ∈ (uf G).j omega := by
-      rw [← cl_const hd]
-      exact up_lam_of (P := fun _ (c : Fin 2 → _) => c 0 ∈ c 1) (by prove_up) hd
-        (F := ![fun A => app (app e A) x, fun _ => omega])
-        (Fin.cases (by simp; prove_def) (Fin.cases (.const _) nofun)) fun A hA =>
-          (he A ((mem_sep).1 hA).1).1.app_mem (mem_inter.2 ⟨((mem_sep).1 hA).2, hx⟩)
-    rw [← im_omega, mem_im (ord_mem_Vs h.lim h.omega_mem)] at h3
-    obtain ⟨n, hn, h3⟩ := h3
-    refine ⟨n, hn, ?_⟩
-    rw [← cl_const hd] at h3
-    have h4 : OnLevel G (sUnion (sep c fun A => x ∈ A))
-        (sep (sep c fun A => x ∈ A) fun A => app (app e A) x = n) :=
-      (up_lam_iff (P := fun _ (c : Fin 2 → _) => c 0 = c 1) (by prove_up) hd
-        (F := ![fun A => app (app e A) x, fun _ => n])
-        (Fin.cases (by simp; prove_def) (Fin.cases (.const _) nofun))).1 h3
-    rw [hF hx hn]
-    rw [h2] at h4
-    convert h4 using 1
-    refine SetModel.ext fun A => ?_
-    rw [mem_sep, mem_sep, mem_sep, and_assoc]
-  have h3 : ∀ {y n : V}, (app (G.chkEmb F) (opair (G.chkEmb y) (G.chkEmb n)) ∈ G.gen ∧
-      sUnion (app (G.chkEmb F) (opair (G.chkEmb y) (G.chkEmb n))) = G.chkEmb (sUnion c)) ↔
-      OnLevel G (sUnion c) (app F (opair y n)) := by
-    intro y n
-    rw [← G.chkEmb.map_opair, ← G.chkEmb.map_app, ← G.chkEmb.map_sUnion, G.chkEmb.eq_iff]
-    exact and_congr_left fun _ => G.chk_mem_gen
-  -- the number `n` is mapped to the `x ∈ X` with `F(x, n) ∈ G`
-  refine leC_of_surj_ord isOrd_omega (F := fun n => sUnion (sep (G.chkEmb X) fun x =>
-    app (G.chkEmb F) (opair x n) ∈ G.gen ∧
-      sUnion (app (G.chkEmb F) (opair x n)) = G.chkEmb (sUnion c))) fun b hb => ?_
+  rcases eq_or_ne X ∅ with rfl | h0
+  · exact leC_of_subset fun x hx => by
+      obtain ⟨y, hy, -⟩ := G.chkEmb.mem_map.1 hx
+      exact (notMem_empty y hy).elim
+  obtain ⟨h1, h2, h3⟩ := gen_lift hc (X := sUnion c ∪ omega)
+    (union_mem_Vs h.lim (gen_sUnion_mem_Vs hc) (ord_mem_Vs h.lim h.omega_mem))
+    fun z hz => mem_union.2 (.inl hz)
+  obtain ⟨h4, h5⟩ := gen_subset_of_countable h1 (S := omega)
+    (by rw [h2]; exact fun z hz => mem_union.2 (.inr hz)) (.refl _)
+  obtain ⟨f, -, hf⟩ := exists_onto_of_leC_inter h4 (Y := X) (κ := omega)
+    (by rw [h5, h2]; exact fun x hx => mem_union.2 (.inl (hX x hx))) h0 fun A hA => by
+      obtain ⟨hA, hωA⟩ := (mem_sep).1 hA
+      exact ⟨hωA, (leC_of_subset fun x hx => mem_inter.2 ⟨mem_inter.2 ⟨(mem_inter.1 hx).1,
+        hX x (mem_inter.1 hx).2⟩, (mem_inter.1 hx).2⟩).trans (hω _ (h3.2 A hA))⟩
+  refine leC_of_surj_ord isOrd_omega (F := app f) fun b hb => ?_
   obtain ⟨x, hx, rfl⟩ := G.chkEmb.mem_map.1 hb
-  obtain ⟨n, hn, h2⟩ := h1 x hx
-  refine ⟨G.chkEmb n, by rw [← G.chkEmb.map_omega]; exact G.chkEmb.mem_iff.2 hn, ?_⟩
-  refine SetModel.ext fun z => ⟨fun hz => ?_, fun hz => mem_sUnion.2 ⟨_, (mem_sep).2
-    ⟨hb, h3.2 h2⟩, hz⟩⟩
-  obtain ⟨y', hy', hz⟩ := mem_sUnion.1 hz
-  obtain ⟨hy', h4⟩ := (mem_sep).1 hy'
-  obtain ⟨y, hy, rfl⟩ := G.chkEmb.mem_map.1 hy'
-  -- two elements of `X` with the same number are equal, by the injectivity of `e(A)`
-  obtain ⟨A, h5, h6⟩ := h2.exists_mem (h3.1 h4)
-  rw [hF hx hn, mem_sep] at h5
-  rw [hF hy hn, mem_sep] at h6
-  rwa [(he A h5.1).2 x y (mem_inter.2 ⟨h5.2.1, hx⟩) (mem_inter.2 ⟨h6.2.1, hy⟩)
-    (h5.2.2.trans h6.2.2.symm)]
+  obtain ⟨n, hn, h6⟩ := hf x hx
+  exact ⟨G.chkEmb n, by rw [← G.chkEmb.map_omega]; exact G.chkEmb.mem_iff.2 hn, h6⟩
 
 omit [Countable V] in
 theorem suits_countable {α : V} (hl : IsLim α) (hω : omega ∈ α) : Suits (some omega) α := by
@@ -568,7 +679,8 @@ and it is not a condition.
 Departure from the paper: the paper refers to Exercise 1.20 or to the last part of Exercise 1.13.
 The first needs `ω₁ < α`, and the second gives only that the ordinals below `α` are countable in
 `Ult(V, G)`, while `|P(P)|` can be greater than `α`. The proof here is the argument of Exercise 1.20
-for the set `P(P)`: almost all elements of a condition in `G` have a countable trace on it. -/
+for the set `P(P)` (`gen_countable`): almost all elements of a condition in `G` have a countable
+trace on it. -/
 theorem remark4_3_tower {α P : V} (hP : P ∈ Vs α) :
     (∀ (h : Suits (some omega) α) (G : Generic (towF (some omega) α h)),
       G.chkEmb (power P) ≼ᶜ omega) ∧

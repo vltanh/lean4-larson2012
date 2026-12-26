@@ -157,7 +157,16 @@ theorem theorem6_2 {δ : V} (hδ : IsWoodinLim δ) :
 
 /-- **Exercise 6.3** (`ex:6.3`, McAloon). If `ℙ` is an atomless partial order such that forcing with
 `ℙ` makes `ℙ` countable, then `ℙ` is forcing equivalent to `Col(ω, ℙ)`. The paper does not say that
-`ℙ` is atomless, and without this the statement is false (`exercise6_3_false_of_atoms`). -/
+`ℙ` is atomless, and without this the statement is false (`exercise6_3_false_of_atoms`).
+
+Departure from the paper: the tree consists of regular open sets, not of conditions, because the
+last step of the hint, `π(a) ≤ p`, needs a separative partial order. For example, let `ℙ` be the set
+of the pairs `(s, i)` of a finite sequence `s` of zeros and ones and `i < 2`, with `(s, i) ≤ (t, j)`
+if `t ⊆ s` and `j ≤ i`. The conditions `(s, 0)` and `(s, 1)` belong to the same generic filters, so
+that all antichains of the hint can consist of conditions `(s, 0)`, and none of these is below
+`(∅, 1)`. The hint also does not say why there are antichains of size `|ℙ|` below each condition:
+for an uncountable regular size they exist because `ℙ` makes it countable, and for a singular size
+they are unions of antichains of smaller sizes along the cofinality. -/
 theorem exercise6_3 {ℙ : ForcingNotion V} (ha : Atomless ℙ)
     (hc : ∀ H : Generic ℙ, H.chkEmb ℙ.P ≼ᶜ omega) : ForcEquiv ℙ (colSeq ℙ.P) :=
   mcAloon ha hc
