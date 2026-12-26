@@ -5,6 +5,7 @@ public import Larson2012.Sharps.Definability
 public import Larson2012.Sharps.Height
 public import Larson2012.Sharps.Stretching
 public import Larson2012.Sharps.SetsOfReals
+public import Larson2012.Sharps.ChangModel
 
 /-!
 # The basic facts on `A^#` (Section 7)
@@ -156,9 +157,17 @@ theorem sec8_preimage (hB : IsSharp (Rl V) B) {u X : V} (hu : IsEnumHF u) (hX : 
   · rw [h2 x hx] at h3; exact (h1 x hx).2 h3
 
 /-- **Section 7** (`sec7:chang`). `ℝ^#` is a definable element of the Chang model: it belongs to the
-Chang model, and it is `ℝ^#` in the sense of the Chang model. -/
+Chang model, and it is the only set that is `ℝ^#` in the sense of the Chang model. The Chang model
+contains the models `Γ(ℝ^#, α)` for countable `α`, because the set of the indiscernibles is a
+countable set of ordinals. The theory is computed from `Γ(ℝ^#, ω)`, and the Chang model satisfies
+the criterion by countable ordinals. -/
 theorem sec7_chang (hB : IsSharp (Rl V) B) : ∃ (R₀ B₀ : Chang V), R₀.val = Rl V ∧ B₀.val = B ∧
-    R₀ = Rl (Chang V) ∧ IsSharp R₀ B₀ := by
-  sorry
+    R₀ = Rl (Chang V) ∧ IsSharp R₀ B₀ ∧ ∀ B₁, IsSharp R₀ B₁ → B₁ = B₀ := by
+  have hR : IsRealsOf (Rl (Chang V)) := ⟨fun _ h => h, fun _ h _ => h⟩
+  obtain ⟨B₀, h1, h2, h3⟩ := IsEMTheory.exists_inner (changEmb V)
+    (fun α hα => ⟨⟨α, chang_least.2.1 α hα⟩, rfl⟩)
+    (fun S hS h => ⟨⟨S, inChang_of_countable hS h⟩, rfl⟩) chang_dc hR.isBase hR.omega_leC
+    (B := B) (by rw [changEmb_Rl]; exact hB.2)
+  exact ⟨_, B₀, changEmb_Rl, h1, rfl, ⟨hR, h2⟩, fun B₁ h => h3 B₁ h.2⟩
 
 end Larson2012
