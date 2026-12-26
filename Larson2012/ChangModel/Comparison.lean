@@ -1,5 +1,6 @@
 module
 
+public import Larson2012.Basic.SetTheory.LevyExtension
 public import Larson2012.ChangModel.Uniform
 public import SetModel.Forcing.SymmetricCollapse
 public import SetModel.HODWoodin.ConeExtender
@@ -130,6 +131,12 @@ namespace CollapseLike
 
 variable [Countable W] [Countable U] {e : EndEmb W U} {κ : W}
 
+omit [Countable W] [Countable U] in
+theorem _root_.SetModel.Generic.collapseLike (hκ : IsInacc κ) (G : Generic (levyCol κ)) :
+    CollapseLike G.chkEmb κ :=
+  ⟨hκ, G.caught_levyCol hκ, G.isOmega1_chk_levyCol hκ, fun _ ha =>
+    let ⟨b, hb⟩ := G.exists_eq_chk_of_isOrd ha; ⟨b, hb.symm⟩⟩
+
 /-- An extension by `Col(ω, <κ)` with a filter that contains a given condition and with the same
 `ω`-sequences of ordinals as `U`. -/
 theorem exists_sameSeq (h : CollapseLike e κ) {p : W} (hp : p ∈ colP κ) :
@@ -163,6 +170,24 @@ theorem relP_iff (h : CollapseLike e κ) {n : ℕ} {Φ : ∀ M : ZModel.{u}, (Fi
   · intro h1
     obtain ⟨ℍ, K, H, E, -, h5, h6⟩ := h.exists_sameSeq (empty_mem_colP κ)
     exact (h6.relP_iff hΦ fun i => h5 (c i)).1 (h1 H)
+
+/-- For a uniformly definable statement `Φ`, one formula gives in each model `W` the truth of `Φ`
+in the Chang model of the extensions that look like an extension by `Col(ω, <κ)`. -/
+theorem exists_formula {n : ℕ} {Φ : ∀ M : ZModel.{u}, (Fin n → M) → Prop} (hΦ : UP Φ) :
+    ∃ Q : ∀ M : ZModel.{u}, M → (Fin n → M) → Prop,
+      (UP fun M (c : Fin (n + 1) → M) => Q M (c 0) fun i => c i.succ) ∧
+      ∀ {W U : Type u} [L.Structure W] [L.Structure U] [IsZFC W] [IsZFC U] [Countable W]
+        [Countable U] {e : EndEmb W U} {κ : W}, CollapseLike e κ → ∀ c : Fin n → W,
+          (Q ⟨W⟩ κ c ↔ relP (InChang (V := U)) Φ fun i => e (c i)) := by
+  obtain ⟨χ, hχ⟩ : UP.{u} fun M (c : Fin n → M) => relP (InChang (V := M)) Φ c := by prove_up
+  refine ⟨fun M κ c => Forces (colP κ) (colR κ) χ ∅ fun i => chk (c i),
+    UP.forces χ (by prove_up) (by prove_up) (by prove_up) fun i => by prove_up,
+    fun {W U} _ _ _ _ _ _ e κ h c => ?_⟩
+  rw [h.relP_iff hΦ]
+  refine (forces_iff (ℙ := levyCol κ)).trans ⟨fun h1 H => (hχ ⟨H.Ext⟩ _).2 (h1.2 H ?_),
+    fun h1 => ⟨empty_mem_colP κ, fun H _ => (hχ ⟨H.Ext⟩ _).1 (h1 H)⟩⟩
+  obtain ⟨a, ha⟩ := H.exists_mem
+  exact H.up ha (le_colR.2 ⟨H.mem_P ha, empty_mem_colP κ, fun z hz => (notMem_empty z hz).elim⟩)
 
 omit [Countable U] in
 /-- **Small extensions.** If `U` looks like an extension of `W` by `Col(ω, <κ)`, then it looks like
