@@ -6,6 +6,7 @@ public import Larson2012.Sharps.Height
 public import Larson2012.Sharps.Stretching
 public import Larson2012.Sharps.SetsOfReals
 public import Larson2012.Sharps.ChangModel
+public import Larson2012.Sharps.MeasureIndiscernibles
 
 /-!
 # The basic facts on `A^#` (Section 7)
@@ -83,7 +84,11 @@ theorem sec7_models (hB : IsSharp A B) {β I : V} (h : IsEM A B β I) [IsZF (set
 /-- **Section 7** (`sec7:measure`), the first fact. If `U` is a normal uniform measure on a cardinal
 `κ`, then there is a set `X ∈ U` such that for each `N < ω` any two increasing `N`-tuples from `X`
 satisfy the same formulas in `L_κ(ℝ)`, allowing constants for real numbers. The theory that is
-satisfied by the finite tuples from `X` is `ℝ^#`. -/
+satisfied by the finite tuples from `X` is `ℝ^#`.
+
+The set `X` is homogeneous for the satisfaction relation of `L_κ(ℝ)` (`IsMeasOn.exists_homog`), and
+the models `Γ(ℝ^#, α)` for countable `α` are the collapses of the hulls of the elements of `ℝ` and
+the first `α` elements of `X` (`IsRem.exists_isEM`). -/
 theorem sec7_measure {κ U : V} (hκ : IsCard κ) (hω : omega ∈ κ) (hU : IsComplUF U κ κ)
     (hu : ∀ ξ, ξ ∈ κ → upair ξ ξ ∉ U)
     (hn : ∀ f, IsFn f κ → (sep κ fun ξ => app f ξ ∈ ξ) ∈ U →
@@ -93,7 +98,11 @@ theorem sec7_measure {κ U : V} (hκ : IsCard κ) (hω : omega ∈ κ) (hU : IsC
         (interp e p ∈ Sat (Lv (Rl V) κ) c ↔ interp e' p ∈ Sat (Lv (Rl V) κ) c)) ∧
       IsSharp (Rl V) (sep (sentences (Rl V)) fun z => ∃ N e, N ∈ (omega : V) ∧ IsIncr e N X ∧
         psnd z ∈ FinSeq (Rl V ∪ N) ∧ interp e (psnd z) ∈ Sat (Lv (Rl V) κ) (pfst z)) := by
-  sorry
+  have h1 : IsMeasOn U κ := ⟨hκ, hω, hU, hu⟩
+  have hR : IsRealsOf (Rl V) := ⟨Subset.refl _, fun _ hx _ => hx⟩
+  obtain ⟨X, h2, h3, h4⟩ := h1.exists_isEMTheory hn
+    (mem_Vs_of_subset_Rl h1.isLim hω (Subset.refl _)) hR.isBase
+  exact ⟨X, h2, h3.indisc, hR, h4⟩
 
 /-- **Section 7** (`sec7:jonsson`), the first fact, last sentence: a completely Jónsson cardinal is
 enough for the existence of `ℝ^#`. -/
