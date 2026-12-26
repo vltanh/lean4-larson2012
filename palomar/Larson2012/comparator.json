@@ -1,0 +1,27 @@
+{
+  "challenge_module": "Larson2012.Challenge",
+  "solution_module": "Larson2012.Solution",
+  "theorem_names": [
+    "Larson2012Challenge.exists_gen",
+    "Larson2012Challenge.exists_genExt",
+    "Larson2012Challenge.genExt_unique",
+    "Larson2012Challenge.sat_code",
+    "Larson2012Challenge.inL_least",
+    "Larson2012Challenge.theorem2_4",
+    "Larson2012Challenge.theorem3_10",
+    "Larson2012Challenge.corollary3_11",
+    "Larson2012Challenge.theorem4_5",
+    "Larson2012Challenge.lemma5_1",
+    "Larson2012Challenge.theorem6_2",
+    "Larson2012Challenge.remark6_4",
+    "Larson2012Challenge.section7_ad",
+    "Larson2012Challenge.theorem8_15"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

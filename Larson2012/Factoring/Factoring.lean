@@ -17,9 +17,8 @@ universe u
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {o : Option V} {α β δ κ : V}
 
-/-- The set of the `X ⊆ V_{δ+1}` that are **generic** for the tower with the parameter `o` below
-`δ`: `X ≺ V_{δ+1}`, and for every predense set `D ∈ X` of conditions there is `d ∈ X ∩ D` with `X ∩
-⋃ d ∈ d`. -/
+/-- The set of the `X ⊆ V_{δ+1}` that are **generic** for the tower `tow o δ`: `X ≺ V_{δ+1}`, and
+for every predense set `D ∈ X` of conditions there is `d ∈ X ∩ D` with `X ∩ ⋃ d ∈ d`. -/
 noncomputable def selfGen (o : Option V) (δ : V) : V :=
   sep (power (Vs (succ δ))) fun X => IsElemSub X (Vs (succ δ)) ∧
     ∀ D, D ∈ X → Predense (tow o δ) D → ∃ d, d ∈ X ∧ d ∈ D ∧ X ∩ sUnion d ∈ d

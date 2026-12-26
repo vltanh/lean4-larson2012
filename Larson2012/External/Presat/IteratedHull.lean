@@ -13,7 +13,12 @@ countable elementary submodel of `V_Λ` with `U ∈ X`, and let `Y` be the stage
 the transitive collapse of `X` by its image of `U`, so that they are constructible from a real that
 codes the collapse of `X`.
 
-This is proved with the seeds `γ_η` of the stages, `η < κ`.
+The companion notes contain only the step and its repetition: the collapse of an end-extension by a
+seed is the ultrapower of the collapse of the submodel (Remark 1.21 there), and the step can be
+repeated (Remark 1.22 there). Example 4.7 of the paper says that the collapses are the iteration of
+length `κ` of the first collapse `M`, and that they therefore belong to `L[M]`. In this file the
+last collapse is computed in `L(r)`, for a real `r`, from the seeds `γ_η` of the stages, `η < κ`,
+which are indiscernible over `X`. This computation is in neither text.
 
 * `IsExtendable.exists_term`: each element of `Y` is the value of a Skolem function at the pair of
   an element of `X` and a finite sequence of seeds.

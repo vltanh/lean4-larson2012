@@ -27,7 +27,7 @@ section ZF
 
 variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ}
 
-/-- The class `L(Ord^ω)`: the union of the classes `L(β^ω)` for the ordinals `β`. -/
+/-- `x` belongs to the class `L(Ord^ω)`: the union of the classes `L(β^ω)` for the ordinals `β`. -/
 def InChang (x : V) : Prop := ∃ β, IsOrd β ∧ InL (funcs omega β) x
 
 @[defn] protected theorem DP.inChang {f : (Fin n → V) → V} (hf : DT f) :

@@ -3,7 +3,11 @@ module
 public import Larson2012.CompletelyJonsson.WoodinLimit
 public import Larson2012.Wellfoundedness.ClosedSequences
 public import Larson2012.Wellfoundedness.CollapseClosure
+public import Larson2012.Wellfoundedness.DecidingAntichains
 public import Larson2012.Wellfoundedness.SizeTowerCollapse
+public import Larson2012.Wellfoundedness.StronglyCompactSemiProper
+public import Larson2012.Wellfoundedness.SupercompactMeasures
+public import Larson2012.Wellfoundedness.SupercompactSemiProper
 
 /-!
 # Closure of the generic ultrapower (Section 3, 3.8 to 3.15)
@@ -34,7 +38,7 @@ of `D_ξ` for each `ξ ∈ X ∩ γ`, and it is stationary because the captures 
 (`stat_captureSet`). At a limit step of this iteration the union must have size less than `λ`. For a
 singular `λ` this holds because all extensions have a common bound of their size below `λ`
 (`IsElemSub.exists_bound_of_singular`). -/
-theorem lemma3_8 (hκ : IsInacc κ) {γ : V} (hγ : IsCard γ) (hγκ : γ ∈ κ)
+theorem lemma3_8 (_hκ : IsInacc κ) {γ : V} (hγ : IsCard γ) (hγκ : γ ∈ κ)
     (hD : ∀ D, (∀ ξ, ξ ∈ γ → Predense (tow none κ) (app D ξ)) →
       ∃ l, l ∈ κ ∧ IsBethFixed l ∧ ∀ ξ, ξ ∈ γ → IsSemiProper l (app D ξ ∩ Vs l))
     {h : Suits none κ} (G : Generic (towF none κ h)) : ClosedUnderSeq G γ :=
@@ -46,7 +50,7 @@ theorem lemma3_8 (hκ : IsInacc κ) {γ : V} (hγ : IsCard γ) (hγκ : γ ∈ �
 /-- **Exercise 3.9** (`ex:3.9`). Lemma 3.8 for the tower `ℚ^χ_{<κ}` and a cardinal `γ ≤ χ`. The
 hypothesis asks for `χ < λ`, because for `λ < χ` the definition of semi-proper sets for `ℚ^χ_{<λ}`
 is empty: no elementary submodel of `V_{λ+1}` of size less than `λ` has size `χ`. -/
-theorem exercise3_9 (hκ : IsInacc κ) (hχ : χ ∈ κ) {γ : V} (hγ : IsCard γ) (hγχ : γ ⊆ χ)
+theorem exercise3_9 (_hκ : IsInacc κ) (hχ : χ ∈ κ) {γ : V} (hγ : IsCard γ) (hγχ : γ ⊆ χ)
     (hD : ∀ D, (∀ ξ, ξ ∈ γ → Predense (tow (some χ) κ) (app D ξ)) →
       ∃ l, l ∈ κ ∧ χ ∈ l ∧ IsBethFixed l ∧
         ∀ ξ, ξ ∈ γ → IsSemiProperFor (some χ) l (app D ξ ∩ Vs l))
@@ -147,12 +151,35 @@ theorem exercise3_12 (hδ : IsWoodin δ) {γ A : V} (hγ : γ ∈ δ)
   exists_sizeLt_compatSet hδ hγ (fun _ h => by cases h) hA hb₀ fun _ h => by cases h
 
 /-- **Exercise 3.12** (`ex:3.12-false`) is false for `δ` many antichains: for a Woodin cardinal `δ`,
-there are maximal antichains `A_ξ` (`ξ < δ`) in `ℙ_{<δ}` such that, for each condition `b`, some
-`A_ξ` has `δ` many elements compatible with `b`. The antichain `A_ξ` decides the value of `j(ξ)`. -/
+there are antichains `A_ξ` (`ξ < δ`) in `ℙ_{<δ}` such that, for each condition `b`, some `A_ξ` has
+`δ` many elements compatible with `b`. The antichain `A_ξ` consists of the conditions
+`{X ⊆ η : ot X = ξ}`, which decide the value `η` of `j(ξ)`. If `ν ≥ |⋃ b|` is an infinite cardinal,
+then `b` is compatible with such conditions for `ξ = ν⁺` and cofinally many `η < δ`. -/
 theorem exercise3_12_false (hδ : IsWoodin δ) :
     ∃ A, (∀ ξ, ξ ∈ δ → IsAnti (tow none δ) (app A ξ)) ∧
       ∀ b, b ∈ tow none δ → ∃ ξ, ξ ∈ δ ∧ ¬ SizeLt (compatSet none δ (app A ξ) b) δ := by
-  sorry
+  have hA : ∀ ξ, ξ ∈ δ → app (lam δ (valueSet δ)) ξ = valueSet δ ξ := fun ξ hξ => app_lam hξ
+  refine ⟨lam δ (valueSet δ), fun ξ hξ => hA ξ hξ ▸ isAnti_valueSet δ ξ, fun b hb => ?_⟩
+  have hL := hδ.1.1.1
+  -- a cardinal `ν < δ` with `|⋃ b| ≤ ν`
+  obtain ⟨l, hl, hbl, hJ⟩ := hδ.isLimJonsson.2 _ ((mem_Vs hL.1).1
+    (sUnion_mem_Vs hL (mem_tow_none.1 hb).1))
+  have hlO := hJ.1.1.1.1
+  have hlc := hJ.1.1.isCard
+  have hω : omega ⊆ l := hlO.1 _ hJ.1.2.1
+  have hbν : sUnion b ≼ᶜ l :=
+    (leC_of_subset (isTrans_Vs hlO _ ((mem_Vs hlO).2 hbl))).trans hJ.1.Vs_leC
+  have hνδ : csucc l ∈ δ := Crit.csucc_mem_of_isBethFixed hδ.1.isBethFixed (ord_mem_Vs hL hl)
+  refine ⟨csucc l, hνδ, fun hs => ?_⟩
+  rw [hA _ hνδ] at hs
+  obtain ⟨ρ, hρ, h1⟩ := exists_bound_of_sizeLt_cof hL
+    (a := compatSet none δ (valueSet δ (csucc l)) b) (by rwa [hδ.1.1.cof_eq]) (F := sUnion)
+    fun a ha => by
+      obtain ⟨h2, h3, -⟩ := mem_valueSet.1 ((mem_sep (by prove_def)).1 ha).1
+      have h4 := sUnion_mem_Vs hL (mem_tow_none.1 h2).1
+      rwa [mem_Vs hL.1, rk_ord h3] at h4
+  obtain ⟨a, ha, h2, h3⟩ := exists_compatible_valueSet hδ.isLimJonsson hlc hω hl hb hbν hρ
+  exact mem_irrefl _ (h2 _ (h1 a ((mem_sep (by prove_def)).2 ⟨ha, h3⟩)))
 
 /-- **Theorem 3.10** for the tower `ℚ^χ_{<δ}` and `δ` many predense sets `D_ξ` (`ξ < δ`), where
 `χ < δ` is an infinite cardinal: there is a measurable cardinal `λ` with `χ < λ < δ` such that
@@ -238,31 +265,38 @@ theorem exercise3_13_antichains (hδ : IsWoodin δ) (hχ : IsCard χ) (hω : ome
 
 /-- **Definition 3.14** (`def:3.14`) in terms of measures: for `κ ≤ l`, the cardinal `κ` is
 `l`-supercompact if and only if there is a `κ`-complete, fine and normal ultrafilter on the set of
-the subsets of `l` of size less than `κ`. -/
-theorem definition3_14_iff {l : V} (hκ : IsOrd κ) (hω : omega ∈ κ) (hl : IsOrd l) (hκl : κ ⊆ l) :
-    IsSupercompactFor κ l ↔ ∃ U, IsNormalMeasure U κ l := by
-  sorry
+the subsets of `l` of size less than `κ`. An embedding `j` gives the measure of the sets `A` with
+`j[l] ∈ j(A)`, and a measure gives the embedding in its ultrapower. -/
+theorem definition3_14_iff {l : V} (hκ : IsCard κ) (hω : omega ∈ κ) (hl : IsOrd l) (hκl : κ ⊆ l) :
+    IsSupercompactFor κ l ↔ ∃ U, IsNormalMeasure U κ l :=
+  ⟨fun h => h.exists_isNormalMeasure hκ.1 hω hl,
+    fun ⟨_, hU⟩ => isSupercompactFor_of_isNormalMeasure hκ hω hl hκl hU⟩
 
 /-- **Exercise 3.15** (`ex:3.15`). If `κ` is `2^κ`-supercompact, then every predense subset of
 `ℙ_{<κ}` is semi-proper. -/
 theorem exercise3_15 (hω : omega ∈ κ) (hκ : IsCard κ)
     (hs : IsSupercompactFor κ (card (power κ))) {D : V}
-    (hD : Predense (tow none κ) D) : IsSemiProper κ D := by
-  sorry
+    (hD : Predense (tow none κ) D) : IsSemiProper κ D :=
+  hs.isSemiProperFor (o := none) hκ hω (fun _ h => by cases h) ⟨hD.1, fun a ha _ => hD.2 a ha⟩
 
 /-- **Exercise 3.15** (`ex:3.15-size`) for the tower `ℚ^λ_{<κ}`, where `λ < κ` is an infinite
 cardinal. -/
 theorem exercise3_15_size {l : V} (hω : omega ∈ κ) (hκ : IsCard κ)
     (hs : IsSupercompactFor κ (card (power κ))) (hl : IsCard l) (hlω : omega ⊆ l) (hlκ : l ∈ κ)
-    {D : V} (hD : PredenseIn (some l) κ D) : IsSemiProperFor (some l) κ D := by
-  sorry
+    {D : V} (hD : PredenseIn (some l) κ D) : IsSemiProperFor (some l) κ D :=
+  hs.isSemiProperFor hκ hω (fun _ h => Option.some.inj h ▸ ⟨hl, hlω, hlκ⟩) hD
 
 /-- **After Exercise 3.15** (`rem:3.15`). Exercise 3.15 holds for strongly compact cardinals as
-well. -/
+well. The paper gives no proof. In place of an embedding, the argument uses a `κ`-complete
+ultrafilter on the subsets of `V_{κ+1}` of size less than `κ`: it reflects the stationary set of the
+bad submodels to such a subset `S` (`exists_stat_badSet_subsets`), and an injection of `S` in `V_κ`
+maps the reflected set to a condition. -/
 theorem remark3_15 (hκ : IsStronglyCompact κ) :
     (∀ D, Predense (tow none κ) D → IsSemiProper κ D) ∧
     ∀ l, IsCard l → omega ⊆ l → l ∈ κ → ∀ D, PredenseIn (some l) κ D →
-      IsSemiProperFor (some l) κ D := by
-  sorry
+      IsSemiProperFor (some l) κ D :=
+  ⟨fun _ hD => hκ.isSemiProperFor (o := none) (fun _ h => by cases h)
+    ⟨hD.1, fun a ha _ => hD.2 a ha⟩, fun _ hl hω hlκ _ hD =>
+      hκ.isSemiProperFor (fun _ h => Option.some.inj h ▸ ⟨hl, hω, hlκ⟩) hD⟩
 
 end Larson2012
