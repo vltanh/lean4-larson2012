@@ -6,6 +6,17 @@ public import Larson2012.Sharps.RelativeDeterminacy
 
 /-!
 # Trees for the first undetermined set
+
+Let `l` be the supremum of an `ω`-sequence of Woodin cardinals, and suppose that there is a first
+bad tuple for a real `x` of `V` and the reals of the symmetric extension by `Col(ω, <l)`. The
+property `FirstBad` of a real says that it belongs to the set that is given by the first bad tuple
+for `x` and the set of all reals.
+
+In a hull pair `X ⊆ Y` this property has the same truth value in the collapse of `Y` and in a small
+extension of the collapse of `X` that contains the real (`HullPair.firstBad_iff`), because the reals
+of the collapse of `Y` are the symmetric reals over this extension. So the sets that are missed by
+the property and by its negation are not stationary (`not_isStat_missN_firstBad`). This is the
+hypothesis of the tree production argument that gives complementing trees.
 -/
 
 @[expose] public section
