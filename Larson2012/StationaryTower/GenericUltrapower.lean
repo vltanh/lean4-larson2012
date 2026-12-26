@@ -54,8 +54,9 @@ theorem definition1_6_ult (G : Generic (towF o α h)) :
 
 /-- **Definition 1.6** (`def:1.6-ult`), read literally, is false for every generic filter on the
 full tower: the set of the `X` with `f(X ∩ ⋃ a) = g(X ∩ ⋃ b)` can belong to `G` as a stationary
-subset of `P(Z)` for a proper subset `Z` of `⋃ a ∪ ⋃ b`. For `a = b = P({0, 1})`, `f(X) = X ∖ {0}` and
-`g(X) = 0`, this set is `P({0})`, which belongs to `G`, and `[f]_G ≠ [g]_G`. -/
+subset of `P(Z)` for a proper subset `Z` of `⋃ a ∪ ⋃ b`. For `a = b = P({0, 1})`,
+`f(X) = X ∖ {0}` and `g(X) = 0`, this set is `P({0})`, which belongs to `G`, and
+`[f]_G ≠ [g]_G`. -/
 theorem definition1_6_false_literal {h : Suits none α} (G : Generic (towF none α h)) :
     ¬ ∀ f g a b, a ∈ G → b ∈ G → IsFn f a → IsFn g b →
       (cl G f = cl G g ↔ sep (meet a b) (fun X =>
