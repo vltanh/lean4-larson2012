@@ -29,6 +29,7 @@ import all Larson2012.ChangModel.Defs
 import all Larson2012.Clubs
 import all Larson2012.CompletelyJonsson.Antichains
 import all Larson2012.CompletelyJonsson.Basic
+import all Larson2012.CompletelyJonsson.CollapsedSubmodels
 import all Larson2012.CompletelyJonsson.ConditionSplitting
 import all Larson2012.CompletelyJonsson.ElementaryTraces
 import all Larson2012.CompletelyJonsson.LocalFormula
@@ -94,6 +95,7 @@ import all Larson2012.Wellfoundedness.DecidingAntichains
 import all Larson2012.Wellfoundedness.ExistsCollapse
 import all Larson2012.Wellfoundedness.SemiProper
 import all Larson2012.Wellfoundedness.SizeTowerCollapse
+import all Larson2012.Wellfoundedness.StronglyCompactSemiProper
 import all Larson2012.Wellfoundedness.SupercompactMeasures
 import all Larson2012.Wellfoundedness.SupercompactSemiProper
 import all Larson2012.Wellfoundedness.SupremaAntichain
