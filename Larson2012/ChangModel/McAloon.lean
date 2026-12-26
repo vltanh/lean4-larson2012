@@ -488,9 +488,9 @@ theorem isDenseEmb (hD : ∀ p, p ∈ ℙ.P → ∃ n r, n ∈ (omega : V) ∧ L
 
 end IsAntiTree
 
-/-- **Exercise 6.3** (McAloon), with an index set `X` of the size of `ℙ`: if `ℙ` is atomless and
-makes itself countable, then `Col(ω, X)` has a dense embedding in the regular open algebra
-of `ℙ`. -/
+/-- **Exercise 6.3** (`ex:6.3`, McAloon), with an index set `X` of the size of `ℙ`: if `ℙ` is
+atomless and makes itself countable, then `Col(ω, X)` has a dense embedding in the regular open
+algebra of `ℙ`. -/
 theorem exists_isDenseEmb_colSeq [Countable V] (ha : Atomless ℙ)
     (hc : ∀ H : Generic ℙ, H.chkEmb ℙ.P ≼ᶜ omega) {X : V} (hX : X ≼ᶜ ℙ.P) (hX' : ℙ.P ≼ᶜ X) :
     ∃ e, IsDenseEmb (colSeq X) (roF ℙ) e := by
