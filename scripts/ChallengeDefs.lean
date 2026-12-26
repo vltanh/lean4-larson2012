@@ -1,10 +1,12 @@
 module
 
 public meta import Lean.Elab.Command
+import all Larson2012.Basic.Forcing.Isomorphisms
 import all Larson2012.Basic.Forcing.MaximalPrinciple
 import all Larson2012.Basic.SetTheory.Beth
 import all Larson2012.Basic.SetTheory.CardinalArithmetic
 import all Larson2012.Basic.SetTheory.ConstructibleFragment
+import all Larson2012.Basic.SetTheory.CountableSubmodel
 import all Larson2012.Basic.SetTheory.ExtensionalCollapse
 import all Larson2012.Basic.SetTheory.InjectiveChoice
 import all Larson2012.Basic.SetTheory.SeqClosure
@@ -54,6 +56,7 @@ import all Larson2012.StationaryTower.WellfoundedPart
 import all Larson2012.Tower
 import all Larson2012.Wellfoundedness.Closure
 import all Larson2012.Wellfoundedness.CollapseMap
+import all Larson2012.Wellfoundedness.CollapsedUltrapower
 import all Larson2012.Wellfoundedness.SemiProper
 import all SetModel.Determinacy.AdmissibleNorm
 import all SetModel.Determinacy.AxiomOfDeterminacy
@@ -343,8 +346,9 @@ import all SetModel.UniversallyBaire.Trees
 /-!
 # The definitions behind the main results
 
-Run with `lake env lean scripts/ChallengeDefs.lean` after `lake build`. It writes to `.lake/challenge_defs.tsv` the definitions of the library
-that the statements of the main results use, directly or through other definitions, each with its module. `scripts/make_challenge.py` copies
+Run with `lake env lean scripts/ChallengeDefs.lean` after `lake build`. It writes to
+`.lake/challenge_defs.tsv` the definitions of the library that the statements of the main results
+use, directly or through other definitions, each with its module. `scripts/make_challenge.py` copies
 them into the Challenge.
 -/
 
@@ -366,12 +370,12 @@ meta def inLibrary (env : Environment) (n : Name) : Bool :=
   | none => false
 
 /-- The constants that the statement of `n` uses, or its value if it is a definition. -/
-meta def used (env : Environment) (root : Bool) (n : Name) : Array Name :=
+meta def used (env : Environment) (n : Name) : Array Name :=
   match env.find? n with
   | some (.defnInfo d) => d.type.getUsedConstants ++ d.value.getUsedConstants
   | some (.inductInfo i) => i.type.getUsedConstants ++ i.ctors.toArray
   | some (.opaqueInfo d) => d.type.getUsedConstants ++ d.value.getUsedConstants
-  | some c => if root || c.isCtor then c.type.getUsedConstants else c.type.getUsedConstants
+  | some c => c.type.getUsedConstants
   | none => #[]
 
 run_cmd do
@@ -386,13 +390,15 @@ run_cmd do
       stack := rest
       if seen.contains n || !inLibrary env n then continue
       seen := seen.insert n
-      let kind := if env.isProjectionFn n || n.isInternalDetail || Meta.isMatcherCore env n then "generated" else match env.find? n with
-        | some (.defnInfo _) => "def" | some (.thmInfo _) => "theorem" | some (.inductInfo _) => "inductive"
-        | some (.ctorInfo _) => "constructor" | some (.recInfo _) => "recursor" | some (.axiomInfo _) => "axiom"
+      let kind := if env.isProjectionFn n || n.isInternalDetail || Meta.isMatcherCore env n
+        then "generated" else match env.find? n with
+        | some (.defnInfo _) => "def" | some (.thmInfo _) => "theorem"
+        | some (.inductInfo _) => "inductive" | some (.ctorInfo _) => "constructor"
+        | some (.recInfo _) => "recursor" | some (.axiomInfo _) => "axiom"
         | _ => "other"
       unless root do
         let m := env.header.moduleNames[(env.getModuleIdxFor? n).get!.toNat]!
         rows := rows.push s!"{kind}\t{n}\t{m}"
-      stack := (used env root n).toList.map (·, false) ++ stack
+      stack := (used env n).toList.map (·, false) ++ stack
   IO.FS.writeFile ".lake/challenge_defs.tsv" ("\n".intercalate rows.toList ++ "\n")
   logInfo m!"{rows.size} constants"
