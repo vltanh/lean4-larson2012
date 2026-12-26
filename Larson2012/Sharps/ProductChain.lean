@@ -9,9 +9,10 @@ public import Larson2012.Sharps.BaseChange
 Let `l` be a limit of Woodin cardinals and `G` a generic filter for a poset in `V_l`. Let `h` be a
 `V[G]`-generic filter for `Col(ω, <l)`, seen in a larger model in which `l` is countable. By the
 product lemma, the products of `G` and the restrictions of `h` form a chain of filters over `V`
-(`isChain_prod`). So `V[G]` is contained in an extension of `V` by a filter of a chain for `l`
+(`isChain_prod_gen`). So `V[G]` is contained in an extension of `V` by a filter of a chain for `l`
 (`exists_isChain_of_generic`). By `exists_symReals_over`, the reals of a chain are the reals of a
-symmetric extension of every small extension that is contained in an extension by one of its filters.
+symmetric extension of every small extension that is contained in an extension by one of its
+filters.
 -/
 
 @[expose] public section
@@ -53,8 +54,8 @@ theorem prodF_mem_Vs {ℙ ℚ : ForcingNotion V} (hl : IsLim l) (hP : ℙ.P ∈ 
 /-- **The chain of the products.** Let `h` be a `V[G]`-generic filter for `Col(ω, <l)`. The products
 of `G` and the restrictions of `h` to the terms of a cofinal sequence form a chain over `V`. The
 extension of `V` by such a product is the extension of `V[G]` by the restriction of `h`. -/
-theorem isChain_prod (hl : IsLimWoodin l) {ℙ : ForcingNotion V} (hP : ℙ.P ∈ Vs l) (hR : ℙ.R ∈ Vs l)
-    (G : Generic ℙ) {E : EndEmb G.Ext U} {h : Generic (levyCol (G.chkEmb l))} {S d : U}
+theorem isChain_prod_gen (hl : IsLimWoodin l) {ℙ : ForcingNotion V} (hP : ℙ.P ∈ Vs l)
+    (hR : ℙ.R ∈ Vs l) (G : Generic ℙ) {E : EndEmb G.Ext U} {h : Generic (levyCol (G.chkEmb l))} {S d : U}
     (hS : IsImg E h S) (hd : IsFunc d omega (E (G.chkEmb l)))
     (hd₁ : ∀ n, n ∈ (omega : U) → app d n ⊆ app d (succ n))
     (hd₂ : ∀ ξ, ξ ∈ E (G.chkEmb l) → ∃ n, n ∈ (omega : U) ∧ ξ ∈ app d n) :
@@ -129,7 +130,7 @@ theorem exists_isChain_of_generic (hl : IsLimWoodin l) {ℙ : ForcingNotion V} (
     (leC_of_subset (E.subset_iff.2 hx)).trans hc
   obtain ⟨d, hd, hd₁, hd₂⟩ := exists_cofinal_omega (E.isLim_iff.2 hl'.isLim)
     (hc' fun z hz => mem_union.2 (.inr hz))
-  obtain ⟨h1, h2⟩ := isChain_prod hl hP hR G (E := E) (isImg_emb_gen fun _ => rfl) hd hd₁ hd₂
+  obtain ⟨h1, h2⟩ := isChain_prod_gen hl hP hR G (E := E) (isImg_emb_gen fun _ => rfl) hd hd₁ hd₂
   exact ⟨U, _, inferInstance, E, _, h1, h2 _ empty_mem_omega,
     hc' fun z hz => mem_union.2 (.inl hz)⟩
 
