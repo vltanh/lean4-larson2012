@@ -65,7 +65,8 @@ theorem IsCollOf.subset_j (hπ : IsCollOf G π) {ξ : V} (hξ : IsOrd ξ) :
   have h4 : G.chkEmb s ⊆ π ((uf G).j s) := by
     by_contra h5; exact h3 _ hz ((hB s hsξ).2 h5)
   have h5 : π ((uf G).j s) ∈ π ((uf G).j t) := (hπ.mem_iff _ _).2 (j_mem_j_iff.2 hs)
-  rcases ((G.chkEmb.isOrd_iff.2 (htO.mem hs)).subset_iff (hπ.isOrd_j (htO.mem hs))).1 h4 with h6 | h6
+  have hsO := htO.mem hs
+  rcases ((G.chkEmb.isOrd_iff.2 hsO).subset_iff (hπ.isOrd_j hsO)).1 h4 with h6 | h6
   · exact (hπ.isOrd_j htO).trans h6 h5
   · exact h6 ▸ h5
 
@@ -104,7 +105,8 @@ end Collapse
 
 /-- The elementary embedding of the Chang model of `V` in the Chang model of `Ult(V, G)` that is the
 restriction of `j`. -/
-noncomputable def changJ {h : Suits o α} (G : Generic (towF o α h)) : Chang V ↪ₑ[L] Chang (uf G).Ult :=
+noncomputable def changJ {h : Suits o α} (G : Generic (towF o α h)) :
+    Chang V ↪ₑ[L] Chang (uf G).Ult :=
   elemOf (fun x => ⟨(uf G).j x.1, (up_j_iff (P := fun _ c => InChang (c 0)) (by prove_up) (uf G)
     ![x.1]).2 x.2⟩) fun n φ x => by
       have hφ : UP.{u} fun N (d : Fin n → N) => φ.Realize Empty.elim d := ⟨φ, fun _ _ => Iff.rfl⟩
@@ -203,7 +205,8 @@ theorem exists_isGen_tower (hδ : ∀ α, α ∈ δ → ∃ β, α ∈ β ∧ β
         (hO.mem hρ).mem_of_subset_of_mem hβO (fun z hz => mem_union.2 (.inl hz)) h1, hβW,
         fun X hX => ((mem_sep).1 hX).1, h6⟩
       rw [h6]
-      exact fun z hz => Vs_subset_succ hβO z (isTrans_Vs hβO _ (sUnion_mem_Vs hβW.1.1.1 hbβ) z hz)) (by prove_def)
+      exact fun z hz => Vs_subset_succ hβO z
+        (isTrans_Vs hβO _ (sUnion_mem_Vs hβW.1.1.1 hbβ) z hz)) (by prove_def)
   refine ⟨β, hρβ, hβ, hβW, (remark5_2 hβW hβ G).1 (gen_mono hc h1 fun X hX => ?_).1⟩
   rw [h2]; exact (mem_inter.1 hX).2
 

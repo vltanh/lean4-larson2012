@@ -107,7 +107,8 @@ ordinals below `δ`. -/
 theorem SameSeq.of_caught {W A B C : Type u} [L.Structure W] [L.Structure A] [L.Structure B]
     [L.Structure C] [IsZFC W] [IsZFC A] [IsZFC B] [IsZF C] {e₁ : EndEmb W A} {e₂ : EndEmb W B}
     {E₁ : EndEmb A C} {E₂ : EndEmb B C} {δ : W} (hδ : IsInacc δ) (h₁ : e₁.Caught δ)
-    (h₂ : e₂.Caught δ) (hE : ∀ x, E₁ (e₁ x) = E₂ (e₂ x)) (hO : ∀ a : C, IsOrd a → ∃ b, a = E₁ (e₁ b))
+    (h₂ : e₂.Caught δ) (hE : ∀ x, E₁ (e₁ x) = E₂ (e₂ x))
+    (hO : ∀ a : C, IsOrd a → ∃ b, a = E₁ (e₁ b))
     (h : ∀ s : C, IsFunc s omega (E₁ (e₁ δ)) → ((∃ a, E₁ a = s) ↔ ∃ b, E₂ b = s)) :
     SameSeq E₁ E₂ := by
   have key : ∀ {A B : Type u} [L.Structure A] [L.Structure B] [IsZFC A] [IsZFC B] {e₁ : EndEmb W A}
@@ -164,8 +165,8 @@ theorem CollapseLike.exists_forcing (h : CollapseLike e δ) : ∃ ℚ : ForcingN
   obtain ⟨ℍ, K₀, H₀, E₀, -, h1, h2⟩ := h.exists_sameSeq (empty_mem_colP δ)
   obtain ⟨γ, hγ⟩ := K₀.val_surjective (E₀ H₀.gen)
   let S : W := power (prod (prod omega δ) (colP δ))
-  let v : Fin 7 → U := ![chk (e (levyCol δ).P), chk (e (levyCol δ).R), chk (e (power (levyCol δ).P)),
-    chk (e δ), chk (funcs omega (e δ)), chk (e S), γ]
+  let v : Fin 7 → U := ![chk (e (levyCol δ).P), chk (e (levyCol δ).R),
+    chk (e (power (levyCol δ).P)), chk (e δ), chk (funcs omega (e δ)), chk (e S), γ]
   have hg₀ : ∀ q, (K₀.chkEmb.comp e) q ∈ K₀.val γ ↔ q ∈ H₀ := fun q => by
     rw [hγ, EndEmb.comp_apply, ← h1, E₀.mem_iff]; exact H₀.chk_mem_gen
   have hF : ∀ (K : Generic ℍ) (s : K.Ext), IsFunc s omega (K.chkEmb (e δ)) →

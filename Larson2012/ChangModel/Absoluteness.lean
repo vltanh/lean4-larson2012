@@ -1,6 +1,7 @@
 module
 
 public import Larson2012.ChangModel.ForcedComparison
+public import Larson2012.ChangModel.SmallForcing
 public import Larson2012.External.Solovay.Definition
 
 /-!
@@ -63,9 +64,9 @@ def IsWoodinLim (δ : V) : Prop :=
   IsWoodin δ ∧ ∀ α, α ∈ δ → ∃ β, α ∈ β ∧ β ∈ δ ∧ IsWoodin β
 
 omit [Countable V] in
-/-- **Theorem 6.2**, first claim of the proof (`thm:6.2-ult`). Let `δ` be a Woodin cardinal, let `G ⊆
-ℚ_{<δ}` be a generic filter, and let `M` be the transitive collapse of the generic ultrapower. Then
-`M` and `V[G]` have the same Chang model. -/
+/-- **Theorem 6.2**, first claim of the proof (`thm:6.2-ult`). Let `δ` be a Woodin cardinal, let
+`G ⊆ ℚ_{<δ}` be a generic filter, and let `M` be the transitive collapse of the generic ultrapower.
+Then `M` and `V[G]` have the same Chang model. -/
 theorem theorem6_2_ult {δ : V} (hδ : IsWoodin δ) {h : Suits (some omega) δ}
     (G : Generic (towF (some omega) δ h)) : ∃ π, IsCollOf G π ∧
       ∀ x : G.Ext, InChang x ↔ ∃ u : (uf G).Ult, InChang u ∧ x = π u := by
@@ -174,10 +175,25 @@ theorem remark6_4_absorption {κ : V} (hκ : IsCard κ) (hω : omega ≼ᶜ κ) 
   sorry
 
 /-- **Remark 6.4** (`rem:6.4`). If `δ` is a Woodin limit of Woodin cardinals, then no forcing of
-cardinality less than `δ` can change the theory of the Chang model. -/
+cardinality less than `δ` can change the theory of the Chang model. By Theorem 6.2, applied in `V`
+and in `V[H]`, the Chang models of `V` and `V[H]` have the theories of those of their extensions by
+`Col(ω, <δ)`, and an extension of `V[H]` by `Col(ω, <δ)` is one of `V` by the absorption of `ℙ`.
+
+Departure from the paper: Theorem 6.2 is applied in the form `relP_chang_iff_levyCol`, for cardinals
+with the strong embeddings of Woodin cardinals. These embeddings lift to `V[H]`. -/
 theorem remark6_4 {δ : V} (hδ : IsWoodinLim δ) {ℙ : ForcingNotion V} (hP : SizeLt ℙ.P δ)
     (H : Generic ℙ) : Chang V ≅[L] Chang H.Ext := by
-  sorry
+  have hl : IsLim δ := hδ.1.1.1.1
+  have hω : omega ⊆ δ := hl.1.1 _ hδ.1.1.2.1
+  obtain ⟨ℚ, hPQ, hQ, hR⟩ := exists_small_copy hl hP
+  obtain ⟨H', E, -, hE⟩ := hPQ.exists_ext H
+  refine chang_elementarilyEquivalent fun Φ hΦ => ?_
+  refine (relP_chang_iff_of_mem_Vs hΦ hδ.1.hasStrongEmb (fun ρ hρ => ?_) hQ hR
+    (remark6_4_absorption hδ.1.1.1.isCard (leC_of_subset hω) ?_) H').trans ?_
+  · obtain ⟨β, h1, h2, h3⟩ := hδ.2 ρ hρ; exact ⟨β, h2, h1, h3.hasStrongEmb⟩
+  · exact hδ.1.1.sizeLt_of_mem hQ
+  · have h1 := relP_chang_iff_of_surjective hΦ E hE ![]
+    rwa [show (fun i => E (![] i)) = ![] from Subsingleton.elim _ _, Iff.comm] at h1
 
 /-- **Exercise 6.5** (`ex:6.5`). Suppose that `⟨δ_α : α ≤ ω⟩` is an increasing sequence of Woodin
 cardinals, and let `λ` be the supremum of the `δ_i`, `i < ω`. Then the `L(ℝ)` of `V` is elementarily
