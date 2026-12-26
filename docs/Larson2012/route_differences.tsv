@@ -19,3 +19,5 @@ sec8:derived	+ex:3.13-closed	the paper names only the Tree Production Lemma; its
 sec8:derived	+rem:8.12-limit	the paper names only the Tree Production Lemma; the universally Baire set that it gives is weakly homogeneously Suslin by this equivalence
 sec8:derived	+rem:8.6-limit	the paper names only the Tree Production Lemma; the set is then homogeneously Suslin by this equivalence
 sec8:derived	+thm:8.8	the paper names only the Tree Production Lemma; the determinacy of the set is Theorem 8.8
+rem:8.12	+rem:6.4-step	McAloon's theorem is applied to the product of the partial order with the collapse, which is the step of Remark 6.4
+sec8:derived	+rem:6.4-absorption	the paper names only the Tree Production Lemma; the trees that it gives for the Levy collapse are used for the partial orders that the collapse absorbs
