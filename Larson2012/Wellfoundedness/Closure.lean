@@ -1,6 +1,6 @@
 module
 
-public import Larson2012.Wellfoundedness.CapturingEmbeddings
+public import Larson2012.Wellfoundedness.ClosedSequences
 
 /-!
 # Closure of the generic ultrapower (Section 3, 3.8 to 3.15)
@@ -24,12 +24,21 @@ variable {V : Type u} [L.Structure V] [IsZFC V] {κ δ χ : V}
 for every family `D_ξ` (`ξ < γ`) of predense subsets of `ℙ_{<κ}` there is a `ℶ`-fixed point `λ < κ`
 such that each `D_ξ ∩ V_λ` is semi-proper. Then `Ult(V, G)` is closed under sequences of length `γ`,
 for every generic filter `G ⊆ ℙ_{<κ}`. The paper leaves `λ < κ` implicit; its proof needs it,
-because the set `c` that it defines from `λ` has to be a condition of `ℙ_{<κ}`. -/
+because the set `c` that it defines from `λ` has to be a condition of `ℙ_{<κ}`.
+
+The proof is that of the paper: `c` consists of the `X` with `X ∩ ⋃ b ∈ b` that capture an element
+of `D_ξ` for each `ξ ∈ X ∩ γ`, and it is stationary because the captures can be iterated `γ` times
+(`stat_captureSet`). At a limit step of this iteration the union must have size less than `λ`. For a
+singular `λ` this holds because all extensions have a common bound of their size below `λ`
+(`IsElemSub.exists_bound_of_singular`). -/
 theorem lemma3_8 (hκ : IsInacc κ) {γ : V} (hγ : IsCard γ) (hγκ : γ ∈ κ)
     (hD : ∀ D, (∀ ξ, ξ ∈ γ → Predense (tow none κ) (app D ξ)) →
       ∃ l, l ∈ κ ∧ IsBethFixed l ∧ ∀ ξ, ξ ∈ γ → IsSemiProper l (app D ξ ∩ Vs l))
-    {h : Suits none κ} (G : Generic (towF none κ h)) : ClosedUnderSeq G γ := by
-  sorry
+    {h : Suits none κ} (G : Generic (towF none κ h)) : ClosedUnderSeq G γ :=
+  closedUnderSeq_of_semiProper hγ.1 hγκ (fun _ h => by cases h) (fun _ h => by cases h)
+    fun D hD' => by
+      obtain ⟨l, h1, h2, h3⟩ := hD D hD'
+      exact ⟨l, h1, (fun _ h => by cases h), h2, h3⟩
 
 /-- **Exercise 3.9** (`ex:3.9`). Lemma 3.8 for the tower `ℚ^χ_{<κ}` and a cardinal `γ ≤ χ`. The
 hypothesis asks for `χ < λ`, because for `λ < χ` the definition of semi-proper sets for `ℚ^χ_{<λ}`
@@ -39,8 +48,11 @@ theorem exercise3_9 (hκ : IsInacc κ) (hχ : χ ∈ κ) {γ : V} (hγ : IsCard 
       ∃ l, l ∈ κ ∧ χ ∈ l ∧ IsBethFixed l ∧
         ∀ ξ, ξ ∈ γ → IsSemiProperFor (some χ) l (app D ξ ∩ Vs l))
     {h : Suits (some χ) κ} (G : Generic (towF (some χ) κ h)) (hG : MeetsSize G) :
-    ClosedUnderSeq G γ := by
-  sorry
+    ClosedUnderSeq G γ :=
+  closedUnderSeq_of_semiProper hγ.1 (hγ.1.mem_of_subset_of_mem h.lim.1 hγχ hχ) hG
+    (fun _ h => Option.some.inj h ▸ ⟨hχ, leC_of_subset hγχ⟩) fun D hD' => by
+      obtain ⟨l, h1, h2, h3, h4⟩ := hD D hD'
+      exact ⟨l, h1, (fun _ h => Option.some.inj h ▸ h2), h3, h4⟩
 
 /-- **Theorem 3.10** (`thm:3.10`). Suppose that `δ` is a Woodin cardinal, and let `D_ξ` (`ξ < δ`) be
 predense subsets of `ℙ_{<δ}`. Then there is a measurable cardinal `λ < δ` such that `D_ξ ∩ V_λ` is
@@ -75,6 +87,31 @@ theorem corollary3_11_inacc (hδ : IsWoodin δ) {h : Suits none δ} (G : Generic
 noncomputable def compatSet (o : Option V) (δ A b : V) : V :=
   sep A fun a => ∃ c, c ∈ tow o δ ∧ Pr c a ∧ Pr c b
 
+/-- For fewer than `δ` many antichains `A_ξ`, densely many conditions of the tower for the Woodin
+cardinal `δ` are compatible with fewer than `δ` many elements of each `A_ξ`. For the size-`χ` tower
+this holds below `[χ]^χ`. -/
+theorem exists_sizeLt_compatSet {o : Option V} (hδ : IsWoodin δ) {γ A : V} (hγ : γ ∈ δ)
+    (ho : ∀ χ, o = some χ → IsCard χ ∧ omega ⊆ χ ∧ χ ∈ δ ∧ γ ≼ᶜ χ)
+    (hA : ∀ ξ, ξ ∈ γ → IsAnti (tow o δ) (app A ξ)) {b₀ : V} (hb₀ : b₀ ∈ tow o δ)
+    (hbχ : ∀ χ, o = some χ → Pr b₀ (pkEq χ χ)) : ∃ b, b ∈ tow o δ ∧ Pr b b₀ ∧
+      ∀ ξ, ξ ∈ γ → SizeLt (compatSet o δ (app A ξ) b) δ := by
+  let D : V := lam γ fun ξ => sep (tow o δ) fun b => b ∈ app A ξ ∨
+    ∀ e, e ∈ app A ξ → ¬ ∃ d, d ∈ tow o δ ∧ Pr d b ∧ Pr d e
+  have hD : ∀ ξ, ξ ∈ γ → ∀ b, b ∈ app D ξ ↔ b ∈ tow o δ ∧ (b ∈ app A ξ ∨
+      ∀ e, e ∈ app A ξ → ¬ ∃ d, d ∈ tow o δ ∧ Pr d b ∧ Pr d e) := fun ξ hξ b => by
+    rw [show app D ξ = _ from app_lam hξ, mem_sep]
+  obtain ⟨l, q, hl, hlL, hγl, hq, hqb, hql, hqc⟩ := capturesAll_of_isWoodin hδ hγ ho (D := D)
+    (fun ξ hξ => ⟨fun b hb => ((hD ξ hξ b).1 hb).1, fun a ha _ => by
+      by_cases h : ∃ e, e ∈ app A ξ ∧ ∃ d, d ∈ tow o δ ∧ Pr d a ∧ Pr d e
+      · obtain ⟨e, he, h1⟩ := h
+        exact ⟨e, (hD ξ hξ e).2 ⟨(hA ξ hξ).1 e he, .inl he⟩, h1⟩
+      · exact ⟨a, (hD ξ hξ a).2 ⟨ha, .inr fun e he h1 => h ⟨e, he, h1⟩⟩, a, ha, .refl a,
+          .refl a⟩⟩) hb₀ hbχ
+  refine ⟨q, hq, hqb, fun ξ hξ => .mono (leC_of_subset fun e he => ?_) (hδ.1.sizeLt_Vs hl)⟩
+  obtain ⟨he, h1⟩ := (mem_sep (by prove_def)).1 he
+  exact compatible_mem_of_capturesAll (hδ.1.suits fun χ h => ⟨(ho χ h).1, (ho χ h).2.1,
+    (ho χ h).2.2.1⟩) hlL hγl hql hqc (fun ξ hξ b hb => (hD ξ hξ b).1 hb) hξ (hA ξ hξ) he h1
+
 /-- **Exercise 3.12** (`ex:3.12`), corrected: if `δ` is a Woodin cardinal, `γ < δ`, and `A_ξ`
 (`ξ < γ`) are antichains in `ℙ_{<δ}`, then for densely many `b ∈ ℙ_{<δ}`, the set of the elements of
 `A_ξ` compatible with `b` has size less than `δ`, for each `ξ < γ`. The paper has `δ` many
@@ -82,8 +119,8 @@ antichains, for which this is false (`exercise3_12_false`). -/
 theorem exercise3_12 (hδ : IsWoodin δ) {γ A : V} (hγ : γ ∈ δ)
     (hA : ∀ ξ, ξ ∈ γ → IsAnti (tow none δ) (app A ξ)) :
     ∀ b₀, b₀ ∈ tow none δ → ∃ b, b ∈ tow none δ ∧ Pr b b₀ ∧
-      ∀ ξ, ξ ∈ γ → SizeLt (compatSet none δ (app A ξ) b) δ := by
-  sorry
+      ∀ ξ, ξ ∈ γ → SizeLt (compatSet none δ (app A ξ) b) δ := fun _ hb₀ =>
+  exists_sizeLt_compatSet hδ hγ (fun _ h => by cases h) hA hb₀ fun _ h => by cases h
 
 /-- **Exercise 3.12** (`ex:3.12-false`) is false for `δ` many antichains: for a Woodin cardinal `δ`,
 there are maximal antichains `A_ξ` (`ξ < δ`) in `ℙ_{<δ}` such that, for each condition `b`, some
@@ -142,8 +179,17 @@ theorem exercise3_13_antichains (hδ : IsWoodin δ) (hχ : IsCard χ) (hω : ome
     {A : V} (hA : ∀ ξ, ξ ∈ χ → IsAnti (tow (some χ) δ) (app A ξ)) :
     ∀ b₀, b₀ ∈ tow (some χ) δ → (χ = omega ∨ Pr b₀ (pkEq χ χ)) →
       ∃ b, b ∈ tow (some χ) δ ∧ Pr b b₀ ∧
-        ∀ ξ, ξ ∈ χ → SizeLt (compatSet (some χ) δ (app A ξ) b) δ := by
-  sorry
+        ∀ ξ, ξ ∈ χ → SizeLt (compatSet (some χ) δ (app A ξ) b) δ := fun b₀ hb₀ h => by
+  have ho : ∀ χ', some χ = some χ' → IsCard χ' ∧ omega ⊆ χ' ∧ χ' ∈ δ ∧ χ ≼ᶜ χ' := fun _ h =>
+    Option.some.inj h ▸ ⟨hχ, hω, hχδ, .refl _⟩
+  obtain ⟨b₁, h1, h2, h3⟩ : ∃ b₁, b₁ ∈ tow (some χ) δ ∧ Pr b₁ b₀ ∧ Pr b₁ (pkEq χ χ) := by
+    rcases h with rfl | h
+    · exact exists_pr_pkEq_omega (hδ.1.suits fun χ h => ⟨(ho χ h).1, (ho χ h).2.1,
+        (ho χ h).2.2.1⟩) hb₀
+    · exact ⟨b₀, hb₀, .refl _, h⟩
+  obtain ⟨b, h4, h5, h6⟩ := exists_sizeLt_compatSet hδ hχδ ho hA h1 fun _ h =>
+    Option.some.inj h ▸ h3
+  exact ⟨b, h4, h5.trans h2, h6⟩
 
 /-- **Definition 3.14** (`def:3.14`) in terms of measures: for `κ ≤ l`, the cardinal `κ` is
 `l`-supercompact if and only if there is a `κ`-complete, fine and normal ultrafilter on the set of
