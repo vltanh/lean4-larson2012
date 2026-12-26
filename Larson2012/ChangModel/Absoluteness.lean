@@ -1,5 +1,6 @@
 module
 
+public import Larson2012.ChangModel.ForcedComparison
 public import Larson2012.External.Solovay.Definition
 
 /-!
@@ -61,13 +62,17 @@ variable [Countable V]
 def IsWoodinLim (δ : V) : Prop :=
   IsWoodin δ ∧ ∀ α, α ∈ δ → ∃ β, α ∈ β ∧ β ∈ δ ∧ IsWoodin β
 
+omit [Countable V] in
 /-- **Theorem 6.2**, first claim of the proof (`thm:6.2-ult`). Let `δ` be a Woodin cardinal, let `G ⊆
 ℚ_{<δ}` be a generic filter, and let `M` be the transitive collapse of the generic ultrapower. Then
 `M` and `V[G]` have the same Chang model. -/
 theorem theorem6_2_ult {δ : V} (hδ : IsWoodin δ) {h : Suits (some omega) δ}
     (G : Generic (towF (some omega) δ h)) : ∃ π, IsCollOf G π ∧
       ∀ x : G.Ext, InChang x ↔ ∃ u : (uf G).Ult, InChang u ∧ x = π u := by
-  sorry
+  obtain ⟨π, hπ, -, h1⟩ := exists_sameSeq_tower hδ G
+  refine ⟨π, hπ, fun x => ⟨fun hx => ?_, fun ⟨u, hu, hx⟩ => ?_⟩⟩
+  · obtain ⟨u, hu, h2⟩ := h1.symm.exists_inChang hx; exact ⟨u, hu, h2.symm⟩
+  · obtain ⟨y, hy, h2⟩ := h1.exists_inChang hu; exact (h2.trans hx.symm) ▸ hy
 
 /-- **Theorem 6.2**, second claim of the proof (`thm:6.2-ext`). Let `δ` be a Woodin limit of Woodin
 cardinals, and let `G ⊆ ℚ_{<δ}` be a generic filter. Then some forcing notion `ℚ` of `V[G]` adds a
@@ -79,7 +84,14 @@ theorem theorem6_2_ext {δ : V} (hδ : IsWoodinLim δ) {h : Suits (some omega) �
         (∀ x, i (H.chkEmb x) = K.chkEmb (G.chkEmb x)) ∧
         ∀ z : K.Ext, (∃ x : G.Ext, InChang x ∧ z = K.chkEmb x) ↔
           ∃ y : H.Ext, InChang y ∧ z = i y := by
-  sorry
+  obtain ⟨ℚ, hℚ⟩ := (collapseLike_tower hδ.1 hδ.2 G).exists_forcing
+  refine ⟨ℚ, fun K => ?_⟩
+  obtain ⟨H, i, h1, h2⟩ := hℚ K
+  refine ⟨H, i, h1, fun z => ⟨?_, ?_⟩⟩
+  · rintro ⟨x, hx, rfl⟩
+    obtain ⟨y, hy, h3⟩ := h2.symm.exists_inChang hx; exact ⟨y, hy, h3.symm⟩
+  · rintro ⟨y, hy, rfl⟩
+    obtain ⟨x, hx, h3⟩ := h2.exists_inChang hy; exact ⟨x, hx, h3.symm⟩
 
 /-- **Theorem 6.2** (`thm:6.2`). Suppose that `δ` is a Woodin limit of Woodin cardinals. Then in a
 forcing extension `V[H]` there is an elementary embedding `e` from the Chang model of `V` to the
