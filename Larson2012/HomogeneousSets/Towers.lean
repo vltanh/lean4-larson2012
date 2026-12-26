@@ -183,7 +183,8 @@ theorem IsMeasTower.isComplUF_omega1 {ω₁ i : V} (h1 : IsOmega1 ω₁) (h : Is
 
 /-- **Exercise 8.3** (`ex:8.3`). If `⟨μ_i : i < ω⟩` is a countably complete tower of measures, then
 each `μ_i` is countably complete, so that `Ult(V, μ_i)` is wellfounded, and `Ult(V, μ̄)` is
-wellfounded. -/
+wellfounded. A thread through the sets on which the functions of a descending sequence of
+`Ult(V, μ̄)` decrease gives a descending sequence of sets. -/
 theorem exercise8_3 {ω₁ : V} (h1 : IsOmega1 ω₁) (h : IsMeasTower Z μ) (hc : CtblComplete Z μ) :
     (∀ i, i ∈ (omega : V) → IsComplUF (app μ i) ω₁ (funcs i Z) ∧ UltWF (funcs i Z) (app μ i)) ∧
       TowerWF Z μ := by
