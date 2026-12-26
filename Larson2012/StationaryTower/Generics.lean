@@ -319,6 +319,32 @@ theorem gen_app (ha : a ∈ G) (hg : ∀ x, x ∈ Z → x ∈ sUnion a → app g
     rw [h4] at hA ⊢
     exact h1 A (subset_sUnion hA.1) hA.2
 
+/-- Almost all elements of `a ∈ G` that contain `T` contain a given subset `S` of `⋃ a` that injects
+into `T`. -/
+theorem gen_subset_of_leC (ha : a ∈ G) {S T : V} (hS : S ⊆ sUnion a) (hST : S ≼ᶜ T) :
+    sep a (fun A => T ⊆ A → S ⊆ A) ∈ G ∧ sUnion (sep a fun A => T ⊆ A → S ⊆ A) = sUnion a := by
+  obtain ⟨i, hi, hinj⟩ := hST
+  obtain ⟨x₀, hx₀⟩ := nonempty_iff.1 (gen_fits ha).1
+  obtain ⟨g, hg, h1⟩ := exists_fn (R := fun t y => y ∈ sUnion a ∧
+    ∀ s, s ∈ S → app i s = t → y = s) T fun t _ => by
+      by_cases ht : ∃ s, s ∈ S ∧ app i s = t
+      · obtain ⟨s, hs, rfl⟩ := ht
+        exact ⟨s, hS s hs, fun s' hs' h' => hinj _ _ hs hs' h'.symm⟩
+      · exact ⟨x₀, hx₀, fun s hs h' => (ht ⟨s, hs, h'⟩).elim⟩
+  obtain ⟨h2, h3⟩ := gen_app ha (g := g) (Z := T) fun t ht _ => (h1 t ht).1
+  refine gen_sep ha h2 (.of_subset (fun A hA => ?_) h3) fun A hA hT s hs => ?_
+  · rw [mem_sep] at hA; exact hA.1
+  · rw [mem_sep] at hA
+    rw [inter_eq_left_of (subset_sUnion hA.1)] at hT ⊢
+    have h4 := hi.app_mem hs
+    rw [← (h1 _ h4).2 s hs rfl]
+    exact hA.2 _ (hT _ h4) h4
+
+/-- Almost all elements of `a ∈ G` contain a given countable subset of `⋃ a`. -/
+theorem gen_subset_of_countable (ha : a ∈ G) {S : V} (hS : S ⊆ sUnion a) (hc : S ≼ᶜ omega) :
+    sep a (fun A => S ⊆ A) ∈ G ∧ sUnion (sep a fun A => S ⊆ A) = sUnion a := by
+  sorry
+
 /-- **Finite intersections** at a fixed level. -/
 theorem gen_inter (ha : a ∈ G) (hb : b ∈ G) (hab : sUnion a = sUnion b) :
     a ∩ b ∈ G ∧ sUnion (a ∩ b) = sUnion a := by
