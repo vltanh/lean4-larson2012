@@ -9,7 +9,8 @@ public import Larson2012.ChangModel.ProductForcing
 * `relP_chang_iff_of_surjective`, `chang_equiv_of_surjective`: isomorphic models have the same
   truths in their Chang models.
 * `chang_equiv_levyCol`: the Chang models of all extensions by `Col(ω, <δ)` are elementarily
-  equivalent, for an inaccessible cardinal `δ`, because the collapse is homogeneous.
+  equivalent, for an inaccessible cardinal `δ`, because the construction of the proof of Theorem 6.2
+  gives a filter that contains a given condition (`CollapseLike.relP_iff`).
 * `exists_levyCol_of_forcEquiv`: if `Col(ω, <δ)` absorbs `ℙ`, then each extension of `V[H]` by
   `Col(ω, <δ)`, for a generic filter `H` on `ℙ`, is an extension of `V` by `Col(ω, <δ)`.
 -/

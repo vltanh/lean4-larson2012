@@ -1,8 +1,8 @@
 module
 
+public import Larson2012.Basic.Forcing.CollapseFilters
 public import Larson2012.Basic.SetTheory.LevyExtension
 public import Larson2012.ChangModel.Uniform
-public import SetModel.Forcing.SymmetricCollapse
 public import SetModel.HODWoodin.ConeExtender
 
 /-!
@@ -15,7 +15,9 @@ public import SetModel.HODWoodin.ConeExtender
   `Col(ω, <κ)`: `κ` is inaccessible in `W` and it is `ω₁` in `U`, and each `ω`-sequence of `U` of
   elements of `W` belongs to an extension of `W` by a forcing of `V_κ`. Then the Chang model of `U`
   satisfies a statement about elements of `W` if and only if the Chang model of each extension of
-  `W` by `Col(ω, <κ)` does (`CollapseLike.relP_iff`).
+  `W` by `Col(ω, <κ)` does (`CollapseLike.relP_iff`), because some extension of `W` by a filter on
+  `Col(ω, <κ)` with a given condition has the same `ω`-sequences of ordinals as `U`
+  (`CollapseLike.exists_sameSeq`).
 -/
 
 @[expose] public section
@@ -145,22 +147,38 @@ theorem _root_.SetModel.Generic.collapseLike (hκ : IsInacc κ) (G : Generic (le
   ⟨hκ, G.caught_levyCol hκ, G.isOmega1_chk_levyCol hκ, fun _ ha =>
     let ⟨b, hb⟩ := G.exists_eq_chk_of_isOrd ha; ⟨b, hb.symm⟩⟩
 
-/-- An extension by `Col(ω, <κ)` with a filter that contains a given condition and with the same
-`ω`-sequences of ordinals as `U`. -/
-theorem exists_sameSeq (h : CollapseLike e κ) {p : W} (hp : p ∈ colP κ) :
-    ∃ (ℍ : ForcingNotion U) (K : Generic ℍ) (H : Generic (levyCol κ)) (E : EndEmb H.Ext K.Ext),
-      p ∈ H ∧ (∀ x, E (H.chkEmb x) = K.chkEmb (e x)) ∧ SameSeq E K.chkEmb := by
-  obtain ⟨ℍ, K, H, E, h1, h2, h3, h4⟩ :=
-    h.caught.exists_symmetric h.inacc h.omega1 h.ord hp
-  refine ⟨ℍ, K, H, E, h1, h2, fun a ha => ?_, fun a ha => K.exists_eq_chk_of_isOrd ha,
+omit [Countable U] in
+/-- **The union of the generic filters on the initial segments.** Let `K` be a `U`-generic filter on
+the partial order of the filters `h ∈ U` that are `W`-generic for `Col(ω, <α)`, `α < κ`. The union
+`H` of the filters in `K` is `W`-generic for `Col(ω, <κ)`, and `W[H]` and `U` have the same
+`ω`-sequences of ordinals. -/
+theorem exists_sameSeq_union (h : CollapseLike e κ) (K : Generic (collapseFilters e h.inacc.1.1)) :
+    ∃ (H : Generic (levyCol κ)) (E : EndEmb H.Ext K.Ext),
+      (∀ q, q ∈ H ↔ ∃ z, z ∈ K ∧ e q ∈ psnd z) ∧
+      (∀ x, E (H.chkEmb x) = K.chkEmb (e x)) ∧ SameSeq E K.chkEmb := by
+  obtain ⟨H, hH⟩ := h.caught.exists_filterUnion h.inacc K h.omega1
+  obtain ⟨E, hE⟩ := exists_filterUnion_ext hH
+  refine ⟨H, E, hH, hE, fun a ha => ?_, fun a ha => K.exists_eq_chk_of_isOrd ha,
     fun β s hβ hs => ?_, fun β s hβ hs => ?_⟩
   · obtain ⟨b, rfl⟩ := K.exists_eq_chk_of_isOrd ha
     obtain ⟨c, rfl⟩ := h.ord b (K.chkEmb.isOrd_iff.1 ha)
-    exact ⟨_, h2 c⟩
-  · obtain ⟨t, ht⟩ := h4 s hs.isFn fun n hn =>
+    exact ⟨_, hE c⟩
+  · obtain ⟨t, ht⟩ := h.caught.exists_eq_of_isFn_ext h.inacc h.omega1 hH hE hs.isFn fun n hn =>
       let ⟨b, hb⟩ := H.exists_eq_chk_of_isOrd (hβ.mem (hs.app_mem hn)); ⟨b, hb.symm⟩
     exact ⟨t, ht.symm⟩
-  · exact h3 s hs.isFn fun n hn => h.ord _ (hβ.mem (hs.app_mem hn))
+  · exact h.caught.exists_eq_of_isFn h.inacc h.omega1 h.ord hH hE hs.isFn fun n hn =>
+      h.ord _ (hβ.mem (hs.app_mem hn))
+
+/-- An extension by `Col(ω, <κ)` with a filter that contains a given condition and with the same
+`ω`-sequences of ordinals as `U`. The filter `K` of `exists_sameSeq_union` is taken to contain a
+filter with this condition. -/
+theorem exists_sameSeq (h : CollapseLike e κ) {p : W} (hp : p ∈ colP κ) :
+    ∃ (ℍ : ForcingNotion U) (K : Generic ℍ) (H : Generic (levyCol κ)) (E : EndEmb H.Ext K.Ext),
+      p ∈ H ∧ (∀ x, E (H.chkEmb x) = K.chkEmb (e x)) ∧ SameSeq E K.chkEmb := by
+  obtain ⟨z, hz, hpz⟩ := h.caught.exists_mem_collapseFilters h.inacc h.omega1 hp
+  obtain ⟨K, hK⟩ := exists_generic _ hz
+  obtain ⟨H, E, hH, h1⟩ := h.exists_sameSeq_union K
+  exact ⟨_, K, H, E, (hH p).2 ⟨z, hK, hpz⟩, h1⟩
 
 /-- **Truth in the Chang model of a collapse extension.** The Chang model of `U` satisfies a
 uniformly definable statement about elements of `W` if and only if the Chang model of every
