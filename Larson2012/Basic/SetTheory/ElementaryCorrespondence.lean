@@ -6,9 +6,9 @@ public import SetModel.UniversallyBaire.SuslinSets
 /-!
 # Elementary correspondences between two structures
 
-A set `ρ` of pairs is an elementary correspondence between `(M, ∈)` and `(M', ∈)` if finite sequences
-of elements of `M` and `M'` that correspond entry by entry satisfy the same formulas (`Cor`). It is
-then the graph of an injective partial map, and the notion is symmetric.
+A set `ρ` of pairs is an elementary correspondence between `(M, ∈)` and `(M', ∈)` if finite
+sequences of elements of `M` and `M'` that correspond entry by entry satisfy the same formulas
+(`Cor`). It is then the graph of an injective partial map, and the notion is symmetric.
 
 * `Cor.insert`: if a formula with parameters defines `x` in `M`, and the same formula with the
   corresponding parameters defines `x'` in `M'`, then the pair `⟨x, x'⟩` can be added.
@@ -200,7 +200,8 @@ theorem Cor.corCl (h : Cor M M' ρ) : Cor M M' (corCl M M' ρ) := by
           mem_union.2 (.inl hz)) _ h3) (mem_union.2 (.inr (by simp)))⟩) ht
   exact hσ.2 c hc t ht
 
-theorem Cor.fst_mem (h : Cor M M' ρ) (hx : opair x x' ∈ ρ) : x ∈ M := (opair_mem_prod.1 (h.1 _ hx)).1
+theorem Cor.fst_mem (h : Cor M M' ρ) (hx : opair x x' ∈ ρ) : x ∈ M :=
+  (opair_mem_prod.1 (h.1 _ hx)).1
 
 theorem Cor.snd_mem (h : Cor M M' ρ) (hx : opair x x' ∈ ρ) : x' ∈ M' :=
   (opair_mem_prod.1 (h.1 _ hx)).2
@@ -258,7 +259,8 @@ theorem exists_defBy_code {l : V} (hd : d ∈ Vs (omega : V)) (hl : l ∈ (omega
 /-- Every element of `M` that is definable from the domain of an elementary correspondence has an
 image in `M'`. -/
 theorem Cor.exists_image (h : Cor M M' ρ) (hd : d ∈ Vs (omega : V)) (hq : q ∈ FinSeq ρ)
-    (hx : DefBy M d (fsq q) x) : ∃ x', DefBy M' d (snq q) x' ∧ opair x x' ∈ SetModel.corCl M M' ρ := by
+    (hx : DefBy M d (fsq q) x) :
+    ∃ x', DefBy M' d (snq q) x' ∧ opair x x' ∈ SetModel.corCl M M' ρ := by
   obtain ⟨d', hd', h1⟩ := exists_defBy_code hd (mem_FinSeq_dom hq).1
   have h2 := (h.2 d' hd' q hq).1 ((h1 M _ (fsq_mem_FinSeq h.1 hq) (dom_fsq q)).2 ⟨x, hx⟩)
   obtain ⟨x', hx'⟩ := (h1 M' _ (snq_mem_FinSeq h.1 hq) (dom_snq q)).1 h2
@@ -319,7 +321,8 @@ theorem Cor.rIn_iff (h : Cor M M' ρ) {n : ℕ} (φ : L.BoundedFormula Empty n) 
       · rw [sq, fsq_snoc_pair h.1 h1 (hc _), h2]; rfl
       · rw [sq, snq_snoc_pair h.1 h1 (hc _), h3]; rfl
   obtain ⟨h1, h2, h3⟩ := key hc
-  rw [← sq_mem_Sat φ fun i => h.fst_mem (hc i), ← sq_mem_Sat φ fun i => h.snd_mem (hc i), ← h2, ← h3]
+  rw [← sq_mem_Sat φ fun i => h.fst_mem (hc i), ← sq_mem_Sat φ fun i => h.snd_mem (hc i), ← h2,
+    ← h3]
   exact h.2 _ (code_mem_Vs φ) _ h1
 
 /-- Corresponding elements of two models of ZF have the same uniformly definable properties. -/
