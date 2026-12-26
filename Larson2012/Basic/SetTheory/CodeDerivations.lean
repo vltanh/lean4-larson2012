@@ -485,7 +485,8 @@ theorem Snt.iff (h : Snt K d C F y) (hK : K ∈ (omega : V)) (hCF : IsTup C F K)
       ∃ t, t ∈ FinSeq M ∧ dom t = app P i ∧ (∀ j, j ∈ K → app t j = app s j) ∧
         (∀ j, j ∈ i → DefBy M (app C j) (assign s (app F j)) (app t (app P j))) ∧
           t ∈ Sat M (app Q i)) (by prove_def)
-      (fun _ => ⟨s, hs, hd.trans hP0.symm, fun _ _ => rfl, fun j hj => (notMem_empty j hj).elim, h1⟩)
+      (fun _ => ⟨s, hs, hd.trans hP0.symm, fun _ _ => rfl,
+        fun j hj => (notMem_empty j hj).elim, h1⟩)
       (fun i _ ih hi => by
         obtain ⟨t, ht, hdt, h2, h3, h4⟩ := ih (hsub (hiN hi))
         obtain ⟨h5, h6⟩ := hstep i t (hiN hi) ht hdt h2
@@ -508,7 +509,8 @@ theorem Snt.iff (h : Snt K d C F y) (hK : K ∈ (omega : V)) (hCF : IsTup C F K)
       ∃ t, t ∈ FinSeq M ∧ dom t = app P i ∧ (∀ j, j ∈ K → app t j = app s j) ∧
         (∀ j, j ∈ i → app t (app P j) = app w j) ∧
           (t ∈ Sat M (app Q i) → s ∈ Sat M (app Q ∅))) (by prove_def)
-      (fun _ => ⟨s, hs, hd.trans hP0.symm, fun _ _ => rfl, fun j hj => (notMem_empty j hj).elim, id⟩)
+      (fun _ => ⟨s, hs, hd.trans hP0.symm, fun _ _ => rfl,
+        fun j hj => (notMem_empty j hj).elim, id⟩)
       (fun i _ ih hi => by
         obtain ⟨t, ht, hdt, h3, h4, h5⟩ := ih (hsub (hiN hi))
         obtain ⟨h6, h7⟩ := hstep i t (hiN hi) ht hdt h3

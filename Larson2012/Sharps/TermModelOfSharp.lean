@@ -24,7 +24,7 @@ universe u
 
 section ZF
 
-variable {V : Type u} [L.Structure V] [IsZF V] {A B D I M N X c d i j k n' p q q' r s s' x y β φ σ : V}
+variable {V : Type u} [L.Structure V] [IsZF V] {A B I M X q q' r y β φ σ : V}
 
 /-- The constant in a sequence `r` of length `1` has the value `σ(r(0))`. -/
 theorem IsTermMod.defBy_cVar (h : IsTermMod X B M σ) (hr : r ∈ FinSeq X) (hd : dom r = num 1) :
@@ -114,7 +114,7 @@ end IsFrame
 
 end ZF
 
-variable {V : Type u} [L.Structure V] [IsZFC V] {A B I c d e i j k n' m N q q' r r' s s' w x y α β φ : V}
+variable {V : Type u} [L.Structure V] [IsZFC V] {A B I c d m n' q q' s s' x y α β φ : V}
 
 /-- **The indiscernibles of a model `Γ(A^#, α)` for a limit ordinal `α` are remarkable.** This is a
 statement about finitely many indiscernibles, and it holds in the model for `ω₁`, in which there are
@@ -167,8 +167,8 @@ theorem indisc (hq : q ∈ FinSeq (A ∪ omega)) (hq' : q' ∈ FinSeq (A ∪ ome
   rw [hM.truth d q hd hq, ← h5, ← h.1.theory N e d p hN he hd hp] at h1
   rwa [hM.truth d q' hd hq', ← h6, ← h.1.theory N e' d p hN he' hd hp]
 
-/-- **Remarkability for terms.** If a term `t(s)` defines an ordinal below `i_n`, then it defines the
-same ordinal from a similar sequence `s'` that agrees with `s` on the constants below `i_n`. -/
+/-- **Remarkability for terms.** If a term `t(s)` defines an ordinal below `i_n`, then it defines
+the same ordinal from a similar sequence `s'` that agrees with `s` on the constants below `i_n`. -/
 theorem remarkable (hs : s ∈ FinSeq (A ∪ omega)) (hs' : s' ∈ FinSeq (A ∪ omega)) (hS : Sim s s')
     (hn : n' ∈ (omega : V)) (hm : m ∈ (omega : V))
     (h1 : ∀ i, i ∈ dom s → app s i ∈ (omega : V) → (app s i ∈ n' ↔ app s' i ∈ m) ∧
@@ -227,8 +227,8 @@ theorem remarkable (hs : s ∈ FinSeq (A ∪ omega)) (hs' : s' ∈ FinSeq (A ∪
   rcases mem_union.1 hk with hkA | hkN
   · have h8 := app_snoc_dom hsσ hnM
     have h9 := app_snoc_dom hp₀ hk
-    rw [dom_assign, ← hpd, ← h5, app_interp_real (by rw [dom_snoc hp₀ hk]; exact mem_succ.2 (.inr rfl))
-      (h9.symm ▸ hA _ hkA), h9] at h8
+    rw [dom_assign, ← hpd, ← h5, app_interp_real
+      (by rw [dom_snoc hp₀ hk]; exact mem_succ.2 (.inr rfl)) (h9.symm ▸ hA _ hkA), h9] at h8
     exact (not_isOrd_of_mem_Rl (hB.1.1 _ hkA) (h8 ▸ h.1.isOrd_mem _ (h.app_mem hn))).elim
   have hkω := mem_omega_subset hN _ hkN
   rw [interp_snoc_num hp₀ hk (hpM he) (hIM (he.1.app_mem hkN)) hkω] at h5
