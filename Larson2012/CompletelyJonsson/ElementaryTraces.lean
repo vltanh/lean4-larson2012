@@ -73,6 +73,18 @@ theorem exists_closedSeq_isElem {B g c : V} (hB : IsAlg B g c) : ∃ f, IsFunc f
 theorem Hull_leC {B g c S μ : V} (hμ : omega ≼ᶜ μ) (hS : S ≼ᶜ μ) : Hull B g c S ≼ᶜ μ :=
   sizeLt_csucc_iff.1 (sizeLt_Hull (smallCard_csucc hμ) (sizeLt_csucc_iff.2 hS))
 
+/-- The union of two sets of size at most an infinite set has at most that size. -/
+theorem union_leC_of_infinite {x y μ : V} (hμ : omega ≼ᶜ μ) (hx : x ≼ᶜ μ) (hy : y ≼ᶜ μ) :
+    x ∪ y ≼ᶜ μ :=
+  sizeLt_csucc_iff.1 ((smallCard_csucc hμ).union (sizeLt_csucc_iff.2 hx) (sizeLt_csucc_iff.2 hy))
+
+theorem singleton_leC_of_infinite {x μ : V} (hμ : omega ≼ᶜ μ) : upair x x ≼ᶜ μ :=
+  sizeLt_csucc_iff.1 ((smallCard_csucc hμ).singleton x)
+
+theorem inter_eq_of_between {X Y T : V} (h1 : X ∩ T ⊆ Y) (h2 : Y ⊆ X) : Y ∩ T = X ∩ T :=
+  ext fun z => ⟨fun hz => mem_inter.2 ⟨h2 z (mem_inter.1 hz).1, (mem_inter.1 hz).2⟩,
+    fun hz => mem_inter.2 ⟨h1 z hz, (mem_inter.1 hz).2⟩⟩
+
 /-- A subset `S` of an elementary submodel `X` is contained in an elementary submodel `Y ⊆ X` of
 size at most `|S| + ℵ_0`, by the hull of `S`. -/
 theorem exists_isElem_between {B g c X S : V} (hB : IsAlg B g c) (hX : IsElem B g c X)
@@ -85,9 +97,7 @@ theorem exists_isElem_between {B g c X S : V} (hB : IsAlg B g c) (hX : IsElem B 
       exact hz ▸ (isElem_iff.1 hX).const
   refine ⟨Hull B g c (S ∪ upair c c), isElem_Hull hB (Subset.trans h1 hX.1) ⟨c, by simp⟩,
     fun z hz => subset_Hull z (mem_union.2 (.inl hz)), Hull_subset h1 hX, fun μ hμ hSμ =>
-    Hull_leC hμ ?_⟩
-  have hκ := smallCard_csucc hμ
-  exact sizeLt_csucc_iff.1 (hκ.union (sizeLt_csucc_iff.2 hSμ) (hκ.singleton c))
+    Hull_leC hμ (union_leC_of_infinite hμ hSμ (singleton_leC_of_infinite hμ))⟩
 
 /-- For a stationary set `a`, some elementary submodel `X` of size at most `|⋃ a| + ℵ_0` satisfies
 `X ∩ ⋃ a ∈ a`. This follows from the projection lemma, by the hull of the trace. -/
@@ -99,10 +109,7 @@ theorem exists_isElem_trace {B g c a : V} (hB : IsAlg B g c) (ha : Stat a) (haB 
   have h5 := ((mem_sep).1 h1).2
   obtain ⟨X, h6, h7, h8, h9⟩ := exists_isElem_between hB h4
     (S := C ∩ sUnion a) fun z hz => (mem_inter.1 hz).1
-  have h10 : X ∩ sUnion a = C ∩ sUnion a := ext fun z =>
-    ⟨fun hz => mem_inter.2 ⟨h8 z (mem_inter.1 hz).1, (mem_inter.1 hz).2⟩,
-      fun hz => mem_inter.2 ⟨h7 z hz, (mem_inter.1 hz).2⟩⟩
-  exact ⟨X, h6, h10 ▸ h5, fun μ hμ haμ => h9 μ hμ ((leC_of_subset fun z hz =>
+  exact ⟨X, h6, inter_eq_of_between h7 h8 ▸ h5, fun μ hμ haμ => h9 μ hμ ((leC_of_subset fun z hz =>
     (mem_inter.1 hz).2).trans haμ)⟩
 
 /-- A family `a` of subsets of `T` is stationary in `P(T)` if for each parameter `p` some elementary

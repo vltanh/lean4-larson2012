@@ -43,6 +43,29 @@ theorem inter_Vs_inter {X : V} (hα : IsOrd α) : X ∩ Vs α ∩ α = X ∩ α 
     fun hz => mem_inter.2 ⟨mem_inter.2 ⟨(mem_inter.1 hz).1,
       ord_subset_Vs_self hα z (mem_inter.1 hz).2⟩, (mem_inter.1 hz).2⟩⟩
 
+/-- The set of the `X ⊆ V_κ` with `X ∩ ⋃ a ∈ a` and `|X ∩ κ| = κ` is stationary if and only if for
+each parameter `p` some elementary submodel `X` with `p ∈ X` satisfies `X ∩ ⋃ a ∈ a` and `|X ∩ κ| ≥
+κ`. -/
+theorem isStatIn_jonssonSet_iff {a : V} (hκ : IsOrd κ) (ha : a ∈ Vs κ) :
+    IsStatIn (power (Vs κ)) (Vs κ) (jonssonSet κ a) ↔ ∀ p : V, ∃ l g c X, IsLim l ∧
+      IsAlg (Vs l) g c ∧ IsElem (Vs l) g c X ∧ p ∈ X ∧ X ∩ sUnion a ∈ a ∧ κ ≼ᶜ X ∩ κ := by
+  refine ⟨fun h p => ?_, fun h => isStatIn_of_isElem (nonempty_iff.2 ⟨a, ha⟩) (fun X hX =>
+    ((mem_sep (by prove_def)).1 hX).1) fun p => ?_⟩
+  · obtain ⟨m, g, hm, hc, hB⟩ := exists_isAlg_mem (opair p (Vs κ))
+    obtain ⟨-, h2⟩ := mem_of_opair_mem_Vs hm hc
+    have hU := stat_sUnion h
+    have hst : Stat (jonssonSet κ a) := by unfold Stat; rwa [hU]
+    obtain ⟨X, hX, hXa, -⟩ := exists_isElem_trace hB hst (hU ▸ isTrans_Vs hm.1 _ h2)
+    rw [hU] at hXa
+    obtain ⟨-, hXa, hXκ⟩ := (mem_sep (by prove_def)).1 hXa
+    rw [inter_sUnion_of_mem_Vs hκ ha] at hXa
+    rw [inter_Vs_inter hκ] at hXκ
+    exact ⟨m, g, _, X, hm, hB, hX, by simpa using hX.pfst_mem hB hX.const_mem, hXa, hXκ⟩
+  · obtain ⟨l, g, c, X, hl, hB, hX, hp, hXa, hXκ⟩ := h p
+    exact ⟨l, g, c, X, hl, hB, hX, hp, (mem_sep (by prove_def)).2
+      ⟨mem_power.2 fun z hz => (mem_inter.1 hz).2, by rwa [inter_sUnion_of_mem_Vs hκ ha],
+        by rwa [inter_Vs_inter hκ]⟩⟩
+
 /-- For a condition `a` and an infinite set `S` with `|⋃ a| ≤ |S|`, the set of the `X ⊆ V_α` with
 `X ∩ ⋃ a ∈ a` and `|X ∩ α| ≤ |S|` is stationary. -/
 theorem isStatIn_traceSet_leC (hα : IsOrd α) {a S : V} (ha : a ∈ tow none α) (hS : omega ≼ᶜ S)
@@ -118,33 +141,29 @@ theorem remark2_2_eq (hκ : IsComplJonsson κ) {a : V} (ha : a ∈ tow none κ) 
   have haκ := (mem_tow_none.1 ha).1
   refine isStatIn_of_isElem (nonempty_iff.2 ⟨a, haκ⟩) (fun X hX =>
     ((mem_sep (by prove_def)).1 hX).1) fun p => ?_
-  obtain ⟨m, g, hm, hc, hB⟩ := exists_isAlg_mem (opair p (Vs κ))
-  obtain ⟨-, h2⟩ := mem_of_opair_mem_Vs hm hc
-  have h3 := hκ.2 a ha
-  have hU := stat_sUnion h3
-  have hst : Stat (jonssonSet κ a) := by unfold Stat; rwa [hU]
-  obtain ⟨X, hX, hXa, -⟩ := exists_isElem_trace hB hst (hU ▸ isTrans_Vs hm.1 _ h2)
-  rw [hU] at hXa
-  obtain ⟨-, hXa, hXκ⟩ := (mem_sep (by prove_def)).1 hXa
-  rw [inter_sUnion_of_mem_Vs hκO haκ] at hXa
-  rw [inter_Vs_inter hκO] at hXκ
+  obtain ⟨m, g, c, X, hm, hB, hX, hp, hXa, hXκ⟩ :=
+    (isStatIn_jonssonSet_iff hκO haκ).1 (hκ.2 a ha) p
   obtain ⟨S, hS, hSl, hlS⟩ := exists_subset_eqC hl.1 ((leC_of_subset hlκ).trans hXκ)
-  obtain ⟨Y, hY, hSY, hYX, hYl⟩ := exists_isElem_between hB hX (S := X ∩ sUnion a ∪ S)
-    fun z hz => (mem_union.1 hz).elim (fun hz => (mem_inter.1 hz).1)
-      fun hz => (mem_inter.1 (hS z hz)).1
-  have h4 : Y ∩ sUnion a = X ∩ sUnion a := ext fun z =>
-    ⟨fun hz => mem_inter.2 ⟨hYX z (mem_inter.1 hz).1, (mem_inter.1 hz).2⟩,
-      fun hz => mem_inter.2 ⟨hSY z (mem_union.2 (.inl hz)), (mem_inter.1 hz).2⟩⟩
+  have h1 : X ∩ sUnion a ⊆ upair p p ∪ (X ∩ sUnion a ∪ S) := fun z hz =>
+    mem_union.2 (.inr (mem_union.2 (.inl hz)))
+  have h2 : S ⊆ upair p p ∪ (X ∩ sUnion a ∪ S) := fun z hz =>
+    mem_union.2 (.inr (mem_union.2 (.inr hz)))
+  obtain ⟨Y, hY, hSY, hYX, hYl⟩ := exists_isElem_between hB hX
+    (S := upair p p ∪ (X ∩ sUnion a ∪ S)) fun z hz => by
+      rcases mem_union.1 hz with hz | hz
+      · rw [mem_upair, or_self] at hz
+        exact hz ▸ hp
+      · exact (mem_union.1 hz).elim (fun hz => (mem_inter.1 hz).1)
+          fun hz => (mem_inter.1 (hS z hz)).1
   have hωl := leC_of_subset hω
-  have hκ' := smallCard_csucc hωl
-  refine ⟨m, g, _, Y, hm, hB, hY, by simpa using hY.pfst_mem hB hY.const_mem,
-    (mem_sep (by prove_def)).2 ⟨mem_power.2 fun z hz => (mem_inter.1 hz).2, ?_, ?_, ?_⟩⟩
-  · rwa [inter_sUnion_of_mem_Vs hκO haκ, h4]
+  refine ⟨m, g, c, Y, hm, hB, hY, hSY p (by simp), (mem_sep (by prove_def)).2
+    ⟨mem_power.2 fun z hz => (mem_inter.1 hz).2, ?_, ?_, ?_⟩⟩
+  · rwa [inter_sUnion_of_mem_Vs hκO haκ, inter_eq_of_between (Subset.trans h1 hSY) hYX]
   · exact (leC_of_subset fun z hz => (mem_inter.1 (mem_inter.1 hz).1).1).trans (hYl l hωl
-      (sizeLt_csucc_iff.1 (hκ'.union (sizeLt_csucc_iff.2
-        ((leC_of_subset fun z hz => (mem_inter.1 hz).2).trans hal)) (sizeLt_csucc_iff.2 hSl))))
+      (union_leC_of_infinite hωl (singleton_leC_of_infinite hωl) (union_leC_of_infinite hωl
+        ((leC_of_subset fun z hz => (mem_inter.1 hz).2).trans hal) hSl)))
   · rw [inter_Vs_inter hκO]
-    exact hlS.trans (leC_of_subset fun z hz => mem_inter.2 ⟨hSY z (mem_union.2 (.inr hz)),
+    exact hlS.trans (leC_of_subset fun z hz => mem_inter.2 ⟨hSY z (h2 z hz),
       (mem_inter.1 (hS z hz)).2⟩)
 
 /-- **Remark 2.2** (`rem:2.2-local`). The statement "`κ` is completely Jónsson" is computed in
@@ -161,10 +180,50 @@ def JonssonProp (κ : V) : Prop :=
   ∀ a, a ∈ tow none κ → IsStatIn (power (Vs κ)) (Vs κ) (jonssonSet κ a)
 
 /-- **Exercise 2.3** (`ex:2.3`). An uncountable cardinal with the defining property of completely
-Jónsson cardinals is a strong limit, and a `ℶ`-fixed point. -/
+Jónsson cardinals is a strong limit, and a `ℶ`-fixed point. If `κ ≤ |V_β|` for some `β < κ`, then
+the property fails for the set of the countably infinite subsets of `V_β`: a set that is closed
+under an injection of `κ` into `V_β` has countable intersection with `κ` if it has countable
+intersection with `V_β`. -/
 theorem exercise2_3 (hκ : IsCard κ) (hω : omega ∈ κ) (h : JonssonProp κ) :
     (∀ γ, γ ∈ κ → SizeLt (power γ) κ) ∧ IsBethFixed κ := by
-  sorry
+  have hl : IsLim κ := hκ.isLim (hκ.1.1 _ hω)
+  have hκω : ¬ κ ≼ᶜ omega := hκ.2 _ hω
+  have hs : Suits (some omega) κ := ⟨hl, hω, fun ν hν => by
+    obtain rfl := Option.some.inj hν
+    exact ⟨isCard_omega, Subset.refl _,
+      fun h1 => hκω ((leC_of_subset (ord_subset_Vs_self hl.1)).trans h1)⟩⟩
+  have h1 : ∀ β, β ∈ κ → SizeLt (Vs β) κ := fun β hβ => by
+    by_contra hcon
+    rw [hκ.sizeLt_iff, not_not] at hcon
+    have h2 : Fits (some omega) (Vs β) := by
+      have h3 : ¬ Vs β ≼ᶜ omega := fun h3 => hκω (hcon.trans h3)
+      refine ⟨fun h4 => h3 ?_, fun ν hν => ?_⟩
+      · rw [h4]; exact leC_of_subset fun z hz => (notMem_empty z hz).elim
+      · obtain rfl := Option.some.inj hν
+        exact (leC_total _ _).resolve_right h3
+    have h3 := hs.subs_mem h2 (Vs_mem_Vs hl hβ)
+    have h4 : subs (some omega) (Vs β) ∈ tow none κ := by
+      obtain ⟨h4, h5, -⟩ := mem_tow_some.1 h3
+      exact mem_tow_none.2 ⟨h4, h5⟩
+    obtain ⟨i, hi, hinj⟩ := hcon
+    obtain ⟨l, g, c, X, hl', hB, hX, hiX, hXa, hXκ⟩ :=
+      (isStatIn_jonssonSet_iff hκ.1 (mem_tow_none.1 h4).1).1 (h _ h4) i
+    rw [hs.sUnion_subs h2] at hXa
+    have h5 : X ∩ κ ≼ᶜ X ∩ Vs β := leC_of (F := app i) (fun x hx => mem_inter.2
+      ⟨hX.app_mem hl' hB hiX (mem_inter.1 hx).1, hi.app_mem (mem_inter.1 hx).2⟩)
+      fun x y hx hy hxy => hinj x y (mem_inter.1 hx).2 (mem_inter.1 hy).2 hxy
+    exact hκω ((hXκ.trans h5).trans (mem_pkEq.1 hXa).2.1)
+  refine ⟨fun γ hγ => ?_, hκ, hω, ?_⟩
+  · obtain ⟨α, hα, h2⟩ := h1 _ (hl.2.2 _ hγ)
+    refine ⟨α, hα, (leC_of_subset fun x hx => ?_).trans h2⟩
+    rw [Vs_succ (hκ.1.mem hγ)]
+    exact mem_power.2 (Subset.trans (mem_power.1 hx) (ord_subset_Vs_self (hκ.1.mem hγ)))
+  · refine (leC_of_subset fun x hx => ?_).trans (bigU_leC_ord (F := Vs) hκ.1 (hκ.1.1 _ hω)
+      (.refl κ) (by prove_def) fun β hβ => ?_)
+    · exact (mem_bigU (by prove_def)).2
+        ⟨succ (rk x), hl.2.2 _ ((mem_Vs hκ.1).1 hx), mem_Vs_succ_rk x⟩
+    · obtain ⟨α, hα, h2⟩ := h1 β hβ
+      exact h2.trans (leC_of_subset (hκ.1.1 α hα))
 
 /-- **Exercise 2.3** (`ex:2.3-cof`). The property does not imply uncountable cofinality: every limit
 of measurable cardinals of cofinality `ω` has it. -/
