@@ -43,7 +43,7 @@ theorem sec7_ad {d κ : V} (hd : IsWoodinSeq d) (hκ : supSeq d ∈ κ) (h : IsM
   obtain ⟨ω₁, h1⟩ := exists_omega1 (V := V)
   have h2 : ω₁ ∈ supSeq d := by
     have h3 := hd.2.2 _ empty_mem_omega
-    have h4 : app d (succ ∅) ∈ ran d := 
+    have h4 : app d (succ ∅) ∈ ran d :=
       mem_ran.2 ⟨_, hd.1.opair_app_mem (succ_mem_omega empty_mem_omega)⟩
     have h5 := omega1_mem_of_isInacc h1 (hd.2.1 _ (succ_mem_omega empty_mem_omega)).1
     exact mem_sUnion.2 ⟨_, h4, h5⟩
