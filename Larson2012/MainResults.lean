@@ -7,6 +7,20 @@ public import Larson2012.Wellfoundedness.CollapsedUltrapower
 
 /-!
 # The main results
+
+The main results of the paper for an arbitrary generic extension `W = V[G]`, given by its defining
+property `IsGenExt G W i`, and an arbitrary collapse `π` of the generic ultrapower, given by the
+property `IsUltMap G i π`. The sections of the library prove them for the extension `G.Ext` that is
+built from names and for the ultrapower `(uf G).Ult`.
+
+* `main_theorem2_4`, `main_theorem3_10`, `main_corollary3_11`, `main_theorem4_5`, `main_lemma5_1`,
+  `main_theorem6_2`, `main_remark6_4`, `main_theorem8_15`: the results with these numbers.
+* `main_sec7_ad`: Woodin's theorem that infinitely many Woodin cardinals below a measurable cardinal
+  imply the Axiom of Determinacy in `L(ℝ)`, from Section 7.
+
+Remark 6.4 and the theorem on determinacy hold for all models `V` of ZFC. They are proved first for
+countable models, where generic filters exist, and `V` has a countable elementary submodel that
+contains the given cardinals and partial orders.
 -/
 
 @[expose] public section
@@ -25,9 +39,11 @@ is the least transitive class of `W` that contains `V` and `r` and satisfies ZFC
 def adjoin {W : Type u} [L.Structure W] [IsZF W] (i : V → W) (r : W) : L.Substructure W :=
   classSub fun z => ∃ α, IsOrd α ∧ InL (opair (i (Vs α)) r) z
 
+/-- The full tower `ℙ_{<α}` is defined for the limit ordinals `α > ω`. -/
 theorem suits_none {α : V} (hα : IsLim α) (hω : omega ∈ α) : Suits none α :=
   ⟨hα, hω, fun _ h => by cases h⟩
 
+/-- The countable tower `ℚ_{<δ}` is defined for an inaccessible cardinal `δ`. -/
 theorem _root_.SetModel.IsInacc.suits_omega {δ : V} (hδ : IsInacc δ) : Suits (some omega) δ :=
   ⟨hδ.1.1, hδ.2.1, fun κ hκ => by
     cases hκ
@@ -54,15 +70,21 @@ def changEquiv {W U : Type u} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U] 
   classSubEquiv e fun x => up_equiv (P := fun _ c => ∃ β, IsOrd β ∧ InL (funcs omega β) (c 0))
     (by prove_up) e ![x]
 
+/-- **Theorem 2.4.** Measurable cardinals are completely Jónsson, and are limits of completely
+Jónsson cardinals. -/
 theorem main_theorem2_4 {κ : V} (hκ : IsMeasurable κ) :
     IsComplJonsson κ ∧ ∀ β, β ∈ κ → ∃ l, l ∈ κ ∧ β ∈ l ∧ IsComplJonsson l :=
   theorem2_4 hκ
 
+/-- **Theorem 3.10.** Suppose that `δ` is a Woodin cardinal, and let `D_ξ` (`ξ < δ`) be predense
+subsets of `ℙ_{<δ}`. Then there is a measurable cardinal `λ < δ` such that `D_ξ ∩ V_λ` is
+semi-proper for each `ξ < λ`. -/
 theorem main_theorem3_10 {δ D : V} (hδ : IsWoodin δ)
     (hD : ∀ ξ, ξ ∈ δ → Predense (tow none δ) (app D ξ)) :
     ∃ l, l ∈ δ ∧ IsMeasurable l ∧ ∀ ξ, ξ ∈ l → IsSemiProper l (app D ξ ∩ Vs l) :=
   theorem3_10 hδ hD
 
+/-- **Corollary 3.11** for a generic filter `G` on the forcing notion `towF none δ h`. -/
 theorem corollary3_11_ultM {δ : V} (hδ : IsWoodin δ) {h : Suits none δ}
     (G : Generic (towF none δ h)) {W : Type u} [L.Structure W] [IsZFC W] {i : V → W}
     (hW : IsGenExt G.carrier W i) :
@@ -110,6 +132,11 @@ theorem corollary3_11_ultM {δ : V} (hδ : IsWoodin δ) {h : Suits none δ}
       exact ⟨u, (UP.map_iff (P := fun _ c => c 0 ∈ Vs (c 1)) (by prove_up) t.toElementaryEmbedding
         ![u, (uf G).j δ]).1 hy, e.injective (by rw [← hyx, ht])⟩
 
+/-- **Corollary 3.11.** Suppose that `δ` is a Woodin cardinal, `J ⊆ ℙ_{<δ}` is a `V`-generic filter
+and `W = V[J]`. The generic ultrapower has a Mostowski collapse `π`, and it is unique on the
+functions with domain in `J`. Let `M ⊆ V[J]` be the range of `π`, and let `j : V → M` be the
+corresponding elementary embedding. Then `M` satisfies ZFC, `j(δ) = δ`, `M` is closed under
+sequences of length less than `δ` in `V[J]`, and `V_δ^M = V_δ^{V[J]}`. -/
 theorem main_corollary3_11 {δ : V} {J : Set V} {W : Type u} [L.Structure W] [IsZFC W] {i : V → W}
     (hδ : IsWoodin δ) (hJ : IsGen (tow none δ) (towerRel (tow none δ)) J) (hW : IsGenExt J W i) :
     (∃ π, IsUltMap J i π ∧ ∀ π', IsUltMap J i π' → ∀ f, IsFnOn J f → π' f = π f) ∧
@@ -121,6 +148,12 @@ theorem main_corollary3_11 {δ : V} {J : Set V} {W : Type u} [L.Structure W] [Is
     (towF none δ (suits_none hδ.1.1.1 hδ.1.2.1)).R J := hJ
   exact corollary3_11_ultM hδ hJ'.generic hW
 
+/-- **Theorem 4.5.** Suppose that `δ` is a Woodin cardinal, `α < δ`, `ℙ = (P, S)` and `ℚ = (Q, R)`
+are partial orders in `V_δ`, and `ℙ` forces that `V_α ⊨ T`, for some theory `T`. Then there is a
+`ℚ`-name `τ` for a partial order such that in the `ℚ ∗ τ`-extension there is an ordinal `β` with
+`V_β ⊨ T`. The name `τ` is given by names `A` and `B` for the set of conditions and for the order,
+and the `ℚ ∗ τ`-extensions are the extensions `V[G][H]`, where `G` is generic for `ℚ` and `H` is
+generic over `V[G]` for the value of `τ`. -/
 theorem main_theorem4_5 [Countable V] {δ α T P S Q R : V} (hδ : IsWoodin δ) (hα : α ∈ δ)
     (hP : IsPoset P S) (hPδ : P ∈ Vs δ) (hQ : IsPoset Q R) (hQδ : Q ∈ Vs δ) (hT : T ⊆ Vs omega)
     (hf : ∀ G, IsGen P S G → ∀ (W : Type u) [L.Structure W] [IsZFC W] (i : V → W),
@@ -159,6 +192,11 @@ theorem main_theorem4_5 [Countable V] {δ α T P S Q R : V} (hδ : IsWoodin δ) 
   have h3 := (up_equiv hU e₁ ![_]).2 h2
   exact (he₁ (G₁.chkEmb T)) ▸ h3
 
+/-- **Lemma 5.1.** Suppose that `δ` is a Woodin cardinal. Let `a` be the set of the `X ≺ V_{δ+1}`
+such that for every predense `D ⊆ ℚ_{<δ}` in `X` there is `d ∈ X ∩ D` with `X ∩ ⋃ d ∈ d`. Then `a`
+is stationary, and it is compatible with every element of `ℚ_{<δ}`. If moreover `α > δ` is a limit
+ordinal and `G ⊆ ℙ_{<α}` is a `V`-generic filter, then `a ∈ G` if and only if `G ∩ ℚ_{<δ}` is a
+`V`-generic filter for `ℚ_{<δ}`. -/
 theorem main_lemma5_1 {δ : V} (hδ : IsWoodin δ) :
     IsStatIn (power (Vs (succ δ))) (Vs (succ δ)) (selfGen (some omega) δ) ∧
     (∀ b, b ∈ tow (some omega) δ → ∃ c, Stat c ∧ Pr c (selfGen (some omega) δ) ∧ Pr c b) ∧
@@ -181,6 +219,11 @@ theorem main_lemma5_1 {δ : V} (hδ : IsWoodin δ) :
       (towF none α (suits_none hα (hα.1.trans hδ.1.2.1 hδα))).R G := hG
     exact lemma5_1 hδ hδα hG'.generic
 
+/-- **Theorem 6.2.** Suppose that `δ` is a Woodin limit of Woodin cardinals. Then in a forcing
+extension `W = V[G]` there is an elementary embedding `e` from the Chang model of `V` to the Chang
+model of a forcing extension `U = V[K]` of `V` by `Col(ω, <δ)`. Here `U` is a transitive class of
+`V[G]` with the same embedding of `V`, and the restriction of `e` to each set of `V` belongs to
+`V[G]`. -/
 theorem main_theorem6_2 [Countable V] {δ : V} (hδ : IsWoodinLim δ) :
     ∃ P R : V, IsPoset P R ∧ ∀ G, IsGen P R G →
       ∀ (W : Type u) [L.Structure W] [IsZFC W] (i : V → W), IsGenExt G W i →
@@ -219,12 +262,15 @@ theorem up_chang (σ : L.Sentence) {n : ℕ} : UP.{u} fun A (_ : Fin n → A) =>
     (p := fun _ _ => ∅) (w := fun i _ _ => i.elim0) (by prove_up) fun i => i.elim0).congr
     fun _ _ => iff_of_eq (congrArg _ (Subsingleton.elim _ _))
 
+/-- The predicate of `up_chang` is truth in the Chang model. -/
 theorem rC_chang_iff {W : Type u} [L.Structure W] [IsZF W] (σ : L.Sentence) :
     RC (fun x : W => ∃ β, IsOrd β ∧ InL (funcs omega β) x) σ Fin.elim0 ↔ Chang W ⊨ σ := by
   refine Iff.trans (iff_of_eq (congrArg _ (Subsingleton.elim _ _)))
     ((rC_iff (N := InChang (V := W)) σ Fin.elim0).trans (iff_of_eq ?_))
   exact congrArg₂ _ (funext fun x => x.elim) (Subsingleton.elim _ _)
 
+/-- **Remark 6.4.** If `δ` is a Woodin limit of Woodin cardinals, then no forcing of cardinality
+less than `δ` can change the theory of the Chang model. -/
 theorem main_remark6_4 {δ P R : V} (hδ : IsWoodinLim δ) (hP : IsPoset P R) (hPδ : SizeLt P δ)
     {G : Set V} (hG : IsGen P R G) {W : Type u} [L.Structure W] [IsZFC W] {i : V → W}
     (hW : IsGenExt G W i) : Chang V ≅[L] Chang W := by
@@ -296,8 +342,8 @@ theorem exists_increasing_of_isInj {κ f : V} (hκ : IsOrd κ) (hf : IsInj f ome
   exact mem_irrefl _ (hf.2 _ _ h4 h6 h8 ▸ h7)
 
 /-- `main_sec7_ad` for countable models. -/
-private theorem sec7_ad_of_isInj [Countable V] {κ f : V} (hκ : IsMeasurable κ) (hf : IsInj f omega κ)
-    (hW : ∀ n, n ∈ (omega : V) → IsWoodin (app f n)) :
+private theorem sec7_ad_of_isInj [Countable V] {κ f : V} (hκ : IsMeasurable κ)
+    (hf : IsInj f omega κ) (hW : ∀ n, n ∈ (omega : V) → IsWoodin (app f n)) :
     ∃ _ : IsZF (classSub (InL (Rl V))), AD (classSub (InL (Rl V))) := by
   obtain ⟨d, hd, h1, h2⟩ := exists_increasing_of_isInj hκ.isInacc.1.1.1 hf
   have h3 : ∀ i, i ∈ (omega : V) → app d i ∈ κ := fun i hi => by
@@ -323,6 +369,9 @@ private theorem sec7_ad_of_isInj [Countable V] {κ f : V} (hκ : IsMeasurable κ
     · exact hκO.trans h7 hβ
     · exact h7 ▸ hβ
 
+/-- **Section 7**, first paragraph (Woodin). The existence of infinitely many Woodin cardinals below
+a measurable cardinal `κ` implies that the Axiom of Determinacy holds in `L(ℝ)`. The infinitely many
+Woodin cardinals are the values of an injective function `f : ω → κ`. -/
 theorem main_sec7_ad {κ f : V} (hκ : IsMeasurable κ) (hf : IsInj f omega κ)
     (hW : ∀ n, n ∈ (omega : V) → IsWoodin (app f n)) :
     ∃ _ : IsZF (classSub (InL (Rl V))), AD (classSub (InL (Rl V))) := by
@@ -359,6 +408,12 @@ theorem IsCollOf.map_isRealOf {δ : V} {h : Suits (some omega) δ}
   rw [h6 m hm, ← hρ.emb_apply, hρ.emb.map_app, hρ.emb_apply, hρ.emb_apply, h6 k hk] at h9
   rw [h9, h8]
 
+/-- **Theorem 8.15** (Woodin), the Tree Production Lemma. Suppose that `δ` is a Woodin cardinal. Let
+`φ` and `ψ` be binary formulas, let `x` and `y` be sets, and assume that for every generic filter
+`G` on `ℚ_{<δ}` and each real number `r` of `V[G]`, `M ⊨ φ(r, j(y))` if and only if `V[r] ⊨ ψ(r,
+x)`, where `j : V → M` is the induced embedding. Then there are trees `S` and `T` on `ω × γ`, for
+some ordinal `γ`, such that `p[S] = {r ∈ ℝ : φ(r, y)}`, and `S` and `T` project to complements in
+every forcing extension by `Col(ω, <δ)`. -/
 theorem main_theorem8_15 [Countable V] {δ : V} (hδ : IsWoodin δ) (φ ψ : L.BoundedFormula Empty 2)
     (x y : V)
     (H : ∀ G, IsGen (tow (some omega) δ) (towerRel (tow (some omega) δ)) G →
