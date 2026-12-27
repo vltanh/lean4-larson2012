@@ -40,8 +40,9 @@ noncomputable def sharpTerms (A α : V) : V := prod (Vs omega) (FinSeq (A ∪ α
 
 /-- The relation `∈` of `Γ(B, α)`, for the terms `t = (c, s)` and `t' = (c', s')`. The theory `B`
 says that `t ∈ t'`: some sentence `d(q)` of `B` expresses that the element that `c` defines from `s`
-is an element of the element that `c'` defines from `s'`. It expresses this in every set `M` and
-under every assignment `σ` of elements of `M` to the constants. -/
+is an element of the element that `c'` defines from `s'`. The two statements are compared in the
+structures `(M, ∈)`: they are equivalent for every set `M` and every assignment `σ` of elements of
+`M` to the constants. -/
 def TermMem (A B α t t' : V) : Prop := ∃ d q, d ∈ Vs (omega : V) ∧ q ∈ FinSeq (A ∪ α) ∧
   Says A B α d q ∧ ∀ M σ, IsFunc σ (A ∪ α) M → (assign σ q ∈ Sat M d ↔ ∃ x y, x ∈ y ∧
     DefBy M (pfst t) (assign σ (psnd t)) x ∧ DefBy M (pfst t') (assign σ (psnd t')) y)

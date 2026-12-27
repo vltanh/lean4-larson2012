@@ -11,7 +11,9 @@ Let `B = A^#`. The model `Γ(B, ω)`, with the identity on `A` and the enumerati
 indiscernibles, is a model of the theory `B` for the constants in `A ∪ ω` (`IsFrame.isTermMod`), and
 its indiscernibles are remarkable (`IsSharp.isRem`). Therefore `B` satisfies the conditions `IsThy`
 (`IsSharp.isThy`). The relation `∈` between the terms of `Γ(B, α)` is well-founded, because it is
-the relation `∈` between their values (`IsSharp.exists_minimal_term`).
+the relation `∈` between their values (`IsSharp.exists_minimal_term`). So for a theory with the
+conditions the relations `TermMem` and `SntMem` are well-founded in the same cases
+(`IsThy.wf_sntMem_iff`).
 -/
 
 @[expose] public section
@@ -401,5 +403,19 @@ theorem IsSharp.exists_minimal_term (hB : IsSharp A B) (hα : IsOrd α) {T : V}
     refine ⟨t, ht, fun t' ht' h4 => ?_⟩
     obtain ⟨z, y, hzy, hz, hy⟩ := key t t' ht ht' h4
     exact h2 z (hy.unique h3 ▸ hzy) hz
+
+/-- **The two relations between terms.** For a theory with the conditions of the sharp, the relation
+`∈` that the sentences in `B` give is well-founded for all countable ordinals `α` if and only if the
+relation `TermMem` is, because each of these statements holds if and only if `B = A^#`. -/
+theorem IsThy.wf_sntMem_iff (hDC : DC V) (hA : IsRealsOf A) (hB : B ⊆ sentences A)
+    (h : IsThy (FinSeq (A ∪ omega)) B) :
+    (∀ α, IsOrd α → α ≼ᶜ omega → ∀ T, T ⊆ sharpTerms A α → (∃ t, t ∈ T) →
+        ∃ t, t ∈ T ∧ ∀ t', t' ∈ T → ¬ SntMem A B α t' t) ↔
+      ∀ α, IsOrd α → α ≼ᶜ omega → ∀ T, T ⊆ sharpTerms A α → (∃ t, t ∈ T) →
+        ∃ t, t ∈ T ∧ ∀ t', t' ∈ T → ¬ TermMem A B α t' t := by
+  refine ⟨fun h1 α hα _ T hT hne =>
+    (isSharp_of_isThy hDC hA hB h h1).exists_minimal_term hα hT hne, fun h1 α hα hc T hT hne => ?_⟩
+  obtain ⟨t, ht, h2⟩ := h1 α hα hc T hT hne
+  exact ⟨t, ht, fun t' ht' h3 => h2 t' ht' (h3.termMem (hT t' ht') (hT t ht))⟩
 
 end Larson2012

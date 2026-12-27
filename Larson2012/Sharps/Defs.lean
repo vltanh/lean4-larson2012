@@ -86,9 +86,10 @@ The paper only sketches this definition and does not mention remarkability, whic
 usual definition (for sharps of reals: W. Chan, arXiv:1906.04344, Definition 4.13). The usual form
 is that an ordinal `t(x, y)` below the first element of `y` does not depend on `y`, for a definable
 function `t` and finite increasing sequences `x < y` of indiscernibles. It is equivalent to the last
-condition for a theory with models of all order types. If `A^#` exists, then there is a second
-theory that has models with all the other properties for all ordinals `α`, and it says that the
-first indiscernible is singular. The equivalence and the second theory are not formalized. -/
+condition for a theory with models of all order types (`IsSharp.isRem`, `IsRem.isEMTheory`). If
+`A^#` exists, then there is a second theory that has models with all the other properties for all
+ordinals `α`, and it says that the first indiscernible is singular. The second theory is not
+formalized. -/
 structure IsEM (A B β I : V) : Prop where
   isOrd : IsOrd β
   isZF : IsZFs (Lv A β)

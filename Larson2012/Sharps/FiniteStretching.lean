@@ -8,9 +8,9 @@ public import Larson2012.Basic.SetTheory.FiniteSequences
 
 Let `A` be the set of the reals of `L(A)`, and let `B` be the theory of an infinite set of
 remarkable indiscernibles for a model `L_γ(A)` of ZF. If the relation `∈` between the terms of
-`Γ(B, α)` (`TermMem`) is well-founded, for a limit ordinal `α`, then there is a set of remarkable
-indiscernibles of order type `α` with the theory `B` for a model `L_β(A)` of ZF
-(`IsRem.exists_stretch`).
+`Γ(B, α)` that the sentences in `B` give (`SntMem`) is well-founded, for a limit ordinal `α`, then
+there is a set of remarkable indiscernibles of order type `α` with the theory `B` for a model
+`L_β(A)` of ZF (`IsRem.exists_stretch`).
 
 The models `Γ(B, n)` for finite `n` exist, because they are collapses of hulls in `L_γ(A)`. The
 model for `α` is their direct limit along the finite subsets of `α`. Every point of the limit is the
@@ -200,7 +200,7 @@ relation `∈` between the terms of `Γ(B, α)` is well-founded. -/
 theorem wf_fins {b i f : V} (hA : IsBase A) (hα : IsOrd α) (hAα : ∀ a, a ∈ A → a ∉ α)
     (hF : ∀ D, D ∈ fins α → IsFrame A B D (app b D) (app i D) (app f D))
     (hwf : ∀ T, T ⊆ sharpTerms A α → (∃ t, t ∈ T) →
-      ∃ t, t ∈ T ∧ ∀ t', t' ∈ T → ¬ TermMem A B α t' t) :
+      ∃ t, t ∈ T ∧ ∀ t', t' ∈ T → ¬ SntMem A B α t' t) :
     ElemSys.WF (fins α) (fun D => Lv A (app b D)) (embJ A b f) := by
   intro S hS ⟨z₀, hz₀⟩
   have hAD : ∀ {D}, D ∈ fins α → ∀ a, a ∈ A → a ∉ D := fun hD a ha h' =>
@@ -246,7 +246,7 @@ theorem wf_fins {b i f : V} (hA : IsBase A) (hα : IsOrd α) (hAα : ∀ a, a �
         · rw [app_frameVal_ord (hAD hD) hx, app_frameVal_ord (hAD hE) (hDE x hx)]
           exact opair_mem_baseR (mem_inter.2 ⟨hx, hDE x hx⟩))) hs
     exact h5 ▸ hC.corCl.defBy_snd hc hq (h4 ▸ h2) h3
-  refine hmin _ ht' ((hF E hE).termMem (hAD hE) hA.notMem
+  refine hmin _ ht' ((hF E hE).sntMem (hAD hE) hA.notMem
     (fun a ha => hα.mem (fins_subset hE a ha)) (fins_subset hE) hc' (hmono hwE hsw) hc
       (hmono hzE hsz) hxy (key (hS w hw).1 hwE hc' hsw hdw hx) (key (hS z hz).1 hzE hc hsz hdz hy))
 
@@ -257,7 +257,7 @@ of order type `α` for a model `L_β(A)` of ZF. -/
 theorem IsRem.exists_stretch (h : IsRem A γ J) (hγ : IsOrd γ) (hA : IsBase A)
     (hZ : IsZFs (Lv A γ)) (hJ : omega ⊆ ot J) (hα : IsLim α) (hAα : ∀ a, a ∈ A → a ∉ α)
     (hwf : ∀ T, T ⊆ sharpTerms A α → (∃ t, t ∈ T) →
-      ∃ t, t ∈ T ∧ ∀ t', t' ∈ T → ¬ TermMem A (emTh A γ J) α t' t) :
+      ∃ t, t ∈ T ∧ ∀ t', t' ∈ T → ¬ SntMem A (emTh A γ J) α t' t) :
     ∃ β I, IsOrd β ∧ IsZFs (Lv A β) ∧ IsRem A β I ∧ emTh A β I = emTh A γ J ∧ ot I = α := by
   have hP := isDirCover_fins α
   obtain ⟨b, i, f, N, k, hN⟩ := exists_isLimM (B := emTh A γ J) hA hα.1 hP (fun D hD => by

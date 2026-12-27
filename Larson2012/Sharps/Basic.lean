@@ -216,14 +216,20 @@ formula with the code `c` defines from the finite sequence `s` of elements of `A
 `α`, which are the indices of indiscernibles (`sharpTerms A α`). The relation `∈` between terms is
 `TermMem A B α`: the theory `B` says that the element for `t` belongs to the element for `t'`. If
 `Γ(B, α)` has a transitive model, then `TermMem` is the relation `∈` between the elements of this
-model that the terms define (`IsFrame.termMem_iff`). A term that defines no element is not related
-to any term, so it does not affect wellfoundedness, which is stated with minimal elements of
-nonempty sets of terms.
+model that the terms define (`IsFrame.termMem_iff`). In this case a term that defines no element is
+not related to any term. In general `TermMem` contains the relation that is given by the sentence
+`t ∈ t'` constructed from the two definitions (`SntMem.termMem`), so if `TermMem` is wellfounded,
+then so is `Γ(B, α)`. For a theory `B` that satisfies `φ` the two relations are wellfounded for all
+countable `α` in the same cases (`IsThy.wf_sntMem_iff`). Wellfoundedness is stated with minimal
+elements of nonempty sets of terms.
 
-The conditions and the wellfoundedness of `Γ(B, ω)` give a level `L_γ(A)` with remarkable
-indiscernibles that have the theory `B` (`IsThy.exists_isRem`). These are stretched along every
-countable limit ordinal (`IsRem.exists_stretch`), the hulls of the initial segments are the models
-`Γ(B, α)` for countable `α`, and `sec7_countable` applies. The uniqueness is `sec7_unique`. -/
+The sharp satisfies the conditions, because `Γ(A^#, ω)` is a model of its theory in which every
+element has a term (`IsSharp.isThy`), and the relation `∈` between the terms is that between their
+values (`IsSharp.exists_minimal_term`). Conversely, the conditions and the wellfoundedness of
+`Γ(B, ω)` give a level `L_γ(A)` with remarkable indiscernibles that have the theory `B`
+(`IsThy.exists_isRem`). These are stretched along every countable limit ordinal
+(`IsRem.exists_stretch`), the hulls of the initial segments are the models `Γ(B, α)` for countable
+`α`, and `sec7_countable` applies. The uniqueness is `sec7_unique`. -/
 theorem sec7_delta0 : ∃ φ : L.BoundedFormula Empty 3, IsDelta0 φ ∧
     ∀ {V : Type u} [L.Structure V] [IsZFC V] {A B : V}, IsRealsOf A → B ⊆ sentences A →
       (IsSharp A B ↔ φ.Realize Empty.elim ![Vs omega, FinSeq (A ∪ omega), B] ∧
@@ -234,7 +240,9 @@ theorem sec7_delta0 : ∃ φ : L.BoundedFormula Empty 3, IsDelta0 φ ∧
   rw [← h]
   refine ⟨fun h1 => ⟨h1.isThy, fun α hα _ T hT hne => h1.exists_minimal_term hα hT
     (nonempty_iff.1 hne)⟩, fun ⟨h1, h2⟩ => isSharp_of_isThy (dc_of_choice V) hA hB h1
-      fun α hα hc T hT hne => h2 α hα hc T hT (nonempty_iff.2 hne)⟩
+      fun α hα hc T hT hne => ?_⟩
+  obtain ⟨t, ht, h3⟩ := h2 α hα hc T hT (nonempty_iff.2 hne)
+  exact ⟨t, ht, fun t' ht' h4 => h3 t' ht' (h4.termMem (hT t' ht') (hT t ht))⟩
 
 /-- **Section 7** (`sec7:sets`), the fourth fact. Every set of reals in `L(A)` is definable from
 `A^#` and a finite sequence of elements of `A`: for some formula with the code `c` and constants
