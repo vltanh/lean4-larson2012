@@ -16,8 +16,8 @@ collapses of countable elementary submodels, which contain only countably many o
 * `GenericIndiscernibles`, `GenericSharps`, `MappedSharps`, `SharpsInExtensions`: a theory of
   remarkable indiscernibles for `V_{η+1} ∖ ω` gives theories for the sets of constants in small
   extensions.
-* `CorrespondenceClosure`, `CorrespondingIndiscernibles`, `StretchedModels`, `CollapsedSharps`: the
-  collapse of a countable elementary submodel maps a sharp to a sharp.
+* `CorrespondingIndiscernibles`, `StretchedModels`, `CollapsedSharps`: the collapse of a countable
+  elementary submodel maps a sharp to a sharp.
 * `Reflection`, `SymmetricSharps`: the comparison of `ℝ^#` with the sharp of the symmetric reals.
 
 This module contains the result, `sharp_ext_of_isEMTheory`.
