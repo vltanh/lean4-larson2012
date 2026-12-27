@@ -5,7 +5,7 @@ public import Larson2012.Basic.SetTheory.CodeDerivations
 public import Larson2012.Sharps.RemarkableIndiscernibles
 
 /-!
-# The conditions on `A^#` that are given by a `Δ₀` formula (Section 7)
+# Relations between terms that are given by a theory (Section 7)
 
 Let `B` be a set of pairs `(d, q)`, where `d ∈ V_ω` is a code and `q` belongs to the set
 `S = FinSeq (A ∪ ω)`. A term is a pair `(c, s)` with `c ∈ V_ω` and `s ∈ S`: it stands for the
@@ -16,9 +16,13 @@ given by hereditarily finite functions `C`, `F` and one sequence `q ∈ S`: the 
 * `Tr B d C F q`: the set `B` says that these terms define elements and that the formula with the
   code `d` holds of them.
 * `Tr₁`, `Tr₂`, `Tr₃`: the same for one, two and three given terms.
-* `IsThy S B`: the conditions on `B`. They say that `Tr` is the truth definition of a structure on
-  the terms, in which every element is defined by its term, and that this structure satisfies ZF and
-  `V = L(ℝ)`, has the set of reals `A`, and has the natural numbers as remarkable indiscernibles.
+* `Gd S B c s`: the term defines an element. `Eqv` and `Mem`: two terms define the same element; the
+  element of the first term belongs to that of the second one.
+* `TrE`: truth for the represented terms and one more term. `Sel`: a term is the value of a
+  variable.
+* `HFTerm`: a term for a hereditarily finite set, with terms for the elements of this set.
+* `Sim`: two sequences of constants have the same reals, and their natural numbers are in the same
+  order.
 
 All quantifiers are bounded by `V_ω`, `S` and `B`.
 -/
@@ -118,6 +122,15 @@ noncomputable def cVar : V := cEq ∅ (num 1)
 
 /-- The code of the formula that defines the empty set. -/
 noncomputable def cEmp : V := cAll (cNot (cMem (num 1) ∅))
+
+theorem cTop_mem : (cTop : V) ∈ Vs (omega : V) :=
+  cEq_mem (omega_subset_Vs_omega _ empty_mem_omega) (omega_subset_Vs_omega _ empty_mem_omega)
+
+theorem cVar_mem : (cVar : V) ∈ Vs (omega : V) := cEq_mem
+  (omega_subset_Vs_omega _ empty_mem_omega) (omega_subset_Vs_omega _ (num_mem_omega 1))
+
+theorem cEmp_mem : (cEmp : V) ∈ Vs (omega : V) := cAll_mem (cNot_mem (cMem_mem
+  (omega_subset_Vs_omega _ (num_mem_omega 1)) (omega_subset_Vs_omega _ empty_mem_omega)))
 
 /-- The term `(c, s)` is the value of the variable with the number `i`. If there is no such
 variable, then it is the term for the empty set. -/
