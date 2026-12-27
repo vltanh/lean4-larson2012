@@ -29,19 +29,19 @@ The theorems marked ★ are in the Challenge, [`palomar/Larson2012/Challenge.lea
 
 | Paper | Lean | Statement |
 | --- | --- | --- |
-| Theorem 2.4 ★ | [`Larson2012Challenge.theorem2_4`](palomar/Larson2012/Challenge.lean#L805) | A measurable cardinal is completely Jónsson and a limit of completely Jónsson cardinals |
-| Theorem 3.10 ★ | [`Larson2012Challenge.theorem3_10`](palomar/Larson2012/Challenge.lean#L812) | If `δ` is a Woodin cardinal and `D_ξ` (`ξ < δ`) are predense in `ℙ_{<δ}`, there is a measurable `λ < δ` such that `D_ξ ∩ V_λ` is semi-proper for all `ξ < λ` |
-| Corollary 3.11 ★ | [`Larson2012Challenge.corollary3_11`](palomar/Larson2012/Challenge.lean#L822) | The generic ultrapower `M` by `ℙ_{<δ}`, for a Woodin cardinal `δ`, is wellfounded and closed under sequences of length less than `δ`, with `j(δ) = δ` and `V_δ^M = V_δ^{V[G]}` |
-| Theorem 4.5 ★ | [`Larson2012Challenge.theorem4_5`](palomar/Larson2012/Challenge.lean#L841) | Let `δ` be a Woodin cardinal and `0 < α < δ`. If a partial order in `V_δ` forces `V_α ⊨ T`, then for every partial order `ℚ` in `V_δ` there is an iteration `ℚ ∗ τ` that forces `V_β ⊨ T` for some `β > 0` |
-| Lemma 5.1 ★ | [`Larson2012Challenge.lemma5_1`](palomar/Larson2012/Challenge.lean#L858) | If `δ` is a Woodin cardinal, the set `a` of the self-generic `X ≺ V_{δ+1}` is stationary and compatible with every element of `ℚ_{<δ}`, and a generic filter `G` on a taller tower contains `a` if and only if `G ∩ ℚ_{<δ}` is generic for `ℚ_{<δ}` |
+| Theorem 2.4 ★ | [`Larson2012Challenge.theorem2_4`](palomar/Larson2012/Challenge.lean#L823) | A measurable cardinal is completely Jónsson and a limit of completely Jónsson cardinals |
+| Theorem 3.10 ★ | [`Larson2012Challenge.theorem3_10`](palomar/Larson2012/Challenge.lean#L830) | If `δ` is a Woodin cardinal and `D_ξ` (`ξ < δ`) are predense in `ℙ_{<δ}`, there is a measurable `λ < δ` such that `D_ξ ∩ V_λ` is semi-proper for all `ξ < λ` |
+| Corollary 3.11 ★ | [`Larson2012Challenge.corollary3_11`](palomar/Larson2012/Challenge.lean#L840) | The generic ultrapower `M` by `ℙ_{<δ}`, for a Woodin cardinal `δ`, is wellfounded and closed under sequences of length less than `δ`, with `j(δ) = δ` and `V_δ^M = V_δ^{V[G]}` |
+| Theorem 4.5 ★ | [`Larson2012Challenge.theorem4_5`](palomar/Larson2012/Challenge.lean#L859) | Let `δ` be a Woodin cardinal and `0 < α < δ`. If a partial order in `V_δ` forces `V_α ⊨ T`, then for every partial order `ℚ` in `V_δ` there is an iteration `ℚ ∗ τ` that forces `V_β ⊨ T` for some `β > 0` |
+| Lemma 5.1 ★ | [`Larson2012Challenge.lemma5_1`](palomar/Larson2012/Challenge.lean#L876) | If `δ` is a Woodin cardinal, the set `a` of the self-generic `X ≺ V_{δ+1}` is stationary and compatible with every element of `ℚ_{<δ}`, and a generic filter `G` on a taller tower contains `a` if and only if `G ∩ ℚ_{<δ}` is generic for `ℚ_{<δ}` |
 | Theorem 6.1 (Solovay) | [`theorem6_1`](Larson2012/ChangModel/Absoluteness.lean#L54) | After forcing with `Col(ω, <κ)`, for `κ` strongly inaccessible, the sets of reals in the Chang model are Lebesgue measurable and have the perfect set property and the property of Baire |
-| Theorem 6.2 ★ | [`Larson2012Challenge.theorem6_2`](palomar/Larson2012/Challenge.lean#L871) | If `δ` is a Woodin limit of Woodin cardinals, a forcing extension has an elementary embedding of the Chang model of `V` into that of an extension of `V` by `Col(ω, <δ)` |
-| Remark 6.4 ★ | [`Larson2012Challenge.remark6_4`](palomar/Larson2012/Challenge.lean#L888) | Forcing of size less than such a `δ` does not change the theory of the Chang model |
-| Section 7 ★ | [`Larson2012Challenge.section7_ad`](palomar/Larson2012/Challenge.lean#L897) | If there are infinitely many Woodin cardinals below a measurable cardinal, the axiom of determinacy holds in `L(ℝ)` |
+| Theorem 6.2 ★ | [`Larson2012Challenge.theorem6_2`](palomar/Larson2012/Challenge.lean#L889) | If `δ` is a Woodin limit of Woodin cardinals, a forcing extension has an elementary embedding of the Chang model of `V` into that of an extension of `V` by `Col(ω, <δ)` |
+| Remark 6.4 ★ | [`Larson2012Challenge.remark6_4`](palomar/Larson2012/Challenge.lean#L906) | Forcing of size less than such a `δ` does not change the theory of the Chang model |
+| Section 7 ★ | [`Larson2012Challenge.section7_ad`](palomar/Larson2012/Challenge.lean#L915) | If there are infinitely many Woodin cardinals below a measurable cardinal, the axiom of determinacy holds in `L(ℝ)` |
 | Section 7 | [`sec7_delta0`](Larson2012/Sharps/Basic.lean#L234) | For a set of reals `A = ℝ ∩ L(A)`, the sharp `A^#` is the unique theory `B` that satisfies a fixed `Δ₀` formula and whose structures `Γ(B, α)` are wellfounded for all countable `α` |
-| Section 7 | [`sec7_sharp`](Larson2012/Sharps/Absoluteness.lean#L312) | If `λ` is the supremum of `ω` many Woodin cardinals and there is a Woodin or completely Jónsson cardinal above it, then `(ℝ^#)^V ⊆ (ℝ^#)^{V[H]}` for forcing of size less than `λ` |
-| Theorem 8.15 ★ | [`Larson2012Challenge.theorem8_15`](palomar/Larson2012/Challenge.lean#L908) | The Tree Production Lemma |
-| Section 8 | [`sec8_sets`](Larson2012/Sharps/Absoluteness.lean#L441) | Under the hypotheses of the last paragraphs, every set of reals in `L(ℝ)` is `<λ`-universally Baire and `<λ`-homogeneously Suslin |
+| Section 7 | [`sec7_sharp`](Larson2012/Sharps/Absoluteness.lean#L313) | If `λ` is the supremum of `ω` many Woodin cardinals and there is a Woodin or completely Jónsson cardinal above it, then `(ℝ^#)^V ⊆ (ℝ^#)^{V[H]}` for forcing of size less than `λ` |
+| Theorem 8.15 ★ | [`Larson2012Challenge.theorem8_15`](palomar/Larson2012/Challenge.lean#L926) | The Tree Production Lemma |
+| Section 8 | [`sec8_sets`](Larson2012/Sharps/Absoluteness.lean#L442) | Under the hypotheses of the last paragraphs, every set of reals in `L(ℝ)` is `<λ`-universally Baire and `<λ`-homogeneously Suslin |
 
 The Challenge also has theorems that tie its definitions to known notions: generic filters and extensions exist and the extensions are unique, satisfaction in the sets of `V` agrees with Mathlib's first-order logic, `L(X)`, the Chang model and `V[r]` are least class models of ZF, and the ultrapower by the countable tower at a Woodin cardinal contains the reals of the extension.
 
@@ -88,8 +88,8 @@ The files for the [Palomar](https://palomar-registry.org) registry are in [`palo
 
 | Directory | Contents |
 | --- | --- |
-| [`Larson2012/`](Larson2012) | the paper, one directory per section, with its definitions in [`Defs.lean`](Larson2012/Defs.lean) and [`Tower.lean`](Larson2012/Tower.lean) |
-| [`Larson2012/Basic/`](Larson2012/Basic) | general set theory and forcing on top of the package |
+| [`Larson2012/`](Larson2012) | the paper, one directory per section, with its own definitions in [`Defs.lean`](Larson2012/Defs.lean) |
+| [`Larson2012/Basic/`](Larson2012/Basic) | general set theory and forcing on top of the package, with the definitions and basic facts on stationary sets, towers, generic ultrapowers, the Chang model and homogeneously Suslin sets |
 | [`Larson2012/External/`](Larson2012/External) | the results that the paper quotes, by source |
 | [`palomar/Larson2012/`](palomar/Larson2012) | the Challenge, the Solution and their configuration |
 | [`docs/Larson2012/`](docs/Larson2012) | the report, the credits and the routes of the proofs |

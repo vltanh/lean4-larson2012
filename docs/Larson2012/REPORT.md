@@ -33,15 +33,15 @@ The paper has no bibliography. It names the authors of the results that it takes
 
 | Result | Where the paper uses it | Source | Theorem in `External/` | Argument |
 | --- | --- | --- | --- | --- |
-| End-extension at a measurable cardinal | Theorem 2.4, Examples 2.8 and 4.7 | the companion notes, Theorem 1.20 | [`presat_theorem1_20`](../../Larson2012/External/Presat/EndExtension.lean#L314) | the source's |
-| Solovay's theorem on the Levy collapse | Theorem 6.1 | R. M. Solovay, *A model of set-theory in which every set of reals is Lebesgue measurable*, Ann. of Math. (2) 92 (1970) | [`CollapseLike.lebMeas`](../../Larson2012/External/Solovay/Measure.lean#L121), [`CollapseLike.hasPSP`](../../Larson2012/External/Solovay/PerfectSet.lean#L172), [`CollapseLike.hasBP`](../../Larson2012/External/Solovay/Baire.lean#L74) | the construction of the proof of Theorem 6.2, with Cohen reals, perfect trees of generic filters and random reals |
-| The Chang model need not satisfy the axiom of choice | Section 6 | K. Kunen, *A model for the negation of the axiom of choice*, Lecture Notes in Math. 337 (1973) | [`CollapseLike.not_isZFC_chang`](../../Larson2012/External/Solovay/Definition.lean#L92) | from the analysis of the Levy collapse for Theorem 6.1, not Kunen's argument |
+| End-extension at a measurable cardinal | Theorem 2.4, Examples 2.8 and 4.7 | the companion notes, Theorem 1.20 | [`presat_theorem1_20`](../../Larson2012/External/Presat/EndExtension.lean#L316) | the source's |
+| Solovay's theorem on the Levy collapse | Theorem 6.1 | R. M. Solovay, *A model of set-theory in which every set of reals is Lebesgue measurable*, Ann. of Math. (2) 92 (1970) | [`CollapseLike.lebMeas`](../../Larson2012/External/Solovay/Measure.lean#L122), [`CollapseLike.hasPSP`](../../Larson2012/External/Solovay/PerfectSet.lean#L174), [`CollapseLike.hasBP`](../../Larson2012/External/Solovay/Baire.lean#L75) | the construction of the proof of Theorem 6.2, with Cohen reals, perfect trees of generic filters and random reals |
+| The Chang model need not satisfy the axiom of choice | Section 6 | K. Kunen, *A model for the negation of the axiom of choice*, Lecture Notes in Math. 337 (1973) | [`CollapseLike.not_isZFC_chang`](../../Larson2012/External/Solovay/Definition.lean#L94) | from the analysis of the Levy collapse for Theorem 6.1, not Kunen's argument |
 | Coanalytic sets are homogeneously Suslin | Theorem 8.7 | D. A. Martin, *Measurable cardinals and analytic games*, Fund. Math. 66 (1970), as divided into two theorems by I. Neeman, *Determinacy in L(ℝ)*, Section 4 | [`isHomSuslin_of_isCoanalytic`](../../Larson2012/External/Martin/CoanalyticSets.lean#L155) | iterated measures along the Brouwer–Kleene order |
 | Homogeneously Suslin sets are determined | Theorem 8.8 | the same | [`IsHomSuslin.isDet`](../../Larson2012/External/Martin/HomogeneousGames.lean#L39) | the auxiliary closed game |
 | The Martin–Steel theorem | Theorem 8.9 | D. A. Martin and J. R. Steel, *A proof of projective determinacy*, J. Amer. Math. Soc. 2 (1989), in the form of Neeman, Section 5 | [`IsWHomSuslin.isHomSuslinLt_compl`](../../Larson2012/External/MartinSteel/Complements.lean#L573) | Neeman's Section 5, in the library SetModel |
 | Trees for complements | Theorem 8.13 | D. A. Martin and R. M. Solovay, *A basis theorem for Σ¹₃ sets of reals*, Ann. of Math. (2) 89 (1969) | [`IsWHomSuslin.isCompl`](../../Larson2012/External/MartinSolovay/WeaklyHomogeneous.lean#L404) | the Martin–Solovay tree |
 | Weakly homogeneously Suslin sets from trees | Theorem 8.14 | Woodin; J. R. Steel, *The derived model theorem*, Theorem 3.1 | [`isWHomSuslinLt_of_complProj`](../../Larson2012/External/Woodin/WeaklyHomogeneous.lean#L529) | the property of Baire and a capturing argument, not Steel's |
-| The Tree Production Lemma | Theorem 8.15 | Woodin; Steel, *The derived model theorem*, Lemma 4.1 and Theorem 4.2, a form with one formula and other hypotheses | [`exists_trees_of_correct`](../../Larson2012/External/Woodin/TreeProduction.lean#L309) | the source's, with countable sets in place of reals that code submodels |
+| The Tree Production Lemma | Theorem 8.15 | Woodin; Steel, *The derived model theorem*, Lemma 4.1 and Theorem 4.2, a form with one formula and other hypotheses | [`exists_trees_of_correct`](../../Larson2012/External/Woodin/TreeProduction.lean#L310) | the source's, with countable sets in place of reals that code submodels |
 
 Two more results support these proofs and proofs of the paper. The paper does not cite them.
 
@@ -57,7 +57,7 @@ McAloon's theorem is Exercise 6.3 of the paper, with a hint. It is proved in the
 | Fact | Where | In the formalization |
 | --- | --- | --- |
 | Łoś's theorem for generic ultrapowers | Section 1 | [`SetModel.TowerUF.los`](https://github.com/vltanh/lean4-set-model/blob/97f30e797e9c23e4ecc1b9fd7629b1ab41ae0296/SetModel/Ultrapower/Los.lean#L263) |
-| Mostowski collapse of the wellfounded part | Section 1 | [`SetModel.SetTheory.Mostowski`](https://github.com/vltanh/lean4-set-model/blob/97f30e797e9c23e4ecc1b9fd7629b1ab41ae0296/SetModel/SetTheory/Mostowski.lean), [`IsCollOf`](../../Larson2012/Tower.lean#L252) |
+| Mostowski collapse of the wellfounded part | Section 1 | [`SetModel.SetTheory.Mostowski`](https://github.com/vltanh/lean4-set-model/blob/97f30e797e9c23e4ecc1b9fd7629b1ab41ae0296/SetModel/SetTheory/Mostowski.lean), [`IsCollOf`](../../Larson2012/Basic/StationaryTower/Defs.lean#L309) |
 | The forcing theorem, two-step iterations, quotients | Sections 4 to 8 | the modules `SetModel.Forcing` |
 | Absorption by the Levy collapse, its homogeneity | Sections 6 to 8 | [`SetModel.Forcing.LevyCollapse`](https://github.com/vltanh/lean4-set-model/blob/97f30e797e9c23e4ecc1b9fd7629b1ab41ae0296/SetModel/Forcing/LevyCollapse.lean), [`SetModel.Forcing.SymmetricCollapse`](https://github.com/vltanh/lean4-set-model/blob/97f30e797e9c23e4ecc1b9fd7629b1ab41ae0296/SetModel/Forcing/SymmetricCollapse.lean) |
 | `L(X)` and definability in it | Sections 4, 6, 7 | [`SetModel.OrdinalDefinability.InL`](https://github.com/vltanh/lean4-set-model/blob/97f30e797e9c23e4ecc1b9fd7629b1ab41ae0296/SetModel/OrdinalDefinability/InL.lean) |
@@ -89,54 +89,54 @@ Most of the false statements are in exercises and remarks. Theorem 8.9 (E29), th
 
 After Definition 1.1, "stationary" means stationary in `P(⋃ S)`. A set `S` of subsets of `X` can then belong to `G` although `⋃ S` is a proper subset of `X`, and the equivalences that have "`S ∈ G`" on one side fail. For example, in Definition 1.6 let `a = b = P({0, 1})`, `f(X) = X ∖ {0}` and `g(X) = 0`. The set of the `X` with `f(X) = g(X)` is `P({0})`, which belongs to every generic filter on the full tower, and `[f]_G ≠ [g]_G`.
 What is meant is that `S` belongs to `G` and `⋃ S = X`, that is, `S ∈ G_X` in the notation of Remark 1.9, where `G_X` has to be read in the same way. With this reading, and with the corrections of E2 and E5, the results hold.
-Lean: [`OnLevel`](../../Larson2012/Tower.lean#L210), [`definition1_6_ult`](../../Larson2012/StationaryTower/GenericUltrapower.lean#L41), [`definition1_6_false_literal`](../../Larson2012/StationaryTower/GenericUltrapower.lean#L61), [`exercise1_13_false_literal`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L209).
+Lean: [`OnLevel`](../../Larson2012/Basic/StationaryTower/Defs.lean#L267), [`definition1_6_ult`](../../Larson2012/StationaryTower/GenericUltrapower.lean#L41), [`definition1_6_false_literal`](../../Larson2012/StationaryTower/GenericUltrapower.lean#L61), [`exercise1_13_false_literal`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L188).
 
 ### E2. Remark 1.7 and its consequences, for the towers `ℚ^κ` with `κ` uncountable
 
 The elements of a condition of `ℚ^κ_{<α}` have size exactly `κ`, but their traces on a smaller set can have size less than `κ`. So the projection of a condition need not be a condition, and Remark 1.7 fails. If there is a completely Jónsson cardinal `l` between `κ` and `α`, the sets `A ⊆ l` of size `κ` with a countably infinite trace on `κ` form a condition that is incompatible with `[κ]^κ`, although `[κ]^κ` is a set to which Remark 1.7 applies. Chang's Conjecture gives such a condition as well, for `κ = ω₁`.
 The remark holds for a generic filter `G` if and only if `G` contains `[Z]^κ` for some set `Z` of size `κ`. This is the case for all `G` if `κ = ω`, and below the condition `κ⁺ ∖ κ`. Remark 1.9 and Exercise 1.13 need the same condition for uncountable `κ`. The second part of Lemma 1.16 and Exercise 1.19 need the weaker condition that `[κ⁺]^κ ∈ G`: if there is a completely Jónsson cardinal `l` between `κ⁺` and `α`, the sets `A ⊆ l` of size `κ` with a countably infinite trace on `κ⁺` form a condition that refutes both. Exercises 2.9 and 2.10 need a corresponding restriction on the conditions of the tower (E10, E11). The results of Sections 3 to 5 for the size towers do not need it.
-Lean: [`MeetsSize`](../../Larson2012/Tower.lean#L214), [`remark1_7_size`](../../Larson2012/StationaryTower/GenericUltrapower.lean#L143), [`remark1_7_size_iff`](../../Larson2012/StationaryTower/GenericUltrapower.lean#L158), [`remark1_7_false_of_isComplJonsson`](../../Larson2012/CompletelyJonsson/SmallTraces.lean#L120), [`remark1_7_false_of_chang`](../../Larson2012/StationaryTower/GenericUltrapower.lean#L416), [`lemma1_16_size_false_of_isComplJonsson`](../../Larson2012/CompletelyJonsson/SmallTraces.lean#L183).
+Lean: [`MeetsSize`](../../Larson2012/Basic/StationaryTower/Defs.lean#L271), [`remark1_7_size`](../../Larson2012/StationaryTower/GenericUltrapower.lean#L143), [`remark1_7_size_iff`](../../Larson2012/StationaryTower/GenericUltrapower.lean#L158), [`remark1_7_false_of_isComplJonsson`](../../Larson2012/CompletelyJonsson/SmallTraces.lean#L120), [`remark1_7_false_of_chang`](../../Larson2012/StationaryTower/GenericUltrapower.lean#L416), [`lemma1_16_size_false_of_isComplJonsson`](../../Larson2012/CompletelyJonsson/SmallTraces.lean#L183).
 
 ### E3. Lemma 1.11(3) and (4), proofs
 
 - Part (3) represents `j[⋃ a]` by the identity function on `[⋃ a]^κ`. For uncountable `κ` this set need not belong to `G` (E2). The function `Y ↦ ⋃ a ∩ Y` on a condition `b ∈ G` with `⋃ a ⊆ ⋃ b` represents it.
 - Part (4) describes `G ∩ V_β` by "`j[X] ∈ j(X)`". This must be `j[⋃ X] ∈ j(X)`, for the conditions `X`: the printed relation fails for `X = P(Z)`.
 
-The lemma holds. Lean: [`lemma1_11_3`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L56), [`lemma1_11_4`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L92).
+The lemma holds. Lean: [`lemma1_11_3`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L56), [`lemma1_11_4`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L71).
 
 ### E4. Remark 1.12
 
 "The transitive collapse of `X ∩ Y`" represents `X` if and only if `X` is transitive: for `X = {1}` the collapse is `{0}`. For an arbitrary `X`, take the image of `X` under the collapse of `T ∩ Y`, for a transitive set `T` with `X ∈ T`.
-Lean: [`remark1_12_wf`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L136), [`remark1_12_transitive`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L143).
+Lean: [`remark1_12_wf`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L115), [`remark1_12_transitive`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L122).
 
 ### E5. Exercise 1.13, the set for `ℚ^κ`
 
 The set `{X ∈ [β ∪ κ]^κ | β R ot(X ∩ δ)}` must be `{X ∈ [δ ∪ κ]^κ | β R ot(X ∩ δ)}`. With `κ = β = ω`, `δ = ω₁` and `≥` for `R`, the printed set belongs to `G`, but `j(ω) = ω < ω₁`.
-Lean: [`exercise1_13_size`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L250).
+Lean: [`exercise1_13_size`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L229).
 
 ### E6. Exercise 1.14
 
 - "If `λ` is a cardinal of uncountable cofinality, then `λ` is a stationary subset of `P(⋃ λ)`" is false for singular `λ`, for example `ℶ_{ω₁}`. If `h` maps `cof λ` cofinally into `λ`, no ordinal below `λ` contains `cof λ` and is closed under `h`. An infinite cardinal is stationary if and only if it is regular and uncountable. Lemma 1.16 remains true, because both of its sides fail for a singular `λ`, but its proof uses `λ` as a condition.
 - "Club only in the case `λ = ω₁`": with Definition 1.1, `λ` is never club, because `λ` itself is closed under every function. What holds is that some club of `P(λ)` is contained in `λ ∪ {λ}` if and only if `λ = ω₁`.
 
-Lean: [`exercise1_14_stat_iff`](../../Larson2012/StationaryTower/CardinalConditions.lean#L86), [`exercise1_14_stat_false`](../../Larson2012/StationaryTower/CardinalConditions.lean#L123), [`exercise1_14_not_club`](../../Larson2012/StationaryTower/CardinalConditions.lean#L166), [`exercise1_14_club`](../../Larson2012/StationaryTower/CardinalConditions.lean#L215), [`lemma1_16_full`](../../Larson2012/StationaryTower/CriticalPoints.lean#L56).
+Lean: [`exercise1_14_stat_iff`](../../Larson2012/StationaryTower/CardinalConditions.lean#L87), [`exercise1_14_stat_false`](../../Larson2012/StationaryTower/CardinalConditions.lean#L124), [`exercise1_14_not_club`](../../Larson2012/StationaryTower/CardinalConditions.lean#L167), [`exercise1_14_club`](../../Larson2012/StationaryTower/CardinalConditions.lean#L216), [`lemma1_16_full`](../../Larson2012/StationaryTower/CriticalPoints.lean#L58).
 
 ### E7. Lemma 1.17, proof
 
 The cardinal `γ` is chosen in `(|⋃ a|, κ)`. For `b ≤ a` it is also needed that `⋃ a ⊆ V_{γ⁺}`, which this does not give. It is enough to take `γ > |V_ρ|`, where `ρ` is the maximum of `ω` and the rank of `⋃ a`. The lemma holds.
-Lean: [`lemma1_17`](../../Larson2012/StationaryTower/CriticalPoints.lean#L90).
+Lean: [`lemma1_17`](../../Larson2012/StationaryTower/CriticalPoints.lean#L92).
 
 ### E8. Remark 2.2
 
 Both displays are false if `⋃ a` is finite. For `a = {{0}}`, a stationary set of subsets of `V_α` consists, up to a nonstationary set, of sets `X` with `X ∩ α` infinite, and none of these satisfies `|X ∩ α| ≤ 1`. The second display fails for finite `λ` for the same reason. Both hold for infinite `⋃ a` and `λ`. The first display prints `V_κ` and `κ` for `V_α` and `α`.
-Lean: [`remark2_2_le`](../../Larson2012/CompletelyJonsson/Basic.lean#L89), [`remark2_2_eq`](../../Larson2012/CompletelyJonsson/Basic.lean#L143), [`remark2_2_le_false_of_finite`](../../Larson2012/CompletelyJonsson/Basic.lean#L102), [`remark2_2_eq_false_of_finite`](../../Larson2012/CompletelyJonsson/Basic.lean#L177).
+Lean: [`remark2_2_le`](../../Larson2012/CompletelyJonsson/Basic.lean#L90), [`remark2_2_eq`](../../Larson2012/CompletelyJonsson/Basic.lean#L144), [`remark2_2_le_false_of_finite`](../../Larson2012/CompletelyJonsson/Basic.lean#L103), [`remark2_2_eq_false_of_finite`](../../Larson2012/CompletelyJonsson/Basic.lean#L178).
 
 ### E9. Example 2.8
 
 - "One can show for each regular cardinal `ρ` … `sup(X ∩ λ) ∈ A_λ` for each `λ` in `I ∩ X`": the explanation is for one fixed `λ`. An end-extension for one `λ` can add larger members of `I` to `X`, and the paper does not say why the repetition stops. It stops before the stage `κ⁺`, by Fodor's lemma.
 - The sets `b_λ` consist of submodels of `V_{λ⁺}`, and `λ⁺ < α` can fail for the largest `λ`. The level `λ + 1` is enough.
 
-The example holds. Lean: [`example2_8`](../../Larson2012/CompletelyJonsson/Antichains.lean#L211), [`example2_8_stat`](../../Larson2012/CompletelyJonsson/Antichains.lean#L33), [`example2_8_antichain`](../../Larson2012/CompletelyJonsson/Antichains.lean#L136).
+The example holds. Lean: [`example2_8`](../../Larson2012/CompletelyJonsson/Antichains.lean#L213), [`example2_8_stat`](../../Larson2012/CompletelyJonsson/Antichains.lean#L35), [`example2_8_antichain`](../../Larson2012/CompletelyJonsson/Antichains.lean#L138).
 
 ### E10. Exercise 2.9
 
@@ -145,12 +145,12 @@ The example holds. Lean: [`example2_8`](../../Larson2012/CompletelyJonsson/Antic
 - "Stationary" must be read as stationary in `P(V_{β+1})` (E1).
 - The version for uncountable `κ` needs a condition below `[V_{β+1}]^κ` (E2). Without it the version fails in some models (not formalized). Take `D = {[ω₁]^{ω₁}}` and `β = ω₁ + 2`. A measurable cardinal below `α` gives a condition that is incompatible with `[ω₁]^{ω₁}`, so `D` is not predense. By GCH and `□_ν` for `ω₁ ≤ ν ≤ ℵ_{ω₁+2}`, almost no `X ⊆ V_{β+1}` of size `ω₁` has a countable trace on `ω₁`, so the set of the exercise is not stationary. These hypotheses hold in suitable models `L[U]`.
 
-Lean: [`exercise2_9`](../../Larson2012/CompletelyJonsson/Antichains.lean#L346), [`exercise2_9_size`](../../Larson2012/CompletelyJonsson/Antichains.lean#L569), [`exercise2_9_false_all`](../../Larson2012/CompletelyJonsson/Antichains.lean#L423), [`exercise2_9_false_size`](../../Larson2012/CompletelyJonsson/Antichains.lean#L401), [`exercise2_9_false_literal`](../../Larson2012/CompletelyJonsson/Antichains.lean#L491).
+Lean: [`exercise2_9`](../../Larson2012/CompletelyJonsson/Antichains.lean#L348), [`exercise2_9_size`](../../Larson2012/CompletelyJonsson/Antichains.lean#L571), [`exercise2_9_false_all`](../../Larson2012/CompletelyJonsson/Antichains.lean#L425), [`exercise2_9_false_size`](../../Larson2012/CompletelyJonsson/Antichains.lean#L403), [`exercise2_9_false_literal`](../../Larson2012/CompletelyJonsson/Antichains.lean#L493).
 
 ### E11. Exercise 2.10, hint
 
 The "maximal element of `C` below `κ`" does not exist if `C ∩ κ` is empty. If it exists, the elements of `B ∩ P_{<κ}` are in `V_{β+2}`, and need not be in `V_β`, so that Exercise 2.9 must be applied to a larger ordinal. Any bound of `C ∩ κ` below `κ` that is large enough works. For uncountable `λ`, the version for `ℚ^λ` needs an antichain below `[λ]^λ` (E2).
-Lean: [`exercise2_10`](../../Larson2012/CompletelyJonsson/Antichains.lean#L763), [`exercise2_10_size`](../../Larson2012/CompletelyJonsson/Antichains.lean#L793).
+Lean: [`exercise2_10`](../../Larson2012/CompletelyJonsson/Antichains.lean#L765), [`exercise2_10_size`](../../Larson2012/CompletelyJonsson/Antichains.lean#L795).
 
 ### E12. Definition 3.1
 
@@ -159,13 +159,13 @@ Lean: [`exercise2_10`](../../Larson2012/CompletelyJonsson/Antichains.lean#L763),
 - "We can assume that `|Y| = |X|`" holds for `D ⊆ ℚ^γ_{<κ}` if `|X| ≥ γ`.
 - Exercise 3.2 uses the definition for ordinals that are not `ℶ`-fixed points.
 
-Lean: [`IsSemiProper`](../../palomar/Larson2012/Challenge.lean#L649), [`IsSemiProperFor`](../../Larson2012/Defs.lean#L234), [`remark3_1_size`](../../Larson2012/Wellfoundedness/SemiProper.lean#L33), [`exercise3_2`](../../Larson2012/Wellfoundedness/SemiProper.lean#L201).
+Lean: [`IsSemiProper`](../../palomar/Larson2012/Challenge.lean#L668), [`IsSemiProperFor`](../../Larson2012/Defs.lean#L110), [`remark3_1_size`](../../Larson2012/Wellfoundedness/SemiProper.lean#L34), [`exercise3_2`](../../Larson2012/Wellfoundedness/SemiProper.lean#L202).
 
 ### E13. Exercise 3.7
 
 The set `D` is predense, but the second claim, that `κ ∈ C` whenever `D ∩ P_{<κ}` is semi-proper, is false. The condition `{{x}}`, where `x` is not an ordinal, belongs to `D`, and almost every set captures it, so that `D ∩ P_{<κ}` is semi-proper for every `ℶ`-fixed point `κ < α`. Without such conditions the claim still fails for `κ` above a limit point `γ` of `C`: the `X ⊆ V_γ` that are closed under the next element of `C` form a condition in `D` that contains a club.
 For every club `C` there is another predense set with the claimed property, and the assumption that `α` has uncountable cofinality is not needed. The paper uses the exercise in the proof of Lemma 3.8 (E14).
-Lean: [`exercise3_7_predense`](../../Larson2012/Wellfoundedness/SemiProper.lean#L903), [`exercise3_7_false`](../../Larson2012/Wellfoundedness/SemiProper.lean#L977), [`exercise3_7`](../../Larson2012/Wellfoundedness/SemiProper.lean#L1109), [`exercise3_7_size`](../../Larson2012/Wellfoundedness/SemiProper.lean#L1155).
+Lean: [`exercise3_7_predense`](../../Larson2012/Wellfoundedness/SemiProper.lean#L921), [`exercise3_7_false`](../../Larson2012/Wellfoundedness/SemiProper.lean#L995), [`exercise3_7`](../../Larson2012/Wellfoundedness/SemiProper.lean#L1127), [`exercise3_7_size`](../../Larson2012/Wellfoundedness/SemiProper.lean#L1173).
 
 ### E14. Lemma 3.8
 
@@ -174,35 +174,35 @@ Lean: [`exercise3_7_predense`](../../Larson2012/Wellfoundedness/SemiProper.lean#
 - "Applying Lemma 3.5, we have that `c` is stationary": Lemma 3.5 captures an element of one set `D_α`, and it is applied `γ` many times. At a limit step the union must still have size less than `λ`, which is not clear for a singular `λ`. The sizes of all extensions have a common bound below `λ`.
 - In the definition of `c` and `h_α`, "`D_α ∩ X`" must be `D_α ∩ V_λ ∩ X`.
 
-The lemma holds with `λ < κ`. Lean: [`lemma3_8`](../../Larson2012/Wellfoundedness/Closure.lean#L51), [`exercise3_9`](../../Larson2012/Wellfoundedness/Closure.lean#L67).
+The lemma holds with `λ < κ`. Lean: [`lemma3_8`](../../Larson2012/Wellfoundedness/Closure.lean#L52), [`exercise3_9`](../../Larson2012/Wellfoundedness/Closure.lean#L68).
 
 ### E15. Theorem 3.10, proof
 
 - The embedding is taken from "Theorem 5.19 from the first set of notes" (the companion notes). As stated there, the theorem is about one set `A ⊆ δ`, has `V_{f(κ)} ⊆ M`, and says nothing on `j(δ)`. It gives the listed properties after coding the sequence of the `D_α` in one set and replacing `f` by a larger function.
 - "The sets `D_α`, … all in `X`" for `X ≺ V_δ`: `D_α` is in general unbounded in `V_δ`, and `D_α ∩ V_λ` is meant.
 
-The theorem holds. Lean: [`theorem3_10`](../../Larson2012/Wellfoundedness/Closure.lean#L99).
+The theorem holds. Lean: [`theorem3_10`](../../Larson2012/Wellfoundedness/Closure.lean#L100).
 
 ### E16. Corollary 3.11, proof
 
 Lemma 3.8 for `γ` many sets needs a `λ` such that `D_α ∩ V_λ` is semi-proper for all `α < γ`. Theorem 3.10 gives this for `α < λ`, and does not exclude `λ ≤ γ`. The proof of Theorem 3.10 gives `λ` above any ordinal below `δ`. The corollary holds.
-Lean: [`corollary3_11`](../../Larson2012/Wellfoundedness/Closure.lean#L121).
+Lean: [`corollary3_11`](../../Larson2012/Wellfoundedness/Closure.lean#L122).
 
 ### E17. Exercise 3.12
 
 The exercise is false for `δ` many antichains. It asks for one `b` that works for all `α < δ`. For `ξ < δ` let `A_ξ` be the antichain of the conditions `{X ⊆ η : ot X = ξ}`, which decide that `j(ξ) = η`. For every condition `b` there is a `ξ` such that `b` is compatible with `δ` many elements of `A_ξ`. It holds for fewer than `δ` many antichains.
-Lean: [`exercise3_12_false`](../../Larson2012/Wellfoundedness/Closure.lean#L172), [`exercise3_12`](../../Larson2012/Wellfoundedness/Closure.lean#L161).
+Lean: [`exercise3_12_false`](../../Larson2012/Wellfoundedness/Closure.lean#L173), [`exercise3_12`](../../Larson2012/Wellfoundedness/Closure.lean#L162).
 
 ### E18. Exercise 3.13, last sentence
 
 "Conclude then that `j(χ⁺) = δ`, so `V_δ^M = V_δ^{V[G]}`." The first equation holds. The second is false for every generic filter: in `V[G]` the ordinals below `δ` have at most the size of some `μ < δ`, and each element of `P(P(μ))^M` is represented by a function in `V_δ`, so that `M` has at most `δ` many of them, and `V[G]` has more. What holds is that `M` and `V[G]` have the same sets of hereditary size less than `δ`. The later sections use only that `M` is closed under `ω`-sequences.
 There is also a gap before this. For uncountable `χ`, the version of Exercise 3.12 for `χ` many antichains does not give `j(χ⁺) = δ` for every generic filter: if `G` contains a condition whose elements `X` satisfy `|X ∩ χ| < χ`, then `j(χ) > χ` (E2). The version for fewer than `δ` many antichains gives it.
-Lean: [`exercise3_13_closed`](../../Larson2012/Wellfoundedness/Closure.lean#L250), [`exercise3_13_closed_false`](../../Larson2012/Wellfoundedness/Closure.lean#L268).
+Lean: [`exercise3_13_closed`](../../Larson2012/Wellfoundedness/Closure.lean#L251), [`exercise3_13_closed_false`](../../Larson2012/Wellfoundedness/Closure.lean#L269).
 
 ### E19. Exercise 3.15, hint
 
 In the hint "`2^κ` semiproper" is "`2^κ`-supercompact". The two sets `X` and `Y` are interchanged: `X ≺ V_η^M` and `Y = X ∩ V_{κ+1}`. The condition "`{a, b, j↾V_{κ+1}} ∈ M`" must say that `a`, `b`, `j↾V_{κ+1}` and `D` are elements of `X`. For `ℚ^λ_{<κ}` the set `a` is `[V_{κ+1}]^λ ∖ sp(D)`. With this the hint proves the exercise.
-Lean: [`exercise3_15`](../../Larson2012/Wellfoundedness/Closure.lean#L295), [`exercise3_15_size`](../../Larson2012/Wellfoundedness/Closure.lean#L302).
+Lean: [`exercise3_15`](../../Larson2012/Wellfoundedness/Closure.lean#L296), [`exercise3_15_size`](../../Larson2012/Wellfoundedness/Closure.lean#L303).
 
 ### E20. Remarks 4.1 and 4.3, Theorem 4.5
 
@@ -211,7 +211,7 @@ Lean: [`exercise3_15`](../../Larson2012/Wellfoundedness/Closure.lean#L295), [`ex
 - Remark 4.3, last paragraph: Exercise 1.20 needs `ω₁ < α`, and the last part of Exercise 1.13 is about the ordinals below `α`, so for `ω < α ≤ ω₁` neither shows that `P(P)^V` becomes countable. It does, by the argument of Exercise 1.20 for the set `P(P)`.
 - Theorem 4.5 applies Remark 4.3 to `Q`, which can be finite. Then `[P(Q)]^{ℵ₀}` is empty. The proof works for `Q × ω`.
 
-The theorem holds. Lean: [`remark4_1`](../../Larson2012/ForcingApplications/Factors.lean#L163), [`remark4_3_name`](../../Larson2012/ForcingApplications/Factors.lean#L545), [`remark4_3_false_of_finite`](../../Larson2012/ForcingApplications/Factors.lean#L597), [`remark4_3_tower`](../../Larson2012/ForcingApplications/Factors.lean#L684), [`theorem4_5`](../../Larson2012/ForcingApplications/Examples.lean#L175).
+The theorem holds. Lean: [`remark4_1`](../../Larson2012/ForcingApplications/Factors.lean#L164), [`remark4_3_name`](../../Larson2012/ForcingApplications/Factors.lean#L546), [`remark4_3_false_of_finite`](../../Larson2012/ForcingApplications/Factors.lean#L598), [`remark4_3_tower`](../../Larson2012/ForcingApplications/Factors.lean#L685), [`theorem4_5`](../../Larson2012/ForcingApplications/Examples.lean#L177).
 
 ### E21. Lemma 5.1, proof
 
@@ -240,14 +240,14 @@ Lean: [`exercise6_3`](../../Larson2012/ChangModel/Absoluteness.lean#L203), [`exe
 
 ### E25. Remark 6.4, last sentences
 
-The remark ends with two claims that are not formalized: the theory of the Chang model is also invariant under forcing of cardinality less than `δ` if `δ` is a limit of Woodin cardinals with a measurable cardinal above it, and this hypothesis can be weakened. The paper gives no proof and no reference. The proof of Theorem 6.2 does not apply, because it uses that `δ` is a Woodin cardinal. For `L(ℝ)` in place of the Chang model the statement is a theorem of Woodin (Steel, *An outline of inner model theory*, Theorem 7.22), and it is formalized ([`remark6_4_reals`](../../Larson2012/Sharps/Absoluteness.lean#L326)). For the Chang model the statements in the literature assume more: a proper class of Woodin cardinals (Asperó and Viale, [arXiv:1805.08732](https://arxiv.org/abs/1805.08732), Theorem 1.1, attributed to Woodin, with an outline; also Asperó and Karagila, [arXiv:1806.04077](https://arxiv.org/abs/1806.04077), footnote 8, without a proof, where one supercompact cardinal is the alternative), or a proper class of Woodin limits of Woodin cardinals (Gappo and Sargsyan, [arXiv:2302.06487](https://arxiv.org/abs/2302.06487), citing Larson's book).
+The remark ends with two claims that are not formalized: the theory of the Chang model is also invariant under forcing of cardinality less than `δ` if `δ` is a limit of Woodin cardinals with a measurable cardinal above it, and this hypothesis can be weakened. The paper gives no proof and no reference. The proof of Theorem 6.2 does not apply, because it uses that `δ` is a Woodin cardinal. For `L(ℝ)` in place of the Chang model the statement is a theorem of Woodin (Steel, *An outline of inner model theory*, Theorem 7.22), and it is formalized ([`remark6_4_reals`](../../Larson2012/Sharps/Absoluteness.lean#L327)). For the Chang model the statements in the literature assume more: a proper class of Woodin cardinals (Asperó and Viale, [arXiv:1805.08732](https://arxiv.org/abs/1805.08732), Theorem 1.1, attributed to Woodin, with an outline; also Asperó and Karagila, [arXiv:1806.04077](https://arxiv.org/abs/1806.04077), footnote 8, without a proof, where one supercompact cardinal is the alternative), or a proper class of Woodin limits of Woodin cardinals (Gappo and Sargsyan, [arXiv:2302.06487](https://arxiv.org/abs/2302.06487), citing Larson's book).
 
 ### E26. Section 7, the facts about `A^#`
 
 - The third fact, "the indiscernibles form a club of ordertype `α`", holds for limit ordinals `α`. For a successor ordinal `α` the indiscernibles have a largest element, so they are bounded. The same sentence prints `Γ(ℝ^#, κ)` for `Γ(A^#, κ)`.
 - The paper sketches the definition of `A^#` and does not mention remarkability. This is not an error, but the condition is needed: if `A^#` exists, then there is a second theory that has wellfounded models for all ordinals `α`, in which the indiscernibles are closed, unbounded for limit `α`, and generate the model. It says that the first indiscernible is singular. So remarkability belongs to the definition, as in the literature (W. Chan, [*An introduction to combinatorics of determinacy*](https://arxiv.org/abs/1906.04344), Definition 4.13, for sharps of reals). The second theory is not formalized.
 
-Lean: [`IsEM`](../../Larson2012/Sharps/Defs.lean#L93), [`IsSharp`](../../Larson2012/Sharps/Defs.lean#L126), [`sec7_height`](../../Larson2012/Sharps/Basic.lean#L144).
+Lean: [`IsEM`](../../Larson2012/Sharps/Defs.lean#L92), [`IsSharp`](../../Larson2012/Sharps/Defs.lean#L125), [`sec7_height`](../../Larson2012/Sharps/Basic.lean#L144).
 
 ### E27. Section 7, `(ℝ^#)^N = (ℝ^N)^#`
 
@@ -256,12 +256,12 @@ The paper assumes "enough wellfoundedness for `N`", and says without an argument
 - The generic embedding maps the ordinals below `α` to ordinals below `α`, by the normality of the nonstationary ideal. So `N` is wellfounded below `j_N(ζ)` for every `ζ < α`, although `N` need not be wellfounded. This part of `N` contains the sharp of its reals.
 - The paper applies the argument in small generic extensions as well, and does not say that the hypothesis on `α` passes to them. It does: a completely Jónsson cardinal remains completely Jónsson after forcing with a partial order of `V_α`. For a condition `a` of the extension, take names for an elementary submodel `X` with `|X ∩ α| = α` whose trace on a small level is countable. This trace is contained in an elementary submodel `W` with `W ∩ ⋃a ∈ a`, and the values at elements of `W` of the functions in `X` form a set as required.
 
-Lean: [`sec7_limit_wf`](../../Larson2012/Sharps/Absoluteness.lean#L164), [`sec7_limit_wf_jonsson`](../../Larson2012/Sharps/Absoluteness.lean#L182), [`sec7_limit_sharp`](../../Larson2012/Sharps/Absoluteness.lean#L213), [`IsComplJonsson.chk`](../../Larson2012/CompletelyJonsson/SmallExtensions.lean#L168), [`sec7_sharp`](../../Larson2012/Sharps/Absoluteness.lean#L312).
+Lean: [`sec7_limit_wf`](../../Larson2012/Sharps/Absoluteness.lean#L165), [`sec7_limit_wf_jonsson`](../../Larson2012/Sharps/Absoluteness.lean#L183), [`sec7_limit_sharp`](../../Larson2012/Sharps/Absoluteness.lean#L214), [`IsComplJonsson.chk`](../../Larson2012/CompletelyJonsson/SmallExtensions.lean#L168), [`sec7_sharp`](../../Larson2012/Sharps/Absoluteness.lean#L313).
 
 ### E28. Lemma 8.4, proof
 
 The sets `⋂_{n ≥ i} {σ↾i : σ ∈ A_n}` need not be closed under restriction, and then the rank function `f` need not exist. For example, let `{⟨z⟩} ∉ μ₁`, remove `⟨z⟩` from `A₁`, and add to `A_n`, for `n ≥ 2`, all sequences that begin with `z`. The sets `{σ ∈ Z^i : σ↾j ∈ A_j for all j ≤ i}` work. The lemma holds.
-Lean: [`lemma8_4`](../../Larson2012/HomogeneousSets/Towers.lean#L235).
+Lean: [`lemma8_4`](../../Larson2012/HomogeneousSets/Towers.lean#L219).
 
 ### E29. Theorem 8.9
 
@@ -271,7 +271,7 @@ Lean: [`theorem8_9`](../../Larson2012/HomogeneousSets/Determinacy.lean#L47).
 ### E30. Remark 1.15
 
 `[ω₂]^{ω₁}` stands there for the subsets of `ω₂` of order type `ω₁`. By Definition 1.1 it is the set of the subsets of size `ω₁`, which is always stationary and does not force `j(ω₁) = ω₂`.
-Lean: [`remark1_15`](../../Larson2012/StationaryTower/CardinalConditions.lean#L319), [`remark1_15_forces`](../../Larson2012/StationaryTower/CriticalPoints.lean#L28).
+Lean: [`remark1_15`](../../Larson2012/StationaryTower/CardinalConditions.lean#L320), [`remark1_15_forces`](../../Larson2012/StationaryTower/CriticalPoints.lean#L30).
 
 ### E31. Degenerate cases
 
@@ -282,7 +282,7 @@ Lean: [`remark1_15`](../../Larson2012/StationaryTower/CardinalConditions.lean#L3
 - Theorem 4.5: `V_0` is empty, so `α` and `β` must be positive.
 - Remark 8.12 fails for finite `κ ≥ 2`: a finite partial order adds nothing, and `Col(ω, κ)` adds a real.
 
-Lean: [`lemma1_3_3_false_of_finite`](../../Larson2012/StationaryTower/StationarySets.lean#L227), [`isBethFixed_iff`](../../Larson2012/StationaryTower/CardinalConditions.lean#L388), [`exercise1_21`](../../Larson2012/StationaryTower/CriticalPoints.lean#L220), [`theorem4_5`](../../Larson2012/ForcingApplications/Examples.lean#L175), [`remark8_12_false_of_finite`](../../Larson2012/HomogeneousSets/UniversallyBaire.lean#L58).
+Lean: [`lemma1_3_3_false_of_finite`](../../Larson2012/StationaryTower/StationarySets.lean#L85), [`isBethFixed_iff`](../../Larson2012/StationaryTower/CardinalConditions.lean#L389), [`exercise1_21`](../../Larson2012/StationaryTower/CriticalPoints.lean#L222), [`theorem4_5`](../../Larson2012/ForcingApplications/Examples.lean#L177), [`remark8_12_false_of_finite`](../../Larson2012/HomogeneousSets/UniversallyBaire.lean#L57).
 
 ### E32. Misprints
 
@@ -307,13 +307,13 @@ Lean: [`lemma1_3_3_false_of_finite`](../../Larson2012/StationaryTower/Stationary
 | Where | Missing hypothesis | Counterexample without it | In the formalization |
 | --- | --- | --- | --- |
 | Remarks 1.7 and 1.9, Exercise 1.13, for `ℚ^κ` with `κ` uncountable | `[Z]^κ ∈ G` for a set `Z` of size `κ` (E2) | [`remark1_7_false_of_isComplJonsson`](../../Larson2012/CompletelyJonsson/SmallTraces.lean#L120) | `MeetsSize G` |
-| Lemma 1.16, second part, and Exercise 1.19, for `κ` uncountable | `[κ⁺]^κ ∈ G` (E2) | [`lemma1_16_size_false_of_isComplJonsson`](../../Larson2012/CompletelyJonsson/SmallTraces.lean#L183) | [`lemma1_16_size`](../../Larson2012/StationaryTower/CriticalPoints.lean#L78), [`exercise1_19`](../../Larson2012/StationaryTower/CriticalPoints.lean#L128) |
-| Exercises 2.9 and 2.10, for `κ` uncountable | conditions below `[V_{β+1}]^κ` and antichains below `[λ]^λ` (E10, E11) | in some models `L[U]` for Exercise 2.9 (not formalized) | [`exercise2_9_size`](../../Larson2012/CompletelyJonsson/Antichains.lean#L569), [`exercise2_10_size`](../../Larson2012/CompletelyJonsson/Antichains.lean#L793) |
-| Exercise 1.14 | `λ` regular (E6) | [`exercise1_14_stat_false`](../../Larson2012/StationaryTower/CardinalConditions.lean#L123) | [`exercise1_14_stat_iff`](../../Larson2012/StationaryTower/CardinalConditions.lean#L86) |
-| Remark 2.2 | `⋃ a` and `λ` infinite (E8) | [`remark2_2_le_false_of_finite`](../../Larson2012/CompletelyJonsson/Basic.lean#L102), [`remark2_2_eq_false_of_finite`](../../Larson2012/CompletelyJonsson/Basic.lean#L177) | [`remark2_2_le`](../../Larson2012/CompletelyJonsson/Basic.lean#L89), [`remark2_2_eq`](../../Larson2012/CompletelyJonsson/Basic.lean#L143) |
-| Lemma 3.8, Exercises 3.9 and 3.13 | `λ < κ`, and `χ < λ` for `ℚ^χ_{<κ}` (E14) | none needed: the set `c` of the proof is not a condition otherwise | [`lemma3_8`](../../Larson2012/Wellfoundedness/Closure.lean#L51), [`exercise3_9`](../../Larson2012/Wellfoundedness/Closure.lean#L67) |
-| Exercise 3.12 | fewer than `δ` many antichains (E17) | [`exercise3_12_false`](../../Larson2012/Wellfoundedness/Closure.lean#L172) | [`exercise3_12`](../../Larson2012/Wellfoundedness/Closure.lean#L161) |
-| Remark 4.3 | `P` infinite (E20) | [`remark4_3_false_of_finite`](../../Larson2012/ForcingApplications/Factors.lean#L597) | [`remark4_3_name`](../../Larson2012/ForcingApplications/Factors.lean#L545) |
+| Lemma 1.16, second part, and Exercise 1.19, for `κ` uncountable | `[κ⁺]^κ ∈ G` (E2) | [`lemma1_16_size_false_of_isComplJonsson`](../../Larson2012/CompletelyJonsson/SmallTraces.lean#L183) | [`lemma1_16_size`](../../Larson2012/StationaryTower/CriticalPoints.lean#L80), [`exercise1_19`](../../Larson2012/StationaryTower/CriticalPoints.lean#L130) |
+| Exercises 2.9 and 2.10, for `κ` uncountable | conditions below `[V_{β+1}]^κ` and antichains below `[λ]^λ` (E10, E11) | in some models `L[U]` for Exercise 2.9 (not formalized) | [`exercise2_9_size`](../../Larson2012/CompletelyJonsson/Antichains.lean#L571), [`exercise2_10_size`](../../Larson2012/CompletelyJonsson/Antichains.lean#L795) |
+| Exercise 1.14 | `λ` regular (E6) | [`exercise1_14_stat_false`](../../Larson2012/StationaryTower/CardinalConditions.lean#L124) | [`exercise1_14_stat_iff`](../../Larson2012/StationaryTower/CardinalConditions.lean#L87) |
+| Remark 2.2 | `⋃ a` and `λ` infinite (E8) | [`remark2_2_le_false_of_finite`](../../Larson2012/CompletelyJonsson/Basic.lean#L103), [`remark2_2_eq_false_of_finite`](../../Larson2012/CompletelyJonsson/Basic.lean#L178) | [`remark2_2_le`](../../Larson2012/CompletelyJonsson/Basic.lean#L90), [`remark2_2_eq`](../../Larson2012/CompletelyJonsson/Basic.lean#L144) |
+| Lemma 3.8, Exercises 3.9 and 3.13 | `λ < κ`, and `χ < λ` for `ℚ^χ_{<κ}` (E14) | none needed: the set `c` of the proof is not a condition otherwise | [`lemma3_8`](../../Larson2012/Wellfoundedness/Closure.lean#L52), [`exercise3_9`](../../Larson2012/Wellfoundedness/Closure.lean#L68) |
+| Exercise 3.12 | fewer than `δ` many antichains (E17) | [`exercise3_12_false`](../../Larson2012/Wellfoundedness/Closure.lean#L173) | [`exercise3_12`](../../Larson2012/Wellfoundedness/Closure.lean#L162) |
+| Remark 4.3 | `P` infinite (E20) | [`remark4_3_false_of_finite`](../../Larson2012/ForcingApplications/Factors.lean#L598) | [`remark4_3_name`](../../Larson2012/ForcingApplications/Factors.lean#L546) |
 | Exercise 6.3 | `P` without atoms (E24) | [`exercise6_3_false_of_atoms`](../../Larson2012/ChangModel/Absoluteness.lean#L209) | [`exercise6_3`](../../Larson2012/ChangModel/Absoluteness.lean#L203) |
 | Theorem 8.9 | `A` is `δ⁺`-weakly homogeneously Suslin (E29) | one Woodin cardinal does not give projective determinacy (not formalized) | [`theorem8_9`](../../Larson2012/HomogeneousSets/Determinacy.lean#L47) |
 
@@ -325,34 +325,34 @@ The Lean statements leave out these hypotheses of the paper, because the proofs 
 
 | Result | Hypothesis that is not needed | Lean |
 | --- | --- | --- |
-| Lemma 1.3(3) | `κ ≤ \|X\|` | [`lemma1_3_3`](../../Larson2012/StationaryTower/StationarySets.lean#L213) |
-| Example 2.8 | `κ < α`, and `δ` is a cardinal | [`example2_8`](../../Larson2012/CompletelyJonsson/Antichains.lean#L211) |
-| Exercise 2.10, the equivalence of `a` with its lift | `δ` is strongly inaccessible | [`exercise2_10_equiv`](../../Larson2012/CompletelyJonsson/Antichains.lean#L679) |
-| Exercise 1.13 | `β ≤ δ` | [`exercise1_13_full`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L196) |
-| Exercise 3.7 | `α` has uncountable cofinality | [`exercise3_7`](../../Larson2012/Wellfoundedness/SemiProper.lean#L1109) |
-| Lemma 3.8 and Exercise 3.9 | `κ` is strongly inaccessible | [`lemma3_8`](../../Larson2012/Wellfoundedness/Closure.lean#L51), [`exercise3_9`](../../Larson2012/Wellfoundedness/Closure.lean#L67) |
-| Exercise 3.9 | `γ ≤ χ`; any ordinal `γ < κ` will do | [`exercise3_9`](../../Larson2012/Wellfoundedness/Closure.lean#L67) |
-| Exercise 3.13 | the length of the sequences is `χ`; any ordinal `γ < δ` will do | [`exercise3_13_closed`](../../Larson2012/Wellfoundedness/Closure.lean#L250) |
-| Example 4.7 | the ultrafilter is normal | [`example4_7`](../../Larson2012/ForcingApplications/Examples.lean#L480), [`example4_7_iteration`](../../Larson2012/ForcingApplications/Examples.lean#L430) |
+| Lemma 1.3(3) | `κ ≤ \|X\|` | [`lemma1_3_3`](../../Larson2012/StationaryTower/StationarySets.lean#L79) |
+| Example 2.8 | `κ < α`, and `δ` is a cardinal | [`example2_8`](../../Larson2012/CompletelyJonsson/Antichains.lean#L213) |
+| Exercise 2.10, the equivalence of `a` with its lift | `δ` is strongly inaccessible | [`exercise2_10_equiv`](../../Larson2012/CompletelyJonsson/Antichains.lean#L681) |
+| Exercise 1.13 | `β ≤ δ` | [`exercise1_13_full`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L175) |
+| Exercise 3.7 | `α` has uncountable cofinality | [`exercise3_7`](../../Larson2012/Wellfoundedness/SemiProper.lean#L1127) |
+| Lemma 3.8 and Exercise 3.9 | `κ` is strongly inaccessible | [`lemma3_8`](../../Larson2012/Wellfoundedness/Closure.lean#L52), [`exercise3_9`](../../Larson2012/Wellfoundedness/Closure.lean#L68) |
+| Exercise 3.9 | `γ ≤ χ`; any ordinal `γ < κ` will do | [`exercise3_9`](../../Larson2012/Wellfoundedness/Closure.lean#L68) |
+| Exercise 3.13 | the length of the sequences is `χ`; any ordinal `γ < δ` will do | [`exercise3_13_closed`](../../Larson2012/Wellfoundedness/Closure.lean#L251) |
+| Example 4.7 | the ultrafilter is normal | [`example4_7`](../../Larson2012/ForcingApplications/Examples.lean#L482), [`example4_7_iteration`](../../Larson2012/ForcingApplications/Examples.lean#L432) |
 | Remark 5.4 | `α < β` | [`remark5_4`](../../Larson2012/Factoring/Factoring.lean#L684) |
-| Theorem 8.15 | `δ` is a Woodin cardinal; that it is strongly inaccessible is enough. The statement keeps the hypothesis | [`theorem8_15`](../../Larson2012/HomogeneousSets/TreeProduction.lean#L58), [`exists_trees_of_correct`](../../Larson2012/External/Woodin/TreeProduction.lean#L309) |
+| Theorem 8.15 | `δ` is a Woodin cardinal; that it is strongly inaccessible is enough. The statement keeps the hypothesis | [`theorem8_15`](../../Larson2012/HomogeneousSets/TreeProduction.lean#L58), [`exists_trees_of_correct`](../../Larson2012/External/Woodin/TreeProduction.lean#L310) |
 
-Exercise 3.2 asks for a predense set that is not semi-proper, and assumes that there is an antichain of a certain kind. The proof does not use the antichain. The Lean statement keeps it, because the exercise is about it ([`exercise3_2`](../../Larson2012/Wellfoundedness/SemiProper.lean#L201)).
+Exercise 3.2 asks for a predense set that is not semi-proper, and assumes that there is an antichain of a certain kind. The proof does not use the antichain. The Lean statement keeps it, because the exercise is about it ([`exercise3_2`](../../Larson2012/Wellfoundedness/SemiProper.lean#L202)).
 
 ## 6. How the formalization reads the paper
 
 - **The universe.** `V` is a type with a binary relation that satisfies the axioms of ZFC (`IsZFC V`). It need not be wellfounded. All notions of the paper are notions of `V`.
-- **Generic filters.** A generic filter is a filter that meets the dense sets of `V`, and its extension is built from names (`G.Ext`). Such filters exist over countable models ([`main_exists_gen`](../../Larson2012/MainResults.lean#L83)). Statements about the existence of a forcing extension, and the statements on universally Baire sets and on determinacy that are proved from them, are for countable `V`. A first-order statement that holds in all countable models of ZFC is a theorem of ZFC. Remark 6.4 and the determinacy of `L(ℝ)` are also proved for all models ([`main_remark6_4`](../../Larson2012/MainResults.lean#L336), [`main_sec7_ad`](../../Larson2012/MainResults.lean#L438)).
+- **Generic filters.** A generic filter is a filter that meets the dense sets of `V`, and its extension is built from names (`G.Ext`). Such filters exist over countable models ([`main_exists_gen`](../../Larson2012/MainResults.lean#L84)). Statements about the existence of a forcing extension, and the statements on universally Baire sets and on determinacy that are proved from them, are for countable `V`. A first-order statement that holds in all countable models of ZFC is a theorem of ZFC. Remark 6.4 and the determinacy of `L(ℝ)` are also proved for all models ([`main_remark6_4`](../../Larson2012/MainResults.lean#L337), [`main_sec7_ad`](../../Larson2012/MainResults.lean#L439)).
 - **Generic ultrapowers.** `Ult(V, G)` can be ill-founded, as in the paper. The critical point of `j` is the least ordinal `κ` such that the predecessors of `j(κ)` are not exactly the `j(β)` with `β < κ`. When the paper identifies the wellfounded part with its collapse, the Lean statements name the element (`wf G x`) or a collapse map (`IsCollOf G π`).
-- **Clubs and stationary sets** are those of Definition 1.1, given by functions from finite sequences, for `P(X)`, `[X]^κ` and `[X]^{<κ}` with `X` nonempty. The library SetModel has other forms, which are connected by lemmas ([`isDenseEmb_towF_towerQ`](../../Larson2012/External/Woodin/CountableTower.lean#L121) for the countable tower).
+- **Clubs and stationary sets** are those of Definition 1.1, given by functions from finite sequences, for `P(X)`, `[X]^κ` and `[X]^{<κ}` with `X` nonempty. The library SetModel has other forms, which are connected by lemmas ([`isDenseEmb_towF_towerQ`](../../Larson2012/External/Woodin/CountableTower.lean#L120) for the countable tower).
 - **`S ∈ G`** for a set `S` of subsets of `X` means that `S ∈ G` and `⋃ S = X` (`OnLevel G X S`), the filter `G_X` of Remark 1.9 (E1).
 - **The size-`κ` towers.** The cardinal `κ` is infinite. The condition that `[Z]^κ ∈ G` for a set `Z` of size `κ` (`MeetsSize G`) is needed for some results with an uncountable `κ` (Section 4).
-- **Classes.** `L(X)` is the class `InL X`, and the Chang model is the union of the classes `L(β^ω)` for the ordinals `β` ([`InChang`](../../palomar/Larson2012/Challenge.lean#L671)). Elementary equivalence and elementary embeddings of class models are those of first-order structures.
+- **Classes.** `L(X)` is the class `InL X`, and the Chang model is the union of the classes `L(β^ω)` for the ordinals `β` ([`InChang`](../../palomar/Larson2012/Challenge.lean#L466)). Elementary equivalence and elementary embeddings of class models are those of first-order structures.
 - **Large cardinals.** Woodin and supercompact cardinals are given by embeddings `j : V_μ → M` of sets, the definition of the library, and strongly compact cardinals by the extension of filters to ultrafilters.
 - **Theories.** A theory `T`, as in Theorem 4.5, is a subset of `V_ω`: a set of codes of sentences.
 - **Sets of reals.** The reals are the elements of `ω^ω`. Lebesgue measurability is stated for subsets of `2^ω`: clopen sets approximate the set up to an arbitrarily small outer measure. Nothing is lost: binary expansion maps `2^ω` to `[0, 1]`, is injective outside a countable set and preserves the measure.
 - **The sharp.** `A^#` is a set of codes of formulas with constants for the elements of `A` and for indiscernibles, and `Γ(A^#, α)` is its model generated by `α` indiscernibles. The indiscernibles are remarkable (E26). In the paper `A^#` is a subset of `A`, by a coding of the sentences that is not described. The second fact, on the `Δ₀` formula, is proved for sets of sentences ([`sec7_delta0`](../../Larson2012/Sharps/Basic.lean#L234)) and for sets of codes ([`sec7_delta0_coded`](../../Larson2012/Sharps/Basic.lean#L264)). The bounded quantifiers of the formula range also over `V_ω`, the finite sequences of constants and an enumeration of `V_ω`, because no real is an element of a real, so that the digits of the reals are not visible in the structure `⟨A, {B}, ∈⟩`. The wellfoundedness of `Γ(B, α)` is that of the relation `∈` that `B` defines on terms.
-- **Forcing equivalence** of two partial orders means that both have a dense embedding into one partial order ([`ForcEquiv`](../../Larson2012/ForcingApplications/Defs.lean#L43)).
+- **Forcing equivalence** of two partial orders means that both have a dense embedding into one partial order ([`ForcEquiv`](../../Larson2012/Basic/Forcing/Defs.lean#L44)).
 
 Corrected statements are listed with their E-items in Section 3, and missing hypotheses in Section 4.
 
@@ -387,19 +387,18 @@ The table is generated by [`scripts/Audit.lean`](../../scripts/Audit.lean). The 
 
 | Result | Lean | Results from prior work used |
 | --- | --- | --- |
-| After Definition 1.1 (rem:club-union) | [`Larson2012.club_sUnion`](../../Larson2012/StationaryTower/StationarySets.lean#L28) | – |
-| After Definition 1.1 (rem:stat-union) | [`Larson2012.stat_sUnion`](../../Larson2012/StationaryTower/StationarySets.lean#L36) | – |
-| Remark 1.2 (rem:1.2) | [`Larson2012.remark1_2`](../../Larson2012/StationaryTower/StationarySets.lean#L49) | – |
-| Remark 1.2 (rem:1.2) | [`Larson2012.remark1_2_mem`](../../Larson2012/StationaryTower/StationarySets.lean#L61) | – |
-| Lemma 1.3(1) (lem:1.3.1) | [`Larson2012.lemma1_3_1`](../../Larson2012/StationaryTower/StationarySets.lean#L178) | – |
-| Lemma 1.3(2) (lem:1.3.2) | [`Larson2012.lemma1_3_2`](../../Larson2012/StationaryTower/StationarySets.lean#L200) | – |
-| Lemma 1.3(3) (lem:1.3.3) | [`Larson2012.lemma1_3_3`](../../Larson2012/StationaryTower/StationarySets.lean#L213) | – |
-| Lemma 1.3(3) (lem:1.3.3) | [`Larson2012.lemma1_3_3_false_of_finite`](../../Larson2012/StationaryTower/StationarySets.lean#L227) | – |
-| The argument of the upward parts of Lemma 1.3 (lem:1.3.4) | [`Larson2012.exists_closedSeq_lift`](../../Larson2012/StationaryTower/StationarySets.lean#L139) | – |
-| Lemma 1.3(4) (lem:1.3.4) | [`Larson2012.lemma1_3_4`](../../Larson2012/StationaryTower/StationarySets.lean#L296) | – |
-| Lemma 1.4 (lem:1.4) | [`Larson2012.lemma1_4`](../../Larson2012/StationaryTower/StationarySets.lean#L318) | – |
-| Definition 1.5 (def:1.5) | [`Larson2012.definition1_5_order`](../../Larson2012/StationaryTower/StationarySets.lean#L364) | – |
-| After Definition 1.5 (rem:1.5-glb) | [`Larson2012.definition1_5_glb`](../../Larson2012/StationaryTower/StationarySets.lean#L378) | – |
+| After Definition 1.1 (rem:club-union) | [`Larson2012.club_sUnion`](../../Larson2012/StationaryTower/StationarySets.lean#L30) | – |
+| After Definition 1.1 (rem:stat-union) | [`Larson2012.stat_sUnion`](../../Larson2012/StationaryTower/StationarySets.lean#L38) | – |
+| Remark 1.2 (rem:1.2) | [`Larson2012.remark1_2`](../../Larson2012/StationaryTower/StationarySets.lean#L43) | – |
+| Remark 1.2 (rem:1.2) | [`Larson2012.remark1_2_mem`](../../Larson2012/StationaryTower/StationarySets.lean#L55) | – |
+| Lemma 1.3(1) (lem:1.3.1) | [`Larson2012.lemma1_3_1`](../../Larson2012/StationaryTower/StationarySets.lean#L66) | – |
+| Lemma 1.3(2) (lem:1.3.2) | [`Larson2012.lemma1_3_2`](../../Larson2012/StationaryTower/StationarySets.lean#L71) | – |
+| Lemma 1.3(3) (lem:1.3.3) | [`Larson2012.lemma1_3_3`](../../Larson2012/StationaryTower/StationarySets.lean#L79) | – |
+| Lemma 1.3(3) (lem:1.3.3) | [`Larson2012.lemma1_3_3_false_of_finite`](../../Larson2012/StationaryTower/StationarySets.lean#L85) | – |
+| Lemma 1.3(4) (lem:1.3.4) | [`Larson2012.lemma1_3_4`](../../Larson2012/StationaryTower/StationarySets.lean#L125) | – |
+| Lemma 1.4 (lem:1.4) | [`Larson2012.lemma1_4`](../../Larson2012/StationaryTower/StationarySets.lean#L147) | – |
+| Definition 1.5 (def:1.5) | [`Larson2012.definition1_5_order`](../../Larson2012/StationaryTower/StationarySets.lean#L153) | – |
+| After Definition 1.5 (rem:1.5-glb) | [`Larson2012.definition1_5_glb`](../../Larson2012/StationaryTower/StationarySets.lean#L167) | – |
 | Definition 1.6 (def:1.6-ult) | [`Larson2012.definition1_6_ult`](../../Larson2012/StationaryTower/GenericUltrapower.lean#L41) | – |
 | Definition 1.6 (def:1.6-ult) | [`Larson2012.definition1_6_false_literal`](../../Larson2012/StationaryTower/GenericUltrapower.lean#L61) | – |
 | Remark 1.7 (rem:1.7) | [`Larson2012.remark1_7_full`](../../Larson2012/StationaryTower/GenericUltrapower.lean#L106) | – |
@@ -417,133 +416,130 @@ The table is generated by [`scripts/Audit.lean`](../../scripts/Audit.lean). The 
 | Remark 1.10 (rem:1.10-principal) | [`Larson2012.remark1_10_principal`](../../Larson2012/StationaryTower/GenericUltrapower.lean#L372) | – |
 | Lemma 1.11(1) (lem:1.11.1) | [`Larson2012.lemma1_11_1`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L25) | – |
 | Lemma 1.11(1) (lem:1.11.1) | [`Larson2012.lemma1_11_1_im`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L30) | – |
-| The elements of `im G X` (lem:1.11.1) | [`Larson2012.mem_im`](../../Larson2012/StationaryTower/WellfoundedPart.lean#L249) | – |
-| Part of (lem:1.11.1) | [`Larson2012.im_eq`](../../Larson2012/StationaryTower/WellfoundedPart.lean#L202) | – |
-| Part of (lem:1.11.1) | [`Larson2012.mem_cl_inter`](../../Larson2012/StationaryTower/WellfoundedPart.lean#L219) | – |
 | Proof of Lemma 1.11(2) (lem:1.11.2-collapse) | [`Larson2012.lemma1_11_2_collapse`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L45) | – |
-| Part of (lem:1.11.2-collapse) | [`Larson2012.wf_eq`](../../Larson2012/StationaryTower/WellfoundedPart.lean#L301) | – |
-| Part of (lem:1.11.2-collapse) | [`Larson2012.col_im`](../../Larson2012/StationaryTower/WellfoundedPart.lean#L426) | – |
-| Part of (lem:1.11.2-collapse) | [`Larson2012.ot_im_of_isTrans`](../../Larson2012/StationaryTower/WellfoundedPart.lean#L482) | – |
+| Part of (lem:1.11.2-collapse) | [`Larson2012.wf_eq`](../../Larson2012/StationaryTower/WellfoundedPart.lean#L63) | – |
+| Part of (lem:1.11.2-collapse) | [`Larson2012.col_im`](../../Larson2012/StationaryTower/WellfoundedPart.lean#L188) | – |
+| Part of (lem:1.11.2-collapse) | [`Larson2012.ot_im_of_isTrans`](../../Larson2012/StationaryTower/WellfoundedPart.lean#L244) | – |
 | Lemma 1.11(2) (lem:1.11.2) | [`Larson2012.lemma1_11_2`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L39) | – |
-| Part of (lem:1.11.2) | [`Larson2012.wfEmb`](../../Larson2012/StationaryTower/WellfoundedPart.lean#L354) | – |
+| Part of (lem:1.11.2) | [`Larson2012.wfEmb`](../../Larson2012/StationaryTower/WellfoundedPart.lean#L116) | – |
 | Lemma 1.11(3) (lem:1.11.3) | [`Larson2012.lemma1_11_3`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L56) | – |
-| Proof of Lemma 1.11(4) (lem:1.11.4-restrict) | [`Larson2012.lemma1_11_4_restrict`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L83) | – |
-| Part of (lem:1.11.4-restrict) | [`Larson2012.exists_j_restrict`](../../Larson2012/StationaryTower/WellfoundedPart.lean#L605) | – |
-| Lemma 1.11(4) (lem:1.11.4) | [`Larson2012.lemma1_11_4`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L92) | – |
-| Remark 1.12 (rem:1.12) | [`Larson2012.remark1_12_wf`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L136) | – |
-| Remark 1.12 (rem:1.12) | [`Larson2012.remark1_12_transitive`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L143) | – |
-| Part of (rem:1.12) | [`Larson2012.wf_ot_eq_cl`](../../Larson2012/StationaryTower/WellfoundedPart.lean#L489) | – |
-| Part of (rem:1.12) | [`Larson2012.wf_eq_cl_col`](../../Larson2012/StationaryTower/WellfoundedPart.lean#L507) | – |
-| Remark 1.12 (rem:1.12-form) | [`Larson2012.remark1_12_form`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L151) | – |
-| Exercise 1.13 (ex:1.13) | [`Larson2012.exercise1_13_full`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L196) | – |
-| Exercise 1.13 (ex:1.13) | [`Larson2012.exercise1_13_false_literal`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L209) | – |
-| Exercise 1.13 (ex:1.13) | [`Larson2012.exercise1_13_size`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L250) | – |
-| Part of (ex:1.13) | [`Larson2012.j_wf_iff_onLevel`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L181) | – |
-| Exercise 1.13 (ex:1.13-succ) | [`Larson2012.exercise1_13_succ`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L268) | – |
-| Exercise 1.14 (ex:1.14-stat) | [`Larson2012.exercise1_14_stat_iff`](../../Larson2012/StationaryTower/CardinalConditions.lean#L86) | – |
-| Exercise 1.14 (ex:1.14-stat) | [`Larson2012.exercise1_14_stat_false`](../../Larson2012/StationaryTower/CardinalConditions.lean#L123) | – |
-| Exercise 1.14 (ex:1.14-club) | [`Larson2012.exercise1_14_not_club`](../../Larson2012/StationaryTower/CardinalConditions.lean#L166) | – |
-| Exercise 1.14 (ex:1.14-club) | [`Larson2012.exercise1_14_club`](../../Larson2012/StationaryTower/CardinalConditions.lean#L215) | – |
-| Exercise 1.14 (ex:1.14-size) | [`Larson2012.exercise1_14_size`](../../Larson2012/StationaryTower/CardinalConditions.lean#L251) | – |
-| Remark 1.15 (rem:1.15) | [`Larson2012.remark1_15`](../../Larson2012/StationaryTower/CardinalConditions.lean#L319) | – |
-| Remark 1.15 (rem:1.15-forces) | [`Larson2012.remark1_15_forces`](../../Larson2012/StationaryTower/CriticalPoints.lean#L28) | – |
-| Lemma 1.16 (lem:1.16) | [`Larson2012.lemma1_16_full`](../../Larson2012/StationaryTower/CriticalPoints.lean#L56) | – |
-| Lemma 1.16 (lem:1.16) | [`Larson2012.lemma1_16_size`](../../Larson2012/StationaryTower/CriticalPoints.lean#L78) | – |
-| Before Lemma 1.17 (def:beth) | [`Larson2012.beth_spec`](../../Larson2012/StationaryTower/CardinalConditions.lean#L346) | – |
-| Before Lemma 1.17 (rem:beth-card) | [`Larson2012.card_Vs_omegaAdd`](../../Larson2012/StationaryTower/CardinalConditions.lean#L353) | – |
-| Before Lemma 1.17 (rem:beth-fixed) | [`Larson2012.isBethFixed_iff`](../../Larson2012/StationaryTower/CardinalConditions.lean#L388) | – |
-| Lemma 1.17 (lem:1.17) | [`Larson2012.lemma1_17`](../../Larson2012/StationaryTower/CriticalPoints.lean#L90) | – |
-| Exercise 1.18 (ex:1.18) | [`Larson2012.exercise1_18`](../../Larson2012/StationaryTower/CriticalPoints.lean#L107) | – |
-| Exercise 1.19 (ex:1.19) | [`Larson2012.exercise1_19`](../../Larson2012/StationaryTower/CriticalPoints.lean#L128) | – |
-| Exercise 1.20 (ex:1.20) | [`Larson2012.exercise1_20`](../../Larson2012/StationaryTower/CriticalPoints.lean#L149) | – |
-| Part of (ex:1.20) | [`Larson2012.gen_countable`](../../Larson2012/ForcingApplications/Factors.lean#L643) | – |
-| Exercise 1.21 (ex:1.21) | [`Larson2012.exercise1_21`](../../Larson2012/StationaryTower/CriticalPoints.lean#L220) | – |
-| Remark 1.22 (rem:1.22) | [`Larson2012.remark1_22`](../../Larson2012/StationaryTower/CriticalPoints.lean#L284) | – |
-| Extra Credit 1.23 (q:1.23) | [`Larson2012.extraCredit1_23`](../../Larson2012/StationaryTower/CriticalPoints.lean#L310) | – |
-| Remark 2.2 (rem:2.2-le) | [`Larson2012.remark2_2_le`](../../Larson2012/CompletelyJonsson/Basic.lean#L89) | – |
-| Remark 2.2 (rem:2.2-le) | [`Larson2012.remark2_2_le_omega`](../../Larson2012/CompletelyJonsson/Basic.lean#L95) | – |
-| Remark 2.2 (rem:2.2-le) | [`Larson2012.remark2_2_le_false_of_finite`](../../Larson2012/CompletelyJonsson/Basic.lean#L102) | – |
-| Remark 2.2 (rem:2.2-eq) | [`Larson2012.remark2_2_eq`](../../Larson2012/CompletelyJonsson/Basic.lean#L143) | – |
-| Remark 2.2 (rem:2.2-eq) | [`Larson2012.remark2_2_eq_false_of_finite`](../../Larson2012/CompletelyJonsson/Basic.lean#L177) | – |
-| Remark 2.2 (rem:2.2-local) | [`Larson2012.remark2_2_local`](../../Larson2012/CompletelyJonsson/Basic.lean#L204) | – |
-| Remark 2.2 (rem:2.2-local) | [`Larson2012.rJonsson_iff`](../../Larson2012/CompletelyJonsson/LocalFormula.lean#L486) | – |
-| Remark 2.2 (rem:2.2-local) | [`Larson2012.exists_jonssonFormula`](../../Larson2012/CompletelyJonsson/LocalFormula.lean#L532) | – |
-| Exercise 2.3 (ex:2.3) | [`Larson2012.exercise2_3`](../../Larson2012/CompletelyJonsson/Basic.lean#L225) | – |
-| Exercise 2.3 (ex:2.3-cof) | [`Larson2012.exercise2_3_cof`](../../Larson2012/CompletelyJonsson/Basic.lean#L271) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L649) |
-| Theorem 2.4 (thm:2.4) | [`Larson2012.isComplJonsson_of_isMeasurable`](../../Larson2012/CompletelyJonsson/Basic.lean#L361) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L649) |
-| Theorem 2.4 (thm:2.4) | [`Larson2012.IsMeasOn.ae_isComplJonsson`](../../Larson2012/CompletelyJonsson/Basic.lean#L393) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L649), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
-| Theorem 2.4 (thm:2.4) | [`Larson2012.theorem2_4`](../../Larson2012/CompletelyJonsson/Basic.lean#L467) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L649), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
-| Theorem 2.5 (thm:2.5) | [`Larson2012.theorem2_5`](../../Larson2012/CompletelyJonsson/Basic.lean#L509) | – |
-| Theorem 2.5 (thm:2.5-reg) | [`Larson2012.theorem2_5_reg`](../../Larson2012/CompletelyJonsson/Basic.lean#L541) | – |
-| Remark 2.6 (rem:2.6) | [`Larson2012.remark2_6`](../../Larson2012/CompletelyJonsson/Basic.lean#L590) | – |
-| Exercise 2.7 (ex:2.7) | [`Larson2012.exercise2_7`](../../Larson2012/CompletelyJonsson/Basic.lean#L725) | – |
-| Example 2.8 (ex:2.8-stat) | [`Larson2012.example2_8_stat`](../../Larson2012/CompletelyJonsson/Antichains.lean#L33) | [`Larson2012.IsExtendable.exists_endExt_dl_mem_leC`](../../Larson2012/External/Presat/EndExtension.lean#L766) |
-| Example 2.8 (ex:2.8-antichain) | [`Larson2012.example2_8_antichain`](../../Larson2012/CompletelyJonsson/Antichains.lean#L136) | [`Larson2012.IsExtendable.exists_endExt_dl_mem_leC`](../../Larson2012/External/Presat/EndExtension.lean#L766) |
-| Example 2.8 (ex:2.8) | [`Larson2012.example2_8`](../../Larson2012/CompletelyJonsson/Antichains.lean#L211) | [`Larson2012.IsExtendable.exists_endExt_dl_mem_leC`](../../Larson2012/External/Presat/EndExtension.lean#L766) |
-| Exercise 2.9 (ex:2.9) | [`Larson2012.exercise2_9`](../../Larson2012/CompletelyJonsson/Antichains.lean#L346) | – |
-| Exercise 2.9 (ex:2.9) | [`Larson2012.exercise2_9_false_size`](../../Larson2012/CompletelyJonsson/Antichains.lean#L401) | – |
-| Exercise 2.9 (ex:2.9) | [`Larson2012.exercise2_9_false_all`](../../Larson2012/CompletelyJonsson/Antichains.lean#L423) | – |
-| Exercise 2.9 (ex:2.9) | [`Larson2012.exercise2_9_false_literal`](../../Larson2012/CompletelyJonsson/Antichains.lean#L491) | – |
-| Exercise 2.9 (ex:2.9-size) | [`Larson2012.exercise2_9_size`](../../Larson2012/CompletelyJonsson/Antichains.lean#L569) | – |
-| Exercise 2.9 (ex:2.9-size) | [`Larson2012.exercise2_9_countable`](../../Larson2012/CompletelyJonsson/Antichains.lean#L616) | – |
-| Exercise 2.10 (ex:2.10-equiv) | [`Larson2012.exercise2_10_equiv`](../../Larson2012/CompletelyJonsson/Antichains.lean#L679) | – |
-| Exercise 2.10 (ex:2.10) | [`Larson2012.exercise2_10`](../../Larson2012/CompletelyJonsson/Antichains.lean#L763) | – |
-| Exercise 2.10 (ex:2.10-size) | [`Larson2012.exercise2_10_size`](../../Larson2012/CompletelyJonsson/Antichains.lean#L793) | – |
-| After Definition 3.1 (rem:3.1-subset) | [`Larson2012.remark3_1_subset`](../../Larson2012/Wellfoundedness/SemiProper.lean#L27) | – |
-| After Definition 3.1 (rem:3.1-size) | [`Larson2012.remark3_1_size`](../../Larson2012/Wellfoundedness/SemiProper.lean#L33) | – |
-| Exercise 3.2 (ex:3.2) | [`Larson2012.exercise3_2`](../../Larson2012/Wellfoundedness/SemiProper.lean#L201) | [`Larson2012.exists_closedSeq_mutuallyStat`](../../Larson2012/External/ForemanMagidor/MutualStationarity.lean#L614) |
-| Exercise 3.3 (ex:3.3) | [`Larson2012.exercise3_3`](../../Larson2012/Wellfoundedness/SemiProper.lean#L348) | – |
-| Exercise 3.3 (ex:3.3-size) | [`Larson2012.exercise3_3_size`](../../Larson2012/Wellfoundedness/SemiProper.lean#L386) | – |
-| Exercise 3.4 (ex:3.4) | [`Larson2012.exercise3_4`](../../Larson2012/Wellfoundedness/SemiProper.lean#L438) | – |
-| Exercise 3.4 (ex:3.4-size) | [`Larson2012.exercise3_4_size`](../../Larson2012/Wellfoundedness/SemiProper.lean#L471) | – |
-| Proof of Lemma 3.5 (lem:3.5-proof) | [`Larson2012.lemma3_5_values`](../../Larson2012/Wellfoundedness/SemiProper.lean#L676) | – |
+| Proof of Lemma 1.11(4) (lem:1.11.4-restrict) | [`Larson2012.lemma1_11_4_restrict`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L62) | – |
+| Part of (lem:1.11.4-restrict) | [`Larson2012.exists_j_restrict`](../../Larson2012/StationaryTower/WellfoundedPart.lean#L330) | – |
+| Lemma 1.11(4) (lem:1.11.4) | [`Larson2012.lemma1_11_4`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L71) | – |
+| Remark 1.12 (rem:1.12) | [`Larson2012.remark1_12_wf`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L115) | – |
+| Remark 1.12 (rem:1.12) | [`Larson2012.remark1_12_transitive`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L122) | – |
+| Part of (rem:1.12) | [`Larson2012.wf_ot_eq_cl`](../../Larson2012/StationaryTower/WellfoundedPart.lean#L251) | – |
+| Part of (rem:1.12) | [`Larson2012.wf_eq_cl_col`](../../Larson2012/StationaryTower/WellfoundedPart.lean#L269) | – |
+| Remark 1.12 (rem:1.12-form) | [`Larson2012.remark1_12_form`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L130) | – |
+| Exercise 1.13 (ex:1.13) | [`Larson2012.exercise1_13_full`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L175) | – |
+| Exercise 1.13 (ex:1.13) | [`Larson2012.exercise1_13_false_literal`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L188) | – |
+| Exercise 1.13 (ex:1.13) | [`Larson2012.exercise1_13_size`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L229) | – |
+| Part of (ex:1.13) | [`Larson2012.j_wf_iff_onLevel`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L160) | – |
+| Exercise 1.13 (ex:1.13-succ) | [`Larson2012.exercise1_13_succ`](../../Larson2012/StationaryTower/GenericEmbedding.lean#L247) | – |
+| Exercise 1.14 (ex:1.14-stat) | [`Larson2012.exercise1_14_stat_iff`](../../Larson2012/StationaryTower/CardinalConditions.lean#L87) | – |
+| Exercise 1.14 (ex:1.14-stat) | [`Larson2012.exercise1_14_stat_false`](../../Larson2012/StationaryTower/CardinalConditions.lean#L124) | – |
+| Exercise 1.14 (ex:1.14-club) | [`Larson2012.exercise1_14_not_club`](../../Larson2012/StationaryTower/CardinalConditions.lean#L167) | – |
+| Exercise 1.14 (ex:1.14-club) | [`Larson2012.exercise1_14_club`](../../Larson2012/StationaryTower/CardinalConditions.lean#L216) | – |
+| Exercise 1.14 (ex:1.14-size) | [`Larson2012.exercise1_14_size`](../../Larson2012/StationaryTower/CardinalConditions.lean#L252) | – |
+| Remark 1.15 (rem:1.15) | [`Larson2012.remark1_15`](../../Larson2012/StationaryTower/CardinalConditions.lean#L320) | – |
+| Remark 1.15 (rem:1.15-forces) | [`Larson2012.remark1_15_forces`](../../Larson2012/StationaryTower/CriticalPoints.lean#L30) | – |
+| Lemma 1.16 (lem:1.16) | [`Larson2012.lemma1_16_full`](../../Larson2012/StationaryTower/CriticalPoints.lean#L58) | – |
+| Lemma 1.16 (lem:1.16) | [`Larson2012.lemma1_16_size`](../../Larson2012/StationaryTower/CriticalPoints.lean#L80) | – |
+| Before Lemma 1.17 (def:beth) | [`Larson2012.beth_spec`](../../Larson2012/StationaryTower/CardinalConditions.lean#L347) | – |
+| Before Lemma 1.17 (rem:beth-card) | [`Larson2012.card_Vs_omegaAdd`](../../Larson2012/StationaryTower/CardinalConditions.lean#L354) | – |
+| Before Lemma 1.17 (rem:beth-fixed) | [`Larson2012.isBethFixed_iff`](../../Larson2012/StationaryTower/CardinalConditions.lean#L389) | – |
+| Lemma 1.17 (lem:1.17) | [`Larson2012.lemma1_17`](../../Larson2012/StationaryTower/CriticalPoints.lean#L92) | – |
+| Exercise 1.18 (ex:1.18) | [`Larson2012.exercise1_18`](../../Larson2012/StationaryTower/CriticalPoints.lean#L109) | – |
+| Exercise 1.19 (ex:1.19) | [`Larson2012.exercise1_19`](../../Larson2012/StationaryTower/CriticalPoints.lean#L130) | – |
+| Exercise 1.20 (ex:1.20) | [`Larson2012.exercise1_20`](../../Larson2012/StationaryTower/CriticalPoints.lean#L151) | – |
+| Part of (ex:1.20) | [`Larson2012.gen_countable`](../../Larson2012/ForcingApplications/Factors.lean#L644) | – |
+| Exercise 1.21 (ex:1.21) | [`Larson2012.exercise1_21`](../../Larson2012/StationaryTower/CriticalPoints.lean#L222) | – |
+| Remark 1.22 (rem:1.22) | [`Larson2012.remark1_22`](../../Larson2012/StationaryTower/CriticalPoints.lean#L286) | – |
+| Extra Credit 1.23 (q:1.23) | [`Larson2012.extraCredit1_23`](../../Larson2012/StationaryTower/CriticalPoints.lean#L312) | – |
+| Remark 2.2 (rem:2.2-le) | [`Larson2012.remark2_2_le`](../../Larson2012/CompletelyJonsson/Basic.lean#L90) | – |
+| Remark 2.2 (rem:2.2-le) | [`Larson2012.remark2_2_le_omega`](../../Larson2012/CompletelyJonsson/Basic.lean#L96) | – |
+| Remark 2.2 (rem:2.2-le) | [`Larson2012.remark2_2_le_false_of_finite`](../../Larson2012/CompletelyJonsson/Basic.lean#L103) | – |
+| Remark 2.2 (rem:2.2-eq) | [`Larson2012.remark2_2_eq`](../../Larson2012/CompletelyJonsson/Basic.lean#L144) | – |
+| Remark 2.2 (rem:2.2-eq) | [`Larson2012.remark2_2_eq_false_of_finite`](../../Larson2012/CompletelyJonsson/Basic.lean#L178) | – |
+| Remark 2.2 (rem:2.2-local) | [`Larson2012.remark2_2_local`](../../Larson2012/CompletelyJonsson/Basic.lean#L205) | – |
+| Remark 2.2 (rem:2.2-local) | [`Larson2012.rJonsson_iff`](../../Larson2012/CompletelyJonsson/LocalFormula.lean#L488) | – |
+| Remark 2.2 (rem:2.2-local) | [`Larson2012.exists_jonssonFormula`](../../Larson2012/CompletelyJonsson/LocalFormula.lean#L534) | – |
+| Exercise 2.3 (ex:2.3) | [`Larson2012.exercise2_3`](../../Larson2012/CompletelyJonsson/Basic.lean#L226) | – |
+| Exercise 2.3 (ex:2.3-cof) | [`Larson2012.exercise2_3_cof`](../../Larson2012/CompletelyJonsson/Basic.lean#L272) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L651) |
+| Theorem 2.4 (thm:2.4) | [`Larson2012.isComplJonsson_of_isMeasurable`](../../Larson2012/CompletelyJonsson/Basic.lean#L362) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L651) |
+| Theorem 2.4 (thm:2.4) | [`Larson2012.IsMeasOn.ae_isComplJonsson`](../../Larson2012/CompletelyJonsson/Basic.lean#L394) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L651), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
+| Theorem 2.4 (thm:2.4) | [`Larson2012.theorem2_4`](../../Larson2012/CompletelyJonsson/Basic.lean#L468) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L651), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
+| Theorem 2.5 (thm:2.5) | [`Larson2012.theorem2_5`](../../Larson2012/CompletelyJonsson/Basic.lean#L510) | – |
+| Theorem 2.5 (thm:2.5-reg) | [`Larson2012.theorem2_5_reg`](../../Larson2012/CompletelyJonsson/Basic.lean#L542) | – |
+| Remark 2.6 (rem:2.6) | [`Larson2012.remark2_6`](../../Larson2012/CompletelyJonsson/Basic.lean#L591) | – |
+| Exercise 2.7 (ex:2.7) | [`Larson2012.exercise2_7`](../../Larson2012/CompletelyJonsson/Basic.lean#L726) | – |
+| Example 2.8 (ex:2.8-stat) | [`Larson2012.example2_8_stat`](../../Larson2012/CompletelyJonsson/Antichains.lean#L35) | [`Larson2012.IsExtendable.exists_endExt_dl_mem_leC`](../../Larson2012/External/Presat/EndExtension.lean#L768) |
+| Example 2.8 (ex:2.8-antichain) | [`Larson2012.example2_8_antichain`](../../Larson2012/CompletelyJonsson/Antichains.lean#L138) | [`Larson2012.IsExtendable.exists_endExt_dl_mem_leC`](../../Larson2012/External/Presat/EndExtension.lean#L768) |
+| Example 2.8 (ex:2.8) | [`Larson2012.example2_8`](../../Larson2012/CompletelyJonsson/Antichains.lean#L213) | [`Larson2012.IsExtendable.exists_endExt_dl_mem_leC`](../../Larson2012/External/Presat/EndExtension.lean#L768) |
+| Exercise 2.9 (ex:2.9) | [`Larson2012.exercise2_9`](../../Larson2012/CompletelyJonsson/Antichains.lean#L348) | – |
+| Exercise 2.9 (ex:2.9) | [`Larson2012.exercise2_9_false_size`](../../Larson2012/CompletelyJonsson/Antichains.lean#L403) | – |
+| Exercise 2.9 (ex:2.9) | [`Larson2012.exercise2_9_false_all`](../../Larson2012/CompletelyJonsson/Antichains.lean#L425) | – |
+| Exercise 2.9 (ex:2.9) | [`Larson2012.exercise2_9_false_literal`](../../Larson2012/CompletelyJonsson/Antichains.lean#L493) | – |
+| Exercise 2.9 (ex:2.9-size) | [`Larson2012.exercise2_9_size`](../../Larson2012/CompletelyJonsson/Antichains.lean#L571) | – |
+| Exercise 2.9 (ex:2.9-size) | [`Larson2012.exercise2_9_countable`](../../Larson2012/CompletelyJonsson/Antichains.lean#L618) | – |
+| Exercise 2.10 (ex:2.10-equiv) | [`Larson2012.exercise2_10_equiv`](../../Larson2012/CompletelyJonsson/Antichains.lean#L681) | – |
+| Exercise 2.10 (ex:2.10) | [`Larson2012.exercise2_10`](../../Larson2012/CompletelyJonsson/Antichains.lean#L765) | – |
+| Exercise 2.10 (ex:2.10-size) | [`Larson2012.exercise2_10_size`](../../Larson2012/CompletelyJonsson/Antichains.lean#L795) | – |
+| After Definition 3.1 (rem:3.1-subset) | [`Larson2012.remark3_1_subset`](../../Larson2012/Wellfoundedness/SemiProper.lean#L28) | – |
+| After Definition 3.1 (rem:3.1-size) | [`Larson2012.remark3_1_size`](../../Larson2012/Wellfoundedness/SemiProper.lean#L34) | – |
+| Exercise 3.2 (ex:3.2) | [`Larson2012.exercise3_2`](../../Larson2012/Wellfoundedness/SemiProper.lean#L202) | [`Larson2012.exists_closedSeq_mutuallyStat`](../../Larson2012/External/ForemanMagidor/MutualStationarity.lean#L614) |
+| Exercise 3.3 (ex:3.3) | [`Larson2012.exercise3_3`](../../Larson2012/Wellfoundedness/SemiProper.lean#L349) | – |
+| Exercise 3.3 (ex:3.3-size) | [`Larson2012.exercise3_3_size`](../../Larson2012/Wellfoundedness/SemiProper.lean#L387) | – |
+| Exercise 3.4 (ex:3.4) | [`Larson2012.exercise3_4`](../../Larson2012/Wellfoundedness/SemiProper.lean#L439) | – |
+| Exercise 3.4 (ex:3.4-size) | [`Larson2012.exercise3_4_size`](../../Larson2012/Wellfoundedness/SemiProper.lean#L472) | – |
+| Proof of Lemma 3.5 (lem:3.5-proof) | [`Larson2012.lemma3_5_values`](../../Larson2012/Wellfoundedness/SemiProper.lean#L677) | – |
 | Lemma 3.5 (lem:3.5) | [`Larson2012.exists_capturesBy_sizeLt`](../../Larson2012/Wellfoundedness/CapturingChains.lean#L338) | – |
-| Lemma 3.5 (lem:3.5) | [`Larson2012.lemma3_5`](../../Larson2012/Wellfoundedness/SemiProper.lean#L879) | – |
-| Exercise 3.6 (ex:3.6) | [`Larson2012.exercise3_6`](../../Larson2012/Wellfoundedness/SemiProper.lean#L888) | – |
-| Exercise 3.7 (ex:3.7-predense) | [`Larson2012.exercise3_7_predense`](../../Larson2012/Wellfoundedness/SemiProper.lean#L903) | – |
-| Exercise 3.7 (ex:3.7-false) | [`Larson2012.exercise3_7_false`](../../Larson2012/Wellfoundedness/SemiProper.lean#L977) | – |
-| Corrected form of Exercise 3.7 (ex:3.7) | [`Larson2012.exercise3_7`](../../Larson2012/Wellfoundedness/SemiProper.lean#L1109) | – |
-| Corrected form of Exercise 3.7 (ex:3.7-size) | [`Larson2012.exercise3_7_size`](../../Larson2012/Wellfoundedness/SemiProper.lean#L1155) | [`Larson2012.exists_closedSeq_mutuallyStat`](../../Larson2012/External/ForemanMagidor/MutualStationarity.lean#L614) |
+| Lemma 3.5 (lem:3.5) | [`Larson2012.lemma3_5`](../../Larson2012/Wellfoundedness/SemiProper.lean#L897) | – |
+| Exercise 3.6 (ex:3.6) | [`Larson2012.exercise3_6`](../../Larson2012/Wellfoundedness/SemiProper.lean#L906) | – |
+| Exercise 3.7 (ex:3.7-predense) | [`Larson2012.exercise3_7_predense`](../../Larson2012/Wellfoundedness/SemiProper.lean#L921) | – |
+| Exercise 3.7 (ex:3.7-false) | [`Larson2012.exercise3_7_false`](../../Larson2012/Wellfoundedness/SemiProper.lean#L995) | – |
+| Corrected form of Exercise 3.7 (ex:3.7) | [`Larson2012.exercise3_7`](../../Larson2012/Wellfoundedness/SemiProper.lean#L1127) | – |
+| Corrected form of Exercise 3.7 (ex:3.7-size) | [`Larson2012.exercise3_7_size`](../../Larson2012/Wellfoundedness/SemiProper.lean#L1173) | [`Larson2012.exists_closedSeq_mutuallyStat`](../../Larson2012/External/ForemanMagidor/MutualStationarity.lean#L614) |
 | Lemma 3.8 (lem:3.8) | [`Larson2012.closedUnderSeq_of_semiProper`](../../Larson2012/Wellfoundedness/ClosedSequences.lean#L289) | – |
-| Lemma 3.8 (lem:3.8) | [`Larson2012.lemma3_8`](../../Larson2012/Wellfoundedness/Closure.lean#L51) | – |
-| Exercise 3.9 (ex:3.9) | [`Larson2012.exercise3_9`](../../Larson2012/Wellfoundedness/Closure.lean#L67) | – |
-| The embedding argument of Theorem 3.10 (thm:3.10) | [`Larson2012.exists_isMeasurable_semiProper`](../../Larson2012/Wellfoundedness/CapturingEmbeddings.lean#L946) | – |
-| Theorem 3.10 (thm:3.10) | [`Larson2012.theorem3_10`](../../Larson2012/Wellfoundedness/Closure.lean#L99) | – |
-| Corollary 3.11 (cor:3.11) | [`Larson2012.corollary3_11`](../../Larson2012/Wellfoundedness/Closure.lean#L121) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L649), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
-| Proof of Corollary 3.11 (cor:3.11-inacc) | [`Larson2012.corollary3_11_inacc`](../../Larson2012/Wellfoundedness/Closure.lean#L151) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L649), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
-| Corrected form of Exercise 3.12 (ex:3.12) | [`Larson2012.exercise3_12`](../../Larson2012/Wellfoundedness/Closure.lean#L161) | – |
-| Exercise 3.12 (ex:3.12-false) | [`Larson2012.exercise3_12_false`](../../Larson2012/Wellfoundedness/Closure.lean#L172) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L649), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
-| Exercise 3.13 (ex:3.13) | [`Larson2012.exercise3_13`](../../Larson2012/Wellfoundedness/Closure.lean#L216) | – |
-| Exercise 3.13 (ex:3.13-closed) | [`Larson2012.exercise3_13_closed`](../../Larson2012/Wellfoundedness/Closure.lean#L250) | – |
-| Exercise 3.13 (ex:3.13-closed) | [`Larson2012.exercise3_13_closed_false`](../../Larson2012/Wellfoundedness/Closure.lean#L268) | – |
+| Lemma 3.8 (lem:3.8) | [`Larson2012.lemma3_8`](../../Larson2012/Wellfoundedness/Closure.lean#L52) | – |
+| Exercise 3.9 (ex:3.9) | [`Larson2012.exercise3_9`](../../Larson2012/Wellfoundedness/Closure.lean#L68) | – |
+| The embedding argument of Theorem 3.10 (thm:3.10) | [`Larson2012.exists_isMeasurable_semiProper`](../../Larson2012/Wellfoundedness/CapturingEmbeddings.lean#L949) | – |
+| Theorem 3.10 (thm:3.10) | [`Larson2012.theorem3_10`](../../Larson2012/Wellfoundedness/Closure.lean#L100) | – |
+| Corollary 3.11 (cor:3.11) | [`Larson2012.corollary3_11`](../../Larson2012/Wellfoundedness/Closure.lean#L122) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L651), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
+| Proof of Corollary 3.11 (cor:3.11-inacc) | [`Larson2012.corollary3_11_inacc`](../../Larson2012/Wellfoundedness/Closure.lean#L152) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L651), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
+| Corrected form of Exercise 3.12 (ex:3.12) | [`Larson2012.exercise3_12`](../../Larson2012/Wellfoundedness/Closure.lean#L162) | – |
+| Exercise 3.12 (ex:3.12-false) | [`Larson2012.exercise3_12_false`](../../Larson2012/Wellfoundedness/Closure.lean#L173) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L651), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
+| Exercise 3.13 (ex:3.13) | [`Larson2012.exercise3_13`](../../Larson2012/Wellfoundedness/Closure.lean#L217) | – |
+| Exercise 3.13 (ex:3.13-closed) | [`Larson2012.exercise3_13_closed`](../../Larson2012/Wellfoundedness/Closure.lean#L251) | – |
+| Exercise 3.13 (ex:3.13-closed) | [`Larson2012.exercise3_13_closed_false`](../../Larson2012/Wellfoundedness/Closure.lean#L269) | – |
 | Exercise 3.13 (ex:3.13-antichains) | [`Larson2012.exists_sizeLt_compatSet`](../../Larson2012/Wellfoundedness/ClosedSequences.lean#L416) | – |
-| Exercise 3.13 (ex:3.13-antichains) | [`Larson2012.exercise3_13_antichains`](../../Larson2012/Wellfoundedness/Closure.lean#L278) | – |
-| Definition 3.14 (def:3.14) | [`Larson2012.definition3_14_iff`](../../Larson2012/Wellfoundedness/Closure.lean#L288) | – |
-| Exercise 3.15 (ex:3.15) | [`Larson2012.exercise3_15`](../../Larson2012/Wellfoundedness/Closure.lean#L295) | – |
-| Exercise 3.15 (ex:3.15-size) | [`Larson2012.exercise3_15_size`](../../Larson2012/Wellfoundedness/Closure.lean#L302) | – |
-| After Exercise 3.15 (rem:3.15) | [`Larson2012.remark3_15`](../../Larson2012/Wellfoundedness/Closure.lean#L312) | – |
-| Remark 4.1 (rem:4.1-embedding) | [`Larson2012.remark4_1_embedding`](../../Larson2012/ForcingApplications/Factors.lean#L84) | – |
-| Remark 4.1 (rem:4.1-pairs) | [`Larson2012.remark4_1_pairs`](../../Larson2012/ForcingApplications/Factors.lean#L319) | – |
-| Remark 4.1 (rem:4.1-pairs) | [`Larson2012.remark4_1_pairs_dense`](../../Larson2012/ForcingApplications/Factors.lean#L384) | – |
-| Remark 4.1 (rem:4.1) | [`Larson2012.remark4_1`](../../Larson2012/ForcingApplications/Factors.lean#L163) | – |
-| Remark 4.1 (rem:4.1) | [`Larson2012.exists_quo_iter`](../../Larson2012/ForcingApplications/QuotientNames.lean#L573) | – |
-| Exercise 4.2 (ex:4.2) | [`Larson2012.exercise4_2`](../../Larson2012/ForcingApplications/Factors.lean#L473) | – |
-| Remark 4.3 (rem:4.3-name) | [`Larson2012.remark4_3_name`](../../Larson2012/ForcingApplications/Factors.lean#L545) | – |
-| Remark 4.3 (rem:4.3-name) | [`Larson2012.remark4_3_false_of_finite`](../../Larson2012/ForcingApplications/Factors.lean#L597) | – |
-| Remark 4.3 (rem:4.3) | [`Larson2012.remark4_3`](../../Larson2012/ForcingApplications/Factors.lean#L626) | – |
-| Remark 4.3 (rem:4.3-tower) | [`Larson2012.remark4_3_tower`](../../Larson2012/ForcingApplications/Factors.lean#L684) | – |
-| Exercise 4.4 (ex:4.4) | [`Larson2012.exercise4_4`](../../Larson2012/ForcingApplications/Factors.lean#L742) | – |
-| Exercise 4.4 (ex:4.4-illfounded) | [`Larson2012.exercise4_4_illfounded`](../../Larson2012/ForcingApplications/Factors.lean#L845) | – |
-| Exercise 4.4 (ex:4.4-omega1) | [`Larson2012.exercise4_4_omega1`](../../Larson2012/ForcingApplications/Factors.lean#L864) | – |
-| Proof of Theorem 4.5 (thm:4.5-image) | [`Larson2012.forces_modelsTh_image`](../../Larson2012/ForcingApplications/Examples.lean#L102) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L649), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
-| Theorem 4.5 (thm:4.5) | [`Larson2012.theorem4_5`](../../Larson2012/ForcingApplications/Examples.lean#L175) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L649), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
-| Example 4.6 (ex:4.6) | [`Larson2012.example4_6`](../../Larson2012/ForcingApplications/Examples.lean#L342) | – |
-| Example 4.6 (ex:4.6-extension) | [`Larson2012.example4_6_extension`](../../Larson2012/ForcingApplications/Examples.lean#L356) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L649), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
-| Example 4.7 (ex:4.7-iteration) | [`Larson2012.example4_7_iteration`](../../Larson2012/ForcingApplications/Examples.lean#L430) | [`Larson2012.IsSeed.endExt`](../../Larson2012/External/Presat/EndExtension.lean#L212), [`Larson2012.IsExtendable.cmp_seedSeq_mem_iff`](../../Larson2012/External/Presat/IteratedHull.lean#L218), [`Larson2012.IsExtendable.isIteration`](../../Larson2012/External/Presat/Iteration.lean#L195) |
-| Part of (ex:4.7-iteration) | [`Larson2012.IsExtendable.inL_clp_hullChain`](../../Larson2012/External/Presat/IteratedHull.lean#L331) | [`Larson2012.IsSeed.endExt`](../../Larson2012/External/Presat/EndExtension.lean#L212), [`Larson2012.IsExtendable.cmp_seedSeq_mem_iff`](../../Larson2012/External/Presat/IteratedHull.lean#L218) |
-| Part of (ex:4.7-iteration) | [`Larson2012.IsExtendable.isIteration`](../../Larson2012/External/Presat/Iteration.lean#L195) | [`Larson2012.IsSeed.endExt`](../../Larson2012/External/Presat/EndExtension.lean#L212), [`Larson2012.IsExtendable.isUltEmb`](../../Larson2012/External/Presat/Iteration.lean#L111) |
-| Example 4.7 (ex:4.7) | [`Larson2012.example4_7`](../../Larson2012/ForcingApplications/Examples.lean#L480) | [`Larson2012.IsSeed.endExt`](../../Larson2012/External/Presat/EndExtension.lean#L212), [`Larson2012.IsExtendable.cmp_seedSeq_mem_iff`](../../Larson2012/External/Presat/IteratedHull.lean#L218) |
-| Example 4.7 (ex:4.7-extension) | [`Larson2012.example4_7_extension`](../../Larson2012/ForcingApplications/Examples.lean#L534) | [`Larson2012.IsSeed.endExt`](../../Larson2012/External/Presat/EndExtension.lean#L212), [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L649), [`Larson2012.IsExtendable.cmp_seedSeq_mem_iff`](../../Larson2012/External/Presat/IteratedHull.lean#L218), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
+| Exercise 3.13 (ex:3.13-antichains) | [`Larson2012.exercise3_13_antichains`](../../Larson2012/Wellfoundedness/Closure.lean#L279) | – |
+| Definition 3.14 (def:3.14) | [`Larson2012.definition3_14_iff`](../../Larson2012/Wellfoundedness/Closure.lean#L289) | – |
+| Exercise 3.15 (ex:3.15) | [`Larson2012.exercise3_15`](../../Larson2012/Wellfoundedness/Closure.lean#L296) | – |
+| Exercise 3.15 (ex:3.15-size) | [`Larson2012.exercise3_15_size`](../../Larson2012/Wellfoundedness/Closure.lean#L303) | – |
+| After Exercise 3.15 (rem:3.15) | [`Larson2012.remark3_15`](../../Larson2012/Wellfoundedness/Closure.lean#L313) | – |
+| Remark 4.1 (rem:4.1-embedding) | [`Larson2012.remark4_1_embedding`](../../Larson2012/ForcingApplications/Factors.lean#L85) | – |
+| Remark 4.1 (rem:4.1-pairs) | [`Larson2012.remark4_1_pairs`](../../Larson2012/ForcingApplications/Factors.lean#L320) | – |
+| Remark 4.1 (rem:4.1-pairs) | [`Larson2012.remark4_1_pairs_dense`](../../Larson2012/ForcingApplications/Factors.lean#L385) | – |
+| Remark 4.1 (rem:4.1) | [`Larson2012.remark4_1`](../../Larson2012/ForcingApplications/Factors.lean#L164) | – |
+| Remark 4.1 (rem:4.1) | [`Larson2012.exists_quo_iter`](../../Larson2012/ForcingApplications/QuotientNames.lean#L574) | – |
+| Exercise 4.2 (ex:4.2) | [`Larson2012.exercise4_2`](../../Larson2012/ForcingApplications/Factors.lean#L474) | – |
+| Remark 4.3 (rem:4.3-name) | [`Larson2012.remark4_3_name`](../../Larson2012/ForcingApplications/Factors.lean#L546) | – |
+| Remark 4.3 (rem:4.3-name) | [`Larson2012.remark4_3_false_of_finite`](../../Larson2012/ForcingApplications/Factors.lean#L598) | – |
+| Remark 4.3 (rem:4.3) | [`Larson2012.remark4_3`](../../Larson2012/ForcingApplications/Factors.lean#L627) | – |
+| Remark 4.3 (rem:4.3-tower) | [`Larson2012.remark4_3_tower`](../../Larson2012/ForcingApplications/Factors.lean#L685) | – |
+| Exercise 4.4 (ex:4.4) | [`Larson2012.exercise4_4`](../../Larson2012/ForcingApplications/Factors.lean#L743) | – |
+| Exercise 4.4 (ex:4.4-illfounded) | [`Larson2012.exercise4_4_illfounded`](../../Larson2012/ForcingApplications/Factors.lean#L846) | – |
+| Exercise 4.4 (ex:4.4-omega1) | [`Larson2012.exercise4_4_omega1`](../../Larson2012/ForcingApplications/Factors.lean#L865) | – |
+| Proof of Theorem 4.5 (thm:4.5-image) | [`Larson2012.forces_modelsTh_image`](../../Larson2012/ForcingApplications/Examples.lean#L104) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L651), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
+| Theorem 4.5 (thm:4.5) | [`Larson2012.theorem4_5`](../../Larson2012/ForcingApplications/Examples.lean#L177) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L651), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
+| Example 4.6 (ex:4.6) | [`Larson2012.example4_6`](../../Larson2012/ForcingApplications/Examples.lean#L344) | – |
+| Example 4.6 (ex:4.6-extension) | [`Larson2012.example4_6_extension`](../../Larson2012/ForcingApplications/Examples.lean#L358) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L651), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
+| Example 4.7 (ex:4.7-iteration) | [`Larson2012.example4_7_iteration`](../../Larson2012/ForcingApplications/Examples.lean#L432) | [`Larson2012.IsSeed.endExt`](../../Larson2012/External/Presat/EndExtension.lean#L214), [`Larson2012.IsExtendable.cmp_seedSeq_mem_iff`](../../Larson2012/External/Presat/IteratedHull.lean#L219), [`Larson2012.IsExtendable.isIteration`](../../Larson2012/External/Presat/Iteration.lean#L196) |
+| Part of (ex:4.7-iteration) | [`Larson2012.IsExtendable.inL_clp_hullChain`](../../Larson2012/External/Presat/IteratedHull.lean#L332) | [`Larson2012.IsSeed.endExt`](../../Larson2012/External/Presat/EndExtension.lean#L214), [`Larson2012.IsExtendable.cmp_seedSeq_mem_iff`](../../Larson2012/External/Presat/IteratedHull.lean#L219) |
+| Part of (ex:4.7-iteration) | [`Larson2012.IsExtendable.isIteration`](../../Larson2012/External/Presat/Iteration.lean#L196) | [`Larson2012.IsSeed.endExt`](../../Larson2012/External/Presat/EndExtension.lean#L214), [`Larson2012.IsExtendable.isUltEmb`](../../Larson2012/External/Presat/Iteration.lean#L112) |
+| Example 4.7 (ex:4.7) | [`Larson2012.example4_7`](../../Larson2012/ForcingApplications/Examples.lean#L482) | [`Larson2012.IsSeed.endExt`](../../Larson2012/External/Presat/EndExtension.lean#L214), [`Larson2012.IsExtendable.cmp_seedSeq_mem_iff`](../../Larson2012/External/Presat/IteratedHull.lean#L219) |
+| Example 4.7 (ex:4.7-extension) | [`Larson2012.example4_7_extension`](../../Larson2012/ForcingApplications/Examples.lean#L536) | [`Larson2012.IsSeed.endExt`](../../Larson2012/External/Presat/EndExtension.lean#L214), [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L651), [`Larson2012.IsExtendable.cmp_seedSeq_mem_iff`](../../Larson2012/External/Presat/IteratedHull.lean#L219), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
 | Lemma 5.1 (lem:5.1-stat) | [`Larson2012.lemma5_1_stat`](../../Larson2012/Factoring/Factoring.lean#L56) | – |
 | Lemma 5.1 (lem:5.1) | [`Larson2012.lemma5_1`](../../Larson2012/Factoring/Factoring.lean#L112) | – |
 | Remark 5.2 (rem:5.2) | [`Larson2012.remark5_2`](../../Larson2012/Factoring/Factoring.lean#L144) | – |
@@ -552,28 +548,28 @@ The table is generated by [`scripts/Audit.lean`](../../scripts/Audit.lean). The 
 | Remark 5.2 (rem:5.2-size-false) | [`Larson2012.remark5_2_size_false`](../../Larson2012/Factoring/Factoring.lean#L320) | – |
 | Corrected form of Exercise 5.3 (ex:5.3-countable) | [`Larson2012.exercise5_3_countable`](../../Larson2012/Factoring/Factoring.lean#L520) | – |
 | Corrected form of Exercise 5.3 (ex:5.3) | [`Larson2012.exercise5_3`](../../Larson2012/Factoring/Factoring.lean#L556) | – |
-| Exercise 5.3 (ex:5.3-false) | [`Larson2012.exercise5_3_false`](../../Larson2012/Factoring/Factoring.lean#L625) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L649), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
+| Exercise 5.3 (ex:5.3-false) | [`Larson2012.exercise5_3_false`](../../Larson2012/Factoring/Factoring.lean#L625) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L651), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
 | Remark 5.4 (rem:5.4) | [`Larson2012.remark5_4`](../../Larson2012/Factoring/Factoring.lean#L684) | – |
 | Part of (rem:5.4) | [`Larson2012.liftUlt`](../../Larson2012/ChangModel/DirectLimit.lean#L56) | – |
 | Part of (sec6:zf) | [`Larson2012.chang_isZF`](../../Larson2012/ChangModel/Absoluteness.lean#L30) | – |
 | Part of (sec6:closure) | [`Larson2012.chang_least`](../../Larson2012/ChangModel/Absoluteness.lean#L36) | – |
 | Part of (sec6:dc) | [`Larson2012.chang_dc`](../../Larson2012/ChangModel/Absoluteness.lean#L45) | – |
-| Part of (sec6:choice) | [`Larson2012.chang_not_choice`](../../Larson2012/ChangModel/Absoluteness.lean#L74) | [`Larson2012.CollapseLike.not_isZFC_chang`](../../Larson2012/External/Solovay/Definition.lean#L92) |
-| Theorem 6.1 (thm:6.1) | [`Larson2012.theorem6_1`](../../Larson2012/ChangModel/Absoluteness.lean#L54) | [`Larson2012.CollapseLike.hasBP`](../../Larson2012/External/Solovay/Baire.lean#L74), [`Larson2012.CollapseLike.lebMeas`](../../Larson2012/External/Solovay/Measure.lean#L121), [`Larson2012.CollapseLike.hasPSP`](../../Larson2012/External/Solovay/PerfectSet.lean#L172) |
+| Part of (sec6:choice) | [`Larson2012.chang_not_choice`](../../Larson2012/ChangModel/Absoluteness.lean#L74) | [`Larson2012.CollapseLike.not_isZFC_chang`](../../Larson2012/External/Solovay/Definition.lean#L94) |
+| Theorem 6.1 (thm:6.1) | [`Larson2012.theorem6_1`](../../Larson2012/ChangModel/Absoluteness.lean#L54) | [`Larson2012.CollapseLike.hasBP`](../../Larson2012/External/Solovay/Baire.lean#L75), [`Larson2012.CollapseLike.lebMeas`](../../Larson2012/External/Solovay/Measure.lean#L122), [`Larson2012.CollapseLike.hasPSP`](../../Larson2012/External/Solovay/PerfectSet.lean#L174) |
 | Theorem 6.2 (thm:6.2-ult) | [`Larson2012.theorem6_2_ult`](../../Larson2012/ChangModel/Absoluteness.lean#L93) | – |
-| Theorem 6.2 (thm:6.2-ult) | [`Larson2012.exists_sameSeq_tower`](../../Larson2012/ChangModel/TowerExtension.lean#L129) | – |
+| Theorem 6.2 (thm:6.2-ult) | [`Larson2012.exists_sameSeq_tower`](../../Larson2012/ChangModel/TowerExtension.lean#L131) | – |
 | Theorem 6.2 (thm:6.2-ext) | [`Larson2012.theorem6_2_ext`](../../Larson2012/ChangModel/Absoluteness.lean#L116) | – |
 | Theorem 6.2 (thm:6.2) | [`Larson2012.theorem6_2`](../../Larson2012/ChangModel/Absoluteness.lean#L137) | – |
 | Exercise 6.3 (ex:6.3) | [`Larson2012.exercise6_3`](../../Larson2012/ChangModel/Absoluteness.lean#L203) | – |
 | Exercise 6.3 (ex:6.3) | [`Larson2012.exercise6_3_false_of_atoms`](../../Larson2012/ChangModel/Absoluteness.lean#L209) | – |
-| Exercise 6.3 (ex:6.3) | [`Larson2012.exists_isDenseEmb_colSeq`](../../Larson2012/ChangModel/McAloon.lean#L505) | – |
-| Exercise 6.3 (ex:6.3) | [`Larson2012.mcAloon`](../../Larson2012/ChangModel/McAloon.lean#L571) | – |
-| Exercise 6.3 (ex:6.3) | [`Larson2012.mcAloon_false_of_atoms`](../../Larson2012/ChangModel/McAloon.lean#L578) | – |
-| Remark 6.4 (rem:6.4-step) | [`Larson2012.remark6_4_step`](../../Larson2012/ChangModel/McAloon.lean#L752) | – |
+| Exercise 6.3 (ex:6.3) | [`Larson2012.exists_isDenseEmb_colSeq`](../../Larson2012/ChangModel/McAloon.lean#L504) | – |
+| Exercise 6.3 (ex:6.3) | [`Larson2012.mcAloon`](../../Larson2012/ChangModel/McAloon.lean#L570) | – |
+| Exercise 6.3 (ex:6.3) | [`Larson2012.mcAloon_false_of_atoms`](../../Larson2012/ChangModel/McAloon.lean#L577) | – |
+| Remark 6.4 (rem:6.4-step) | [`Larson2012.remark6_4_step`](../../Larson2012/ChangModel/McAloon.lean#L751) | – |
 | Remark 6.4 (rem:6.4-absorption) | [`Larson2012.remark6_4_absorption`](../../Larson2012/ChangModel/Absoluteness.lean#L215) | – |
-| Remark 6.4 (rem:6.4-absorption) | [`Larson2012.prod_levyCol_forcEquiv`](../../Larson2012/ChangModel/McAloon.lean#L1076) | – |
+| Remark 6.4 (rem:6.4-absorption) | [`Larson2012.prod_levyCol_forcEquiv`](../../Larson2012/ChangModel/McAloon.lean#L1075) | – |
 | Remark 6.4 (rem:6.4) | [`Larson2012.remark6_4`](../../Larson2012/ChangModel/Absoluteness.lean#L227) | – |
-| Remark 6.4 (rem:6.4-reals) | [`Larson2012.remark6_4_reals`](../../Larson2012/Sharps/Absoluteness.lean#L326) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L649), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
+| Remark 6.4 (rem:6.4-reals) | [`Larson2012.remark6_4_reals`](../../Larson2012/Sharps/Absoluteness.lean#L327) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L651), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
 | Exercise 6.5 (ex:6.5) | [`Larson2012.exercise6_5`](../../Larson2012/ChangModel/Absoluteness.lean#L265) | – |
 | Section 7 (sec7:definable) | [`Larson2012.sec7_definable`](../../Larson2012/Sharps/Basic.lean#L34) | – |
 | Section 7 (sec7:od) | [`Larson2012.sec7_od`](../../Larson2012/Sharps/Basic.lean#L56) | – |
@@ -587,43 +583,43 @@ The table is generated by [`scripts/Audit.lean`](../../scripts/Audit.lean). The 
 | Section 7 (sec7:delta0) | [`Larson2012.sec7_delta0_coded`](../../Larson2012/Sharps/Basic.lean#L264) | – |
 | Section 7 (sec7:height) | [`Larson2012.sec7_height`](../../Larson2012/Sharps/Basic.lean#L144) | – |
 | Section 7 (sec7:sets) | [`Larson2012.sec7_sets`](../../Larson2012/Sharps/Basic.lean#L298) | – |
-| Section 7, first paragraph (sec7:ad) | [`Larson2012.sec7_ad`](../../Larson2012/Sharps/Determinacy.lean#L40) | [`Larson2012.IsHomSuslin.isDet`](../../Larson2012/External/Martin/HomogeneousGames.lean#L39), [`Larson2012.IsWHomSuslin.isCompl`](../../Larson2012/External/MartinSolovay/WeaklyHomogeneous.lean#L404), [`Larson2012.IsWHomSuslin.isHomSuslinLt_compl`](../../Larson2012/External/MartinSteel/Complements.lean#L573), [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L649), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141), [`Larson2012.exists_trees_of_correct`](../../Larson2012/External/Woodin/TreeProduction.lean#L309), [`Larson2012.isWHomSuslinLt_of_complProj`](../../Larson2012/External/Woodin/WeaklyHomogeneous.lean#L529) |
+| Section 7, first paragraph (sec7:ad) | [`Larson2012.sec7_ad`](../../Larson2012/Sharps/Determinacy.lean#L40) | [`Larson2012.IsHomSuslin.isDet`](../../Larson2012/External/Martin/HomogeneousGames.lean#L39), [`Larson2012.IsWHomSuslin.isCompl`](../../Larson2012/External/MartinSolovay/WeaklyHomogeneous.lean#L404), [`Larson2012.IsWHomSuslin.isHomSuslinLt_compl`](../../Larson2012/External/MartinSteel/Complements.lean#L573), [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L651), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141), [`Larson2012.exists_trees_of_correct`](../../Larson2012/External/Woodin/TreeProduction.lean#L310), [`Larson2012.isWHomSuslinLt_of_complProj`](../../Larson2012/External/Woodin/WeaklyHomogeneous.lean#L529) |
 | Section 7 (sec7:chang) | [`Larson2012.sec7_chang`](../../Larson2012/Sharps/Basic.lean#L343) | – |
 | Part of (sec7:chang) | [`Larson2012.IsSharp.exists_chang`](../../Larson2012/Sharps/Basic.lean#L324) | – |
-| Section 7 (sec7:woodin-limit) | [`Larson2012.sec7_woodinLimit`](../../Larson2012/Sharps/Absoluteness.lean#L60) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L649), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
-| Section 7 (sec7:condition) | [`Larson2012.sec7_condition`](../../Larson2012/Sharps/Absoluteness.lean#L80) | – |
-| Section 7 (sec7:limit) | [`Larson2012.sec7_limit`](../../Larson2012/Sharps/Absoluteness.lean#L112) | – |
-| Section 7 (sec7:limit-wf) | [`Larson2012.sec7_limit_wf`](../../Larson2012/Sharps/Absoluteness.lean#L164) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L649), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
-| Section 7 (sec7:limit-wf) | [`Larson2012.sec7_limit_wf_jonsson`](../../Larson2012/Sharps/Absoluteness.lean#L182) | – |
-| Section 7 (sec7:symmetric) | [`Larson2012.sec7_symmetric`](../../Larson2012/Sharps/Absoluteness.lean#L133) | – |
-| Section 7 (sec7:limit-sharp) | [`Larson2012.sec7_limit_sharp`](../../Larson2012/Sharps/Absoluteness.lean#L213) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L649), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
-| Section 7 (sec7:sharp) | [`Larson2012.sec7_sharp`](../../Larson2012/Sharps/Absoluteness.lean#L312) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L649), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
-| After Definition 8.1 (rem:8.1-zero) | [`Larson2012.definition8_1_zero`](../../Larson2012/HomogeneousSets/Towers.lean#L27) | – |
-| After Definition 8.1 (rem:8.1-ultrapowers) | [`Larson2012.definition8_1_ultrapowers`](../../Larson2012/HomogeneousSets/Towers.lean#L49) | – |
-| Exercise 8.3 (ex:8.3) | [`Larson2012.exercise8_3`](../../Larson2012/HomogeneousSets/Towers.lean#L190) | – |
-| Lemma 8.4 (lem:8.4) | [`Larson2012.lemma8_4`](../../Larson2012/HomogeneousSets/Towers.lean#L235) | – |
+| Section 7 (sec7:woodin-limit) | [`Larson2012.sec7_woodinLimit`](../../Larson2012/Sharps/Absoluteness.lean#L61) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L651), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
+| Section 7 (sec7:condition) | [`Larson2012.sec7_condition`](../../Larson2012/Sharps/Absoluteness.lean#L81) | – |
+| Section 7 (sec7:limit) | [`Larson2012.sec7_limit`](../../Larson2012/Sharps/Absoluteness.lean#L113) | – |
+| Section 7 (sec7:limit-wf) | [`Larson2012.sec7_limit_wf`](../../Larson2012/Sharps/Absoluteness.lean#L165) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L651), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
+| Section 7 (sec7:limit-wf) | [`Larson2012.sec7_limit_wf_jonsson`](../../Larson2012/Sharps/Absoluteness.lean#L183) | – |
+| Section 7 (sec7:symmetric) | [`Larson2012.sec7_symmetric`](../../Larson2012/Sharps/Absoluteness.lean#L134) | – |
+| Section 7 (sec7:limit-sharp) | [`Larson2012.sec7_limit_sharp`](../../Larson2012/Sharps/Absoluteness.lean#L214) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L651), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
+| Section 7 (sec7:sharp) | [`Larson2012.sec7_sharp`](../../Larson2012/Sharps/Absoluteness.lean#L313) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L651), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
+| After Definition 8.1 (rem:8.1-zero) | [`Larson2012.definition8_1_zero`](../../Larson2012/HomogeneousSets/Towers.lean#L26) | – |
+| After Definition 8.1 (rem:8.1-ultrapowers) | [`Larson2012.definition8_1_ultrapowers`](../../Larson2012/HomogeneousSets/Towers.lean#L48) | – |
+| Exercise 8.3 (ex:8.3) | [`Larson2012.exercise8_3`](../../Larson2012/HomogeneousSets/Towers.lean#L174) | – |
+| Lemma 8.4 (lem:8.4) | [`Larson2012.lemma8_4`](../../Larson2012/HomogeneousSets/Towers.lean#L219) | – |
 | Theorem 8.7 (thm:8.7) | [`Larson2012.theorem8_7`](../../Larson2012/HomogeneousSets/Determinacy.lean#L32) | [`Larson2012.isHomSuslin_of_isCoanalytic`](../../Larson2012/External/Martin/CoanalyticSets.lean#L155) |
 | Theorem 8.8 (thm:8.8) | [`Larson2012.theorem8_8`](../../Larson2012/HomogeneousSets/Determinacy.lean#L36) | [`Larson2012.IsHomSuslin.isDet`](../../Larson2012/External/Martin/HomogeneousGames.lean#L39) |
 | Theorem 8.9 (thm:8.9) | [`Larson2012.theorem8_9`](../../Larson2012/HomogeneousSets/Determinacy.lean#L47) | [`Larson2012.IsWHomSuslin.isHomSuslinLt_compl`](../../Larson2012/External/MartinSteel/Complements.lean#L573) |
 | Before Theorem 8.7 (rem:8.6-projective) | [`Larson2012.remark8_6_projective`](../../Larson2012/HomogeneousSets/Determinacy.lean#L69) | [`Larson2012.isHomSuslin_of_isCoanalytic`](../../Larson2012/External/Martin/CoanalyticSets.lean#L155), [`Larson2012.IsHomSuslin.isDet`](../../Larson2012/External/Martin/HomogeneousGames.lean#L39), [`Larson2012.IsWHomSuslin.isHomSuslinLt_compl`](../../Larson2012/External/MartinSteel/Complements.lean#L573) |
 | Before Theorem 8.7 (rem:8.6-limit) | [`Larson2012.remark8_6_limit`](../../Larson2012/HomogeneousSets/Determinacy.lean#L79) | [`Larson2012.IsWHomSuslin.isHomSuslinLt_compl`](../../Larson2012/External/MartinSteel/Complements.lean#L573) |
-| Remark 8.12 (rem:8.12) | [`Larson2012.remark8_12`](../../Larson2012/HomogeneousSets/UniversallyBaire.lean#L35) | – |
-| Remark 8.12 (rem:8.12) | [`Larson2012.remark8_12_false_of_finite`](../../Larson2012/HomogeneousSets/UniversallyBaire.lean#L58) | [`Larson2012.exists_witBP_of_complProj`](../../Larson2012/External/FengMagidorWoodin/PropertyOfBaire.lean#L213) |
-| Before Theorem 8.13 (rem:8.12-limit) | [`Larson2012.remark8_12_limit`](../../Larson2012/HomogeneousSets/UniversallyBaire.lean#L105) | [`Larson2012.IsWHomSuslin.isCompl`](../../Larson2012/External/MartinSolovay/WeaklyHomogeneous.lean#L404), [`Larson2012.isWHomSuslinLt_of_complProj`](../../Larson2012/External/Woodin/WeaklyHomogeneous.lean#L529) |
-| Theorem 8.13 (thm:8.13) | [`Larson2012.theorem8_13`](../../Larson2012/HomogeneousSets/UniversallyBaire.lean#L79) | [`Larson2012.IsWHomSuslin.isCompl`](../../Larson2012/External/MartinSolovay/WeaklyHomogeneous.lean#L404) |
-| Theorem 8.14 (thm:8.14) | [`Larson2012.theorem8_14`](../../Larson2012/HomogeneousSets/UniversallyBaire.lean#L96) | [`Larson2012.isWHomSuslinLt_of_complProj`](../../Larson2012/External/Woodin/WeaklyHomogeneous.lean#L529) |
+| Remark 8.12 (rem:8.12) | [`Larson2012.remark8_12`](../../Larson2012/HomogeneousSets/UniversallyBaire.lean#L34) | – |
+| Remark 8.12 (rem:8.12) | [`Larson2012.remark8_12_false_of_finite`](../../Larson2012/HomogeneousSets/UniversallyBaire.lean#L57) | [`Larson2012.exists_witBP_of_complProj`](../../Larson2012/External/FengMagidorWoodin/PropertyOfBaire.lean#L213) |
+| Before Theorem 8.13 (rem:8.12-limit) | [`Larson2012.remark8_12_limit`](../../Larson2012/HomogeneousSets/UniversallyBaire.lean#L104) | [`Larson2012.IsWHomSuslin.isCompl`](../../Larson2012/External/MartinSolovay/WeaklyHomogeneous.lean#L404), [`Larson2012.isWHomSuslinLt_of_complProj`](../../Larson2012/External/Woodin/WeaklyHomogeneous.lean#L529) |
+| Theorem 8.13 (thm:8.13) | [`Larson2012.theorem8_13`](../../Larson2012/HomogeneousSets/UniversallyBaire.lean#L78) | [`Larson2012.IsWHomSuslin.isCompl`](../../Larson2012/External/MartinSolovay/WeaklyHomogeneous.lean#L404) |
+| Theorem 8.14 (thm:8.14) | [`Larson2012.theorem8_14`](../../Larson2012/HomogeneousSets/UniversallyBaire.lean#L95) | [`Larson2012.isWHomSuslinLt_of_complProj`](../../Larson2012/External/Woodin/WeaklyHomogeneous.lean#L529) |
 | Before Theorem 8.15 (rem:8.15-model) | [`Larson2012.remark8_15_model`](../../Larson2012/HomogeneousSets/TreeProduction.lean#L23) | – |
 | Before Theorem 8.15 (rem:8.15-generic) | [`Larson2012.remark8_15_generic`](../../Larson2012/HomogeneousSets/TreeProduction.lean#L36) | – |
-| Theorem 8.15 (thm:8.15) | [`Larson2012.theorem8_15`](../../Larson2012/HomogeneousSets/TreeProduction.lean#L58) | [`Larson2012.exists_trees_of_correct`](../../Larson2012/External/Woodin/TreeProduction.lean#L309) |
-| Section 8, last paragraphs (sec8:hypotheses) | [`Larson2012.sec8_hypotheses`](../../Larson2012/Sharps/Absoluteness.lean#L348) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L649), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
-| Section 8, last paragraphs (sec8:sharp-ub) | [`Larson2012.sec8_sharp_ub`](../../Larson2012/Sharps/Absoluteness.lean#L400) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L649), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141), [`Larson2012.exists_trees_of_correct`](../../Larson2012/External/Woodin/TreeProduction.lean#L309) |
+| Theorem 8.15 (thm:8.15) | [`Larson2012.theorem8_15`](../../Larson2012/HomogeneousSets/TreeProduction.lean#L58) | [`Larson2012.exists_trees_of_correct`](../../Larson2012/External/Woodin/TreeProduction.lean#L310) |
+| Section 8, last paragraphs (sec8:hypotheses) | [`Larson2012.sec8_hypotheses`](../../Larson2012/Sharps/Absoluteness.lean#L349) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L651), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141) |
+| Section 8, last paragraphs (sec8:sharp-ub) | [`Larson2012.sec8_sharp_ub`](../../Larson2012/Sharps/Absoluteness.lean#L401) | [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L651), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141), [`Larson2012.exists_trees_of_correct`](../../Larson2012/External/Woodin/TreeProduction.lean#L310) |
 | Section 8, last paragraphs (sec8:preimage) | [`Larson2012.sec8_preimage`](../../Larson2012/Sharps/Basic.lean#L311) | – |
-| Section 8, last paragraphs (sec8:sets) | [`Larson2012.sec8_sets`](../../Larson2012/Sharps/Absoluteness.lean#L441) | [`Larson2012.IsWHomSuslin.isCompl`](../../Larson2012/External/MartinSolovay/WeaklyHomogeneous.lean#L404), [`Larson2012.IsWHomSuslin.isHomSuslinLt_compl`](../../Larson2012/External/MartinSteel/Complements.lean#L573), [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L649), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141), [`Larson2012.exists_trees_of_correct`](../../Larson2012/External/Woodin/TreeProduction.lean#L309), [`Larson2012.isWHomSuslinLt_of_complProj`](../../Larson2012/External/Woodin/WeaklyHomogeneous.lean#L529) |
-| Section 8, last paragraph (sec8:derived) | [`Larson2012.sec8_derived`](../../Larson2012/Sharps/Determinacy.lean#L63) | [`Larson2012.IsHomSuslin.isDet`](../../Larson2012/External/Martin/HomogeneousGames.lean#L39), [`Larson2012.IsWHomSuslin.isCompl`](../../Larson2012/External/MartinSolovay/WeaklyHomogeneous.lean#L404), [`Larson2012.IsWHomSuslin.isHomSuslinLt_compl`](../../Larson2012/External/MartinSteel/Complements.lean#L573), [`Larson2012.exists_trees_of_correct`](../../Larson2012/External/Woodin/TreeProduction.lean#L309), [`Larson2012.isWHomSuslinLt_of_complProj`](../../Larson2012/External/Woodin/WeaklyHomogeneous.lean#L529) |
+| Section 8, last paragraphs (sec8:sets) | [`Larson2012.sec8_sets`](../../Larson2012/Sharps/Absoluteness.lean#L442) | [`Larson2012.IsWHomSuslin.isCompl`](../../Larson2012/External/MartinSolovay/WeaklyHomogeneous.lean#L404), [`Larson2012.IsWHomSuslin.isHomSuslinLt_compl`](../../Larson2012/External/MartinSteel/Complements.lean#L573), [`Larson2012.IsExtendable.exists_endExt_size`](../../Larson2012/External/Presat/EndExtension.lean#L651), [`Larson2012.IsMeasOn.exists_isNormalOn`](../../Larson2012/External/Presat/NormalMeasure.lean#L62), [`Larson2012.IsMeasOn.ae_diag`](../../Larson2012/External/Presat/NormalMeasure.lean#L141), [`Larson2012.exists_trees_of_correct`](../../Larson2012/External/Woodin/TreeProduction.lean#L310), [`Larson2012.isWHomSuslinLt_of_complProj`](../../Larson2012/External/Woodin/WeaklyHomogeneous.lean#L529) |
+| Section 8, last paragraph (sec8:derived) | [`Larson2012.sec8_derived`](../../Larson2012/Sharps/Determinacy.lean#L63) | [`Larson2012.IsHomSuslin.isDet`](../../Larson2012/External/Martin/HomogeneousGames.lean#L39), [`Larson2012.IsWHomSuslin.isCompl`](../../Larson2012/External/MartinSolovay/WeaklyHomogeneous.lean#L404), [`Larson2012.IsWHomSuslin.isHomSuslinLt_compl`](../../Larson2012/External/MartinSteel/Complements.lean#L573), [`Larson2012.exists_trees_of_correct`](../../Larson2012/External/Woodin/TreeProduction.lean#L310), [`Larson2012.isWHomSuslinLt_of_complProj`](../../Larson2012/External/Woodin/WeaklyHomogeneous.lean#L529) |
 
 ## 9. Not formalized
 
-- **The last sentences of Remark 6.4**, that a limit of Woodin cardinals with a measurable cardinal above it is enough for the invariance of the theory of the Chang model, and that this can be weakened. The paper gives no proof and no reference, and no proof was found in the literature (E25). The statement for `L(ℝ)` is formalized ([`remark6_4_reals`](../../Larson2012/Sharps/Absoluteness.lean#L326)).
+- **The last sentences of Remark 6.4**, that a limit of Woodin cardinals with a measurable cardinal above it is enough for the invariance of the theory of the Chang model, and that this can be weakened. The paper gives no proof and no reference, and no proof was found in the literature (E25). The statement for `L(ℝ)` is formalized ([`remark6_4_reals`](../../Larson2012/Sharps/Absoluteness.lean#L327)).
 - **The open question after Exercise 3.13**, whether the image of the ordinals under the embedding of `ℚ_{<δ}` depends on the generic filter (Section 11).
 - **Remarks that announce uses**, such as that the results on `ℝ^#` are useful in the development of `P_max`.
 
@@ -682,19 +678,19 @@ No other formalization of the notes or of the stationary tower was found in Lean
 - **Hypotheses of Theorem 6.2.** The proof uses a Woodin limit of Woodin cardinals. The invariance of the theory of the Chang model is stated in the literature for a proper class of Woodin cardinals (E25). This project did not find a written proof from that hypothesis, and did not have access to Larson's book. For the hypothesis of the last sentences of Remark 6.4 no proof was found.
 - **The image of the ordinals.** The paper asks, after Exercise 3.13, whether the image of the ordinals under the embedding of `ℚ_{<δ}`, for a Woodin cardinal `δ`, is independent of the generic filter, "or whether it even can be". No answer was found in the literature. An earlier note of the author, [*Reals constructible from many countable sets of ordinals*](https://paulblarson.github.io/statcon.pdf) (2005), says in the proof of its Theorem 0.6 that `j[ω₂]` is the same for all generic filters if `u₂ = ω₂`.
 
-The question of Extra Credit 1.23 has a positive answer: if the limit ordinal `α > ω` is not a `ℶ`-fixed point, then some condition forces that the critical point of the generic embedding is at least `α` ([`extraCredit1_23`](../../Larson2012/StationaryTower/CriticalPoints.lean#L310)).
+The question of Extra Credit 1.23 has a positive answer: if the limit ordinal `α > ω` is not a `ℶ`-fixed point, then some condition forces that the critical point of the generic embedding is at least `α` ([`extraCredit1_23`](../../Larson2012/StationaryTower/CriticalPoints.lean#L312)).
 
 ### Simpler proofs
 
-- **Exercise 1.20.** Normality and genericity are enough: `G` contains a condition whose elements have size `κ` and contain `κ`, and the surjections `κ → X ∩ V_β` fit together. Exercise 1.13 and Lemma 1.11 are not needed. (Lean: this is the proof of [`exercise1_20`](../../Larson2012/StationaryTower/CriticalPoints.lean#L149); the paper gives no proof.)
+- **Exercise 1.20.** Normality and genericity are enough: `G` contains a condition whose elements have size `κ` and contain `κ`, and the surjections `κ → X ∩ V_β` fit together. Exercise 1.13 and Lemma 1.11 are not needed. (Lean: this is the proof of [`exercise1_20`](../../Larson2012/StationaryTower/CriticalPoints.lean#L151); the paper gives no proof.)
 - **Remark 2.6.** Instead of the two sets `b₁` and `b₂`, compare the functions `Y ↦ ot(Y ∩ β)` and `Y ↦ β̄(Y ∩ V_α)`: by complete Jónssonness the first takes different values on conditions with the same trace on `V_α`.
-- **Exercise 3.15.** A fine `κ`-complete ultrafilter on the subsets of `V_{κ+1}` of size less than `κ` is enough, and the argument covers strongly compact cardinals, as the paper's remark after the exercise says ([`remark3_15`](../../Larson2012/Wellfoundedness/Closure.lean#L312)).
+- **Exercise 3.15.** A fine `κ`-complete ultrafilter on the subsets of `V_{κ+1}` of size less than `κ` is enough, and the argument covers strongly compact cardinals, as the paper's remark after the exercise says ([`remark3_15`](../../Larson2012/Wellfoundedness/Closure.lean#L313)).
 - **Lemma 5.1.** With a countable submodel that generates the others, the bookkeeping function `π` is not needed.
 - **Section 7, `(ℝ^#)^V ⊆ (ℝ^#)^{V[H]}`.** The sharp of the reals and the sharp of the symmetric reals can be compared in the collapses of two countable elementary submodels, without a generic embedding and without the limit model `N`. For the cardinal `α` above `λ` it is then enough that `α` is inaccessible and that the sets `V_{η+1}`, for `η < α`, have sharps ([`sharp_ext_of_isEMTheory`](../../Larson2012/Sharps/Hulls/Absoluteness.lean#L80)).
 - **Theorem 8.14.** The paper gives no proof. Steel, *The derived model theorem*, Theorem 3.1, and Larson, *Three days of Ω-logic*, Theorem 4.7, use the generic ultrapower by the countable tower, in which the set of the images of all relevant measures is countable. This is shorter than the proof in `External/`.
 
 ### The formalization
 
-- `Basic/` holds general facts on elementary submodels, Skolem hulls, collapses and constructible classes. They belong in the library SetModel.
+- `Basic/` holds general facts on elementary submodels, Skolem hulls, collapses, constructible classes, stationary sets and generic ultrapowers. They belong in the library SetModel.
 - `External/` holds proofs that other formalizations can use: Martin's theorems, the Martin–Solovay trees, Solovay's theorem on the Levy collapse, and the Tree Production Lemma.
 - The derived model theorem in its general form is the next step after Section 8. The formalization has the determinacy of `L(ℝ^*)` for the symmetric reals `ℝ^*` of the Levy collapse ([`sec8_derived`](../../Larson2012/Sharps/Determinacy.lean#L63)).
