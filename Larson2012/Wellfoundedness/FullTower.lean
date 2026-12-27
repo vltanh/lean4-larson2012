@@ -15,8 +15,8 @@ The conditions of the full tower `ℙ_{<δ}` of the notes are the stationary set
 `⋃ a ≠ ∅`, for functions on finite sequences. The conditions of the tower `towerP δ hl` of SetModel
 are the stationary sets for functions on finite sets, and one of them is `{∅}`, the largest
 condition. The first tower is a dense subset of the second one (`isDenseEmb_towF_towerP`). So the
-two towers have the same generic extensions and isomorphic generic ultrapowers, and Corollary 3.11
-holds for the second one (`corollary3_11_towerP`).
+two towers have the same generic extensions and isomorphic generic ultrapowers, and Theorem 2.5 and
+Corollary 3.11 hold for the second one (`theorem2_5_towerP`, `corollary3_11_towerP`).
 -/
 
 @[expose] public section
@@ -163,6 +163,35 @@ theorem exists_ext_towGen : ∃ (E : EndEmb (towGen J h).Ext J.Ext) (E' : EndEmb
   obtain ⟨F, h1, h2⟩ := exists_inv_of_surjective E hE'
   exact ⟨E, F, h2, h1, hE, fun x => by rw [← hE x]; exact h1 _⟩
 
+variable {J h}
+
+/-- The collapse of the generic ultrapower by the tower of SetModel is one of the generic ultrapower
+by the tower of the notes. -/
+theorem exists_isCollOf_towGen {π : (J.uf (.full hl)).Ult → J.Ext} (hπ : J.IsCollapse (.full hl) π) :
+    ∃ (E : EndEmb (towGen J h).Ext J.Ext) (E' : EndEmb J.Ext (towGen J h).Ext)
+      (ρ : (uf (towGen J h)).Ult → (towGen J h).Ext),
+      (∀ x, E (E' x) = x) ∧ (∀ x, E' (E x) = x) ∧ (∀ x, E ((towGen J h).chkEmb x) = J.chkEmb x) ∧
+      (∀ x, E' (J.chkEmb x) = (towGen J h).chkEmb x) ∧ IsCollOf (towGen J h) ρ ∧
+      ∀ u, E (ρ u) = π (liftUlt towGen_subset u) := by
+  obtain ⟨E, E', hEE', hE'E, hE, hE'⟩ := exists_ext_towGen J h
+  let Φ := liftUlt (towGen_subset (J := J) (h := h))
+  let ρ : (uf (towGen J h)).Ult → (towGen J h).Ext := fun u => E' (π (Φ u))
+  have hρ : ∀ u, E (ρ u) = π (Φ u) := fun u => hEE' _
+  refine ⟨E, E', ρ, hEE', hE'E, hE, hE', ⟨fun x y => ?_, fun x z hz => ?_, fun S => ?_⟩, hρ⟩
+  · rw [← E.mem_iff, hρ, hρ, hπ.mem_iff]; exact emb_mem_iff Φ
+  · rw [← E.mem_iff, hρ] at hz
+    obtain ⟨y, hy⟩ := hπ.trans _ _ hz
+    obtain ⟨y, rfl⟩ := liftUlt_towGen_surjective (h := h) y
+    exact ⟨y, by rw [← hE'E z, hy]⟩
+  · obtain ⟨g, hg⟩ := hπ.amenable S
+    refine ⟨E' g, fun f hf ⟨a, ha, hfa⟩ y => ?_⟩
+    rw [← E.mem_iff, hEE', E.map_opair, hE]
+    refine (hg ⟨f, a, (mem_towGen.1 ha).2, hfa⟩ hf (E y)).trans ?_
+    rw [cl_eq_cls ha hfa, show (J.uf (.full hl)).cls ⟨f, a, (mem_towGen.1 ha).2, hfa⟩ =
+      Φ ((uf (towGen J h)).cls (fncOf (towGen J h) ha hfa)) from
+        (liftUlt_cls (towGen_subset (J := J) (h := h)) (fncOf (towGen J h) ha hfa)).symm, ← hρ]
+    exact ⟨fun h => E.inj h, fun h => congrArg E h⟩
+
 end Transfer
 
 /-- **Corollary 3.11 for the full tower of SetModel.** Suppose that `δ` is a Woodin cardinal and `J`
@@ -178,8 +207,7 @@ theorem corollary3_11_towerP (hδ : IsWoodin δ) {hl : IsLim δ} (J : Generic (t
   let K := towGen J h
   obtain ⟨E, E', hEE', hE'E, hE, hE'⟩ := exists_ext_towGen J h
   let Φ := liftUlt (towGen_subset (J := J) (h := h))
-  have hΦ : ∀ x y, Φ x ∈ Φ y ↔ x ∈ y := fun x y => by
-    exact emb_mem_iff Φ
+  have hΦ : ∀ x y, Φ x ∈ Φ y ↔ x ∈ y := fun _ _ => emb_mem_iff Φ
   have hΦs : Function.Surjective Φ := liftUlt_towGen_surjective
   obtain ⟨hc, π₀, hπ₀, -⟩ := corollary3_11 hδ K
   constructor
@@ -226,23 +254,7 @@ theorem corollary3_11_towerP (hδ : IsWoodin δ) {hl : IsLim δ} (J : Generic (t
         simp only [h4, not_false_eq_true, true_and, false_and, false_or]
         exact Iff.rfl
   · intro π hπ
-    let ρ : (uf K).Ult → K.Ext := fun u => E' (π (Φ u))
-    have hρ : ∀ u, E (ρ u) = π (Φ u) := fun u => hEE' _
-    have hρc : IsCollOf K ρ := by
-      refine ⟨fun x y => ?_, fun x z hz => ?_, fun S => ?_⟩
-      · rw [← E.mem_iff, hρ, hρ, hπ.mem_iff, hΦ]
-      · rw [← E.mem_iff, hρ] at hz
-        obtain ⟨y, hy⟩ := hπ.trans _ _ hz
-        obtain ⟨y, rfl⟩ := hΦs y
-        exact ⟨y, by rw [← hE'E z, hy]⟩
-      · obtain ⟨g, hg⟩ := hπ.amenable S
-        refine ⟨E' g, fun f hf ⟨a, ha, hfa⟩ y => ?_⟩
-        rw [← E.mem_iff, hEE', E.map_opair, hE]
-        refine (hg ⟨f, a, (mem_towGen.1 ha).2, hfa⟩ hf (E y)).trans ?_
-        rw [cl_eq_cls ha hfa, show (J.uf (.full hl)).cls ⟨f, a, (mem_towGen.1 ha).2, hfa⟩ =
-          Φ ((uf K).cls (fncOf K ha hfa)) from 
-            (liftUlt_cls (towGen_subset (J := J) (h := h)) (fncOf K ha hfa)).symm, ← hρ]
-        exact ⟨fun h => E.inj h, fun h => congrArg E h⟩
+    obtain ⟨E, E', ρ, hEE', hE'E, hE, hE', hρc, hρ⟩ := exists_isCollOf_towGen (h := h) hπ
     refine ⟨?_, fun γ hγ s hs hv => ?_⟩
     · have h1 := hρc.map_isOrdOf (theorem2_5_reg hδ.isLimJonsson hδ.1.1 K)
       rw [← liftUlt_j (towGen_subset (J := J) (h := h)) δ, ← hE δ, ← h1]
@@ -252,7 +264,20 @@ theorem corollary3_11_towerP (hδ : IsWoodin δ) {hl : IsLim δ} (J : Generic (t
           rw [← E.mem_iff, E.map_ran, hEE'] at hy
           obtain ⟨u, hu⟩ := hv _ hy
           obtain ⟨u, rfl⟩ := hΦs u
-          exact ⟨u, by rw [← hE'E y, hu]⟩
+          exact ⟨u, E.inj (hu.trans (hρ u).symm)⟩
       exact ⟨Φ u, by rw [← hρ, ← hu, hEE']⟩
+
+/-- **Theorem 2.5 for the full tower of SetModel.** For a Woodin cardinal `δ`, a generic filter `J`
+on `towerP δ hl` and the collapse `π` of the generic ultrapower, `j(λ) = λ` for cofinally many
+`λ < δ`. -/
+theorem theorem2_5_towerP (hδ : IsWoodin δ) {hl : IsLim δ} {J : Generic (towerP δ hl)}
+    {π : (J.uf (.full hl)).Ult → J.Ext} (hπ : J.IsCollapse (.full hl) π) :
+    ∀ β, β ∈ δ → ∃ l, l ∈ δ ∧ β ∈ l ∧ π ((J.uf (.full hl)).j l) = J.chkEmb l := fun β hβ => by
+  have h : Suits none δ := ⟨hl, hδ.1.2.1, fun κ hκ => by cases hκ⟩
+  obtain ⟨E, E', ρ, -, -, hE, -, hρc, hρ⟩ := exists_isCollOf_towGen (h := h) hπ
+  obtain ⟨l, h1, h2, h3⟩ := theorem2_5 hδ.isLimJonsson (towGen J h) β hβ
+  refine ⟨l, h1, h2, ?_⟩
+  rw [← liftUlt_j (towGen_subset (J := J) (h := h)) l, ← hE l, ← hρc.map_wf (ord_mem_Vs hl h1), ← h3]
+  exact (hρ _).symm
 
 end Larson2012
