@@ -499,8 +499,8 @@ theorem main_theorem8_15 [Countable V] {δ : V} (hδ : IsWoodin δ) (φ ψ : L.B
 
 /-- A generic extension of a countable model is countable, so that generic filters over it exist. -/
 theorem main_genExt_countable {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {P R : V}
-    {G : Set V} (hP : IsPoset P R) (hG : IsGen P R G) {W : Type u} [L.Structure W] [IsZFC W] {i : V → W}
-    (hW : IsGenExt G W i) : Countable W := by
+    {G : Set V} (hP : IsPoset P R) (hG : IsGen P R G) {W : Type u} [L.Structure W] [IsZFC W]
+    {i : V → W} (hW : IsGenExt G W i) : Countable W := by
   let ℙ : ForcingNotion V := ⟨P, R, hP⟩
   have hG' : IsGen ℙ.P ℙ.R G := hG
   obtain ⟨e, -⟩ := IsGenExt.exists_equiv (G := hG'.generic) hW
