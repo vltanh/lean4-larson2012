@@ -364,6 +364,14 @@ noncomputable def recT (H : V → V → V) (x : V) : V := H x (recU H x)
 end
 
 section
+variable {V : Type u} [L.Structure V]
+
+/-- The structure whose elements are the elements of the class `N`. -/
+def classSub (N : V → Prop) : L.Substructure V := ⟨{x | N x}, fun f => f.elim⟩
+
+end
+
+section
 variable {V : Type u} [L.Structure V] [IsZ V]
 
 /-- The name of the element `x` of the ground model: its value is `x`. -/
@@ -387,17 +395,6 @@ variable {V : Type u} [L.Structure V] [IsZF V]
 
 /-- The second component of a pair. -/
 noncomputable def psnd (x : V) : V := sUnion (sep (sUnion x) fun b => ∃ a, x = opair a b)
-
-open Classical in
-/-- One step of the evaluation of a name, from the values of the names in its transitive closure. -/
-noncomputable def evStep (g t h : V) : V :=
-  if t = chk (psnd t) then psnd t else if t = nm (psnd t) then
-    repl (sep (dom (psnd t)) fun c => ∃ s, s ∈ g ∧ opair c s ∈ psnd t) (app h) else ∅
-
-/-- The value of the name `t` for the set `g` of conditions: `x` for `t = chk x`, the set of the
-values of the `c` with `⟨c, s⟩ ∈ τ` for some `s ∈ g` for `t = nm τ`, and `∅` if `t` is not a name.
--/
-noncomputable def ev (g t : V) : V := recT (evStep g) t
 
 /-- The set of the finite sequences of elements of `M`. -/
 noncomputable def FinSeq (M : V) : V :=
@@ -457,6 +454,47 @@ def IsBranch (T Y x y : V) : Prop :=
 /-- The projection of a tree on `ω × Y`: the reals `x` with a branch over `x`. -/
 noncomputable def proj (T Y : V) : V := sep (Rl V) fun x => ∃ y, IsBranch T Y x y
 
+end
+end SetModel
+
+namespace Larson2012
+section
+open SetModel
+variable {V : Type u} [L.Structure V] [IsZF V]
+
+/-- `x` belongs to the class `L(Ord^ω)`: the union of the classes `L(β^ω)` for the ordinals `β`. -/
+def InChang (x : V) : Prop := ∃ β, IsOrd β ∧ InL (funcs omega β) x
+
+variable (V) in
+/-- The **Chang model** `L(Ord^ω)`, as a structure. -/
+abbrev Chang : L.Substructure V := classSub (InChang (V := V))
+
+/-- `X ≺ M`: the set `X` is a nonempty elementary submodel of `(M, ∈)`. -/
+def IsElemSub (X M : V) : Prop :=
+  X ⊆ M ∧ X ≠ ∅ ∧ ∀ c, c ∈ Vs (omega : V) → ∀ s, s ∈ FinSeq X → (s ∈ Sat X c ↔ s ∈ Sat M c)
+
+/-- The set `Y` **end-extends** `X`: `X ⊆ Y` and `X = Y ∩ V_β` for the least `β` with `X ⊆ V_β`,
+which is the rank of `X`. -/
+def EndExtends (Y X : V) : Prop := X ⊆ Y ∧ X = Y ∩ Vs (rk X)
+
+end
+end Larson2012
+
+namespace SetModel
+section
+variable {V : Type u} [L.Structure V] [IsZF V]
+
+open Classical in
+/-- One step of the evaluation of a name, from the values of the names in its transitive closure. -/
+noncomputable def evStep (g t h : V) : V :=
+  if t = chk (psnd t) then psnd t else if t = nm (psnd t) then
+    repl (sep (dom (psnd t)) fun c => ∃ s, s ∈ g ∧ opair c s ∈ psnd t) (app h) else ∅
+
+/-- The value of the name `t` for the set `g` of conditions: `x` for `t = chk x`, the set of the
+values of the `c` with `⟨c, s⟩ ∈ τ` for some `s ∈ g` for `t = nm τ`, and `∅` if `t` is not a name.
+-/
+noncomputable def ev (g t : V) : V := recT (evStep g) t
+
 /-- The composition of the function `j` with the finite sequence `s`. -/
 noncomputable def cmp (j s : V) : V := lam (dom s) fun i => app j (app s i)
 
@@ -485,9 +523,6 @@ end
 
 section
 variable {V : Type u} [L.Structure V]
-
-/-- The structure whose elements are the elements of the class `N`. -/
-def classSub (N : V → Prop) : L.Substructure V := ⟨{x | N x}, fun f => f.elim⟩
 
 /-- `G` is a `V`-generic filter on the set `P` of conditions with the order `R`. -/
 structure IsGen [IsZF V] (P R : V) (G : Set V) : Prop where
@@ -556,20 +591,25 @@ noncomputable def evs : V := sep omega fun n => ∃ k, k ∈ (omega : V) ∧ n =
 def ClosedSeq (f A : V) : Prop := ∀ s, s ∈ FinSeq A → app f s ∈ A
 
 end
-
-section
-
-/-- The axiom of determinacy: games on `ω` are determined, where the first player moves at the even
-numbers. -/
-def AD (V : Type u) [L.Structure V] [IsZF V] : Prop := ∀ A : V, A ⊆ Rl V → IsDet omega evs A
-
-end
 end SetModel
 
 namespace Larson2012
 section
 open SetModel
 variable {V : Type u} [L.Structure V] [IsZF V]
+
+/-- `U` is a `κ`-complete ultrafilter on the set `S`. -/
+structure IsComplUF (U κ S : V) : Prop where
+  subset : ∀ A, A ∈ U → A ⊆ S
+  empty_notMem : ∅ ∉ U
+  mono : ∀ A B, A ∈ U → A ⊆ B → B ⊆ S → B ∈ U
+  ultra : ∀ A, A ⊆ S → A ∈ U ∨ S \ A ∈ U
+  complete : ∀ γ f, γ ∈ κ → IsFunc f γ U → sep S (fun s => ∀ ξ, ξ ∈ γ → s ∈ app f ξ) ∈ U
+
+/-- The cardinal `κ` is **measurable**: it is uncountable and carries a `κ`-complete nonprincipal
+ultrafilter. -/
+def IsMeasurable (κ : V) : Prop :=
+  IsCard κ ∧ omega ∈ κ ∧ ∃ U, IsComplUF U κ κ ∧ ∀ ξ, ξ ∈ κ → upair ξ ξ ∉ U
 
 /-- `[X]^κ`: the set of the subsets of `X` of size `κ`. -/
 noncomputable def pkEq (X κ : V) : V := sep (power X) fun A => A ≼ᶜ κ ∧ κ ≼ᶜ A
@@ -599,19 +639,6 @@ size-`κ` tower `ℚ^κ_{<α}`, for `o = some κ`. -/
 noncomputable def tow (o : Option V) (α : V) : V :=
   sep (Vs α) fun a => Stat a ∧ a ⊆ subs o (sUnion a)
 
-/-- `U` is a `κ`-complete ultrafilter on the set `S`. -/
-structure IsComplUF (U κ S : V) : Prop where
-  subset : ∀ A, A ∈ U → A ⊆ S
-  empty_notMem : ∅ ∉ U
-  mono : ∀ A B, A ∈ U → A ⊆ B → B ⊆ S → B ∈ U
-  ultra : ∀ A, A ⊆ S → A ∈ U ∨ S \ A ∈ U
-  complete : ∀ γ f, γ ∈ κ → IsFunc f γ U → sep S (fun s => ∀ ξ, ξ ∈ γ → s ∈ app f ξ) ∈ U
-
-/-- The cardinal `κ` is **measurable**: it is uncountable and carries a `κ`-complete nonprincipal
-ultrafilter. -/
-def IsMeasurable (κ : V) : Prop :=
-  IsCard κ ∧ omega ∈ κ ∧ ∃ U, IsComplUF U κ κ ∧ ∀ ξ, ξ ∈ κ → upair ξ ξ ∉ U
-
 /-- The set of the `X ⊆ V_κ` with `X ∩ ⋃ a ∈ a` and `|X ∩ κ| = κ`. -/
 noncomputable def jonssonSet (κ a : V) : V :=
   sep (power (Vs κ)) fun X => X ∩ sUnion a ∈ a ∧ κ ≼ᶜ X ∩ κ
@@ -620,14 +647,6 @@ noncomputable def jonssonSet (κ a : V) : V :=
 `a ∈ ℙ_{<κ}`, the set of the `X ⊆ V_κ` with `X ∩ ⋃ a ∈ a` and `|X ∩ κ| = κ` is stationary. -/
 def IsComplJonsson (κ : V) : Prop :=
   IsInacc κ ∧ ∀ a, a ∈ tow none κ → IsStatIn (power (Vs κ)) (Vs κ) (jonssonSet κ a)
-
-/-- `X ≺ M`: the set `X` is a nonempty elementary submodel of `(M, ∈)`. -/
-def IsElemSub (X M : V) : Prop :=
-  X ⊆ M ∧ X ≠ ∅ ∧ ∀ c, c ∈ Vs (omega : V) → ∀ s, s ∈ FinSeq X → (s ∈ Sat X c ↔ s ∈ Sat M c)
-
-/-- The set `Y` **end-extends** `X`: `X ⊆ Y` and `X = Y ∩ V_β` for the least `β` with `X ⊆ V_β`,
-which is the rank of `X`. -/
-def EndExtends (Y X : V) : Prop := X ⊆ Y ∧ X = Y ∩ Vs (rk X)
 
 /-- `Y ≺ M` witnesses that `X` can be extended to capture an element of `D`: `X ⊆ Y`, the set
 `Y ∩ V_κ` end-extends `X ∩ V_κ`, and `Y ∩ ⋃ d ∈ d` for some `d ∈ D ∩ Y`. -/
@@ -650,7 +669,19 @@ def IsSemiProper (κ D : V) : Prop :=
   ∃ c, IsClubIn (Pk κ (Vs (succ κ))) (Vs (succ κ)) c ∧ c ⊆ sp κ D
 
 end
+end Larson2012
 
+namespace SetModel
+section
+
+/-- The axiom of determinacy: games on `ω` are determined, where the first player moves at the even
+numbers. -/
+def AD (V : Type u) [L.Structure V] [IsZF V] : Prop := ∀ A : V, A ⊆ Rl V → IsDet omega evs A
+
+end
+end SetModel
+
+namespace Larson2012
 section
 open SetModel
 variable {V : Type u} [L.Structure V] [IsZFC V]
@@ -660,19 +691,6 @@ for every predense set `D ∈ X` of conditions there is `d ∈ X ∩ D` with `X 
 noncomputable def selfGen (o : Option V) (δ : V) : V :=
   sep (power (Vs (succ δ))) fun X => IsElemSub X (Vs (succ δ)) ∧
     ∀ D, D ∈ X → Predense (tow o δ) D → ∃ d, d ∈ X ∧ d ∈ D ∧ X ∩ sUnion d ∈ d
-
-end
-
-section
-open SetModel
-variable {V : Type u} [L.Structure V] [IsZF V]
-
-/-- `x` belongs to the class `L(Ord^ω)`: the union of the classes `L(β^ω)` for the ordinals `β`. -/
-def InChang (x : V) : Prop := ∃ β, IsOrd β ∧ InL (funcs omega β) x
-
-variable (V) in
-/-- The **Chang model** `L(Ord^ω)`, as a structure. -/
-abbrev Chang : L.Substructure V := classSub (InChang (V := V))
 
 end
 end Larson2012
