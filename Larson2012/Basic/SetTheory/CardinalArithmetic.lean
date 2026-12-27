@@ -109,6 +109,11 @@ theorem mem_ot {z : V} : z ∈ ot S ↔ ∃ a, a ∈ S ∧ z = col S a := by
 
 theorem col_mem_ot {a : V} (ha : a ∈ S) : col S a ∈ ot S := mem_ot.2 ⟨a, ha, rfl⟩
 
+theorem isTrans_ot (X : V) : IsTrans (ot X) := fun y hy z hz => by
+  obtain ⟨x, -, rfl⟩ := mem_ot.1 hy
+  obtain ⟨w, -, hw, rfl⟩ := mem_col.1 hz
+  exact mem_ot.2 ⟨w, hw, rfl⟩
+
 theorem ot_of_isOrd (hα : IsOrd α) : ot α = α := col_eq_self hα.1 (Subset.refl _) (Subset.refl _)
 
 theorem ot_eq_col (h : S ⊆ α) : ot S = col S α := ext fun z => by

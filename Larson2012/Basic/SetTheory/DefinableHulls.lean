@@ -12,6 +12,8 @@ definable in `(M, ∈)` from finite sequences of elements of `S`.
 * `mem_dhull_of_defBy`: an element that is definable from elements of the hull belongs to the hull.
 * `mem_dhull_of_up`: if `M` is a transitive model of ZF, then the hull is closed under the uniformly
   definable operations. It contains its finite sequences and the hereditarily finite sets.
+* `exists_defBy_of_up`: an element of a model of ZF that is uniquely determined by a uniformly
+  definable property is defined by a formula.
 * `exists_code_at`: a formula of set theory with chosen variables has a code.
 * `Cor.of_iso`: an isomorphism for the membership relation is an elementary correspondence.
 * `cor_col`: the transitive collapse of an elementary submodel `H` of a transitive set `M` is an
@@ -315,5 +317,23 @@ theorem cor_col {H : V} (hM : IsTrans M) (hHM : H ⊆ M) (h0 : ∅ ∈ H)
     obtain ⟨w, -, hw, rfl⟩ := mem_col.1 hz
     exact mem_repl_of_mem hw (by prove_def)
   · rw [← h1.2 c hc q hq, h c hc _ (fsq_mem_FinSeq h1.1 hq)]
+
+/-- An element of a model of ZF that is uniquely determined by a uniformly definable property with
+parameters is defined by a formula. -/
+theorem exists_defBy_of_up {P : ∀ M : ZModel.{u}, (Fin (n + 1) → M) → Prop} (hP : UP P) :
+    ∃ c : V, c ∈ Vs (omega : V) ∧ ∀ (M : V) (_ : IsZFs M) [IsZF (setSub M)] (v : Fin n → setSub M)
+      (x : setSub M), (∀ z : setSub M, P ⟨setSub M⟩ (Fin.snoc v z) ↔ z = x) →
+        DefBy M c (sq fun i => (v i : V)) x := by
+  obtain ⟨φ, hφ⟩ := hP
+  refine ⟨code φ, code_mem_Vs φ, fun M _ _ v x h => ⟨x.2, fun z hz => ?_⟩⟩
+  obtain ⟨z, rfl⟩ : ∃ z' : setSub M, (z' : V) = z := ⟨⟨z, hz⟩, rfl⟩
+  have h1 : snoc (SetModel.sq fun i => (v i : V)) z =
+      SetModel.sq fun i => ((Fin.snoc v z : Fin (n + 1) → setSub M) i : V) := by
+    rw [SetModel.sq]
+    simp
+  rw [h1]
+  refine (sq_mem_Sat φ fun i =>
+    ((Fin.snoc v z : Fin (n + 1) → setSub M) i).property).trans ?_
+  rw [SetModel.rIn_iff, ← hφ ⟨setSub M⟩, h, Subtype.ext_iff]
 
 end SetModel

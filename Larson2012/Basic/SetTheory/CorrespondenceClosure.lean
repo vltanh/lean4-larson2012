@@ -1,7 +1,6 @@
 module
 
 public import Larson2012.Basic.SetTheory.DefinableHulls
-public import Larson2012.Sharps.Frames
 
 /-!
 # Closure properties of the definable closure of an elementary correspondence
@@ -61,7 +60,7 @@ theorem opair_mem_corCl_of_up (h : Cor M M' ρ) (hZ : IsZFs M) (hZ' : IsZFs M') 
     (hx : ∀ z : setSub M, P ⟨setSub M⟩ (Fin.snoc v z) ↔ z = x)
     (hx' : ∀ z : setSub M', P ⟨setSub M'⟩ (Fin.snoc v' z) ↔ z = x') :
     opair (x : V) x' ∈ corCl M M' ρ := by
-  obtain ⟨c, hc, h1⟩ := Larson2012.exists_defBy_of_up.{u} (V := V) hP
+  obtain ⟨c, hc, h1⟩ := exists_defBy_of_up.{u} (V := V) hP
   obtain ⟨h2, h3⟩ := fsq_snq_sq (corCl_subset M M' ρ) hv
   refine opair_mem_corCl_of_corCl h (opair_mem_corCl.2 ⟨c, SetModel.sq fun i =>
     opair (v i : V) (v' i), hc, sq_mem_FinSeq hv, ?_, ?_⟩)
@@ -75,7 +74,7 @@ theorem exists_image_of_up (h : Cor M M' ρ) (hZ : IsZFs M) [IsZF (setSub M)]
     (hv : ∀ i, opair (v i) (v' i) ∈ corCl M M' ρ) (hvM : ∀ i, v i ∈ M) {x : setSub M}
     (hx : ∀ z : setSub M, P ⟨setSub M⟩ (Fin.snoc (fun i => ⟨v i, hvM i⟩) z) ↔ z = x) :
     ∃ x', opair (x : V) x' ∈ corCl M M' ρ := by
-  obtain ⟨c, hc, h1⟩ := Larson2012.exists_defBy_of_up.{u} (V := V) hP
+  obtain ⟨c, hc, h1⟩ := exists_defBy_of_up.{u} (V := V) hP
   obtain ⟨h2, -⟩ := fsq_snq_sq (corCl_subset M M' ρ) hv
   obtain ⟨x', -, h4⟩ := h.corCl.exists_image hc (q := SetModel.sq fun i => opair (v i) (v' i))
     (sq_mem_FinSeq hv) (x := x) (by rw [h2]; exact h1 M hZ _ x hx)

@@ -477,11 +477,6 @@ theorem ot_im {X : V} (hX : X ∈ Vs α) : ot (im G X) = wf G (ot X) := by
 theorem ot_eq_self {T : V} (ht : IsTrans T) : ot T = T :=
   col_eq_self ht (Subset.refl T) (Subset.refl T)
 
-theorem isTrans_ot (X : V) : IsTrans (ot X) := fun y hy z hz => by
-  obtain ⟨x, -, rfl⟩ := mem_ot.1 hy
-  obtain ⟨w, -, hw, rfl⟩ := mem_col.1 hz
-  exact mem_ot.2 ⟨w, hw, rfl⟩
-
 /-- For a transitive set `T`, the transitive collapse of `j[T]` is `T` (proof of Lemma 1.11(2),
 `lem:1.11.2-collapse`). -/
 theorem ot_im_of_isTrans {T : V} (hT : T ∈ Vs α) (ht : IsTrans T) : ot (im G T) = wf G T := by

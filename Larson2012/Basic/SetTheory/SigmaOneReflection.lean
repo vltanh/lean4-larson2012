@@ -2,7 +2,7 @@ module
 
 public import Larson2012.Basic.SetTheory.DefinableCollapse
 public import Larson2012.Basic.SetTheory.InaccessibleLevels
-public import Larson2012.CompletelyJonsson.CollapsedSubmodels
+public import Larson2012.Basic.SetTheory.SubmodelCollapse
 public import SetModel.HODWoodin.BoundedWoodin
 public import SetModel.SetTheory.LevyLevels
 public import SetModel.SetTheory.RankAlgebra

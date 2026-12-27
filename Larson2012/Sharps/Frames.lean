@@ -1,5 +1,6 @@
 module
 
+public import Larson2012.Basic.SetTheory.DefinableHulls
 public import Larson2012.Sharps.Indiscernibles
 
 /-!
@@ -47,24 +48,6 @@ structure IsBase (A : V) : Prop where
   elem : ∀ a, a ∈ A → ∀ x, x ∈ a → x ∈ A ∨ x ∈ Vs (omega : V)
   defn : ∃ c p, c ∈ Vs (omega : V) ∧ p ∈ FinSeq A ∧
     ∀ β, IsOrd β → IsZFs (Lv A β) → DefBy (Lv A β) c p A
-
-/-- An element of a model of ZF that is uniquely determined by a uniformly definable property with
-parameters is defined by a formula. -/
-theorem exists_defBy_of_up {P : ∀ M : ZModel.{u}, (Fin (n + 1) → M) → Prop} (hP : UP P) :
-    ∃ c : V, c ∈ Vs (omega : V) ∧ ∀ (M : V) (_ : IsZFs M) [IsZF (setSub M)] (v : Fin n → setSub M)
-      (x : setSub M), (∀ z : setSub M, P ⟨setSub M⟩ (Fin.snoc v z) ↔ z = x) →
-        DefBy M c (sq fun i => (v i : V)) x := by
-  obtain ⟨φ, hφ⟩ := hP
-  refine ⟨code φ, code_mem_Vs φ, fun M _ _ v x h => ⟨x.2, fun z hz => ?_⟩⟩
-  obtain ⟨z, rfl⟩ : ∃ z' : setSub M, (z' : V) = z := ⟨⟨z, hz⟩, rfl⟩
-  have h1 : snoc (SetModel.sq fun i => (v i : V)) z =
-      SetModel.sq fun i => ((Fin.snoc v z : Fin (n + 1) → setSub M) i : V) := by
-    rw [SetModel.sq]
-    simp
-  rw [h1]
-  refine (sq_mem_Sat φ fun i =>
-    ((Fin.snoc v z : Fin (n + 1) → setSub M) i).property).trans ?_
-  rw [SetModel.rIn_iff, ← hφ ⟨setSub M⟩, h, Subtype.ext_iff]
 
 /-- A set of reals belongs to `V_κ` for every limit ordinal `κ > ω`. -/
 theorem IsRealsOf.mem_Vs {κ : V} (hA : IsRealsOf A) (hκ : IsLim κ) (hω : omega ∈ κ) :

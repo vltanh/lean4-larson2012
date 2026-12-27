@@ -16,6 +16,7 @@ import all Larson2012.Basic.SetTheory.CodeOperations
 import all Larson2012.Basic.SetTheory.CollapseMaps
 import all Larson2012.Basic.SetTheory.ConstructibleCollapse
 import all Larson2012.Basic.SetTheory.ConstructibleFragment
+import all Larson2012.Basic.SetTheory.CorrespondenceClosure
 import all Larson2012.Basic.SetTheory.CountableSubmodel
 import all Larson2012.Basic.SetTheory.CountablyClosed
 import all Larson2012.Basic.SetTheory.Counting
@@ -51,6 +52,7 @@ import all Larson2012.Basic.SetTheory.SkolemClosure
 import all Larson2012.Basic.SetTheory.SkolemFunctions
 import all Larson2012.Basic.SetTheory.StationaryOrdinals
 import all Larson2012.Basic.SetTheory.Structures
+import all Larson2012.Basic.SetTheory.SubmodelCollapse
 import all Larson2012.Basic.SetTheory.TermModels
 import all Larson2012.ChangModel.Absoluteness
 import all Larson2012.ChangModel.Basic
@@ -166,7 +168,6 @@ import all Larson2012.Sharps.HullCollapse
 import all Larson2012.Sharps.HullPairLevels
 import all Larson2012.Sharps.Hulls.Absoluteness
 import all Larson2012.Sharps.Hulls.CollapsedSharps
-import all Larson2012.Sharps.Hulls.CorrespondenceClosure
 import all Larson2012.Sharps.Hulls.CorrespondingIndiscernibles
 import all Larson2012.Sharps.Hulls.GenericIndiscernibles
 import all Larson2012.Sharps.Hulls.GenericSharps
