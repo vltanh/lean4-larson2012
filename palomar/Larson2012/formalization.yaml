@@ -1,0 +1,348 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Six lectures on the stationary tower"
+  description: >-
+    A Lean 4 formalization of Paul B. Larson, "Six lectures on the stationary tower" (lecture notes, November 19, 2012).
+    The theorems are about models V of first-order ZFC, arbitrary or, where generic filters must exist, countable. No result of
+    the literature is a hypothesis.
+
+
+    Woodin's stationary tower is a partial order of stationary sets. A generic filter on it gives an elementary embedding j of V
+    into a generic ultrapower M. Proved: a measurable cardinal is completely Jónsson and a limit of completely Jónsson cardinals;
+    if the height delta of the tower is a Woodin cardinal, then M is wellfounded and closed under sequences of length less than
+    delta, and j(delta) = delta; forcing of size less than a Woodin limit of Woodin cardinals does not change the theory of the
+    Chang model L(Ord^omega); infinitely many Woodin cardinals below a measurable cardinal imply the axiom of determinacy in
+    L(R); and Woodin's Tree Production Lemma for universally Baire sets.
+
+
+    The library also proves the other claims of the notes, exercises, remarks and examples included, and the theorems that the
+    notes quote, among them Solovay's theorem on the Levy collapse, Martin's theorems on homogeneously Suslin sets and the
+    Martin-Steel theorem. Some statements, most of them exercises and remarks, are false as printed or need a hypothesis, and are
+    proved in corrected form. Not formalized: the last sentences of Remark 6.4, on a weaker hypothesis for the Chang model, for which the notes give no proof.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["math.LO"]
+  msc2020: ["03E55", "03E40", "03E15", "03E45", "03E60"]
+
+sources:
+  - title: "Six lectures on the stationary tower"
+    authors:
+      - "Paul B. Larson"
+    type: "lecture notes"
+    location: "https://paulblarson.github.io/toronto_tower.pdf"
+    relationship: "formalizes"
+    note: >-
+      Dated November 19, 2012. The corrections of statements and the departures from the proofs are in fidelity.divergences.
+    author_endorsement: "not-contacted"
+  - title: "Notes on getting presaturation from collapsing a Woodin cardinal"
+    authors:
+      - "Paul B. Larson"
+    type: "lecture notes"
+    location: "https://paulblarson.github.io/toronto_presat.pdf"
+    relationship: "adapts"
+    note: >-
+      Dated November 18, 2012. Theorem 1.20, on end-extensions of elementary submodels at a measurable cardinal, by the argument
+      of the source, also for ultrafilters that are not normal; and Remark 1.21, on the collapses of the extensions.
+    author_endorsement: "not-contacted"
+  - title: "The derived model theorem"
+    authors:
+      - "J. R. Steel"
+    type: "article"
+    location: "Logic Colloquium 2006, Lecture Notes in Logic 32 (2009); https://math.berkeley.edu/~steel/papers/dm.pdf"
+    relationship: "adapts"
+    note: >-
+      The Tree Production Lemma of Woodin (Lemma 4.1 and Theorem 4.2) in the form of the lectures, with two formulas, by the
+      argument of the source. Theorem 3.1, on trees that project to complements, is proved by another argument.
+  - title: "Determinacy in L(R)"
+    authors:
+      - "I. Neeman"
+    type: "book chapter"
+    location: "Handbook of Set Theory, Springer (2010), 1877-1950; https://www.math.ucla.edu/~ineeman/detLR.pdf"
+    relationship: "adapts"
+    note: >-
+      The source of the proofs of Martin's theorems (Section 4) and of the Martin-Steel theorem (Section 5). Determinacy in L(R)
+      itself is proved by the argument of the lectures, with the stationary tower, and not by the one of the source.
+  - title: "Measurable cardinals and analytic games"
+    authors:
+      - "D. A. Martin"
+    type: "article"
+    location: "Fund. Math. 66 (1970), 287-291"
+    relationship: "adapts"
+    note: >-
+      Coanalytic sets are homogeneously Suslin, and homogeneously Suslin sets are determined, in the division into two theorems and
+      with the proofs of Neeman's chapter. The article was not consulted.
+  - title: "A proof of projective determinacy"
+    authors:
+      - "D. A. Martin"
+      - "J. R. Steel"
+    type: "article"
+    location: "J. Amer. Math. Soc. 2 (1989), 71-125"
+    relationship: "adapts"
+    note: >-
+      The theorem on complements of weakly homogeneously Suslin sets, by the proof of Neeman's chapter, in the library
+      lean4-set-model. The article was not consulted.
+  - title: "A model of set-theory in which every set of reals is Lebesgue measurable"
+    authors:
+      - "R. M. Solovay"
+    type: "article"
+    location: "Ann. of Math. (2) 92 (1970), 1-56"
+    relationship: "adapts"
+    note: >-
+      Lebesgue measurability, the perfect set property and the property of Baire after the Levy collapse, for the sets of reals of
+      the Chang model, with random reals, perfect trees of generic filters and Cohen reals. The article was not consulted.
+  - title: "A basis theorem for Sigma^1_3 sets of reals"
+    authors:
+      - "D. A. Martin"
+      - "R. M. Solovay"
+    type: "article"
+    location: "Ann. of Math. (2) 89 (1969), 138-159"
+    relationship: "adapts"
+    note: >-
+      The Martin-Solovay tree, for the theorem that kappa-weakly homogeneously Suslin sets are universally Baire below kappa. The
+      article was not consulted.
+  - title: "A model for the negation of the axiom of choice"
+    authors:
+      - "K. Kunen"
+    type: "article"
+    location: "Cambridge Summer School in Mathematical Logic, Lecture Notes in Math. 337 (1973), 489-494"
+    relationship: "independently-proves"
+    note: >-
+      The Chang model need not satisfy the axiom of choice. Derived here from the analysis of the Levy collapse. The article was not
+      consulted.
+  - title: "Universally Baire sets of reals"
+    authors:
+      - "Q. Feng"
+      - "M. Magidor"
+      - "H. Woodin"
+    type: "article"
+    location: "Set Theory of the Continuum, MSRI Publ. 26, Springer (1992), 203-242"
+    relationship: "independently-proves"
+    note: >-
+      One direction, for one partial order: trees that project to complements give the property of Baire. The lectures do not cite it;
+      it supports the proofs of Theorem 8.14 and Remark 8.12. The article was not consulted.
+  - title: "Mutually stationary sequences of sets and the non-saturation of the non-stationary ideal on P_kappa(lambda)"
+    authors:
+      - "M. Foreman"
+      - "M. Magidor"
+    type: "article"
+    location: "Acta Math. 186 (2001), 271-300"
+    relationship: "independently-proves"
+    note: >-
+      Mutual stationarity for sets of points of cofinality omega. The lectures do not cite it; it supports the proofs of Exercise
+      3.2, and of Exercise 3.7 for the countable tower. The article was not consulted.
+
+  - title: "The Axiom of Determinacy, Forcing Axioms, and the Nonstationary Ideal"
+    authors:
+      - "W. H. Woodin"
+    type: "book"
+    location: "De Gruyter Series in Logic and Its Applications 1 (1999; second edition 2010)"
+    relationship: "background"
+    note: >-
+      Section 2.2, cited through the library lean4-set-model for the argument that finds a countable set of measures in the proof of
+      Theorem 8.14. The book was not consulted.
+
+related_formalizations:
+  - id: "https://github.com/vltanh/lean4-set-model"
+    relationship: "builds-on"
+    note: >-
+      Lean 4, by the same maintainer: set theory in models of ZF and ZFC, with forcing, stationary towers and their generic
+      ultrapowers, universally Baire sets and the Martin-Steel theorem. The proofs use it, and the Challenge restates the definitions
+      that it needs.
+  - id: "https://github.com/vltanh/lean4-ultimate-l"
+    relationship: "independent"
+    note: >-
+      Lean 4, by the same maintainer: A. Poveda, The failure of the Ultimate-L conjecture, with tower sealing on the same library.
+      Not used.
+  - id: "https://github.com/leanprover/lean-eval"
+    relationship: "independent"
+    note: >-
+      Lean 4: formal statements of projective determinacy from Woodin cardinals and of determinacy in L(R), without proofs. Not used.
+
+status:
+  scope: >-
+    Proved: all numbered theorems, lemmas and corollaries of the notes, their exercises, remarks and examples, and the claims of the
+    running text, in corrected form where the printed statement is false; the facts on sharps that the notes take as black boxes;
+    and the results of the literature that the notes quote for their proofs. Not formalized: the last sentences of Remark 6.4, that a
+    limit of Woodin cardinals with a measurable cardinal above it suffices for the invariance of the theory of the Chang model, and
+    that this can be weakened (no proof in the notes, and none was found in the literature; the statement for L(R) is proved); the
+    open question after Exercise 3.13; and remarks that announce uses of the results (docs/Larson2012/REPORT.md, Section 9). The
+    Challenge states the main results, not the exercises and the smaller claims.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-6"]
+      framework: "Claude Code 2.1.358, in the VS Code extension"
+      tool_setup: >-
+        The formalize-math-paper skill, version 4.8.3, commit 0d03686b5abc473a871dae2662fafb7de110be9e
+        (https://github.com/vltanh/formalize-math-paper): a main session that read the notes, wrote the statements and the documents
+        and merged the work, and 43 sub-agents, at most 15 at once, for the proofs, for the independent reviews of the
+        statements, the Challenge, the proofs, the findings and the literature.
+      cost:
+        wall_time: "4.7 hours to the audited report"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: >-
+        The maintainer asked for the formalization of the notes with the formalize-math-paper skill.
+    - method: "agent"
+      models: ["claude-haiku-5-5"]
+      framework: "Claude Code 2.1.358, in the VS Code extension"
+      tool_setup: "One sub-agent that read web pages for the account of the literature."
+      cost:
+        wall_time: "included in the figures above"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: "n/a"
+  spend_usd: "not tracked"
+  notes: >-
+    The maintainer chose the paper; Claude Code, with Claude Opus 5.6, wrote the formalization and the documents, with
+    independent agent reviews. No person has reviewed the statements or the proofs. See docs/Larson2012/CREDITS.md in the
+    repository at the submitted commit.
+
+fidelity:
+  divergences: >-
+    Setting. The theorems are about models V of first-order ZFC, and the notions of the notes are defined inside V. A generic
+    filter is a filter that meets the dense sets of V, and its extension is built from names. Statements about the existence of a
+    forcing extension, and the statements on universally Baire sets and determinacy that are proved from them, are for a countable
+    V; a first-order statement that holds in all countable models of ZFC is a theorem of ZFC. Woodin cardinals are defined by embeddings of sets V_mu.
+
+
+    Corrected statements. A set S of subsets of X belongs to G in the sense that its union is X (Definition 1.6, Exercise 1.13,
+    Lemma 1.16 and others). For the towers of size kappa with kappa uncountable, Remarks 1.7 and 1.9 and Exercise 1.13 need that G
+    contains [Z]^kappa for some Z of size kappa, Lemma 1.16 and Exercise 1.19 that it contains [kappa^+]^kappa, and Exercises 2.9
+    and 2.10 a restriction on the conditions. Lemma 1.3(3) holds for infinite kappa; Remark 1.12 for transitive sets, with a
+    corrected form for all sets; Exercise 1.13 with the index set [delta ∪ kappa]^kappa; Exercise 1.14 for regular cardinals; Remark
+    2.2 for infinite sets; Exercise 2.9 for the elements of D in X and with a larger bound; Exercise 3.7 for another set; Lemma 3.8
+    with lambda < kappa; Exercise 3.12 for fewer than delta many antichains; the last claim of Exercise 3.13 for the sets of hereditary size
+    less than delta; Remark 4.3 for infinite partial orders; Remark 5.2, for uncountable kappa, with both towers replaced; Exercise 5.3
+    for the countable towers, or with a condition on the sizes; Exercise 6.3 for partial orders without atoms; Theorem 8.9 for
+    delta^+-weakly homogeneously Suslin sets, the hypothesis of Martin and Steel; Remark 8.12 for infinite cardinals and those at most
+    1. In Theorem 4.5 the ordinals alpha and beta are positive. A set D is semi-proper if sp(D) contains a club. The indiscernibles
+    of a sharp are remarkable, which the notes do not say, and they form a club for limit ordinals. The counterexamples are in the library, except where the report says otherwise (docs/Larson2012/REPORT.md, Sections 3 and 4).
+
+
+    Proofs. The proofs that the notes give are followed, except at these steps, where the printed step fails or has a gap:
+    Lemma 1.11(3) and (4), the first part of Lemma 1.16, the choice of gamma in Lemma 1.17, Example 2.8, Exercise 2.10, Lemma 3.8,
+    Theorem 3.10 (embeddings of sets), Corollary 3.11 (lambda above gamma), Exercise 3.13, the hint of Exercise 3.15, Remark 4.3,
+    Theorem 4.5 (Q x omega for Q), Lemma 5.1 (the choice of the ordinals xi_i), Exercise 6.3 (regular open sets) and
+    Lemma 8.4. The report gives each step and the reason (Section 7), and names where the smaller differences are recorded. The proofs of the quoted results name
+    their arguments.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.6 sub-agents: the statements, in two parts, against the notes"
+    - "Claude Opus 5.6 sub-agents: the Challenge, against the notes and the library, in two rounds"
+    - "Claude Opus 5.6 sub-agents: the proofs of each section, against the arguments of the notes, and again after changes"
+    - "Claude Opus 5.6 sub-agent: the account of the literature, against the works cited"
+    - "Claude Opus 5.6 sub-agent: the findings, the README and the metadata, against the notes and the code"
+  notes: >-
+    Independent agents compared the statements and the proofs with the notes, and checked the report. No person has reviewed the
+    work.
+
+alignment:
+  namespace: "Larson2012Challenge"
+  statements:
+    - source: "Section 1, generic filters and extensions (standard facts)"
+      lean: "Larson2012Challenge.exists_gen"
+      module: "Larson2012.Challenge"
+      status: "proved"
+      note: "not in the notes; shows that the statements about generic filters over a countable model are not vacuous"
+    - source: "Section 1, generic filters and extensions (standard facts)"
+      lean: "Larson2012Challenge.exists_genExt"
+      module: "Larson2012.Challenge"
+      status: "proved"
+      note: "not in the notes; ties the definition of a generic extension to its existence"
+    - source: "Section 1, generic filters and extensions (standard facts)"
+      lean: "Larson2012Challenge.genExt_unique"
+      module: "Larson2012.Challenge"
+      status: "proved"
+      note: "not in the notes; the definition determines the extension up to isomorphism"
+    - source: "Section 1, generic filters and extensions (standard facts)"
+      lean: "Larson2012Challenge.genExt_countable"
+      module: "Larson2012.Challenge"
+      status: "proved"
+      note: "not in the notes; generic filters over extensions of a countable model exist"
+    - source: "satisfaction in a set (standard fact)"
+      lean: "Larson2012Challenge.sat_code"
+      module: "Larson2012.Challenge"
+      status: "proved"
+      note: "not in the notes; ties satisfaction inside V to Mathlib's first-order logic"
+    - source: "the class L(X) (standard fact)"
+      lean: "Larson2012Challenge.inL_least"
+      module: "Larson2012.Challenge"
+      status: "proved"
+      note: "not in the notes; L(X) is the least transitive class model of ZF with the ordinals and X"
+    - source: "Section 6, the Chang model"
+      lean: "Larson2012Challenge.chang_least"
+      module: "Larson2012.Challenge"
+      status: "proved"
+      note: "the characterization of the Chang model in the notes"
+    - source: "Theorem 8.15, the model V[r]"
+      lean: "Larson2012Challenge.adjoin_least"
+      module: "Larson2012.Challenge"
+      status: "proved"
+      note: "not in the notes; V[r] is the least transitive class model of ZF that contains V and r"
+    - source: "Section 3, the countable tower at a Woodin cardinal"
+      lean: "Larson2012Challenge.countable_tower"
+      module: "Larson2012.Challenge"
+      status: "proved"
+      note: "shows that the hypothesis of theorem8_15 concerns all reals of the extension"
+    - source: "Theorem 2.4"
+      lean: "Larson2012Challenge.theorem2_4"
+      module: "Larson2012.Challenge"
+      status: "proved"
+    - source: "Theorem 3.10"
+      lean: "Larson2012Challenge.theorem3_10"
+      module: "Larson2012.Challenge"
+      status: "proved"
+      note: "with the corrected definition of a semi-proper set: sp(D) contains a club"
+    - source: "Corollary 3.11"
+      lean: "Larson2012Challenge.corollary3_11"
+      module: "Larson2012.Challenge"
+      status: "proved"
+      note: "the uniqueness of the collapse is a part of the statement"
+    - source: "Theorem 4.5"
+      lean: "Larson2012Challenge.theorem4_5"
+      module: "Larson2012.Challenge"
+      status: "proved"
+      note: "for a countable V; the ordinals alpha and beta are positive, because V_0 is empty"
+    - source: "Lemma 5.1"
+      lean: "Larson2012Challenge.lemma5_1"
+      module: "Larson2012.Challenge"
+      status: "proved"
+    - source: "Theorem 6.2"
+      lean: "Larson2012Challenge.theorem6_2"
+      module: "Larson2012.Challenge"
+      status: "proved"
+      note: "for a countable V; the embedding is a proper class, and its restrictions to sets of V belong to the extension"
+    - source: "Remark 6.4, the invariance of the theory of the Chang model"
+      lean: "Larson2012Challenge.remark6_4"
+      module: "Larson2012.Challenge"
+      status: "proved"
+      note: "for a Woodin limit of Woodin cardinals; the last sentences of the remark are not formalized"
+    - source: "Section 7, the consequence attributed to Woodin"
+      lean: "Larson2012Challenge.section7_ad"
+      module: "Larson2012.Challenge"
+      status: "proved"
+    - source: "Theorem 8.15"
+      lean: "Larson2012Challenge.theorem8_15"
+      module: "Larson2012.Challenge"
+      status: "proved"
+      note: "for a countable V"
+
+acknowledgements: >-
+  Mathlib: first-order logic and model theory, order theory and the tactics.
+
+  The package lean4-set-model (https://github.com/vltanh/lean4-set-model), by the same maintainer: set theory in models of ZF and
+  ZFC, with definability, forcing, stationary towers, universally Baire sets and the Martin-Steel theorem.
