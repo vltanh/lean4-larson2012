@@ -3,7 +3,7 @@ module
 public import Larson2012.HomogeneousSets.IntermediateTruth
 public import Larson2012.Basic.SetTheory.LevyExtension
 public import Larson2012.External.Woodin.CountableTower
-public import Larson2012.StationaryTower.GenericEmbedding
+public import Larson2012.Basic.StationaryTower.Ultrapower
 public import SetModel.StationaryTower.HullPair
 
 /-!
@@ -239,7 +239,7 @@ theorem not_isStat_missN_of_correct [Countable V] {h : Suits (some omega) δ} {�
   obtain ⟨G, hG⟩ := exists_generic (towF (some omega) δ h) hbt
   -- the trace of `V_{ρ+1}` is missed in the ultrapower
   have h1 : im G (Vs (succ ρ)) ∈ (uf G).j (missN θ c ρ) := by
-    have h2 := (lemma1_11_3 G hbt).1 hG
+    have h2 := (mem_gen_iff_im_mem_j G hbt).1 hG
     have h3 := (up_j_iff (P := fun _ c => ∀ A, A ∈ c 0 → A ∩ c 1 ∈ c 2) (by prove_up) (uf G)
       ![b, Vs (succ ρ), missN θ c ρ]).2 hpr _ h2
     have h4 : im G (sUnion b) ∩ (uf G).j (Vs (succ ρ)) = im G (Vs (succ ρ)) := ext fun u => by

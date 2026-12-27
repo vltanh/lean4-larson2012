@@ -5,7 +5,8 @@ public import Larson2012.Basic.SetTheory.SeqClosure
 /-!
 # Clubs and stationary sets: definitions
 
-The clubs of `P(X)` are given by functions from the finite sequences of elements of `X` to `X`.
+The notions of Section 1 of P. B. Larson, *Six lectures on the stationary tower*. The clubs of
+`P(X)` are given by functions from the finite sequences of elements of `X` to `X`.
 
 * `pkEq X κ` is `[X]^κ`. The set `[X]^{<κ}` is `Pk κ X`.
 * `IsClubIn S X c`, `IsStatIn S X a`: `c` is club, `a` is stationary, in `S`, where `S` is one of

@@ -1,9 +1,10 @@
 module
 
-public import Larson2012.Tower
+public import Larson2012.Basic.StationaryTower.Defs
 public import Larson2012.Basic.SetTheory.Levels
 public import Larson2012.Basic.SetTheory.SkolemClosure
 public import Larson2012.StationaryTower.StationarySets
+public import Larson2012.Defs
 public import SetModel.OrdinalDefinability.Defs
 
 /-!

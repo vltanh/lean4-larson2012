@@ -4,7 +4,7 @@ public import Larson2012.Basic.SetTheory.ElementarySubmodels
 public import Larson2012.External.ForemanMagidor.MutualStationarity
 public import Larson2012.Basic.SetTheory.Levels
 public import Larson2012.StationaryTower.StationarySets
-public import Larson2012.Tower
+public import Larson2012.Basic.StationaryTower.Defs
 public meta import Larson2012.Basic.SetTheory.DefinableInAttr
 
 /-!

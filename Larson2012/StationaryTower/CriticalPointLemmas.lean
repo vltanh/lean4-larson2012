@@ -3,6 +3,7 @@ module
 public import Larson2012.Basic.SetTheory.ElementarySubmodels
 public import Larson2012.StationaryTower.CardinalConditions
 public import Larson2012.StationaryTower.GenericEmbedding
+public import Larson2012.StationaryTower.StationarySets
 
 /-!
 # Lemmas on the critical point of the generic embedding

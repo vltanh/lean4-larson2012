@@ -1,6 +1,6 @@
 module
 
-public import Larson2012.Tower
+public import Larson2012.Basic.StationaryTower.Defs
 public import Larson2012.ForcingApplications.Defs
 
 /-!

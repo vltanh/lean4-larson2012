@@ -1,6 +1,7 @@
 module
 
-public import Larson2012.StationaryTower.Generics
+public import Larson2012.Basic.StationaryTower.Generics
+public import Larson2012.StationaryTower.StationarySets
 
 /-!
 # Functions of the generic extension that are read off from the generic filter

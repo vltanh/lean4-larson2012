@@ -1,6 +1,7 @@
 module
 
-public import Larson2012.Tower
+public import Larson2012.Basic.StationaryTower.Defs
+public import Larson2012.Basic.SetTheory.Measurable
 
 /-!
 # Towers of measures, homogeneously Suslin and universally Baire sets (Section 8)

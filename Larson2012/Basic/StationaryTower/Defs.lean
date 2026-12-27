@@ -1,12 +1,17 @@
 module
 
 public import Larson2012.Basic.StationarySets.Clubs
-public import Larson2012.Defs
 public import SetModel.StationaryTower.Normality
 
 /-!
 # The stationary towers and their generic ultrapowers
 
+The notions of Section 1 of P. B. Larson, *Six lectures on the stationary tower*. The conditions of
+a tower are the sets `a` that are stationary in `P(⋃ a)`, where `⋃ a` is nonempty.
+
+* `tow o α`: the set of the conditions of `ℙ_{<α}` (`o = none`) or of `ℚ^κ_{<α}` (`o = some κ`).
+  `Suits o α`: the conditions on the parameters `o` and `α`.
+* `IsAnti P A`, `EquivIn P a b`: antichains and equivalence of conditions in a tower.
 * `towF o α h`: the full tower `ℙ_{<α}` (`o = none`) or the size-`κ` tower `ℚ^κ_{<α}`
   (`o = some κ`) as a forcing notion. The order is `Pr` of `SetModel.Ultrapower.Los`.
 * `uf G`: the generic filter `G` as a tower ultrafilter. Its ultrapower is `Ult(V, G)`, and
@@ -35,6 +40,38 @@ variable {V : Type u} [L.Structure V] {n : ℕ}
 section ZF
 
 variable [IsZF V] {o : Option V} {α : V}
+
+/-! ### The conditions -/
+
+/-- The sets that can be elements of a condition `a` with `⋃ a = X`: all subsets of `X` for the full
+tower, and the subsets of `X` of size `κ` for the size-`κ` tower. -/
+noncomputable def subs : Option V → V → V
+  | none, X => power X
+  | some κ, X => pkEq X κ
+
+@[defn] protected theorem DT.subs (o : Option V) {f : (Fin n → V) → V} (hf : DT f) :
+    DT fun c => subs o (f c) := by
+  cases o with
+  | none => change DT fun c => power (f c); prove_def
+  | some κ => change DT fun c => pkEq (f c) κ; prove_def
+
+/-- **Definition 1.6.** The conditions of the full tower `ℙ_{<α}`, for `o = none`, and of the
+size-`κ` tower `ℚ^κ_{<α}`, for `o = some κ`. -/
+noncomputable def tow (o : Option V) (α : V) : V :=
+  sep (Vs α) fun a => Stat a ∧ a ⊆ subs o (sUnion a)
+
+@[defn] protected theorem DT.tow (o : Option V) {f : (Fin n → V) → V} (hf : DT f) :
+    DT fun c => tow o (f c) := by unfold Larson2012.tow; prove_def
+
+theorem mem_tow {o : Option V} {α a : V} :
+    a ∈ tow o α ↔ a ∈ Vs α ∧ Stat a ∧ a ⊆ subs o (sUnion a) := by rw [tow, mem_sep]
+
+/-- The conditions on the parameters of a tower: `α > ω` is a limit ordinal and, for the size-`κ`
+tower, `κ` is an infinite cardinal less than `|V_α|`. -/
+structure Suits (o : Option V) (α : V) : Prop where
+  lim : IsLim α
+  omega_mem : omega ∈ α
+  size : ∀ κ, o = some κ → IsCard κ ∧ omega ⊆ κ ∧ ¬ Vs α ≼ᶜ κ
 
 theorem subs_subset (o : Option V) (X : V) : subs o X ⊆ power X := by
   cases o with
@@ -65,11 +102,29 @@ theorem mem_tow_of_subset {a b : V} (hα : IsLim α) (ha : a ∈ tow o α) (hba 
   obtain ⟨h1, -, h2⟩ := mem_tow.1 ha
   exact mem_tow.2 ⟨isTrans_mem_Vs hα hba h1, hb, by rw [hU]; exact Subset.trans hba h2⟩
 
+/-! ### Antichains and equivalent conditions -/
+
+/-- The set `A` is an antichain in the tower with the set `P` of conditions. -/
+def IsAnti (P A : V) : Prop :=
+  A ⊆ P ∧ ∀ a, a ∈ A → ∀ b, b ∈ A → a ≠ b → ¬ ∃ d, d ∈ P ∧ Pr d a ∧ Pr d b
+
+@[defn] protected theorem DP.isAnti {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
+    DP fun c => IsAnti (f c) (g c) := by unfold IsAnti; prove_def
+
+/-- The conditions `a` and `b` are equivalent: they are compatible with the same conditions. -/
+def EquivIn (P a b : V) : Prop :=
+  ∀ c, c ∈ P → ((∃ d, d ∈ P ∧ Pr d c ∧ Pr d a) ↔ ∃ d, d ∈ P ∧ Pr d c ∧ Pr d b)
+
+@[defn] protected theorem DP.equivIn {f g h : (Fin n → V) → V} (hf : DT f) (hg : DT g)
+    (hh : DT h) : DP fun c => EquivIn (f c) (g c) (h c) := by unfold EquivIn; prove_def
+
 end ZF
 
 section ZFC
 
 variable [IsZFC V] {o : Option V} {α : V}
+
+/-! ### The towers as forcing notions -/
 
 /-- A closed set in `subs o X`. -/
 theorem Suits.exists_closed (h : Suits o α) {X f : V} (hX : Fits o X)
@@ -174,6 +229,8 @@ theorem exists_split (h : Suits o α) {a : V} (ha : a ∈ tow o α) {D : V → P
   · exact ⟨_, mem_tow_of_subset h.lim ha (h1 hD.not) h2 h3, h1 hD.not, h3,
       .of_subset (h1 hD.not) h3, .inr fun x hx => ((mem_sep hD.not).1 hx).2⟩
 
+/-! ### Generic ultrapowers -/
+
 variable (G : Generic (towF o α h))
 
 /-- The generic filter `G` as a tower ultrafilter. Its ultrapower `(uf G).Ult` is `Ult(V, G)`, and
@@ -214,7 +271,7 @@ that `[κ]^κ ∈ G`. It always holds for the full tower and for the countable t
 def MeetsSize : Prop := ∀ κ, o = some κ → ∃ Z, Z ≼ᶜ κ ∧ pkEq Z κ ∈ G
 
 /-- The element of `Ult(V, G)` represented by `Y ↦ X ∩ Y`, on a condition `a ∈ G` with `X ⊆ ⋃ a`.
-By Lemma 1.11 it is `j[X]`. -/
+Its elements are the `j(x)` for `x ∈ X`, so that it is `j[X]`. -/
 noncomputable def im (X : V) : (uf G).Ult :=
   open Classical in
   if hX : ∃ a, a ∈ (uf G).J ∧ X ⊆ sUnion a then
