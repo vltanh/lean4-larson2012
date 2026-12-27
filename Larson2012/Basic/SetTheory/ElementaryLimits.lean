@@ -2,7 +2,6 @@ module
 
 public import Larson2012.Basic.SetTheory.ElementaryModels
 public import SetModel.SetTheory.Mostowski
-public import SetModel.Reflection.PrikryTrees
 
 /-!
 # Direct limits of elementary embeddings between transitive sets

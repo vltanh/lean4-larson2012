@@ -1,11 +1,12 @@
 module
 
-public import Larson2012.StationaryTower.CriticalPoints
-public import Larson2012.CompletelyJonsson.ElementaryTraces
+public import Larson2012.Basic.StationarySets.ElementaryTraces
 public import Larson2012.CompletelyJonsson.LocalFormula
 public import Larson2012.CompletelyJonsson.CollapsedSubmodels
 public import Larson2012.CompletelyJonsson.ConditionSplitting
 public import Larson2012.External.Presat.NormalMeasure
+public import Larson2012.StationaryTower.GenericEmbedding
+public import Larson2012.StationaryTower.GenericUltrapower
 
 /-!
 # Completely Jónsson cardinals (Section 2, 2.1 to 2.7)

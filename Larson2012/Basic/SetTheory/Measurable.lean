@@ -1,10 +1,12 @@
 module
 
-public import Larson2012.Defs
 public import Larson2012.Basic.SetTheory.CardinalArithmetic
 
 /-!
 # Complete ultrafilters and measurable cardinals
+
+* `IsComplUF U κ S`: `U` is a `κ`-complete ultrafilter on the set `S`.
+* `IsMeasurable κ`: the cardinal `κ` is measurable.
 
 A property holds almost everywhere for an ultrafilter `U` on `S` if the set of the `s ∈ S` with this
 property belongs to `U`. A `κ`-complete ultrafilter is closed under intersections of fewer than `κ`
@@ -21,7 +23,36 @@ namespace Larson2012
 
 universe u
 
-variable {V : Type u} [L.Structure V] [IsZF V] {U κ S : V}
+variable {V : Type u} [L.Structure V] {n : ℕ} [IsZF V] {U κ S : V}
+
+/-! ### Definitions -/
+
+/-- `U` is a `κ`-complete ultrafilter on the set `S`. -/
+structure IsComplUF (U κ S : V) : Prop where
+  subset : ∀ A, A ∈ U → A ⊆ S
+  empty_notMem : ∅ ∉ U
+  mono : ∀ A B, A ∈ U → A ⊆ B → B ⊆ S → B ∈ U
+  ultra : ∀ A, A ⊆ S → A ∈ U ∨ S \ A ∈ U
+  complete : ∀ γ f, γ ∈ κ → IsFunc f γ U → sep S (fun s => ∀ ξ, ξ ∈ γ → s ∈ app f ξ) ∈ U
+
+theorem isComplUF_iff {U κ S : V} : IsComplUF U κ S ↔ (∀ A, A ∈ U → A ⊆ S) ∧ ∅ ∉ U ∧
+    (∀ A, ∀ B, A ∈ U → A ⊆ B → B ⊆ S → B ∈ U) ∧ (∀ A, A ⊆ S → A ∈ U ∨ S \ A ∈ U) ∧
+    ∀ γ, ∀ f, γ ∈ κ → IsFunc f γ U → sep S (fun s => ∀ ξ, ξ ∈ γ → s ∈ app f ξ) ∈ U :=
+  ⟨fun h => ⟨h.1, h.2, h.3, h.4, h.5⟩, fun ⟨h1, h2, h3, h4, h5⟩ => ⟨h1, h2, h3, h4, h5⟩⟩
+
+@[defn] protected theorem DP.isComplUF {f g h : (Fin n → V) → V} (hf : DT f) (hg : DT g)
+    (hh : DT h) : DP fun c => IsComplUF (f c) (g c) (h c) := by
+  simp only [isComplUF_iff]; prove_def
+
+/-- The cardinal `κ` is **measurable**: it is uncountable and carries a `κ`-complete nonprincipal
+ultrafilter. -/
+def IsMeasurable (κ : V) : Prop :=
+  IsCard κ ∧ omega ∈ κ ∧ ∃ U, IsComplUF U κ κ ∧ ∀ ξ, ξ ∈ κ → upair ξ ξ ∉ U
+
+@[defn] protected theorem DP.isMeasurable {f : (Fin n → V) → V} (hf : DT f) :
+    DP fun c => IsMeasurable (f c) := by unfold IsMeasurable; prove_def
+
+/-! ### Complete ultrafilters -/
 
 /-- Predicates that are equivalent on `S` define the same subset of `S`. -/
 theorem sep_iff_congr {P Q : V → Prop} (h : ∀ s, s ∈ S → (P s ↔ Q s))

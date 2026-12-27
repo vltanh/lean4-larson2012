@@ -1,6 +1,6 @@
 module
 
-public import Larson2012.Wellfoundedness.ExistsCollapse
+public import Larson2012.Wellfoundedness.CollapseMap
 
 /-!
 # Sequences and subsets in the collapse of a closed generic ultrapower

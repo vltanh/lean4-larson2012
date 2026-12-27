@@ -1,7 +1,8 @@
 module
 
 public import Larson2012.Sharps.InnerModels
-public import Larson2012.Sharps.TheoryOfReals
+public import SetModel.Determinacy.DependentChoice
+public import SetModel.StationaryTower.HullPair
 
 /-!
 # `A^#` in larger models

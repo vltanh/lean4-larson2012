@@ -54,29 +54,8 @@ Departure from the paper: the function `Y ↦ ⋃ a ∩ Y` on some `b ∈ G` wit
 `j[⋃ a]`, in place of the identity function on `P(⋃ a)` or `[⋃ a]^κ`. For an uncountable cardinal
 `κ`, the set `[⋃ a]^κ` need not belong to `G` (`remark1_7_false_of_chang`). -/
 theorem lemma1_11_3 (G : Generic (towF o α h)) {a : V} (ha : a ∈ tow o α) :
-    a ∈ G ↔ im G (sUnion a) ∈ (uf G).j a := by
-  have hU := sUnion_mem_Vs h.lim (mem_tow.1 ha).1
-  -- `j[⋃ a] ∈ j(a)` says that the traces on `⋃ a` are almost everywhere in `a`
-  have key : ∀ b, b ∈ G → sUnion a ⊆ sUnion b → (im G (sUnion a) ∈ (uf G).j a ↔
-      ∃ c, c ∈ G ∧ Pr c b ∧ ∀ Y, Y ∈ c → sUnion a ∩ (Y ∩ sUnion b) ∈ a) := fun b hb hab => by
-    have hd : DT fun c : Fin 1 → V => sUnion a ∩ c 0 := by prove_def
-    rw [im_eq hb hab, ← cl_const hb a]
-    exact up_lam_iff_exists (P := fun _ c => c 0 ∈ c 1) (by prove_up) hb
-      (F := ![fun Y => sUnion a ∩ Y, fun _ => a]) fun i => by
-        fin_cases i <;> [exact hd; exact .const a]
-  constructor
-  · intro haG
-    refine (key a haG (Subset.refl _)).2 ⟨a, haG, .refl a, fun Y hY => ?_⟩
-    have h1 := subset_sUnion hY
-    rwa [inter_eq_left_of h1, show sUnion a ∩ Y = Y from ext fun z => by
-      rw [mem_inter]; exact ⟨fun h => h.2, fun hz => ⟨h1 z hz, hz⟩⟩]
-  · intro h1
-    obtain ⟨b, hb, hab⟩ := gen_exists_subset G hU
-    obtain ⟨c, hc, hcb, h2⟩ := (key b hb hab).1 h1
-    refine gen_up hc ha ⟨Subset.trans hab hcb.1, fun Y hY => ?_⟩
-    have h3 := h2 Y hY
-    rwa [show sUnion a ∩ (Y ∩ sUnion b) = Y ∩ sUnion a from ext fun z => by
-      simp only [mem_inter]; exact ⟨fun h => ⟨h.2.1, h.1⟩, fun h => ⟨h.2, h.1, hab z h.2⟩⟩] at h3
+    a ∈ G ↔ im G (sUnion a) ∈ (uf G).j a :=
+  mem_gen_iff_im_mem_j G ha
 
 /-- **Proof of Lemma 1.11(4)** (`lem:1.11.4-restrict`). For each `β < α`, the restriction of `j` to
 `V_β` belongs to `Ult(V, G)`. -/

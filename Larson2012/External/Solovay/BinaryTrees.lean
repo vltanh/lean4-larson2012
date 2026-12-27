@@ -1,9 +1,6 @@
 module
 
 public import Larson2012.Basic.SetTheory.FiniteSizes
-public import SetModel.Determinacy.RepresentedOrdinals
-public import SetModel.Forcing.Prikry
-public import SetModel.UniversallyBaire.Threads
 
 /-!
 # Trees of finite sequences of `0` and `1`

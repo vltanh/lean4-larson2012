@@ -2,7 +2,7 @@ module
 
 public import Larson2012.Basic.SetTheory.CountableSubmodel
 public import Larson2012.ChangModel.LimitReals
-public import Larson2012.ChangModel.Uniform
+public import Larson2012.Basic.ChangModel.Uniform
 public import Larson2012.Sharps.SymmetricTransfer
 
 /-!
@@ -12,6 +12,7 @@ Let `δ_0 < δ_1 < …` be Woodin cardinals with the supremum `λ`, and let `δ 
 Then `L(ℝ)` has the same truths as `L(ℝ*)`, for the set `ℝ*` of the symmetric reals of a `V`-generic
 filter for `Col(ω, <λ)` (`inL_elementarilyEquivalent_symReals`).
 
+* `IsSymReals H R`: the set `R` consists of the symmetric reals of the generic filter `H`.
 * `relP_inL_iff_of_emb`: the truths of `L(X)` are the same in a model and in an end extension with
   the same ordinals.
 * `exists_relP_inL_iff`: the case of a countable model. The generic ultrapowers by the factors of a
@@ -28,6 +29,14 @@ open FirstOrder FirstOrder.Language SetModel
 namespace Larson2012
 
 universe u
+
+/-- `R` is the set of the **symmetric reals** of the generic filter `H ⊆ Col(ω, <l)`: the reals that
+belong to `V[H ∩ Col(ω, <γ)]` for some `γ < l`. Such a real `x` has a nice name `t`: it is the set
+of the `v` with `(v, q) ∈ t` for some `q ∈ H ∩ Col(ω, <γ)`. -/
+def IsSymReals {V : Type u} [L.Structure V] [IsZFC V] {l : V} (H : Generic (levyCol l))
+    (R : H.Ext) : Prop :=
+  ∀ x, x ∈ R ↔ x ∈ Rl H.Ext ∧ ∃ γ t : V, γ ∈ l ∧
+    ∀ u, u ∈ x ↔ ∃ v q, opair v q ∈ t ∧ q ∈ H ∧ q ∈ colP γ ∧ u = H.chkEmb v
 
 section InL
 

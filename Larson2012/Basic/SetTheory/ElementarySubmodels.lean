@@ -416,7 +416,7 @@ private theorem satStep_iff' {N b g s : V} (hg : ∀ c, c ∈ tc b → app g c =
       b = opair (succ (succ (succ ∅))) (psnd b) ∧ ∀ x, x ∈ N → snoc s x ∈ app g (psnd b)))
     (by prove_in) fun p b g hg w => satStep_iff' hg) hF hG
 
-/-! ### Elementary submodels and semi-properness -/
+/-! ### Elementary submodels and end-extensions -/
 
 @[defnIn] protected theorem DefP.isElemSub (hF : DefF (Vs l) X F) (hG : DefF (Vs l) X G) :
     DefP (Vs l) X fun z => IsElemSub (F z) (G z) := by
@@ -428,20 +428,6 @@ omit hω in
 @[defnIn] protected theorem DefP.endExtends (hF : DefF (Vs l) X F) (hG : DefF (Vs l) X G) :
     DefP (Vs l) X fun z => EndExtends (F z) (G z) :=
   (by prove_in : DefP (Vs l) X fun z => G z ⊆ F z ∧ G z = F z ∩ Vs (rk (G z)))
-
-@[defnIn] protected theorem DefF.sp (hF : DefF (Vs l) X F) (hG : DefF (Vs l) X G) :
-    DefF (Vs l) X fun z => sp (F z) (G z) := by
-  refine .of_mem hl hX (fun z hz => isTrans_mem_Vs hl
-    (fun _ h => mem_power.2 (mem_sp.1 h).1.1) (power_mem_Vs hl (Vs_mem_Vs' hl
-      (isTrans_mem_Vs hl (fun _ h => h) ((DefF.succ hl hX hF).1 z hz))))) ?_
-  refine (by prove_in : DefP (Vs l) X fun p => psnd p ∈ Pk (F (pfst p)) (Vs (succ (F (pfst p)))) ∧
-    IsElemSub (psnd p) (Vs (succ (F (pfst p)))) ∧ G (pfst p) ∈ psnd p ∧
-      ∃ Y, Y ∈ power (Vs (succ (F (pfst p)))) ∧ (IsElemSub Y (Vs (succ (F (pfst p)))) ∧
-        psnd p ⊆ Y ∧ EndExtends (Y ∩ Vs (F (pfst p))) (psnd p ∩ Vs (F (pfst p))) ∧
-          ∃ d, d ∈ G (pfst p) ∧ d ∈ Y ∧ Y ∩ sUnion d ∈ d)).congr fun p _ => ?_
-  rw [mem_sp, mem_Pk]
-  refine and_congr_right fun _ => and_congr_right fun _ => and_congr_right fun _ =>
-    exists_congr fun Y => ⟨fun h => ⟨mem_power.2 h.1.1, h⟩, fun h => h.2⟩
 
 end Calculus
 

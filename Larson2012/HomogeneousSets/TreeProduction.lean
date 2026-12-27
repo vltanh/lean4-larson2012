@@ -1,7 +1,7 @@
 module
 
-public import Larson2012.HomogeneousSets.UniversallyBaire
 public import Larson2012.External.Woodin.TreeProduction
+public import Larson2012.HomogeneousSets.IntermediateTruth
 
 /-!
 # The Tree Production Lemma (Section 8, 8.15)

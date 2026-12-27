@@ -1,6 +1,5 @@
 module
 
-public import SetModel.SetTheory.ReflectingExtension
 public import SetModel.StationaryTower.HullPair
 
 /-!

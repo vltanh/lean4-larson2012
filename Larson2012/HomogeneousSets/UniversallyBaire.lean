@@ -1,6 +1,5 @@
 module
 
-public import Larson2012.HomogeneousSets.Determinacy
 public import Larson2012.HomogeneousSets.ComplementingTrees
 public import Larson2012.HomogeneousSets.FlipSets
 public import Larson2012.External.MartinSolovay.WeaklyHomogeneous

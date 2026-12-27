@@ -4,9 +4,8 @@ public import Mathlib.ModelTheory.Ultraproducts
 public import SetModel.Determinacy.ElementaryHulls
 public import SetModel.SetTheory.ConstructibleCodes
 public import SetModel.Reflection.SymmetricLevel
-public import SetModel.SetTheory.ReflectingExtension
 public import Larson2012.Basic.SetTheory.SkolemFunctions
-public import Larson2012.Clubs
+public import Larson2012.Basic.StationarySets.Clubs
 
 /-!
 # Transitive sets that satisfy a finite fragment of `V = L`

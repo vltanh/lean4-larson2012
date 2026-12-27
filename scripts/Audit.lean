@@ -2,11 +2,23 @@ module
 
 public meta import Lean.Elab.Command
 public meta import Lean.DocString
+import all Larson2012.Basic.ChangModel.Basic
+import all Larson2012.Basic.ChangModel.Comparison
+import all Larson2012.Basic.ChangModel.Definability
+import all Larson2012.Basic.ChangModel.Defs
+import all Larson2012.Basic.ChangModel.Uniform
+import all Larson2012.Basic.Forcing.BooleanAlgebras
 import all Larson2012.Basic.Forcing.CollapseFilters
+import all Larson2012.Basic.Forcing.Defs
+import all Larson2012.Basic.Forcing.DenseEmbeddings
+import all Larson2012.Basic.Forcing.Equivalence
 import all Larson2012.Basic.Forcing.Existence
 import all Larson2012.Basic.Forcing.Isomorphisms
 import all Larson2012.Basic.Forcing.MaximalPrinciple
 import all Larson2012.Basic.Forcing.UniformEvaluation
+import all Larson2012.Basic.HomogeneousSets.Bridges
+import all Larson2012.Basic.HomogeneousSets.Defs
+import all Larson2012.Basic.HomogeneousSets.IntermediateExtensions
 import all Larson2012.Basic.SetTheory.Beth
 import all Larson2012.Basic.SetTheory.Bijections
 import all Larson2012.Basic.SetTheory.BoundedByHF
@@ -33,6 +45,7 @@ import all Larson2012.Basic.SetTheory.DependentChoice
 import all Larson2012.Basic.SetTheory.ElementaryCorrespondence
 import all Larson2012.Basic.SetTheory.ElementaryLimits
 import all Larson2012.Basic.SetTheory.ElementaryModels
+import all Larson2012.Basic.SetTheory.ElementarySubmodelDefs
 import all Larson2012.Basic.SetTheory.ElementarySubmodels
 import all Larson2012.Basic.SetTheory.ExtensionalCollapse
 import all Larson2012.Basic.SetTheory.FinSeqRecursion
@@ -41,11 +54,14 @@ import all Larson2012.Basic.SetTheory.FiniteSizes
 import all Larson2012.Basic.SetTheory.InaccessibleLevels
 import all Larson2012.Basic.SetTheory.InjectiveChoice
 import all Larson2012.Basic.SetTheory.InternalIterations
+import all Larson2012.Basic.SetTheory.Levels
 import all Larson2012.Basic.SetTheory.LevyExtension
+import all Larson2012.Basic.SetTheory.Measurable
 import all Larson2012.Basic.SetTheory.NormalUltrapower
 import all Larson2012.Basic.SetTheory.OrdinalTrees
 import all Larson2012.Basic.SetTheory.PairedSequences
 import all Larson2012.Basic.SetTheory.RealSegments
+import all Larson2012.Basic.SetTheory.RegularityProperties
 import all Larson2012.Basic.SetTheory.RestrictedEmbeddings
 import all Larson2012.Basic.SetTheory.SeqClosure
 import all Larson2012.Basic.SetTheory.SeqHull
@@ -56,11 +72,16 @@ import all Larson2012.Basic.SetTheory.StationaryOrdinals
 import all Larson2012.Basic.SetTheory.Structures
 import all Larson2012.Basic.SetTheory.SubmodelCollapse
 import all Larson2012.Basic.SetTheory.TermModels
+import all Larson2012.Basic.StationarySets.ClosedSequences
+import all Larson2012.Basic.StationarySets.Clubs
+import all Larson2012.Basic.StationarySets.Defs
+import all Larson2012.Basic.StationarySets.ElementaryTraces
+import all Larson2012.Basic.StationarySets.StationarySets
+import all Larson2012.Basic.StationaryTower.Conditions
+import all Larson2012.Basic.StationaryTower.Defs
+import all Larson2012.Basic.StationaryTower.Generics
+import all Larson2012.Basic.StationaryTower.Ultrapower
 import all Larson2012.ChangModel.Absoluteness
-import all Larson2012.ChangModel.Basic
-import all Larson2012.ChangModel.Comparison
-import all Larson2012.ChangModel.Definability
-import all Larson2012.ChangModel.Defs
 import all Larson2012.ChangModel.DirectLimit
 import all Larson2012.ChangModel.ForcedComparison
 import all Larson2012.ChangModel.LimitReals
@@ -70,19 +91,15 @@ import all Larson2012.ChangModel.SmallForcing
 import all Larson2012.ChangModel.SymmetricReals
 import all Larson2012.ChangModel.TowerChain
 import all Larson2012.ChangModel.TowerExtension
-import all Larson2012.ChangModel.Uniform
-import all Larson2012.Clubs
 import all Larson2012.CompletelyJonsson.Antichains
 import all Larson2012.CompletelyJonsson.Basic
 import all Larson2012.CompletelyJonsson.CollapsedSubmodels
 import all Larson2012.CompletelyJonsson.ConditionSplitting
-import all Larson2012.CompletelyJonsson.ElementaryTraces
 import all Larson2012.CompletelyJonsson.EmbeddingBound
 import all Larson2012.CompletelyJonsson.LocalFormula
 import all Larson2012.CompletelyJonsson.MeasurableHulls
 import all Larson2012.CompletelyJonsson.SmallExtensions
 import all Larson2012.CompletelyJonsson.SmallTraces
-import all Larson2012.CompletelyJonsson.StationaryLifts
 import all Larson2012.CompletelyJonsson.WoodinLimit
 import all Larson2012.Defs
 import all Larson2012.External.FengMagidorWoodin.PropertyOfBaire
@@ -95,7 +112,6 @@ import all Larson2012.External.MartinSteel.Complements
 import all Larson2012.External.Presat.EndExtension
 import all Larson2012.External.Presat.IteratedHull
 import all Larson2012.External.Presat.Iteration
-import all Larson2012.External.Presat.Measurable
 import all Larson2012.External.Presat.NormalMeasure
 import all Larson2012.External.Solovay.Baire
 import all Larson2012.External.Solovay.BinaryTrees
@@ -118,10 +134,6 @@ import all Larson2012.Factoring.Factoring
 import all Larson2012.Factoring.GeneratedSubmodels
 import all Larson2012.Factoring.Restriction
 import all Larson2012.Factoring.SelfGeneric
-import all Larson2012.ForcingApplications.BooleanAlgebras
-import all Larson2012.ForcingApplications.Defs
-import all Larson2012.ForcingApplications.DenseEmbeddings
-import all Larson2012.ForcingApplications.Equivalence
 import all Larson2012.ForcingApplications.Examples
 import all Larson2012.ForcingApplications.Factors
 import all Larson2012.ForcingApplications.IterationExtensions
@@ -129,10 +141,8 @@ import all Larson2012.ForcingApplications.LiftedGenerics
 import all Larson2012.ForcingApplications.NamedSubmodels
 import all Larson2012.ForcingApplications.QuotientNames
 import all Larson2012.ForcingApplications.TowerFilters
-import all Larson2012.HomogeneousSets.Bridges
 import all Larson2012.HomogeneousSets.ComplementingTrees
 import all Larson2012.HomogeneousSets.ContinuousPreimages
-import all Larson2012.HomogeneousSets.Defs
 import all Larson2012.HomogeneousSets.Determinacy
 import all Larson2012.HomogeneousSets.FlipSets
 import all Larson2012.HomogeneousSets.IntermediateModels
@@ -222,11 +232,9 @@ import all Larson2012.StationaryTower.DominatingFunction
 import all Larson2012.StationaryTower.GenericEmbedding
 import all Larson2012.StationaryTower.GenericFunctions
 import all Larson2012.StationaryTower.GenericUltrapower
-import all Larson2012.StationaryTower.Generics
 import all Larson2012.StationaryTower.NotGeneric
 import all Larson2012.StationaryTower.StationarySets
 import all Larson2012.StationaryTower.WellfoundedPart
-import all Larson2012.Tower
 import all Larson2012.Wellfoundedness.CapturingChains
 import all Larson2012.Wellfoundedness.CapturingEmbeddings
 import all Larson2012.Wellfoundedness.ClosedSequences
@@ -633,7 +641,6 @@ meta def paperResults : List (String × Name) :=
    ("Lemma 1.3(2) (lem:1.3.2)", ``Larson2012.lemma1_3_2),
    ("Lemma 1.3(3) (lem:1.3.3)", ``Larson2012.lemma1_3_3),
    ("Lemma 1.3(3) (lem:1.3.3)", ``Larson2012.lemma1_3_3_false_of_finite),
-   ("The argument of the upward parts of Lemma 1.3 (lem:1.3.4)", ``Larson2012.exists_closedSeq_lift),
    ("Lemma 1.3(4) (lem:1.3.4)", ``Larson2012.lemma1_3_4),
    ("Lemma 1.4 (lem:1.4)", ``Larson2012.lemma1_4),
    ("Definition 1.5 (def:1.5)", ``Larson2012.definition1_5_order),
@@ -655,9 +662,6 @@ meta def paperResults : List (String × Name) :=
    ("Remark 1.10 (rem:1.10-principal)", ``Larson2012.remark1_10_principal),
    ("Lemma 1.11(1) (lem:1.11.1)", ``Larson2012.lemma1_11_1),
    ("Lemma 1.11(1) (lem:1.11.1)", ``Larson2012.lemma1_11_1_im),
-   ("The elements of `im G X` (lem:1.11.1)", ``Larson2012.mem_im),
-   ("Part of (lem:1.11.1)", ``Larson2012.im_eq),
-   ("Part of (lem:1.11.1)", ``Larson2012.mem_cl_inter),
    ("Proof of Lemma 1.11(2) (lem:1.11.2-collapse)", ``Larson2012.lemma1_11_2_collapse),
    ("Part of (lem:1.11.2-collapse)", ``Larson2012.wf_eq),
    ("Part of (lem:1.11.2-collapse)", ``Larson2012.col_im),
@@ -859,8 +863,20 @@ meta def paperResults : List (String × Name) :=
    ("Section 8, last paragraphs (sec8:sets)", ``Larson2012.sec8_sets),
    ("Section 8, last paragraph (sec8:derived)", ``Larson2012.sec8_derived)]
 
-/-- TeX labels of results whose docstrings do not name them. -/
-meta def packageLabels : List (Name × String) := []
+/-- The general lemmas of `Larson2012/Basic/` that prove numbered results of the paper, with the
+labels of these results. Their docstrings name no label; the routes count a use of the lemma as a
+use of the numbered result. -/
+meta def packageLabels : List (Name × String) :=
+  [(``Larson2012.IsStatIn.sUnion_eq, "rem:stat-union"),
+    (``Larson2012.IsStatIn.proj, "lem:1.3.1"),
+    (``Larson2012.IsStatIn.lift, "lem:1.3.2"),
+    (``Larson2012.IsStatIn.lift_pkEq, "lem:1.3.3"),
+    (``Larson2012.exists_closedSeq_lift, "lem:1.3.4"),
+    (``Larson2012.Stat.fodor, "lem:1.4"),
+    (``Larson2012.mem_im, "lem:1.11.1"),
+    (``Larson2012.im_eq, "lem:1.11.1"),
+    (``Larson2012.mem_cl_inter, "lem:1.11.1"),
+    (``Larson2012.mem_gen_iff_im_mem_j, "lem:1.11.3")]
 
 /-- The theorems that Palomar's comparator checks (`theorem_names` of
 `palomar/Larson2012/comparator.json`), as the Solution restates them. -/
@@ -992,10 +1008,12 @@ elab "#audit" : command => do
   for c in library do
     let axs ← liftCoreM <| collectAxioms c
     if axs.any (!standardAxioms.contains ·) then bad := bad.push c
-  -- The routes: for each numbered result, its docstring's labels and the results it uses.
-  let results : NameSet := paperResults.foldl (fun s p => s.insert p.2) {}
+  -- The routes: for each numbered result and each general lemma that proves one, its labels and
+  -- the results it uses.
+  let routed := paperResults ++ packageLabels.map fun (n, l) => (s!"Basic ({l})", n)
+  let results : NameSet := routed.foldl (fun s p => s.insert p.2) {}
   let mut routes : Array String := #[]
-  for (label, n) in paperResults do
+  for (label, n) in routed do
     let labels ← match packageLabels.lookup n with
       | some l => pure #[l]
       | none => docLabels env n

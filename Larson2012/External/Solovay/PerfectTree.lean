@@ -2,8 +2,8 @@ module
 
 public import Larson2012.Basic.SetTheory.FinSeqRecursion
 public import Larson2012.Basic.SetTheory.RealSegments
-public import Larson2012.ChangModel.Defs
-public import Larson2012.HomogeneousSets.Bridges
+public import Larson2012.Basic.SetTheory.RegularityProperties
+public import Larson2012.Basic.HomogeneousSets.Bridges
 public import SetModel.Determinacy.RepresentedOrdinals
 public import SetModel.Forcing.Prikry
 

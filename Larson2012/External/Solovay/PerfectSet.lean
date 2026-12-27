@@ -2,6 +2,8 @@ module
 
 public import Larson2012.External.Solovay.DenseSets
 public import Larson2012.External.Solovay.PerfectTree
+public import Larson2012.Basic.Forcing.UniformEvaluation
+public import Larson2012.External.Solovay.Decision
 
 /-!
 # The perfect set property in the Chang model of a collapse extension

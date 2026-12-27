@@ -1,7 +1,7 @@
 module
 
-public import Larson2012.Basic.SetTheory.SkolemClosure
 public import Larson2012.Basic.SetTheory.CardinalArithmetic
+public import Larson2012.Basic.SetTheory.SkolemClosure
 public import SetModel.SetTheory.LargeCardinals
 
 /-!

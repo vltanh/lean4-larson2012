@@ -2,7 +2,6 @@ module
 
 public import Larson2012.Basic.SetTheory.SeqClosure
 public import Larson2012.Basic.SetTheory.Structures
-public import SetModel.SetTheory.LeastLevel
 public import SetModel.Determinacy.ContinuouslyIllfounded
 
 /-!

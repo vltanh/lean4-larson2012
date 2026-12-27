@@ -1,13 +1,11 @@
 module
 
-public import Larson2012.External.Solovay.MeasureTrees
-public import Larson2012.Factoring.Factoring
-public import SetModel.Determinacy.DependentChoice
+public import SetModel.SetTheory.Satisfaction
+public import SetModel.UniversallyBaire.Defs
 
 /-!
-# The Chang model and the regularity properties of sets of reals (Section 6)
+# The regularity properties of sets of reals
 
-* `InChang x`: `x` belongs to the Chang model `L(Ord^ω)`; the model is `Chang V`.
 * `HasPSP A`: the set of reals `A` has the perfect set property.
 * `openR V`: the topology of the space of the reals, so that `HasBP (Rl V) (openR V) A` says that
   `A` has the property of Baire.
@@ -24,19 +22,7 @@ namespace Larson2012
 
 universe u
 
-section ZF
-
 variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ}
-
-/-- `x` belongs to the class `L(Ord^ω)`: the union of the classes `L(β^ω)` for the ordinals `β`. -/
-def InChang (x : V) : Prop := ∃ β, IsOrd β ∧ InL (funcs omega β) x
-
-@[defn] protected theorem DP.inChang {f : (Fin n → V) → V} (hf : DT f) :
-    DP fun c => InChang (f c) := by unfold Larson2012.InChang; prove_def
-
-variable (V) in
-/-- The **Chang model** `L(Ord^ω)`, as a structure. -/
-abbrev Chang : L.Substructure V := classSub (InChang (V := V))
 
 /-- `T` is a perfect tree on `ω`: a nonempty set of finite sequences, closed under restriction, in
 which every element has two incompatible extensions. -/
@@ -103,27 +89,4 @@ def LebMeas (A : V) : Prop :=
 
 @[defn] protected theorem DP.lebMeas {f : (Fin n → V) → V} (hf : DT f) :
     DP fun c => LebMeas (f c) := by unfold Larson2012.LebMeas; prove_def
-
-end ZF
-
-variable {V : Type u} [L.Structure V] [IsZFC V]
-
-/-- The measure of `2^ω` is not at most `1/2`: the outer measure given by `OutLe` is not trivial. -/
-theorem not_outLe_cantor : ¬ OutLe (succ ∅) (cantor V) := by
-  rintro ⟨M, S, hM, -, hS, h⟩
-  obtain ⟨x, hx, h1⟩ := exists_avoid hM hS
-  obtain ⟨i, hi, h2⟩ := h x (mem_funcs.2 hx)
-  exact h1 i hi ((mem_sep).1 h2).2
-
-/-- `R` is the set of the **symmetric reals** of the generic filter `H ⊆ Col(ω, <l)`: the reals that
-belong to `V[H ∩ Col(ω, <γ)]` for some `γ < l`. Such a real `x` has a nice name `t`: it is the set
-of the `v` with `(v, q) ∈ t` for some `q ∈ H ∩ Col(ω, <γ)`. -/
-def IsSymReals {l : V} (H : Generic (levyCol l)) (R : H.Ext) : Prop :=
-  ∀ x, x ∈ R ↔ x ∈ Rl H.Ext ∧ ∃ γ t : V, γ ∈ l ∧
-    ∀ u, u ∈ x ↔ ∃ v q, opair v q ∈ t ∧ q ∈ H ∧ q ∈ colP γ ∧ u = H.chkEmb v
-
-/-- The forcing notion `ℙ` is atomless: below each condition there are two incompatible ones. -/
-def Atomless (ℙ : ForcingNotion V) : Prop :=
-  ∀ p, p ∈ ℙ.P → ∃ q r, Le ℙ.P ℙ.R q p ∧ Le ℙ.P ℙ.R r p ∧ ¬ Comp ℙ q r
-
 end Larson2012

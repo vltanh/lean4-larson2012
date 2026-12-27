@@ -1,16 +1,16 @@
 module
 
-public import Larson2012.HomogeneousSets.Towers
-public import Larson2012.Basic.SetTheory.CardinalArithmetic
+public import Larson2012.Basic.HomogeneousSets.Defs
 public import SetModel.Determinacy.MeasureChoice
 public import SetModel.Suslin.PointedFunctions
 
 /-!
-# Trees and measures (Section 8)
+# Trees and measures
 
-Definition 8.5 describes a homogeneously Suslin set by a system of measures. The proofs of Martin
-and of Martin and Steel use a tree that is homogeneous for such a system.
+A homogeneously Suslin set is given by a system of measures. The proofs of Martin and of Martin and
+Steel use a tree that is homogeneous for such a system.
 
+* `CtblComplete.exists_thread`: threads through the sets that are given by a definable property.
 * `IsComplUF.isCM`: a `κ`-complete ultrafilter is closed under intersections that are indexed by
   the elements of `V_κ`, and not only by the ordinals below `κ`.
 * `IsHomSuslin.mono`, `IsWHomSuslin.mono`: the notions for `κ` imply those for `κ' ≤ κ`.
@@ -34,6 +34,47 @@ namespace Larson2012
 universe u
 
 variable {V : Type u} [L.Structure V]
+
+/-! ### The powers of `Z` -/
+
+section
+
+variable [IsZF V] {Z i j σ : V}
+
+theorem funcs_rst (hσ : σ ∈ funcs j Z) (h : i ⊆ j) : rst σ i ∈ funcs i Z :=
+  mem_funcs.2 ((mem_funcs.1 hσ).rst h)
+
+/-- The only function on the empty set is the empty set. -/
+theorem funcs_empty_eq (Z : V) : funcs ∅ Z = upair ∅ ∅ := ext fun f => by
+  rw [mem_funcs, mem_upair, or_self]
+  refine ⟨fun hf => eq_empty_iff.2 fun p hp => ?_, ?_⟩
+  · obtain ⟨a, _, ha, -⟩ := mem_prod.1 (hf.1 p hp)
+    exact notMem_empty a ha
+  · rintro rfl
+    exact ⟨fun p hp => (notMem_empty p hp).elim, fun a ha => (notMem_empty a ha).elim⟩
+
+end
+
+section
+
+variable [IsZFC V] {Z μ : V}
+
+/-- A thread through the sets of the finite sequences with the property `R k`, for a countably
+complete tower. -/
+theorem CtblComplete.exists_thread (hc : CtblComplete Z μ) {R : V → V → Prop}
+    (h : ∀ k, k ∈ (omega : V) → sep (funcs k Z) (R k) ∈ app μ k)
+    (hR : DP fun c : Fin 2 → V => R (c 0) (c 1) := by prove_def) :
+    ∃ σ, IsFunc σ omega Z ∧ ∀ k, k ∈ (omega : V) → R k (rst σ k) := by
+  have hR' : ∀ {n : ℕ} {f g : (Fin n → V) → V}, DT f → DT g → DP fun c => R (f c) (g c) :=
+    fun hf hg => hR.comp₂ hf hg
+  obtain ⟨σ, hσ, h1⟩ := hc (lam omega fun k => sep (funcs k Z) (R k)) fun k hk => by
+    rw [app_lam hk]; exact h k hk
+  refine ⟨σ, hσ, fun k hk => ?_⟩
+  have h2 := h1 k hk
+  rw [app_lam hk] at h2
+  exact ((mem_sep).1 h2).2
+
+end
 
 /-! ### Intersections indexed by the elements of `V_κ` -/
 

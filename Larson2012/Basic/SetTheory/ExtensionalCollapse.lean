@@ -2,7 +2,7 @@ module
 
 public import SetModel.SetTheory.Mostowski
 public import SetModel.SetTheory.Choice
-public import Larson2012.Basic.SetTheory.SeqClosure
+public import SetModel.Determinacy.InductiveSets
 
 /-!
 # The collapse of an extensional relation on a set

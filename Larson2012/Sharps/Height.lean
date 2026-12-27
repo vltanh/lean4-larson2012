@@ -1,6 +1,8 @@
 module
 
 public import Larson2012.Sharps.IncreasingSequences
+public import SetModel.SetTheory.ConstructibleChoice
+public import SetModel.Suslin.OrdinalDeterminacy
 
 /-!
 # The height of `Γ(A^#, κ)` (Section 7)

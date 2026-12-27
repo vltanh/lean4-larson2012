@@ -2,6 +2,7 @@ module
 
 public import Larson2012.Sharps.SharpTransfer
 public import Larson2012.Sharps.SymmetricTransfer
+public import Larson2012.Sharps.Basic
 
 /-!
 # The sharp of the symmetric reals

@@ -1,6 +1,6 @@
 module
 
-public import Larson2012.ForcingApplications.DenseEmbeddings
+public import Larson2012.Basic.Forcing.DenseEmbeddings
 
 /-!
 # Complete Boolean algebras and generic filters

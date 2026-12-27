@@ -11,6 +11,7 @@ public import Larson2012.Sharps.IntermediateSharps
 public import Larson2012.HomogeneousSets.ContinuousPreimages
 public import Larson2012.HomogeneousSets.Determinacy
 public import Larson2012.HomogeneousSets.TreeProduction
+public import Larson2012.HomogeneousSets.UniversallyBaire
 
 /-!
 # Generic absoluteness of `ℝ^#` (Section 7, and the last paragraphs of Section 8)

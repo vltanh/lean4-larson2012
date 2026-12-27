@@ -1,6 +1,6 @@
 module
 
-public import Larson2012.Sharps.Stretching
+public import Larson2012.Sharps.Defs
 
 /-!
 # The models of a theory of indiscernibles in transitive models of ZF (Section 7)

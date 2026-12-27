@@ -1,8 +1,7 @@
 module
 
-public import Larson2012.ChangModel.Defs
+public import Larson2012.Basic.SetTheory.RegularityProperties
 public import Larson2012.External.Solovay.MeasureTrees
-import Larson2012.External.Solovay.LevelMeasure
 
 /-!
 # Outer measure and trees
@@ -11,6 +10,8 @@ If the complement of each level of a tree `T` has a small measure, then the set 
 that are not branches of `T` has a small outer measure (`outLe_of_full`): the measure of `T` is
 nearly attained on the levels `h_i` of a fast sequence, so that the sequences that leave `T` between
 the levels `h_i` and `h_{i+1}` have a measure that decreases fast.
+
+The space `2^ω` itself does not have a small outer measure (`not_outLe_cantor`).
 -/
 
 @[expose] public section
@@ -71,5 +72,14 @@ theorem outLe_of_full {T k B : V} (hk : k ∈ (omega : V)) (hT : IsTr T)
           fun i _ h => ?_⟩⟩
         rw [← succ_inj h, rst_rst (h3 j hj).2.2]; exact h7
       · exact ih h7
+
+/-! ### The measure of the space -/
+
+/-- The measure of `2^ω` is not at most `1/2`: the outer measure given by `OutLe` is not trivial. -/
+theorem not_outLe_cantor : ¬ OutLe (succ ∅) (cantor V) := by
+  rintro ⟨M, S, hM, -, hS, h⟩
+  obtain ⟨x, hx, h1⟩ := exists_avoid hM hS
+  obtain ⟨i, hi, h2⟩ := h x (mem_funcs.2 hx)
+  exact h1 i hi ((mem_sep).1 h2).2
 
 end Larson2012

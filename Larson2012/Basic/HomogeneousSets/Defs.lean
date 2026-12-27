@@ -1,13 +1,14 @@
 module
 
-public import Larson2012.ChangModel.Defs
-public import SetModel.UniversallyBaire.OfTrees
+public import Larson2012.Basic.StationaryTower.Defs
+public import Larson2012.Basic.SetTheory.Measurable
 
 /-!
-# Towers of measures, homogeneously Suslin and universally Baire sets (Section 8)
+# Towers of measures, homogeneously Suslin and universally Baire sets
 
-The set `Z^i` is `funcs i Z`, the set of the functions from `i` to `Z`, for `i < ω`. The set
-`ω^{<ω}` is `FinSeq ω`. A set of reals is a subset of `Rl V = ω^ω`.
+The definitions of Section 8 of P. B. Larson, *Six lectures on the stationary tower*. The set `Z^i`
+is `funcs i Z`, the set of the functions from `i` to `Z`, for `i < ω`. The set `ω^{<ω}` is
+`FinSeq ω`. A set of reals is a subset of `Rl V = ω^ω`.
 
 * `IsMeasTower Z μ`: Definition 8.1; `IsTowerUlt Z μ N c`: the structure `N` is the ultrapower
   `Ult(V, μ̄)`, and `c i f` is the element that is represented by `f : Z^i → V`.

@@ -1,13 +1,14 @@
 module
 
-public import Larson2012.Wellfoundedness.Closure
 public import SetModel.Forcing.Iteration
+public import SetModel.SetTheory.Satisfaction
 
 /-!
 # Forcing equivalence, iterations and complete Boolean algebras
 
 * `IsDenseEmb ℙ ℚ e`, `ForcEquiv ℙ ℚ`: dense embeddings, and forcing equivalence: both forcing
   notions have a dense embedding into a third one.
+* `Comp ℙ p q`, `Atomless ℙ`: compatible conditions, and forcing notions without atoms.
 * `iterF ℙ A R h`: the iteration `ℙ ∗ τ`, for names `A` and `R` of the set and the order of `τ`.
 * `IsCBA B R`: `(B, R)` is a complete Boolean algebra. `cbaF B R h` is the forcing notion of its
   nonzero elements.
@@ -25,7 +26,7 @@ universe u
 
 variable {V : Type u} [L.Structure V] [IsZFC V]
 
-/-! ### Forcing equivalence -/
+/-! ### Compatibility and forcing equivalence -/
 
 /-- `p` and `q` are compatible in `ℙ`. -/
 def Comp (ℙ : ForcingNotion V) (p q : V) : Prop := ∃ r, Le ℙ.P ℙ.R r p ∧ Le ℙ.P ℙ.R r q
@@ -42,6 +43,10 @@ structure IsDenseEmb (ℙ ℚ : ForcingNotion V) (e : V) : Prop where
 notion. -/
 def ForcEquiv (ℙ ℚ : ForcingNotion V) : Prop :=
   ∃ (𝔹 : ForcingNotion V) (e f : V), IsDenseEmb ℙ 𝔹 e ∧ IsDenseEmb ℚ 𝔹 f
+
+/-- The forcing notion `ℙ` is atomless: below each condition there are two incompatible ones. -/
+def Atomless (ℙ : ForcingNotion V) : Prop :=
+  ∀ p, p ∈ ℙ.P → ∃ q r, Le ℙ.P ℙ.R q p ∧ Le ℙ.P ℙ.R r p ∧ ¬ Comp ℙ q r
 
 /-- A relation given by a definable preorder on the set `P`. -/
 theorem le_sep_iff {P p q : V} {Q : V → V → Prop}

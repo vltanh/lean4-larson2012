@@ -1,6 +1,5 @@
 module
 
-public import Larson2012.External.Presat.Measurable
 public import Larson2012.Wellfoundedness.SupercompactMeasures
 
 /-!

@@ -1,6 +1,6 @@
 module
 
-public import Larson2012.HomogeneousSets.Bridges
+public import Larson2012.Basic.HomogeneousSets.Bridges
 
 /-!
 # Games on homogeneously Suslin sets

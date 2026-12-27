@@ -1,8 +1,7 @@
 module
 
-public import SetModel.Forcing.BoxExtension
-public import SetModel.SetTheory.SmallSets
-public import SetModel.SetTheory.OrderType
+public import SetModel.SetTheory.Collapse
+public import SetModel.SetTheory.Reflection
 
 /-!
 # Order types, successor cardinals, and the beth function

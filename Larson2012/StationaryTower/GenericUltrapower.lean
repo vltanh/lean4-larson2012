@@ -1,7 +1,7 @@
 module
 
-public import Larson2012.Tower
-public import Larson2012.StationaryTower.Generics
+public import Larson2012.Basic.StationaryTower.Defs
+public import Larson2012.Basic.StationaryTower.Generics
 public import Larson2012.Basic.SetTheory.CardinalArithmetic
 public import SetModel.SetTheory.ReflectingExtension
 

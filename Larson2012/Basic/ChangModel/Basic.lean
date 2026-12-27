@@ -1,6 +1,6 @@
 module
 
-public import Larson2012.ChangModel.Defs
+public import Larson2012.Basic.ChangModel.Defs
 public import SetModel.OrdinalDefinability.HODL
 public import SetModel.SetTheory.ConstructibleChoice
 

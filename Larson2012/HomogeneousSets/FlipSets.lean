@@ -1,8 +1,10 @@
 module
 
 public import Larson2012.External.FengMagidorWoodin.PropertyOfBaire
-public import Larson2012.HomogeneousSets.ComplementingTrees
+public import Larson2012.Basic.Forcing.Equivalence
 public import SetModel.UniversallyBaire.FlipOfChoice
+public import SetModel.Determinacy.RepresentedOrdinals
+public import SetModel.Forcing.Prikry
 
 /-!
 # A set of reals without trees for one Cohen real (Section 8, 8.12)

@@ -1,6 +1,7 @@
 module
 
 public import Larson2012.StationaryTower.WellfoundedPart
+public import Larson2012.Basic.SetTheory.Measurable
 
 /-!
 # The collapse of the generic ultrapower

@@ -1,8 +1,9 @@
 module
 
-public import Larson2012.ForcingApplications.BooleanAlgebras
+public import Larson2012.Basic.Forcing.BooleanAlgebras
 public import Larson2012.Basic.Forcing.MaximalPrinciple
 public import SetModel.Forcing.Quotient
+public import SetModel.SetTheory.UniformTerms
 
 /-!
 # The quotient of a Boolean algebra by a generic filter

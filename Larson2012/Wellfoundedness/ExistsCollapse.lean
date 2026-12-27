@@ -1,7 +1,7 @@
 module
 
-public import Larson2012.StationaryTower.Generics
-public import Larson2012.Wellfoundedness.CollapseMap
+public import Larson2012.Basic.StationaryTower.Generics
+public import Larson2012.StationaryTower.WellfoundedPart
 public import SetModel.StationaryTower.ExistsCollapse
 
 /-!

@@ -1,7 +1,7 @@
 module
 
 public import Larson2012.CompletelyJonsson.Basic
-public import Larson2012.StationaryTower.CriticalPoints
+public import Larson2012.StationaryTower.CriticalPointLemmas
 
 /-!
 # Conditions of the size-`κ` tower with small traces

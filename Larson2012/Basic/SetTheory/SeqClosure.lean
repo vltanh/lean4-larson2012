@@ -2,7 +2,6 @@ module
 
 public import SetModel.SetTheory.FinSeqOrder
 public import SetModel.SetTheory.SmallSets
-public import SetModel.Determinacy.SequenceRecursion
 
 /-!
 # Sets closed under a function on finite sequences

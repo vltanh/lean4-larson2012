@@ -1,7 +1,6 @@
 module
 
 public import Larson2012.Basic.SetTheory.CorrespondenceClosure
-public import Larson2012.Sharps.HullCollapse
 public import Larson2012.Sharps.RemarkableModels
 
 /-!

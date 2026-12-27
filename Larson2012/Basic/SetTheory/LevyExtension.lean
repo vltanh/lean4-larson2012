@@ -11,7 +11,8 @@ public import SetModel.UniversallyBaire.GenericPoints
 Let `δ` be inaccessible and let `H` be a generic filter on `Col(ω, <δ)`. Every `ω`-sequence in
 `V[H]` of elements of `V` belongs to `V[H ∩ Col(ω, <γ)]` for some `γ < δ`
 (`Generic.exists_restrict_of_seq`), and `δ` is the first uncountable cardinal of `V[H]`
-(`Generic.isOmega1_chk_levyCol`).
+(`Generic.isOmega1_chk_levyCol`). The orders `Col(ω, <β)`, for `β < δ`, belong to `V_δ`
+(`colR_mem_Vs`).
 -/
 
 @[expose] public section
@@ -181,5 +182,11 @@ theorem isOmega1_chk_levyCol (hδ : IsInacc δ) : IsOmega1 (H.chkEmb δ) := by
     obtain ⟨m, hm, rfl⟩ := E.exists_omega hn
     rw [← hEy, ← E.map_app, E.eq_iff] at h7
     exact mem_irrefl β (h7 ▸ h6 m hm)
+
+/-- The orders `Col(ω, <β)`, for `β < δ`, belong to `V_δ`. -/
+theorem _root_.Larson2012.colR_mem_Vs {V : Type u} [L.Structure V] [IsZFC V] {δ β : V}
+    (hl : IsLim δ) (hω : omega ∈ δ) (hβ : β ∈ δ) : colR β ∈ Vs δ := by
+  have h1 := colP_mem_Vs hl hω hβ
+  exact isTrans_mem_Vs hl (fun z hz => ((mem_sep (by prove_def)).1 hz).1) (prod_mem_Vs hl h1 h1)
 
 end SetModel.Generic

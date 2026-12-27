@@ -2,6 +2,7 @@ module
 
 public import Larson2012.External.Solovay.OuterMeasure
 public import Larson2012.External.Solovay.RandomForcing
+public import Larson2012.External.Solovay.Decision
 
 /-!
 # Lebesgue measurability in the Chang model of a collapse extension

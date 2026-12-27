@@ -2,7 +2,8 @@ module
 
 public import Larson2012.Basic.Forcing.UniformEvaluation
 public import Larson2012.ForcingApplications.QuotientNames
-public import Larson2012.StationaryTower.GenericEmbedding
+public import Larson2012.StationaryTower.GenericUltrapower
+public import Larson2012.StationaryTower.WellfoundedPart
 public import SetModel.Reflection.WoodinModelTrees
 
 /-!

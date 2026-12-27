@@ -5,6 +5,8 @@ public import Larson2012.ForcingApplications.Factors
 public import Larson2012.ForcingApplications.IterationExtensions
 public import Larson2012.Wellfoundedness.CollapseMap
 public import Larson2012.External.Presat.Iteration
+public import Larson2012.External.Presat.IteratedHull
+public import Larson2012.Wellfoundedness.Closure
 public import SetModel.Reflection.CompareTrees
 public import SetModel.Suslin.TreeTypes
 

@@ -1,7 +1,6 @@
 module
 
-public import Larson2012.ChangModel.Defs
-public import Larson2012.ForcingApplications.Equivalence
+public import Larson2012.Basic.Forcing.Equivalence
 public import Larson2012.Basic.Forcing.MaximalPrinciple
 public import Larson2012.Basic.SetTheory.Bijections
 public import SetModel.Forcing.Prikry

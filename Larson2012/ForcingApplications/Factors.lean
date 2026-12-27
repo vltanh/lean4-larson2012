@@ -3,6 +3,7 @@ module
 public import Larson2012.ForcingApplications.LiftedGenerics
 public import Larson2012.ForcingApplications.TowerFilters
 public import Larson2012.StationaryTower.ConstructibleUltrapower
+public import Larson2012.StationaryTower.GenericFunctions
 public import SetModel.StationaryTower.ImageOfTrees
 
 /-!

@@ -1,7 +1,7 @@
 module
 
 public import Larson2012.Sharps.Definability
-public import Larson2012.Basic.SetTheory.ElementaryModels
+public import Larson2012.Basic.SetTheory.ElementaryCorrespondence
 
 /-!
 # Definability in `L(A)` from finitely many elements of `A` (Section 7)

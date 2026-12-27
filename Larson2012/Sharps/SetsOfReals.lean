@@ -1,6 +1,6 @@
 module
 
-public import Larson2012.Sharps.Frames
+public import Larson2012.Sharps.Indiscernibles
 
 /-!
 # The sets of `L(A)` and the theory `A^#` (Section 7)

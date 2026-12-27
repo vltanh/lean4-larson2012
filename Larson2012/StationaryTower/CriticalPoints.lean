@@ -3,6 +3,8 @@ module
 public import Larson2012.StationaryTower.CriticalPointLemmas
 public import Larson2012.StationaryTower.ConstructibleUltrapower
 public import Larson2012.StationaryTower.DominatingFunction
+public import Larson2012.StationaryTower.GenericFunctions
+public import Larson2012.StationaryTower.GenericUltrapower
 
 /-!
 # The critical point (Section 1, 1.15 to 1.23)

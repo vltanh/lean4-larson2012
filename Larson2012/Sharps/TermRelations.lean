@@ -1,8 +1,6 @@
 module
 
-public import Larson2012.Basic.SetTheory.BoundedSequences
 public import Larson2012.Basic.SetTheory.CodeDerivations
-public import Larson2012.Sharps.RemarkableIndiscernibles
 
 /-!
 # Relations between terms that are given by a theory (Section 7)

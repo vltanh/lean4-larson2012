@@ -2,7 +2,8 @@ module
 
 public import Larson2012.Basic.SetTheory.CollapseMaps
 public import Larson2012.Basic.SetTheory.InternalIterations
-public import Larson2012.External.Presat.IteratedHull
+public import Larson2012.Basic.SetTheory.DefinableFunctions
+public import Larson2012.External.Presat.EndExtension
 
 /-!
 # The collapses of the iterated hulls are iterated ultrapowers

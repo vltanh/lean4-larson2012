@@ -1,7 +1,9 @@
 module
 
 public import Larson2012.Basic.SetTheory.ElementarySubmodels
-public import Larson2012.Basic.SetTheory.ConstructibleCollapse
+public import Larson2012.Basic.SetTheory.FiniteSequences
+public import Larson2012.Basic.SetTheory.SkolemClosure
+public import SetModel.SetTheory.ConstructibleChoice
 
 /-!
 # Definability over an elementary submodel and over its transitive collapse

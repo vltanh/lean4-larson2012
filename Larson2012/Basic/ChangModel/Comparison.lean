@@ -2,8 +2,7 @@ module
 
 public import Larson2012.Basic.Forcing.CollapseFilters
 public import Larson2012.Basic.SetTheory.LevyExtension
-public import Larson2012.ChangModel.Uniform
-public import SetModel.HODWoodin.ConeExtender
+public import Larson2012.Basic.ChangModel.Uniform
 
 /-!
 # The Chang models of two models with the same countable sequences of ordinals

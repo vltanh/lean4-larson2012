@@ -1,7 +1,6 @@
 module
 
 public import Larson2012.Sharps.Height
-public import Larson2012.Basic.SetTheory.ElementaryModels
 
 /-!
 # Order preserving maps of indiscernibles (Section 7)
