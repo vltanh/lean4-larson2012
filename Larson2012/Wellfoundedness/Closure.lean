@@ -8,6 +8,7 @@ public import Larson2012.Wellfoundedness.SizeTowerCollapse
 public import Larson2012.Wellfoundedness.StronglyCompactSemiProper
 public import Larson2012.Wellfoundedness.SupercompactMeasures
 public import Larson2012.Wellfoundedness.SupercompactSemiProper
+public import Larson2012.Wellfoundedness.ExistsCollapse
 
 /-!
 # Closure of the generic ultrapower (Section 3, 3.8 to 3.15)

@@ -1,7 +1,7 @@
 module
 
 public import Larson2012.Basic.Forcing.MaximalPrinciple
-public import Larson2012.ChangModel.TowerExtension
+public import Larson2012.ChangModel.Comparison
 public import SetModel.UniversallyBaire.CountableSystem
 public import SetModel.UniversallyBaire.SmallExtensionMeasures
 

@@ -3,8 +3,6 @@ module
 public import Larson2012.Sharps.Defs
 public import Larson2012.Basic.SetTheory.CardinalArithmetic
 public import Larson2012.Basic.SetTheory.ElementaryCorrespondence
-public import SetModel.Determinacy.PartitionMeasures
-public import SetModel.Suslin.OrdinalDeterminacy
 
 /-!
 # Increasing sequences of ordinals and assignments (Section 7)

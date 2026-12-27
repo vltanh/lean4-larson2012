@@ -4,6 +4,7 @@ public import Larson2012.Basic.SetTheory.SeqHull
 public import Larson2012.CompletelyJonsson.StationaryLifts
 public import Larson2012.External.Presat.Measurable
 public import Larson2012.Wellfoundedness.CapturingEmbeddings
+public import Larson2012.CompletelyJonsson.ElementaryTraces
 
 /-!
 # Semi-proper sets at strongly compact cardinals

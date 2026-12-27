@@ -1,7 +1,6 @@
 module
 
 public import Larson2012.Sharps.MembershipSentences
-public import Larson2012.Basic.SetTheory.FiniteSequences
 
 /-!
 # Stretching remarkable indiscernibles by a well-founded limit (Section 7)

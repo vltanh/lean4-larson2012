@@ -1,6 +1,7 @@
 module
 
 public import Larson2012.HomogeneousSets.Defs
+public import SetModel.SetTheory.ConstructibleChoice
 
 /-!
 # The model `V[r]` for a set `r` of a generic extension (Section 8, before 8.15)

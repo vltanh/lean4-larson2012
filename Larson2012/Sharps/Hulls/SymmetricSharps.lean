@@ -3,7 +3,6 @@ module
 public import Larson2012.HomogeneousSets.IntermediateTruth
 public import Larson2012.Sharps.ForcedSharp
 public import Larson2012.Sharps.Hulls.CollapsedSharps
-public import Larson2012.Sharps.JonssonIndiscernibles
 public import Larson2012.Sharps.LimitSharp
 public import Larson2012.Sharps.Hulls.MappedSharps
 public import Larson2012.Sharps.Hulls.Reflection

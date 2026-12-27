@@ -2,7 +2,6 @@ module
 
 public import Larson2012.Wellfoundedness.CollapseMap
 public import SetModel.StationaryTower.GenericUltrapower
-public import SetModel.Forcing.BoxExtension
 
 /-!
 # The collapsed generic ultrapower in an arbitrary generic extension

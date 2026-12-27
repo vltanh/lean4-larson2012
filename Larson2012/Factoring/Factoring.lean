@@ -1,7 +1,7 @@
 module
 
-public import Larson2012.ForcingApplications.Examples
 public import Larson2012.Factoring.GeneratedSubmodels
+public import Larson2012.CompletelyJonsson.Basic
 
 /-!
 # Factoring the stationary tower (Section 5)

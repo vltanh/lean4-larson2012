@@ -1,7 +1,6 @@
 module
 
 public import Larson2012.Clubs
-public import Larson2012.Basic.SetTheory.Beth
 public import SetModel.StationaryTower.Normality
 
 /-!

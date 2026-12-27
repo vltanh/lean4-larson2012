@@ -2,7 +2,6 @@ module
 
 public import Larson2012.CompletelyJonsson.Basic
 public import Larson2012.StationaryTower.CriticalPointLemmas
-public import Larson2012.Wellfoundedness.CapturingEmbeddings
 
 /-!
 # Antichains that decide the values of the generic embedding

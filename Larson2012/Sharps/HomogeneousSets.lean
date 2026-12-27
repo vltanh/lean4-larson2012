@@ -1,7 +1,6 @@
 module
 
 public import Larson2012.Sharps.RemarkableIndiscernibles
-public import Larson2012.Sharps.SetsOfReals
 public import SetModel.Suslin.InfinitaryCodes
 
 /-!

@@ -1,7 +1,6 @@
 module
 
 public import Larson2012.External.Presat.EndExtension
-public import Larson2012.Basic.SetTheory.StationaryOrdinals
 
 /-!
 # Elementary submodels with prescribed suprema below measurable cardinals

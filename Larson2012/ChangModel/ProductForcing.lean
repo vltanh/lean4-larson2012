@@ -1,7 +1,6 @@
 module
 
 public import Larson2012.ForcingApplications.DenseEmbeddings
-public import SetModel.Forcing.Absorption
 
 /-!
 # Product forcing

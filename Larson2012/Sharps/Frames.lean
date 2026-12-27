@@ -2,6 +2,7 @@ module
 
 public import Larson2012.Basic.SetTheory.DefinableHulls
 public import Larson2012.Sharps.Indiscernibles
+public import Larson2012.Basic.SetTheory.SkolemClosure
 
 /-!
 # Models of a theory of indiscernibles along a set of ordinals (Section 7)

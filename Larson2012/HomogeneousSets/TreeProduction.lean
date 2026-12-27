@@ -1,6 +1,5 @@
 module
 
-public import Larson2012.HomogeneousSets.UniversallyBaire
 public import Larson2012.External.Woodin.TreeProduction
 
 /-!

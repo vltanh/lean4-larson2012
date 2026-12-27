@@ -3,6 +3,7 @@ module
 public import Larson2012.Sharps.ConditionsOfModel
 public import Larson2012.Sharps.SharpOfConditions
 public import Larson2012.Sharps.RemarkableModels
+public import SetModel.Reflection.SectionTrees
 
 /-!
 # The sharp satisfies the conditions (Section 7)

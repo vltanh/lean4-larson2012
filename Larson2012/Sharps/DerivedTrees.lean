@@ -4,6 +4,7 @@ public import Larson2012.ChangModel.TowerExtension
 public import Larson2012.HomogeneousSets.TreeProduction
 public import Larson2012.Sharps.ProductChain
 public import Larson2012.Sharps.RelativeDeterminacy
+public import Larson2012.HomogeneousSets.ComplementingTrees
 
 /-!
 # Trees for the first undetermined set

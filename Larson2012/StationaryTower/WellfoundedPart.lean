@@ -1,10 +1,8 @@
 module
 
 public import Larson2012.Basic.SetTheory.CardinalArithmetic
-public import Larson2012.StationaryTower.GenericUltrapower
 public import Larson2012.StationaryTower.Generics
 public import SetModel.Determinacy.ContinuouslyIllfounded
-public import SetModel.StationaryTower.ImageOfTrees
 
 /-!
 # The wellfounded part of the generic ultrapower

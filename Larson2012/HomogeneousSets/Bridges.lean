@@ -1,7 +1,6 @@
 module
 
 public import Larson2012.HomogeneousSets.Towers
-public import Larson2012.Basic.SetTheory.CardinalArithmetic
 public import SetModel.Determinacy.MeasureChoice
 public import SetModel.Suslin.PointedFunctions
 

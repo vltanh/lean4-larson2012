@@ -1,6 +1,6 @@
 module
 
-public import Larson2012.Basic.SetTheory.CardinalArithmetic
+public import SetModel.SetTheory.Cardinals
 
 /-!
 # Choosing different elements from large sets

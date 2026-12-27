@@ -2,7 +2,6 @@ module
 
 public import Larson2012.Tower
 public import Larson2012.StationaryTower.StationarySets
-public import Larson2012.Basic.SetTheory.CardinalArithmetic
 
 /-!
 # Stationary sets: clubs, normality, and lifts

@@ -1,6 +1,7 @@
 module
 
 public import Larson2012.Sharps.TermRelations
+public import Larson2012.Sharps.Defs
 
 /-!
 # The terms of the models `Γ(B, α)` (Section 7)

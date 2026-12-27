@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Tactic.Common
+public import SetModel.SetTheory.DefnAttr
 public meta import SetModel.SetTheory.DefnAttr
 public meta import Lean.Elab.Tactic.Basic
 public meta import Lean.Meta.Tactic.Apply

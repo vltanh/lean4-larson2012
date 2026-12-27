@@ -1,6 +1,5 @@
 module
 
-public import Larson2012.Basic.Forcing.UniformEvaluation
 public import Larson2012.Basic.SetTheory.CorrespondenceClosure
 public import Larson2012.Sharps.RemarkableModels
 public import Larson2012.Sharps.SymmetricTransfer

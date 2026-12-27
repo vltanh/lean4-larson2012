@@ -2,7 +2,6 @@ module
 
 public import Larson2012.ChangModel.Defs
 public import Larson2012.External.Solovay.MeasureTrees
-import Larson2012.External.Solovay.LevelMeasure
 
 /-!
 # Outer measure and trees

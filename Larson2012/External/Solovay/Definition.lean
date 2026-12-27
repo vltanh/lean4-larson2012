@@ -1,7 +1,9 @@
 module
 
 public import Larson2012.ChangModel.Comparison
+public import Larson2012.ChangModel.Definability
 public import SetModel.Suslin.LargerModel
+public import SetModel.HODWoodin.ConeExtender
 
 /-!
 # The sets of the Chang model of a collapse extension are definable in small extensions

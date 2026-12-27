@@ -1,9 +1,9 @@
 module
 
-public import Larson2012.HomogeneousSets.IntermediateTruth
 public import Larson2012.Sharps.GroundSymmetric
 public import Larson2012.Sharps.LimitSharp
 public import Larson2012.Sharps.SymmetricReals
+public import Larson2012.HomogeneousSets.IntermediateModels
 
 /-!
 # The sharp of the reals in the models `V[r]`

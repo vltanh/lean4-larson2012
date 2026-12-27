@@ -2,6 +2,7 @@ module
 
 public import Larson2012.Sharps.HomogeneousSets
 public import Larson2012.External.Presat.NormalMeasure
+public import Larson2012.CompletelyJonsson.ElementaryTraces
 
 /-!
 # Indiscernibles from a normal measure (Section 7)

@@ -2,7 +2,6 @@ module
 
 public import Larson2012.Basic.SetTheory.SeqClosure
 public import SetModel.SetTheory.LargeCardinals
-public import SetModel.StationaryTower.Transfer
 
 /-!
 # The definitions of Sections 1 to 3

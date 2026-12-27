@@ -1,8 +1,8 @@
 module
 
 public import Larson2012.Basic.SetTheory.RestrictedEmbeddings
-public import Larson2012.Sharps.LimitCollapse
 public import Larson2012.Wellfoundedness.CollapsedLevels
+public import Larson2012.Sharps.LimitModel
 
 /-!
 # Levels of the limit model inside the ultrapower

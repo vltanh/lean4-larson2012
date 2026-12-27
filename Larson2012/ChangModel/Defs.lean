@@ -1,8 +1,7 @@
 module
 
 public import Larson2012.External.Solovay.MeasureTrees
-public import Larson2012.Factoring.Factoring
-public import SetModel.Determinacy.DependentChoice
+public import Larson2012.ForcingApplications.Defs
 
 /-!
 # The Chang model and the regularity properties of sets of reals (Section 6)

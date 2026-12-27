@@ -2,7 +2,6 @@ module
 
 public import Larson2012.Tower
 public import Larson2012.CompletelyJonsson.ElementaryTraces
-public import SetModel.SetTheory.SetModels
 public import SetModel.OrdinalDefinability.Defs
 
 /-!

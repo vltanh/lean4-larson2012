@@ -1,7 +1,6 @@
 module
 
-public import Larson2012.ChangModel.Defs
-public import SetModel.UniversallyBaire.OfTrees
+public import Larson2012.Tower
 
 /-!
 # Towers of measures, homogeneously Suslin and universally Baire sets (Section 8)

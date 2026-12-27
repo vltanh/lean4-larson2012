@@ -1,7 +1,8 @@
 module
 
 public import Larson2012.StationaryTower.StationarySets
-public import Larson2012.External.Presat.EndExtension
+public import Larson2012.Basic.SetTheory.CardinalArithmetic
+public import Larson2012.Basic.SetTheory.SkolemClosure
 
 /-!
 # Stationary sets and elementary submodels

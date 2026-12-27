@@ -1,7 +1,7 @@
 module
 
 public import Larson2012.Sharps.InaccessibleIndiscernibles
-public import Larson2012.Sharps.LimitCollapse
+public import Larson2012.Sharps.LimitModel
 
 /-!
 # Inaccessible cardinals that are common to `V` and to the generic ultrapower

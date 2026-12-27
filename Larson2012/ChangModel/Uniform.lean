@@ -1,12 +1,10 @@
 module
 
-public import Larson2012.ChangModel.Definability
-public import SetModel.Forcing.UniformRelation
+public import Larson2012.ChangModel.Basic
 public import SetModel.SetTheory.ModelsOfZFC
 public import SetModel.SetTheory.ReflectingExtension
 public import SetModel.StationaryTower.HullPair
 public import SetModel.UniversallyBaire.CollapseReduction
-public import SetModel.UniversallyBaire.RealQuantifiers
 
 /-!
 # Uniform definitions for the Chang model and the regularity properties

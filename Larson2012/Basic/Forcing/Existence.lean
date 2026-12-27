@@ -1,6 +1,6 @@
 module
 
-public import SetModel.Forcing.Iteration
+public import SetModel.Forcing.Extension
 
 /-!
 # Existence of generic filters

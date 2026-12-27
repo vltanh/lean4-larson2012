@@ -1,6 +1,7 @@
 module
 
 public import Larson2012.Sharps.TheoryConditions
+public import Larson2012.Basic.SetTheory.BoundedSequences
 
 /-!
 # The conditions on `A^#` are given by a `Δ₀` formula (Section 7)

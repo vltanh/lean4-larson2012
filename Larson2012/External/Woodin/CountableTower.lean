@@ -1,8 +1,7 @@
 module
 
 public import Larson2012.Tower
-public import Larson2012.ForcingApplications.DenseEmbeddings
-public import SetModel.UniversallyBaire.CountableSystem
+public import Larson2012.ForcingApplications.Defs
 
 /-!
 # Two forms of the countable tower

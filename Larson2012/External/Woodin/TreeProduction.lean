@@ -1,10 +1,10 @@
 module
 
-public import Larson2012.HomogeneousSets.ComplementingTrees
 public import Larson2012.HomogeneousSets.IntermediateTruth
 public import Larson2012.Basic.SetTheory.LevyExtension
 public import Larson2012.External.Woodin.CountableTower
-public import Larson2012.StationaryTower.CriticalPoints
+public import Larson2012.StationaryTower.GenericEmbedding
+public import SetModel.StationaryTower.HullPair
 
 /-!
 # The trees of a property of reals that is correct in a countable tower extension

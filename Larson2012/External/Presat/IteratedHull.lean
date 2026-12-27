@@ -4,6 +4,7 @@ public import Larson2012.External.Presat.EndExtension
 public import Larson2012.External.Martin.IteratedMeasures
 public import Larson2012.Basic.SetTheory.DefinableCollapse
 public import Larson2012.Basic.SetTheory.DefinableFunctions
+public import Larson2012.Basic.SetTheory.ConstructibleCollapse
 
 /-!
 # The iterated hull and its collapse

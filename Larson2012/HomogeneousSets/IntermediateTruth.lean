@@ -3,6 +3,8 @@ module
 public import Larson2012.HomogeneousSets.IntermediateModels
 public import SetModel.UniversallyBaire.CollapseReduction
 public import SetModel.UniversallyBaire.MissedNames
+public import SetModel.Forcing.BoxExtension
+public import SetModel.Forcing.SymmetricChain
 
 /-!
 # The truth of a formula in the models `V[r]`

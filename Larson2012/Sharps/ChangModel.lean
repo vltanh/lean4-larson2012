@@ -1,6 +1,8 @@
 module
 
 public import Larson2012.Sharps.InnerModels
+public import Larson2012.ChangModel.Absoluteness
+public import Larson2012.Sharps.Stretching
 
 /-!
 # The theory of the indiscernibles in inner models (Section 7)

@@ -1,7 +1,6 @@
 module
 
 public import Larson2012.Sharps.LimitModel
-public import Larson2012.Wellfoundedness.Closure
 
 /-!
 # The limit model for a Woodin cardinal

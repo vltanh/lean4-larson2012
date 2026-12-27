@@ -1,7 +1,8 @@
 module
 
 public import Larson2012.Sharps.InnerModels
-public import Larson2012.Sharps.MeasureIndiscernibles
+public import Larson2012.Sharps.HomogeneousSets
+public import SetModel.StationaryTower.HullPair
 
 /-!
 # Indiscernibles from an elementary embedding of a level of `L(A)` (Section 7)

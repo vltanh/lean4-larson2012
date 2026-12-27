@@ -2,6 +2,7 @@ module
 
 public import Larson2012.External.Solovay.BinaryTrees
 import Larson2012.External.Solovay.LevelMeasure
+public import SetModel.Determinacy.RepresentedOrdinals
 
 /-!
 # Trees whose complement has a small measure

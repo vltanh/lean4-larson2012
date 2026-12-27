@@ -1,7 +1,6 @@
 module
 
-public import Larson2012.Sharps.ChainExtensions
-public import Larson2012.Sharps.Hulls.MappedSharps
+public import Larson2012.Sharps.Hulls.GenericSharps
 
 /-!
 # Theories of remarkable indiscernibles in generic extensions (Section 7)

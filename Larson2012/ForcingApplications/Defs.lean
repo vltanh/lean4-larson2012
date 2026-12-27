@@ -1,7 +1,7 @@
 module
 
-public import Larson2012.Wellfoundedness.Closure
 public import SetModel.Forcing.Iteration
+public import SetModel.SetTheory.Satisfaction
 
 /-!
 # Forcing equivalence, iterations and complete Boolean algebras

@@ -4,6 +4,7 @@ public import Larson2012.Basic.SetTheory.ElementarySubmodels
 public import Larson2012.CompletelyJonsson.Antichains
 public import Larson2012.Wellfoundedness.SupremaAntichain
 public import Larson2012.Wellfoundedness.SupremaConditions
+public import Larson2012.StationaryTower.CardinalConditions
 public meta import Larson2012.Basic.SetTheory.DefinableInAttr
 
 /-!

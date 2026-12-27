@@ -1,6 +1,6 @@
 module
 
-public import Larson2012.Wellfoundedness.SemiProper
+public import Larson2012.Clubs
 public import SetModel.StationaryTower.HullPair
 
 /-!

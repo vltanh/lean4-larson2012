@@ -1,6 +1,7 @@
 module
 
 public import Larson2012.Sharps.TermRelations
+public import Larson2012.Basic.SetTheory.ElementaryModels
 
 /-!
 # The conditions on `A^#` that are given by a `Δ₀` formula (Section 7)

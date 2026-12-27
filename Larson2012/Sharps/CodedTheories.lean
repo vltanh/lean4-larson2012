@@ -4,6 +4,7 @@ public import Larson2012.Basic.SetTheory.BoundedDigits
 public import Larson2012.Sharps.ConditionsFormula
 public import Larson2012.Sharps.InnerModels
 public import Larson2012.Sharps.SetsOfReals
+public import SetModel.StationaryTower.HullPair
 
 /-!
 # Theories that are coded by sets of reals (Section 7)
