@@ -15,7 +15,7 @@ are written with these operations and with such quantifiers are given by `Δ₀`
   parameters with the property `G`. The property `G` says that one entry of `c` is `V_ω` (`IsCx`)
   and which entries belong to it.
 * `HT G f`: the value of `f` belongs to `V_ω`, and the predicate `x = f(c)` is given in this way.
-* `HP.comp`, `HT.comp`: substitution.
+* `HP.comp`: substitution.
 * The tactic `prove_hp` proves goals of both kinds.
 -/
 
@@ -63,8 +63,6 @@ instance [h : IsCx G] : IsCx (CxV G) :=
   let ⟨i, hi⟩ := h.1; ⟨i.castSucc, fun A _ hc => hi A _ hc⟩
 
 instance : IsCx CxB.{u} := ⟨0, fun _ _ h => h⟩
-
-instance : IsCx (CxA.{u} k) := ⟨0, fun _ _ h => h.1⟩
 
 /-- The value of the function belongs to `V_ω`, and its graph is given by one `Δ₀` formula in all
 models, for parameters with the property `G`. -/
@@ -242,32 +240,6 @@ theorem of_mem [IsCx G] (h : ∀ A c, G A c → f A c ∈ Vs (omega : A))
     exact ⟨fun hz => (e z (hT _ hc.2 _ hz)).1 hz,
       fun hz => (e z (hT _ (h A _ hc.1) _ hz)).2 hz⟩
 
-theorem comp [IsCx G] {g : ∀ A : ZModel.{u}, (Fin k → A) → A}
-    (h : HT (CxA k) fun A c => g A (Fin.tail c)) {f : Fin k → ∀ A : ZModel.{u}, (Fin n → A) → A}
-    (hf : ∀ i, HT G (f i)) : HT G fun A c => g A fun i => f i A c := by
-  refine ⟨fun A c hc => ?_, ?_⟩
-  · have h1 := h.1 A (Fin.cons (Vs omega) fun i => f i A c) ⟨rfl, fun i => by
-      simpa using (hf i).1 A c hc⟩
-    simpa using h1
-  · have h1 : HP (CxA (k + 1)) fun A c => (Fin.tail c) (Fin.last k) = g A (Fin.init (Fin.tail c)) :=
-      (h.2.rename (G' := CxA (k + 1)) id fun A c hc => ⟨⟨hc.1, fun i => hc.2 i.castSucc⟩,
-        hc.2 (Fin.last k)⟩).congr fun A c _ => Iff.rfl
-    have h2 : ∀ i, HT (CxH G) ((Fin.snoc (α := fun _ => ∀ A : ZModel.{u}, (Fin (n + 1) → A) → A)
-        (fun i A c => f i A (Fin.init c)) fun A c => c (Fin.last n)) i) := by
-      refine Fin.lastCases ?_ fun i => ?_
-      · rw [Fin.snoc_last]
-        exact var ⟨_, fun _ _ => rfl⟩ fun _ _ h => h.2
-      · rw [Fin.snoc_castSucc]
-        exact (hf i).weaken
-    refine (h1.comp (P := fun A v => v (Fin.last k) = g A (Fin.init v)) h2).congr fun A c _ => ?_
-    have h3 : (Fin.init fun i => (Fin.snoc (α := fun _ => ∀ A : ZModel.{u}, (Fin (n + 1) → A) → A)
-        (fun i A c => f i A (Fin.init c)) (fun A c => c (Fin.last n)) : Fin (k + 1) → _) i A c) =
-          fun i => f i A (Fin.init c) := funext fun i =>
-      congrFun (congrFun (Fin.snoc_castSucc (α := fun _ => ∀ A : ZModel.{u}, (Fin (n + 1) → A) → A)
-        (fun A c => c (Fin.last n)) (fun i A c => f i A (Fin.init c)) i) A) c
-    beta_reduce
-    rw [h3, Fin.snoc_last]
-
 end HT
 
 /-! ### Operations on hereditarily finite sets -/
@@ -286,49 +258,52 @@ theorem subst {P : ∀ A : ZModel.{u}, (Fin n → A) → A → Prop} (hf : HT G 
 
 /-! Substitution in relations between elements of `V_ω`. -/
 
-theorem comp₁ {f₁ : ∀ A : ZModel.{u}, (Fin n → A) → A} {R : ∀ A : ZModel.{u}, A → Prop} (h : HP
-    (CxH CxB) fun A c => R A (c 1)) (h₁ : HT G f₁) : HP G fun A c => R A (f₁ A c) :=
-  HP.comp (P := fun A v => R A (v 0)) (h.mono fun _ _ h => ⟨h.1, h.2 0⟩) (f := ![f₁]) fun i => by
-    fin_cases i <;> [exact h₁]
+theorem comp₁ {f₁ : ∀ A : ZModel.{u}, (Fin n → A) → A} {R : ∀ A : ZModel.{u}, A → Prop}
+    (h : HP (CxH CxB) fun A c => R A (c 1)) (h₁ : HT G f₁) : HP G fun A c => R A (f₁ A c) :=
+  HP.comp (P := fun A v => R A (v 0)) (h.mono fun _ _ h => ⟨h.1, h.2 0⟩)
+    (f := ![f₁]) fun i => by fin_cases i <;> [exact h₁]
 
-theorem comp₂ {f₁ f₂ : ∀ A : ZModel.{u}, (Fin n → A) → A} {R : ∀ A : ZModel.{u}, A → A → Prop}
-    (h : HP (CxH (CxH CxB)) fun A c => R A (c 1) (c 2)) (h₁ : HT G f₁) (h₂ : HT G f₂) : HP G fun A c
-    => R A (f₁ A c) (f₂ A c) :=
-  HP.comp (P := fun A v => R A (v 0) (v 1)) (h.mono fun _ _ h => ⟨⟨h.1, h.2 0⟩, h.2 1⟩) (f :=
-    ![f₁, f₂]) fun i => by
-    fin_cases i <;> [exact h₁; exact h₂]
+theorem comp₂ {f₁ f₂ : ∀ A : ZModel.{u}, (Fin n → A) → A}
+    {R : ∀ A : ZModel.{u}, A → A → Prop}
+    (h : HP (CxH (CxH CxB)) fun A c => R A (c 1) (c 2)) (h₁ : HT G f₁) (h₂ : HT G f₂) :
+    HP G fun A c => R A (f₁ A c) (f₂ A c) :=
+  HP.comp (P := fun A v => R A (v 0) (v 1)) (h.mono fun _ _ h => ⟨⟨h.1, h.2 0⟩, h.2 1⟩)
+    (f := ![f₁, f₂]) fun i => by fin_cases i <;> [exact h₁; exact h₂]
 
-theorem comp₃ {f₁ f₂ f₃ : ∀ A : ZModel.{u}, (Fin n → A) → A} {R : ∀ A : ZModel.{u}, A → A → A →
-    Prop} (h : HP (CxH (CxH (CxH CxB))) fun A c => R A (c 1) (c 2) (c 3)) (h₁ : HT G f₁) (h₂ : HT G
-    f₂) (h₃ : HT G f₃) : HP G fun A c => R A (f₁ A c) (f₂ A c) (f₃ A c) :=
-  HP.comp (P := fun A v => R A (v 0) (v 1) (v 2)) (h.mono fun _ _ h => ⟨⟨⟨h.1, h.2 0⟩, h.2 1⟩, h.2
-    2⟩) (f := ![f₁, f₂, f₃]) fun i => by
-    fin_cases i <;> [exact h₁; exact h₂; exact h₃]
+theorem comp₃ {f₁ f₂ f₃ : ∀ A : ZModel.{u}, (Fin n → A) → A}
+    {R : ∀ A : ZModel.{u}, A → A → A → Prop}
+    (h : HP (CxH (CxH (CxH CxB))) fun A c => R A (c 1) (c 2) (c 3))
+    (h₁ : HT G f₁) (h₂ : HT G f₂) (h₃ : HT G f₃) :
+    HP G fun A c => R A (f₁ A c) (f₂ A c) (f₃ A c) :=
+  HP.comp (P := fun A v => R A (v 0) (v 1) (v 2))
+    (h.mono fun _ _ h => ⟨⟨⟨h.1, h.2 0⟩, h.2 1⟩, h.2 2⟩)
+    (f := ![f₁, f₂, f₃]) fun i => by fin_cases i <;> [exact h₁; exact h₂; exact h₃]
 
-theorem comp₄ {f₁ f₂ f₃ f₄ : ∀ A : ZModel.{u}, (Fin n → A) → A} {R : ∀ A : ZModel.{u}, A → A → A
-    → A → Prop} (h : HP (CxH (CxH (CxH (CxH CxB)))) fun A c => R A (c 1) (c 2) (c 3) (c 4)) (h₁ : HT
-    G f₁) (h₂ : HT G f₂) (h₃ : HT G f₃) (h₄ : HT G f₄) : HP G fun A c => R A (f₁ A c) (f₂ A c) (f₃ A
-    c) (f₄ A c) :=
-  HP.comp (P := fun A v => R A (v 0) (v 1) (v 2) (v 3)) (h.mono fun _ _ h => ⟨⟨⟨⟨h.1, h.2 0⟩, h.2
-    1⟩, h.2 2⟩, h.2 3⟩) (f := ![f₁, f₂, f₃, f₄]) fun i => by
-    fin_cases i <;> [exact h₁; exact h₂; exact h₃; exact h₄]
+theorem comp₄ {f₁ f₂ f₃ f₄ : ∀ A : ZModel.{u}, (Fin n → A) → A}
+    {R : ∀ A : ZModel.{u}, A → A → A → A → Prop}
+    (h : HP (CxH (CxH (CxH (CxH CxB)))) fun A c => R A (c 1) (c 2) (c 3) (c 4))
+    (h₁ : HT G f₁) (h₂ : HT G f₂) (h₃ : HT G f₃) (h₄ : HT G f₄) :
+    HP G fun A c => R A (f₁ A c) (f₂ A c) (f₃ A c) (f₄ A c) :=
+  HP.comp (P := fun A v => R A (v 0) (v 1) (v 2) (v 3))
+    (h.mono fun _ _ h => ⟨⟨⟨⟨h.1, h.2 0⟩, h.2 1⟩, h.2 2⟩, h.2 3⟩)
+    (f := ![f₁, f₂, f₃, f₄]) fun i => by
+      fin_cases i <;> [exact h₁; exact h₂; exact h₃; exact h₄]
 
-theorem comp₅ {f₁ f₂ f₃ f₄ f₅ : ∀ A : ZModel.{u}, (Fin n → A) → A} {R : ∀ A : ZModel.{u}, A → A
-    → A → A → A → Prop} (h : HP (CxH (CxH (CxH (CxH (CxH CxB))))) fun A c => R A (c 1) (c 2) (c 3)
-    (c 4) (c 5)) (h₁ : HT G f₁) (h₂ : HT G f₂) (h₃ : HT G f₃) (h₄ : HT G f₄) (h₅ : HT G f₅) : HP G
-    fun A c => R A (f₁ A c) (f₂ A c) (f₃ A c) (f₄ A c) (f₅ A c) :=
-  HP.comp (P := fun A v => R A (v 0) (v 1) (v 2) (v 3) (v 4)) (h.mono fun _ _ h => ⟨⟨⟨⟨⟨h.1, h.2
-    0⟩, h.2 1⟩, h.2 2⟩, h.2 3⟩, h.2 4⟩) (f := ![f₁, f₂, f₃, f₄, f₅]) fun i => by
-    fin_cases i <;> [exact h₁; exact h₂; exact h₃; exact h₄; exact h₅]
+theorem comp₅ {f₁ f₂ f₃ f₄ f₅ : ∀ A : ZModel.{u}, (Fin n → A) → A}
+    {R : ∀ A : ZModel.{u}, A → A → A → A → A → Prop}
+    (h : HP (CxH (CxH (CxH (CxH (CxH CxB))))) fun A c => R A (c 1) (c 2) (c 3) (c 4) (c 5))
+    (h₁ : HT G f₁) (h₂ : HT G f₂) (h₃ : HT G f₃) (h₄ : HT G f₄) (h₅ : HT G f₅) :
+    HP G fun A c => R A (f₁ A c) (f₂ A c) (f₃ A c) (f₄ A c) (f₅ A c) :=
+  HP.comp (P := fun A v => R A (v 0) (v 1) (v 2) (v 3) (v 4))
+    (h.mono fun _ _ h => ⟨⟨⟨⟨⟨h.1, h.2 0⟩, h.2 1⟩, h.2 2⟩, h.2 3⟩, h.2 4⟩)
+    (f := ![f₁, f₂, f₃, f₄, f₅]) fun i => by
+      fin_cases i <;> [exact h₁; exact h₂; exact h₃; exact h₄; exact h₅]
 
 theorem mem (hf : HT G f) (hg : HT G g) : HP G fun A c => f A c ∈ g A c :=
   comp₂ (R := fun _ x y => x ∈ y) (.of_d0 (.mem ⟨_, fun _ _ => rfl⟩ ⟨_, fun _ _ => rfl⟩)) hf hg
 
 theorem eq (hf : HT G f) (hg : HT G g) : HP G fun A c => f A c = g A c :=
   comp₂ (R := fun _ x y => x = y) (.of_d0 (.eq ⟨_, fun _ _ => rfl⟩ ⟨_, fun _ _ => rfl⟩)) hf hg
-
-theorem memV (hf : HT G f) (hg : Vr g) : HP G fun A c => f A c ∈ g A c :=
-  HP.subst (P := fun A c x => x ∈ g A c) hf (.of_d0 (.mem ⟨_, fun _ _ => rfl⟩ hg.init))
 
 theorem mem_omega (hf : HT G f) : HP G fun A c => f A c ∈ (omega : A) :=
   (HP.subst (P := fun _ _ x => IsOrd x) hf (.of_d0 (.isOrd ⟨_, fun _ _ => rfl⟩))).congr
@@ -420,11 +395,6 @@ theorem app (hf : HT G f) (hg : HT G g) : HT G fun A c => app (f A c) (g A c) :=
 
 theorem snoc (hf : HT G f) (hg : HT G g) : HT G fun A c => snoc (f A c) (g A c) :=
   .union hf (.upair (.opair (.dom hf) hg) (.opair (.dom hf) hg))
-
-theorem sq : ∀ {k : ℕ} {f : Fin k → ∀ A : ZModel.{u}, (Fin n → A) → A}, (∀ i, HT G (f i)) →
-    HT G fun A c => sq fun i => f i A c
-  | 0, _, _ => .empty
-  | _ + 1, _, h => .snoc (sq fun i => h i.castSucc) (h _)
 
 theorem cImp (hf : HT G f) (hg : HT G g) : HT G fun A c => cImp (f A c) (g A c) :=
   .opair (num 2) (.opair hf hg)
@@ -534,7 +504,6 @@ macro_rules
     | (with_reducible refine HP.mem ?_ ?_) <;> (prove_ht; done)
     | (with_reducible refine HP.eq ?_ ?_) <;> (prove_ht; done)
     | (with_reducible refine HP.isFunc ?_ ?_ ?_) <;> (prove_ht; done)
-    | (with_reducible refine HP.memV ?_ ?_); focus (prove_ht; done); exact ⟨_, fun _ _ => rfl⟩
     | (with_reducible refine HP.ballT ?_ ?_); focus (prove_ht; done)
     | (with_reducible refine HP.bexT ?_ ?_); focus (prove_ht; done)
     | with_reducible refine HP.imp ?_ ?_)
