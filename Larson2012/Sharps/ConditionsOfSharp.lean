@@ -102,12 +102,16 @@ theorem ax_mem (hZ : IsZFs M) [IsZF (setSub M)]
   rw [h3]
   simp only [axF, BoundedFormula.realize_inf, BoundedFormula.realize_all]
   refine ⟨fun x y => hZ.realize_pairF _, fun x => hZ.realize_unionF _,
-    fun x => hZ.realize_powerF _, ?_, (up_inLReals.{u}.choose_spec ⟨setSub M⟩ ![]).1 hL⟩
-  suffices ∃ w : setSub M, (∃ z : setSub M, z ∈ w ∧ ∀ t : setSub M, t ∉ z) ∧
-      ∀ x : setSub M, x ∈ w → ∃ y : setSub M, y ∈ w ∧ ∀ z : setSub M, z ∈ y ↔ z ∈ x ∨ z = x by
-    simpa [infF, Fin.snoc] using this
-  exact ⟨omega, ⟨∅, empty_mem_omega, notMem_empty⟩, fun x hx =>
-    ⟨succ x, succ_mem_omega hx, fun z => mem_succ⟩⟩
+    fun x => hZ.realize_powerF _, ?_, ?_, (up_inLReals.{u}.choose_spec ⟨setSub M⟩ ![]).1 hL⟩
+  · suffices ∃ w : setSub M, (∃ z : setSub M, z ∈ w ∧ ∀ t : setSub M, t ∉ z) ∧
+        ∀ x : setSub M, x ∈ w → ∃ y : setSub M, y ∈ w ∧ ∀ z : setSub M, z ∈ y ↔ z ∈ x ∨ z = x by
+      simpa [infF, Fin.snoc] using this
+    exact ⟨omega, ⟨∅, empty_mem_omega, notMem_empty⟩, fun x hx =>
+      ⟨succ x, succ_mem_omega hx, fun z => mem_succ⟩⟩
+  · have h4 : (setSub M) ⊨ axFound :=
+      (models_ZF : (setSub M) ⊨ ZF).realize_of_mem _ (by simp [ZF])
+    simpa [Sentence.Realize, Formula.Realize, Subsingleton.elim (default : Fin 0 → _) ![],
+      Subsingleton.elim (default : Empty → setSub M) Empty.elim] using h4
 
 /-! ### Terms for the hereditarily finite sets -/
 

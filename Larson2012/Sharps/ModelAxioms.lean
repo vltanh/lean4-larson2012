@@ -173,7 +173,7 @@ theorem isZFs : IsZFs M := by
 theorem inL_reals [IsZF (setSub M)] (x : setSub M) : InL (Rl (setSub M)) x := by
   have h1 := h.realize_axF hT ![]
   simp only [axF, BoundedFormula.realize_inf] at h1
-  exact (up_inLReals.{u}.choose_spec ⟨setSub M⟩ ![]).2 h1.2.2.2.2 x
+  exact (up_inLReals.{u}.choose_spec ⟨setSub M⟩ ![]).2 h1.2.2.2.2.2 x
 
 end IsTermMod
 

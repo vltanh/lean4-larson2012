@@ -13,7 +13,7 @@ finite sequences of constants. They are conditions on the relations between term
 * `symm` to `empty`: the relations `Eqv` and `Mem` are an equality and an extensional relation;
 * `const`, `defn`: the sentences in `B` are those that hold of the constants, and a term is the
   element that its formula defines;
-* `ax`, `separation`, `collection`: the axioms of ZF and `V = L(ℝ)`;
+* `ax`, `separation`, `collection`: the axioms of ZF, with foundation, and `V = L(ℝ)`;
 * `isReal`, `real`: the reals are the constants for elements of `A`, with the same digits;
 * `ord` to `rem`: the constants `i_n` are remarkable indiscernibles.
 -/
@@ -59,9 +59,10 @@ theorem d0_isPair : D0.{u} fun _ c => (c : Fin 3 → _) 0 = opair (c 1) (c 2) :=
 /-- The formula "`x` is the pair `(y, z)`". -/
 noncomputable def opairF : L.BoundedFormula Empty 3 := (d0_isPair.{u}).choose
 
-/-- Finitely many axioms of ZF, and `V = L(ℝ)`. -/
+/-- The axioms of ZF that are single sentences: pairing, union, power set, infinity and foundation;
+and `V = L(ℝ)`. -/
 noncomputable def axF : L.BoundedFormula Empty 0 :=
-  (∀' ∀' SetModel.pairF) ⊓ ((∀' unionF) ⊓ ((∀' powerF) ⊓ (infF ⊓ inLF.{u})))
+  (∀' ∀' SetModel.pairF) ⊓ ((∀' unionF) ⊓ ((∀' powerF) ⊓ (infF ⊓ (axFound ⊓ inLF.{u}))))
 
 /-! ### The conditions -/
 
