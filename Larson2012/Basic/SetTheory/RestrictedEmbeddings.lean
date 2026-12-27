@@ -36,9 +36,6 @@ noncomputable def EndEmb.toSub (e : EndEmb W U) {T : U} (h : ∀ x, e x ∈ T) :
     obtain ⟨w, hw⟩ := e.exists_eq' x u (SetModel.coe_mem_coe.2 hu)
     exact ⟨w, Subtype.ext hw⟩
 
-@[simp] theorem EndEmb.coe_toSub (e : EndEmb W U) {T : U} (h : ∀ x, e x ∈ T) (x : W) :
-    (e.toSub h x : U) = e x := rfl
-
 /-- An elementary embedding `j` restricts to an elementary embedding of `(a, ∈)` in
 `(j(a), ∈)`. -/
 theorem exists_restrict_emb [IsZF W] [IsZF U] (j : W ↪ₑ[L] U) (a : W) :

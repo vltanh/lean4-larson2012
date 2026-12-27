@@ -13,8 +13,9 @@ is not the argument of the paper, which uses the generic embedding for the tower
 limit model (`Larson2012.Sharps.Absoluteness`). Here the sharps are compared in the transitive
 collapses of countable elementary submodels, which contain only countably many ordinals:
 
-* `GenericIndiscernibles`, `GenericSharps`, `MappedSharps`, `SharpsInExtensions`: a theory of remarkable indiscernibles for `V_{η+1} ∖ ω` gives theories for
-  the sets of constants in small extensions.
+* `GenericIndiscernibles`, `GenericSharps`, `MappedSharps`, `SharpsInExtensions`: a theory of
+  remarkable indiscernibles for `V_{η+1} ∖ ω` gives theories for the sets of constants in small
+  extensions.
 * `CorrespondenceClosure`, `CorrespondingIndiscernibles`, `StretchedModels`, `CollapsedSharps`: the
   collapse of a countable elementary submodel maps a sharp to a sharp.
 * `Reflection`, `SymmetricSharps`: the comparison of `ℝ^#` with the sharp of the symmetric reals.
@@ -38,8 +39,8 @@ theorem exists_isSharp_Rl_ext (hI : IsInacc α)
     (hE : ∀ η, η ∈ α → omega ⊆ η → ∃ S, IsEMTheory (Vs (succ η) \ omega) S) {ℚ : ForcingNotion V}
     (hP : ℚ.P ∈ Vs α) (hR : ℚ.R ∈ Vs α) (G : Generic ℚ) : ∃ B, IsSharp (Rl G.Ext) B := by
   have hRl : IsRealsOf (Rl G.Ext) := ⟨Subset.refl _, fun _ hx _ => hx⟩
-  obtain ⟨B, hB⟩ := exists_isEMTheory_ext hI hE hP hR G
-    (mem_Vs_of_subset_Rl (G.isInacc_chk hI hP).1.1 (G.isInacc_chk hI hP).2.1 (Subset.refl _)) hRl.isBase
+  have hI' := G.isInacc_chk hI hP
+  obtain ⟨B, hB⟩ := exists_isEMTheory_ext hI hE hP hR G (hRl.mem_Vs hI'.1.1 hI'.2.1) hRl.isBase
   exact ⟨B, isSharp_iff.2 ⟨hRl, hB⟩⟩
 
 /-- If the sets `V_{η+1} ∖ ω`, `η < α`, have theories of remarkable indiscernibles, then `ℝ^#`
@@ -76,8 +77,8 @@ gives such a theory for every suitable set of constants in `V_α`
 and the sharp of the symmetric reals are compared in the transitive collapses of two countable
 elementary submodels `X ≺ Y` of a level of an elementary extension of `V`, where `X` captures the
 predense sets of the towers `ℚ_{<δ_i}` (`symSharp_of_isEMTheory`). -/
-theorem sharp_ext_of_isEMTheory [Countable V] (hd : IsWoodinSeq d) (hα : supSeq d ∈ α) (hI : IsInacc α)
-    (hE : ∀ η, η ∈ α → omega ⊆ η → ∃ S, IsEMTheory (Vs (succ η) \ omega) S)
+theorem sharp_ext_of_isEMTheory [Countable V] (hd : IsWoodinSeq d) (hα : supSeq d ∈ α)
+    (hI : IsInacc α) (hE : ∀ η, η ∈ α → omega ⊆ η → ∃ S, IsEMTheory (Vs (succ η) \ omega) S)
     {ℙ : ForcingNotion V} (hP : SizeLt ℙ.P (supSeq d)) (H : Generic ℙ) :
     ∃ B, IsSharp (Rl V) B ∧ ∃ B', IsSharp (Rl H.Ext) B' ∧ ∀ z, z ∈ B → H.chkEmb z ∈ B' := by
   have hαO := hI.1.1.1

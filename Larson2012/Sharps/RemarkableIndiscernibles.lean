@@ -34,9 +34,6 @@ def IsInd (A γ I : V) : Prop := ∀ N e e' c p, N ∈ (omega : V) → IsIncr e 
   c ∈ Vs (omega : V) → p ∈ FinSeq (A ∪ N) →
     (interp e p ∈ Sat (Lv A γ) c ↔ interp e' p ∈ Sat (Lv A γ) c)
 
-@[defn] protected theorem DP.isInd {f g h : (Fin n → V) → V} (hf : DT f) (hg : DT g) (hh : DT h) :
-    DP fun c => IsInd (f c) (g c) (h c) := by unfold Larson2012.IsInd; prove_def
-
 /-- An order preserving relation between indiscernibles is elementary. -/
 theorem IsInd.cor {σ : V} (h : IsInd A γ I) (hγ : IsOrd γ) (hI : I ⊆ γ)
     (hA : ∀ a, a ∈ A → a ∉ (omega : V)) (hσ : σ ⊆ prod I I) (hm : PresMem σ) :

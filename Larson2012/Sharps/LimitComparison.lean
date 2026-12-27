@@ -8,9 +8,10 @@ public import Larson2012.Sharps.LimitSharp
 /-!
 # The sharp of the reals of the limit model, for embeddings that map `α` into `α`
 
-`N` is the limit model of Section 7 for a generic filter `G`, and `α > λ` is an inaccessible
-cardinal such that the generic embedding `j : V → Ult(V, G)` maps `α` into `α`. The ultrapower need
-not be wellfounded, but the level `V_{j(Θ)}` of the limit model is, for every `Θ < α`.
+`N` is the limit model of Section 7 for a generic filter `G` on `ℙ_{<α}`, where `α > λ` is an
+inaccessible cardinal such that the generic embedding `j : V → Ult(V, G)` maps `α` into `α`. The
+ultrapower need not be wellfounded, but the level `V_{j(Θ)}` of the limit model is, for every
+`Θ < α`.
 
 * `IsLimModel.exists_collapsed_level`: a level of `N` that is a model of ZFC and isomorphic to a
   transitive set of `V[G]`.

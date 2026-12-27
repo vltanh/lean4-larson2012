@@ -167,8 +167,8 @@ theorem exists_range_level [IsZF N] (hd : IsWoodinSeq d) (hN : IsLimModel G h' G
 ZF in the limit model `N`, this level of `N` is isomorphic to a transitive part of `Ult(V, G)`. The
 isomorphism `E` is the collapse of the image of the level under the embedding of `N` in
 `Ult(V, G)`. It identifies `j(x)` with `x` for `x ∈ V_ω`, its values belong to the level `V_{j(Θ)}`
-of `Ult(V, G)`, and every ordinal below `Θ` is a value of `E`, because `ξ ≤ E(j(ξ))`
-for every `ξ < Θ`. -/
+of `Ult(V, G)`, and every ordinal below `Θ` is a value of `E`, because `ξ ≤ E(j(ξ))` for every
+`ξ < Θ`. -/
 theorem exists_level_emb [IsZF N] (hd : IsWoodinSeq d) (hN : IsLimModel G h' G' N jN k)
     {m : N ↪ₑ[L] (uf G).Ult}
     (hm : ∀ i hi f b, b ∈ G' i hi → IsFn f b → m (k i hi (cl (G' i hi) f)) = cl G f)

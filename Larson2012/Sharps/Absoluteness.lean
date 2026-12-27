@@ -228,17 +228,16 @@ theorem sec7_limit_sharp (hW : IsWoodin α ∨ IsComplJonsson α) (hd : IsWoodin
   exact ⟨B, jN B₀, hB, (UP.map_iff (P := fun A c => IsSharp (Rl A) (c 0)) (by prove_up) jN
     ![B₀]).2 hB₀, fun r r' _ hr => h3 u hu r r' hr⟩
 
-/-- **In the proof of `sec7_sharp`**: from the limit model to the symmetric reals. Let `α` be a Woodin
-cardinal or a completely Jónsson cardinal, and `H` a `V`-generic filter for `Col(ω, <λ)`. Then the
-sharp of the symmetric reals of `V[H]` contains the same sentences of `V` as `ℝ^#`. For a given
-condition `q`, the filter `H` of `sec7_symmetric` can be chosen with `q ∈ H`. The embedding
+/-- **In the proof of `sec7_sharp`**: from the limit model to the symmetric reals. Let `α` be a
+Woodin cardinal or a completely Jónsson cardinal, and `H` a `V`-generic filter for `Col(ω, <λ)`.
+Then the sharp of the symmetric reals of `V[H]` contains the same sentences of `V` as `ℝ^#`. For a
+given condition `q`, the filter `H` of `sec7_symmetric` can be chosen with `q ∈ H`. The embedding
 `j : V → N` fixes the sentences of `V`, so they belong to `ℝ^#` if and only if they belong to
 `(ℝ^#)^N`, which is the sharp of the symmetric reals (`limitSharpEq`). -/
 theorem symSharp_of_isWoodin_or_isComplJonsson (hd : IsWoodinSeq d) (hα : supSeq d ∈ α)
     (h : IsWoodin α ∨ IsComplJonsson α) : SymSharp (supSeq d) := fun B hB =>
       symSharp_of_dense fun q hq => by
-  have hI : IsInacc α := h.elim (fun h => h.1) fun h => h.1
-  have hs : Suits none α := ⟨hI.isLim, hI.2.1, fun _ h => by cases h⟩
+  have hs : Suits none α := suits_none_of_isInacc (h.elim (fun h => h.1) fun h => h.1)
   obtain ⟨G, hG⟩ := exists_generic (towF none α hs) (sec7_condition hd hα (h := hs)).1
   have : Countable G.Ext := inferInstanceAs (Countable (Quotient _))
   obtain ⟨h', G', N, _, jN, k, hN, -⟩ := sec7_limit hd hα G hG
@@ -307,9 +306,9 @@ symmetric reals of an extension by `Col(ω, <λ)`, through the limit model `N`: 
 symmetric reals (`sec7_symmetric`), the model `N` is wellfounded enough (`sec7_limit_wf`,
 `sec7_limit_wf_jonsson`), and so `(ℝ^#)^N = (ℝ^N)^#` (`sec7_limit_sharp`).
 
-The paper does not say why its argument applies in `V[H]`. The hypothesis on `α` passes to extensions
-by partial orders of `V_α`: a Woodin cardinal remains a Woodin cardinal (`isWoodin_chk`), and a
-completely Jónsson cardinal remains completely Jónsson (`IsComplJonsson.chk`). -/
+The paper does not say why its argument applies in `V[H]`. The hypothesis on `α` passes to
+extensions by partial orders of `V_α`: a Woodin cardinal remains a Woodin cardinal (`isWoodin_chk`),
+and a completely Jónsson cardinal remains completely Jónsson (`IsComplJonsson.chk`). -/
 theorem sec7_sharp (hd : IsWoodinSeq d) (hα : supSeq d ∈ α) (h : IsWoodin α ∨ IsComplJonsson α)
     {ℙ : ForcingNotion V} (hP : SizeLt ℙ.P (supSeq d)) (H : Generic ℙ) :
     ∃ B, IsSharp (Rl V) B ∧ ∃ B', IsSharp (Rl H.Ext) B' ∧ ∀ z, z ∈ B → H.chkEmb z ∈ B' := by

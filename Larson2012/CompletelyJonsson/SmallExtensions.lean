@@ -83,8 +83,8 @@ theorem exists_trace_ext {a X θ μ κ : V} (ha : Stat a) (hκ : IsLim κ) (hω�
     exact ⟨fun h => ⟨hZY z h.1 (haκ z h.2), h.2⟩, fun h => ⟨hYZ z h.1 (haκ z h.2), h.2⟩⟩]
 
 /-- `IsComplJonsson.chk` for countable models. -/
-private theorem IsComplJonsson.chk_of_countable [Countable V] {α : V} (h : IsComplJonsson α) {ℚ : ForcingNotion V}
-    (hPα : ℚ.P ∈ Vs α) (G : Generic ℚ) : IsComplJonsson (G.chkEmb α) := by
+private theorem IsComplJonsson.chk_of_countable [Countable V] {α : V} (h : IsComplJonsson α)
+    {ℚ : ForcingNotion V} (hPα : ℚ.P ∈ Vs α) (G : Generic ℚ) : IsComplJonsson (G.chkEmb α) := by
   let i := G.chkEmb
   have hαL : IsLim α := h.1.1.1
   have hαO := hαL.1
