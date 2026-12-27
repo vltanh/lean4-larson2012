@@ -1,6 +1,6 @@
 module
 
-public import Larson2012.Basic.SetTheory.CorrespondenceClosure
+public import Larson2012.Sharps.Hulls.CorrespondenceClosure
 public import Larson2012.Sharps.HullCollapse
 public import Larson2012.Sharps.RemarkableModels
 
@@ -55,20 +55,10 @@ theorem extR_mono (h : N ⊆ N') (he : ∀ i, i ∈ N → app e' i = app e i) :
   · obtain ⟨k, hk, rfl⟩ := mem_seqPairs.1 hw
     exact mem_union.2 (.inr (mem_seqPairs.2 ⟨k, h k hk, by rw [he k hk]⟩))
 
-namespace IsFrame
-
-variable (h : IsFrame A S omega β I φ)
-include h
-
-theorem isIncr (hN : N ∈ (omega : V)) : IsIncr (rst φ N) N I ∧
-    ∀ i, i ∈ N → app (rst φ N) i = app φ i :=
+theorem IsFrame.isIncr (h : IsFrame A S omega β I φ) (hN : N ∈ (omega : V)) :
+    IsIncr (rst φ N) N I ∧ ∀ i, i ∈ N → app (rst φ N) i = app φ i :=
   IsIncr.rst_of isOrd_omega ⟨h.2.1, fun i j hj hij =>
     (h.2.2.1 i j (isOrd_omega.1 _ hj _ hij) hj).1 hij⟩ (.inl hN)
-
-theorem isLim_ot : IsLim (ot I) := by
-  rw [h.ot_eq fun _ ha => isOrd_of_mem_omega ha, ot_of_isOrd isOrd_omega]; exact isLim_omega
-
-end IsFrame
 
 /-- The generators of the hull are elements of the model. -/
 theorem IsEM.gens_subset (h : IsEM A S β I) : (A ∩ x) ∪ I ⊆ Lv A β := fun z hz =>

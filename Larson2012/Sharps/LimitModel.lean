@@ -53,9 +53,6 @@ theorem isElementary_of_directed {ι M : Type u} [L.Structure M] [Nonempty ι] {
 
 variable {V : Type u} [L.Structure V] [IsZFC V]
 
-theorem tow_some_subset_none {κ : V} (α : V) : tow (some κ) α ⊆ tow none α := fun _ hb =>
-  mem_tow_none.2 ⟨(mem_tow.1 hb).1, (mem_tow.1 hb).2.1⟩
-
 /-- The embedding of Remark 5.4 for generic filters `G' ⊆ G` of towers with possibly different
 parameters maps `[f]_{G'}` to `[f]_G`. -/
 theorem liftUlt_cl {o o' : Option V} {α β : V} {h : Suits o β} {h' : Suits o' α}

@@ -52,6 +52,9 @@ theorem mem_tow_some {κ α a : V} :
   · exact (mem_pkEq.1 (h A hA)).2
   · exact mem_pkEq.2 ⟨subset_sUnion hA, h A hA⟩
 
+theorem tow_some_subset_none {κ : V} (α : V) : tow (some κ) α ⊆ tow none α := fun _ hb =>
+  mem_tow_none.2 ⟨(mem_tow.1 hb).1, (mem_tow.1 hb).2.1⟩
+
 /-- `subs o X` has size conditions that `X` meets: `X` is nonempty, and `κ ≤ |X|` for the size-`κ`
 tower. -/
 def Fits (o : Option V) (X : V) : Prop := X ≠ ∅ ∧ ∀ κ, o = some κ → κ ≼ᶜ X

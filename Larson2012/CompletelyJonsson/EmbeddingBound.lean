@@ -1,53 +1,23 @@
 module
 
 public import Larson2012.CompletelyJonsson.Basic
-public import SetModel.StationaryTower.HullPair
 
 /-!
 # Generic embeddings that map a cardinal into itself
 
 * `j_mem_of_isComplJonsson`: if `α` is completely Jónsson, then every generic embedding `j` induced
   by `ℙ_{<α}` maps the ordinals below `α` to ordinals below `α`.
-* `j_mem_of_jonssonSet_mem`: a generic embedding `j` induced by a taller tower has this property,
-  and `j(α) = α`, if the generic filter contains the set of the `X ⊆ V_α` with `X ∩ ⋃ a ∈ a` and
-  `|X ∩ α| = α`, for some `a`.
-* `wfEmbOf`: the isomorphism of `V_α` with a transitive part of the ultrapower.
 -/
 
 @[expose] public section
 
 open FirstOrder FirstOrder.Language SetModel
 
-namespace SetModel.EndEmb
-
-universe u v
-
-/-- An ordinal that is an inaccessible cardinal in a larger model is one in every transitive class
-that satisfies ZFC. -/
-theorem isInacc_of_map {W : Type u} {U : Type v} [L.Structure W] [L.Structure U] [IsZFC W] [IsZF U]
-    (e : EndEmb W U) {δ : W} (hδ : IsInacc (e δ)) : IsInacc δ := by
-  refine ⟨⟨e.isLim_iff.1 hδ.1.1, fun ξ hξ f hf => ?_⟩,
-    e.mem_iff.1 (by rw [e.map_omega]; exact hδ.2.1), fun ξ hξ => ?_⟩
-  · obtain ⟨β, hβ, h1⟩ := hδ.1.2 (e ξ) (e.mem_iff.2 hξ) (e f) (e.isFunc_iff.2 hf)
-    obtain ⟨β, hβ', rfl⟩ := e.mem_map.1 hβ
-    exact ⟨β, hβ', fun η hη => e.mem_iff.1 (by rw [e.map_app]; exact h1 _ (e.mem_iff.2 hη))⟩
-  · obtain ⟨c, hc, h2, h3⟩ := exists_card (power ξ)
-    rcases hc.1.mem_or_subset (e.isOrd_iff.1 hδ.1.1.1) with h5 | h5
-    · exact ⟨c, h5, h2⟩
-    · obtain ⟨β, hβ, h6⟩ := hδ.2.2 (e ξ) (e.mem_iff.2 hξ)
-      have h7 : e (power ξ) ⊆ power (e ξ) := fun x hx => by
-        obtain ⟨y, hy, rfl⟩ := e.mem_map.1 hx
-        exact mem_power.2 (e.subset_iff.2 (mem_power.1 hy))
-      exact (hδ.1.isCard.2 β hβ
-        ((e.leC ((leC_of_subset h5).trans h3)).trans ((leC_of_subset h7).trans h6))).elim
-
-end SetModel.EndEmb
-
 namespace Larson2012
 
 universe u
 
-variable {V : Type u} [L.Structure V] [IsZFC V] {α β : V}
+variable {V : Type u} [L.Structure V] [IsZFC V] {α : V}
 
 /-- For a completely Jónsson `α`, each generic embedding from `ℙ_{<α}` maps `α` into `α`. For
 `ζ < α` and a condition `b`, the elements `X` of the stationary set of Definition 2.1 for `b` have
@@ -115,38 +85,5 @@ theorem j_mem_of_isComplJonsson (hα : IsComplJonsson α) {h : Suits none α}
   rw [show sep c (fun X => ζ = ot (X ∩ β)) = c from ext fun X => ⟨fun hX => ((mem_sep).1 hX).1,
     fun hX => (mem_sep).2 ⟨hX, h2 X hX⟩⟩]
   exact ⟨hc, rfl⟩
-
-/-- If the set of the `X ⊆ V_α` with `X ∩ ⋃ a ∈ a` and `|X ∩ α| = α` belongs to a generic filter on
-a tower of height `β > α`, then `j(α) = α` for the generic embedding `j`, by Exercise 1.13. In
-particular `j` maps `α` into `α`. -/
-theorem j_mem_of_jonssonSet_mem (hα : IsCard α) (hαβ : α ∈ β) {h : Suits none β}
-    (G : Generic (towF none β h)) {a : V} (ha : jonssonSet α a ∈ G)
-    (hU : sUnion (jonssonSet α a) = Vs α) :
-    (uf G).j α = wf G α ∧ ∀ ζ, ζ ∈ α → ∃ γ, γ ∈ α ∧ (uf G).j ζ = wf G γ := by
-  have h1 : (uf G).j α = wf G α := by
-    refine (j_wf_iff_onLevel ha hα.1 (hU.symm ▸ ord_subset_Vs_self hα.1)).2.1.2 ?_
-    rw [show sep (jonssonSet α a) (fun X => α = ot (X ∩ α)) = jonssonSet α a from
-      ext fun X => ⟨fun hX => ((mem_sep).1 hX).1, fun hX => (mem_sep).2 ⟨hX, (ot_inter_eq hα
-        ((mem_sep (by prove_def)).1 hX).2.2).symm⟩⟩]
-    exact ⟨ha, rfl⟩
-  refine ⟨h1, fun ζ hζ => ?_⟩
-  obtain ⟨γ, hγ, h2⟩ := (mem_wf (ord_mem_Vs h.lim hαβ)).1 (h1 ▸ j_mem_j_iff.2 hζ)
-  exact ⟨γ, hγ, h2⟩
-
-/-- For an inaccessible `α ≤ β`, the map `wf G` is an isomorphism of `V_α` with a transitive part of
-the ultrapower. -/
-noncomputable def wfEmbOf {h : Suits none β} (G : Generic (towF none β h)) (hα : IsOrd α)
-    (hαβ : α ⊆ β) : EndEmb (setSub (Vs α)) (uf G).Ult where
-  toFun x := wf G x
-  mem_iff' x y := (wf_mem_wf_iff (Vs_mono hα h.lim.1 hαβ _ x.property)
-    (Vs_mono hα h.lim.1 hαβ _ y.property)).trans coe_mem_coe
-  inj x y h1 := Subtype.ext ((wf_eq_wf_iff (Vs_mono hα h.lim.1 hαβ _ x.property)
-    (Vs_mono hα h.lim.1 hαβ _ y.property)).1 h1)
-  exists_eq' x u hu := by
-    obtain ⟨y, hy, rfl⟩ := (mem_wf (Vs_mono hα h.lim.1 hαβ _ x.property)).1 hu
-    exact ⟨⟨y, isTrans_Vs hα _ x.property _ hy⟩, rfl⟩
-
-@[simp] theorem wfEmbOf_apply {h : Suits none β} (G : Generic (towF none β h)) (hα : IsOrd α)
-    (hαβ : α ⊆ β) (x : setSub (Vs α)) : wfEmbOf G hα hαβ x = wf G x := rfl
 
 end Larson2012

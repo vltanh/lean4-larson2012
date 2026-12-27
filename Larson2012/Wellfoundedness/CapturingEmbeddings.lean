@@ -22,6 +22,8 @@ submodels.
   `sp(D)` is stationary, if `D` is not semi-proper.
 * `StrongEmb.exists_mem_sp`: if `badSet o κ D` is compatible with an element of `j(D)`, then one of
   its elements belongs to `sp(D)`.
+* `Stat.exists_isElemSub_trace`: each `p ∈ V_θ` belongs to an elementary submodel `X` of `V_θ` whose
+  trace on `⋃ a` is an element of a given stationary set `a`.
 * `IsWoodin.exists_strongEmb_of_isFunc`: for a Woodin cardinal `δ` and `f : δ → δ`, an embedding `j`
   with critical point `κ`, `j(f)(κ) = f(κ)`, and a strength above `f(κ)`.
 * `IsCaptureFun o δ D f`: the function `f` in the proof of Theorem 3.10, whose value `f(α)` bounds
@@ -235,6 +237,17 @@ theorem Stat.exists_closed_trace {d U f : V} (hd : Stat d) (hU : sUnion d ⊆ U)
   obtain ⟨B, hB, -, h2⟩ := h1 f hf
   obtain ⟨h3, h4⟩ := (mem_sep (by prove_def)).1 hB
   exact ⟨B, mem_power.1 h3, h4, h2⟩
+
+/-- Every parameter `p ∈ V_θ` belongs to an elementary submodel `X` of `V_θ` with `X ∩ ⋃ a ∈ a`, for
+a stationary set `a`. -/
+theorem Stat.exists_isElemSub_trace {a θ p : V} (ha : Stat a) (haθ : sUnion a ⊆ Vs θ)
+    (hp : p ∈ Vs θ) : ∃ X, IsElemSub X (Vs θ) ∧ p ∈ X ∧ X ∩ sUnion a ∈ a := by
+  obtain ⟨g, hg, h1⟩ := remark1_2_mem (nonempty_iff.2 ⟨p, hp⟩)
+  obtain ⟨q, hq, h2⟩ := exists_closedSeq_mem hp
+  obtain ⟨f, hf, h3⟩ := exists_closedSeq_and hg hq
+  obtain ⟨B, hB, hBa, hBcl⟩ := ha.exists_closed_trace haθ hf
+  obtain ⟨h4, h5⟩ := h3 B hB hBcl
+  exact ⟨B, h1 B hB h4, h2 B h5, hBa⟩
 
 section Embedding
 

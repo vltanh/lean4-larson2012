@@ -4,7 +4,6 @@ public import Larson2012.Basic.SetTheory.SigmaOneReflection
 public import Larson2012.Sharps.CommonInaccessibles
 public import Larson2012.Sharps.LimitLevels
 public import Larson2012.Sharps.LimitSharp
-public import Larson2012.Sharps.SymmetricSharps
 
 /-!
 # The sharp of the reals of the limit model, for embeddings that map `α` into `α`
@@ -13,7 +12,6 @@ public import Larson2012.Sharps.SymmetricSharps
 cardinal such that the generic embedding `j : V → Ult(V, G)` maps `α` into `α`. The ultrapower need
 not be wellfounded, but the level `V_{j(Θ)}` of the limit model is, for every `Θ < α`.
 
-* `exists_restrict_emb`: the restriction of an elementary embedding to a set.
 * `IsLimModel.exists_collapsed_level`: a level of `N` that is a model of ZFC and isomorphic to a
   transitive set of `V[G]`.
 * `IsLimModel.exists_level_iso`: `N` is wellfounded below `j_N(ζ)` for every `ζ < α`.
@@ -28,40 +26,6 @@ not be wellfounded, but the level `V_{j(Θ)}` of the limit model is, for every `
 open FirstOrder FirstOrder.Language SetModel
 
 universe u
-
-/-! ### Embeddings between transitive sets -/
-
-namespace SetModel
-
-variable {W U : Type u} [L.Structure W] [L.Structure U]
-
-/-- An embedding with values in the set `T`, as an embedding in `(T, ∈)`. -/
-noncomputable def EndEmb.toSub (e : EndEmb W U) {T : U} (h : ∀ x, e x ∈ T) :
-    EndEmb W (setSub T) where
-  toFun x := ⟨e x, h x⟩
-  mem_iff' x y := SetModel.coe_mem_coe.symm.trans e.mem_iff
-  inj x y h1 := e.inj (congrArg Subtype.val h1)
-  exists_eq' x u hu := by
-    obtain ⟨w, hw⟩ := e.exists_eq' x u (SetModel.coe_mem_coe.2 hu)
-    exact ⟨w, Subtype.ext hw⟩
-
-@[simp] theorem EndEmb.coe_toSub (e : EndEmb W U) {T : U} (h : ∀ x, e x ∈ T) (x : W) :
-    (e.toSub h x : U) = e x := rfl
-
-/-- An elementary embedding `j` restricts to an elementary embedding of `(a, ∈)` in
-`(j(a), ∈)`. -/
-theorem exists_restrict_emb [IsZF W] [IsZF U] (j : W ↪ₑ[L] U) (a : W) :
-    ∃ j' : setSub a ↪ₑ[L] setSub (j a), ∀ x, (j' x : U) = j x := by
-  have h1 : ∀ x : setSub a, j x ∈ j a := fun x =>
-    (UP.map_iff (P := fun _ c => c 0 ∈ c 1) (by prove_up) j ![(x : W), a]).2 x.property
-  refine ⟨elemOf (fun x => ⟨j x, h1 x⟩) fun n φ x => ?_, fun x => rfl⟩
-  rw [← SetModel.rIn_iff, ← SetModel.rIn_iff]
-  have h2 : UP.{u} fun A (c : Fin (n + 1) → A) => RIn (c (Fin.last n)) φ fun i => c i.castSucc :=
-    UP.rIn φ (.var _) fun i => .var _
-  have h3 := UP.map_iff h2 j (Fin.snoc (fun i => (x i : W)) a)
-  simpa using h3
-
-end SetModel
 
 namespace Larson2012
 
@@ -177,8 +141,8 @@ theorem sharps_of_level {W : Type u} [L.Structure W] [IsZFC W] {j : V ↪ₑ[L] 
     refine ⟨hRR, fun r hr hLr => ?_⟩
     obtain ⟨t, κ, t', κ', h3, h4, -, h5⟩ :=
       hseq ∅ empty_mem_omega (hjm _ (hωΘ' _ empty_mem_omega))
-    have h6 := h3.1.mem_Lv_of_inL (h3.1.mem_Vs_of_subset_Rl hRR) (isTrans_Vs h3.1.1.1.1 _
-      (h3.1.mem_Vs_of_subset_Rl (Subset.refl _)) _ hr) hLr
+    have h6 := h3.1.mem_Lv_of_inL (mem_Vs_of_subset_Rl h3.1.1.1 h3.1.2.1 hRR)
+      (isTrans_Vs h3.1.1.1.1 _ (mem_Vs_of_subset_Rl h3.1.1.1 h3.1.2.1 (Subset.refl _)) _ hr) hLr
     rw [← e.mem_iff, e.map_Lv, ← h5, ← hR, ← σ.map_Lv] at h6
     obtain ⟨r', -, h7⟩ := σ.mem_map.1 h6
     rw [← e.mem_iff, ← hR, h7, σ.mem_iff]
@@ -212,8 +176,8 @@ theorem sharps_of_level {W : Type u} [L.Structure W] [IsZFC W] {j : V ↪ₑ[L] 
 
 namespace IsLimModel
 
-variable {V : Type u} [L.Structure V] [IsZFC V] {d α β : V} {h : Suits none β}
-  {G : Generic (towF none β h)} {h' : ∀ i, i ∈ (omega : V) → Suits (some omega) (app d i)}
+variable {V : Type u} [L.Structure V] [IsZFC V] {d α : V} {h : Suits none α}
+  {G : Generic (towF none α h)} {h' : ∀ i, i ∈ (omega : V) → Suits (some omega) (app d i)}
   {G' : ∀ i hi, Generic (towF (some omega) (app d i) (h' i hi))} {N : Type u} [L.Structure N]
   [IsZF N] {jN : V ↪ₑ[L] N} {k : ∀ i hi, (uf (G' i hi)).Ult ↪ₑ[L] N}
 
@@ -222,7 +186,7 @@ level `V_{j(Θ)}` of `N`, for a limit ordinal `Θ` above a given `ξ < α`, that
 isomorphic to a transitive set of `V[G]`. This set and `V` have finite increasing sequences of
 inaccessible cardinals of each length in common, with values above `λ`. -/
 theorem exists_collapsed_level (hd : IsWoodinSeq d) (hN : IsLimModel G h' G' N jN k)
-    (hα : IsInacc α) (hαβ : α ⊆ β) (hdα : supSeq d ∈ α)
+    (hα : IsInacc α) (hdα : supSeq d ∈ α)
     (hJ : ∀ ζ, ζ ∈ α → ∃ γ, γ ∈ α ∧ (uf G).j ζ = wf G γ) {ξ : V} (hξ : ξ ∈ α) :
     ∃ (Θ : V) (_ : IsLim Θ) (_ : ξ ∈ Θ) (_ : omega ∈ Θ) (_ : IsZFC (setSub (Vs Θ)))
       (_ : IsZFC (setSub (jN (Vs Θ)))) (σ : EndEmb (setSub (jN (Vs Θ))) G.Ext),
@@ -231,7 +195,6 @@ theorem exists_collapsed_level (hd : IsWoodinSeq d) (hN : IsLimModel G h' G' N j
           (∀ i, i ∈ n → supSeq d ∈ app t i) ∧ IsInaccSeq t' ⟨jN n, hn⟩ κ' ∧
           σ t' = G.chkEmb t ∧ σ κ' = G.chkEmb κ := by
   have hαO := hα.1.1.1
-  have hVV := Vs_mono hαO h.lim.1 hαβ
   obtain ⟨m, hm⟩ := hN.exists_emb hd
   obtain ⟨γ, hγ, hjd⟩ := hJ _ hdα
   -- the level
@@ -241,19 +204,19 @@ theorem exists_collapsed_level (hd : IsWoodinSeq d) (hN : IsLimModel G h' G' N j
   have hξΘ : ξ ∈ Θ := (hαO.mem hξ).mem_of_subset_of_mem hΘl.1
     (fun z hz => mem_union.2 (.inr hz)) hγξ
   obtain ⟨t₀, κ₀, -, hκ₀, h1, -, h2, -⟩ :=
-    exists_isInaccSeq_wf hd hα hαβ hdα hN hγ hjd empty_mem_omega
+    exists_isInaccSeq_wf hd hα hdα hN hγ hjd empty_mem_omega
   have hωΘ : omega ∈ Θ := hΘl.1.trans h1.1.2.1 (hΘl.1.trans hκ₀ hγΘ)
   obtain ⟨jΘ, hjΘ⟩ := exists_restrict_emb jN (Vs Θ)
   have hNZ : IsZFC (setSub (jN (Vs Θ))) := by
     have : setSub (jN (Vs Θ)) ⊨ ZFC := (jΘ.theory_model_iff ZFC).1 models_ZFC
     infer_instance
-  obtain ⟨E, hE, hEΘ, hEO⟩ := hN.exists_level_emb hd hm hα hαβ hdα hΘ hΘl hωΘ
+  obtain ⟨E, hE, hEΘ, hEO⟩ := hN.exists_level_emb hd hm hα hdα hΘ hΘl hωΘ
   obtain ⟨ζ, hζ, hjΘζ⟩ := hJ Θ hΘ
-  obtain ⟨τ, hτ⟩ := exists_level_collapse (G := G) hΘl.1 (hαβ _ hζ) hjΘζ
+  obtain ⟨τ, hτ⟩ := exists_level_collapse (G := G) hΘl.1 hζ hjΘζ
   let σ : EndEmb (setSub (jN (Vs Θ))) G.Ext := τ.comp (E.toSub hEΘ)
   -- the elements of `V_α` in the range of `E`
   have := hα.isZFC_Vs
-  let ε := wfEmbOf G hαO hαβ
+  let ε := wfEmb G
   have hζV := ord_mem_Vs hα.1.1 hζ
   have hσ : ∀ x y, y ∈ Vs α → E x = wf G y → σ x = G.chkEmb y := fun x y hy hxy => by
     have h3 : wf G y ∈ Vs ((uf G).j Θ) := hxy ▸ hEΘ x
@@ -262,15 +225,15 @@ theorem exists_collapsed_level (hd : IsWoodinSeq d) (hN : IsLimModel G h' G' N j
       have h5 : rk (wf G y) = wf G (rk y) := by
         refine (ε.map_rk ⟨y, hy⟩).symm.trans (congrArg (wf G) ?_)
         exact (setEmb (isTrans_Vs hαO)).map_rk ⟨y, hy⟩
-      rw [hjΘζ, mem_Vs h4, h5, wf_mem_wf_iff (hVV _ (ord_mem_Vs hα.1.1 ((mem_Vs hαO).1 hy)))
-        (hVV _ hζV)] at h3
+      rw [hjΘζ, mem_Vs h4, h5, wf_mem_wf_iff (ord_mem_Vs hα.1.1 ((mem_Vs hαO).1 hy))
+        hζV] at h3
       exact (mem_Vs (hαO.mem hζ)).2 h3
     exact (congrArg τ (Subtype.ext hxy)).trans (hτ y h4 h3)
   refine ⟨Θ, hΘl, hξΘ, hωΘ, hΘZ, hNZ, σ, fun x hx hx' => hσ _ x ?_ (hE x hx hx'),
     fun n hn hn' => ?_⟩
   · exact Vs_mono isOrd_omega hαO (hαO.1 _ hα.2.1) x hx
   · obtain ⟨t, κ, ht, hκ, h3, h4, h5, h6⟩ :=
-      exists_isInaccSeq_wf hd hα hαβ hdα hN hγ hjd hn
+      exists_isInaccSeq_wf hd hα hdα hN hγ hjd hn
     have hκα := hαO.trans hκ hγ
     have htα : t ∈ Vs α :=
       isTrans_Vs hαO _ (FinSeq_mem_Vs hα.1.1 hα.2.1 (ord_mem_Vs hα.1.1 hγ)) _ ht
@@ -292,12 +255,12 @@ theorem exists_collapsed_level (hd : IsWoodinSeq d) (hN : IsLimModel G h' G' N j
 /-- **The limit model is wellfounded below `j_N(ζ)`** for every `ζ < α`, if `j` maps `α` into `α`:
 the level `V_{j_N(ζ)}` of `N` is isomorphic to a transitive set `T` of `V[G]`. -/
 theorem exists_level_iso (hd : IsWoodinSeq d) (hN : IsLimModel G h' G' N jN k) (hα : IsInacc α)
-    (hαβ : α ⊆ β) (hdα : supSeq d ∈ α) (hJ : ∀ ζ, ζ ∈ α → ∃ γ, γ ∈ α ∧ (uf G).j ζ = wf G γ)
+    (hdα : supSeq d ∈ α) (hJ : ∀ ζ, ζ ∈ α → ∃ γ, γ ∈ α ∧ (uf G).j ζ = wf G γ)
     {ζ : V} (hζ : ζ ∈ α) : ∃ (π : N → G.Ext) (T : G.Ext), IsTrans T ∧
       (∀ x y, x ∈ jN (Vs ζ) → y ∈ jN (Vs ζ) → (π x ∈ π y ↔ x ∈ y)) ∧
         ∀ u, u ∈ T ↔ ∃ x, x ∈ jN (Vs ζ) ∧ u = π x := by
   classical
-  obtain ⟨Θ, hΘl, hζΘ, -, hΘZ, hNZ, σ, -⟩ := hN.exists_collapsed_level hd hα hαβ hdα hJ hζ
+  obtain ⟨Θ, hΘl, hζΘ, -, hΘZ, hNZ, σ, -⟩ := hN.exists_collapsed_level hd hα hdα hJ hζ
   have hTr : ∀ {x : V}, IsTrans x → IsTrans (jN x) := fun {x} hx =>
     (UP.map_iff (P := fun _ c => IsTrans (c 0)) (by prove_up) jN ![x]).2 hx
   have hζN : jN (Vs ζ) ∈ jN (Vs Θ) := (UP.map_iff (P := fun _ c => c 0 ∈ c 1) (by prove_up) jN
@@ -319,15 +282,14 @@ theorem exists_level_iso (hd : IsWoodinSeq d) (hN : IsLimModel G h' G' N jN k) (
 
 /-- **The sharp of the reals of the limit model**, if `j` maps `α` into `α`. The limit model has a
 wellfounded level that contains `ℝ^#` and finite increasing sequences of inaccessible cardinals of
-`V[H]` of each length. The theories of indiscernibles for the sets `V_{η+1} ∖ ω` are used only for
-the existence of the sharp of `R` in `V[H]`. -/
+`V[H]` of each length. The sharp of `R` in `V[H]` exists by hypothesis. -/
 theorem _root_.Larson2012.limitSharpEq_of_j_mem (hd : IsWoodinSeq d) (hα : IsInacc α)
-    (hαβ : α ⊆ β) (hdα : supSeq d ∈ α)
-    (hE : ∀ η, η ∈ α → omega ⊆ η → ∃ S, IsEMTheory (Vs (succ η) \ omega) S)
+    (hdα : supSeq d ∈ α)
+    (hS : ∀ (H : Generic (levyCol (supSeq d))) {R : H.Ext}, IsRealsOf R → ∃ B, IsSharp R B)
     (hJ : ∀ ζ, ζ ∈ α → ∃ γ, γ ∈ α ∧ (uf G).j ζ = wf G γ) : LimitSharpEq d G := by
   intro h' G' N _ _ jN k hN ℚ K H e R he h1 h2 B₀ hB₀
   obtain ⟨Θ, hΘl, -, hωΘ, hΘZ, hNZ, σ₀, hσ₀, hseq⟩ :=
-    hN.exists_collapsed_level hd hα hαβ hdα hJ hdα
+    hN.exists_collapsed_level hd hα hdα hJ hdα
   have hlP : ∀ {κ}, IsInacc κ → supSeq d ∈ κ → (levyCol (supSeq d)).P ∈ Vs κ := fun hκ h =>
     (levyCol_mem_Vs hκ.1.1 hκ.2.1 h).1
   obtain ⟨h3, h4⟩ := sharps_of_level hΘl hωΘ (i := K.chkEmb.comp G.chkEmb) (iW := H.chkEmb)
@@ -339,10 +301,8 @@ theorem _root_.Larson2012.limitSharpEq_of_j_mem (hd : IsWoodinSeq d) (hα : IsIn
           (congrArg K.chkEmb h7).trans (he t).symm, (congrArg K.chkEmb h8).trans (he κ).symm⟩
       rw [← H.chkEmb.map_app]
       exact H.isInacc_chk (h3.2.2 i hi) (hlP (h3.2.2 i hi) (h5 i hi))) hB₀
-  have h5 := levyCol_mem_Vs hα.1.1 hα.2.1 hdα
-  obtain ⟨B, hB⟩ := exists_isEMTheory_ext hα hE h5.1 h5.2 H
-    ((H.isInacc_chk hα h5.1).mem_Vs_of_subset_Rl h3.1) h3.isBase
-  exact ⟨B, isSharp_iff.2 ⟨h3, hB⟩, h4 B (isSharp_iff.2 ⟨h3, hB⟩)⟩
+  obtain ⟨B, hB⟩ := hS H h3
+  exact ⟨B, hB, h4 B hB⟩
 
 end IsLimModel
 

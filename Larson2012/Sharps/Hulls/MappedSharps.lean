@@ -1,7 +1,7 @@
 module
 
-public import Larson2012.Sharps.GenericSharps
-public import Larson2012.Sharps.StretchedHulls
+public import Larson2012.Sharps.Hulls.GenericSharps
+public import Larson2012.Sharps.Hulls.StretchedModels
 
 /-!
 # The theory of a generic set of constants in larger models (Section 7)

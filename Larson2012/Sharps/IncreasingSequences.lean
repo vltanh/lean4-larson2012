@@ -25,12 +25,21 @@ namespace Larson2012
 
 universe u
 
-variable {V : Type u} [L.Structure V] [IsZF V] {A M N S T e e' l m p x ι : V}
+variable {V : Type u} [L.Structure V] [IsZF V] {A M N S T e e' i j l m p x ι : V}
 
 /-! ### Increasing sequences -/
 
 theorem IsIncr.mono (h : IsIncr e N S) (hST : S ⊆ T) : IsIncr e N T :=
   ⟨h.1.isFn.isFunc fun _ ha => hST _ (h.1.app_mem ha), h.2⟩
+
+/-- An increasing sequence preserves the order of the indices in both directions. -/
+theorem IsIncr.mem_iff (hN : IsOrd N) (he : IsIncr e N S) (hi : i ∈ N) (hj : j ∈ N) :
+    app e i ∈ app e j ↔ i ∈ j := by
+  refine ⟨fun h => ?_, he.2 i j hj⟩
+  rcases (hN.mem hi).trichotomy (hN.mem hj) with h1 | rfl | h1
+  · exact h1
+  · exact (mem_irrefl _ h).elim
+  · exact (mem_asymm h (he.2 j i hi h1)).elim
 
 /-- The increasing enumeration of an initial segment of a set of ordinals. -/
 theorem exists_isIncr (hS : ∀ a, a ∈ S → IsOrd a) (hNO : IsOrd N) (hN : N ⊆ ot S) :

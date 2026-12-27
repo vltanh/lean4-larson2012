@@ -5,10 +5,12 @@ public import SetModel.StationaryTower.HullPair
 public import SetModel.Determinacy.MartinSteelInV
 
 /-!
-# Levels below an inaccessible cardinal that satisfy ZFC
+# Inaccessible cardinals in transitive sets and classes
 
-For an inaccessible cardinal `κ` there are arbitrarily large limit ordinals `Θ < κ` such that `V_Θ`
-is an elementary submodel of `V_κ` and thus a model of ZFC (`IsInacc.exists_isZFC_level`).
+* `IsInacc.exists_isZFC_level`: for an inaccessible cardinal `κ` there are arbitrarily large limit
+  ordinals `Θ < κ` such that `V_Θ` is an elementary submodel of `V_κ` and thus a model of ZFC.
+* `EndEmb.isInacc_of_map`: an inaccessible cardinal is inaccessible in every transitive class that
+  contains it and satisfies ZFC.
 -/
 
 @[expose] public section
@@ -17,7 +19,7 @@ open FirstOrder FirstOrder.Language
 
 namespace SetModel
 
-universe u
+universe u v
 
 variable {V : Type u} [L.Structure V]
 
@@ -88,5 +90,24 @@ theorem IsInacc.exists_isZFC_level {κ ξ : V} (hκ : IsInacc κ) (hξ : ξ ∈ 
   refine ⟨Θ, hΘ, hξΘ, hΘl, ?_⟩
   have : setSub (Vs Θ) ⊨ ZFC := (e.theory_model_iff ZFC).2 models_ZFC
   infer_instance
+
+/-- An ordinal that is an inaccessible cardinal in a larger model is one in every transitive class
+that satisfies ZFC. -/
+theorem EndEmb.isInacc_of_map {W : Type u} {U : Type v} [L.Structure W] [L.Structure U] [IsZFC W]
+    [IsZF U] (e : EndEmb W U) {δ : W} (hδ : IsInacc (e δ)) : IsInacc δ := by
+  refine ⟨⟨e.isLim_iff.1 hδ.1.1, fun ξ hξ f hf => ?_⟩,
+    e.mem_iff.1 (by rw [e.map_omega]; exact hδ.2.1), fun ξ hξ => ?_⟩
+  · obtain ⟨β, hβ, h1⟩ := hδ.1.2 (e ξ) (e.mem_iff.2 hξ) (e f) (e.isFunc_iff.2 hf)
+    obtain ⟨β, hβ', rfl⟩ := e.mem_map.1 hβ
+    exact ⟨β, hβ', fun η hη => e.mem_iff.1 (by rw [e.map_app]; exact h1 _ (e.mem_iff.2 hη))⟩
+  · obtain ⟨c, hc, h2, h3⟩ := exists_card (power ξ)
+    rcases hc.1.mem_or_subset (e.isOrd_iff.1 hδ.1.1.1) with h5 | h5
+    · exact ⟨c, h5, h2⟩
+    · obtain ⟨β, hβ, h6⟩ := hδ.2.2 (e ξ) (e.mem_iff.2 hξ)
+      have h7 : e (power ξ) ⊆ power (e ξ) := fun x hx => by
+        obtain ⟨y, hy, rfl⟩ := e.mem_map.1 hx
+        exact mem_power.2 (e.subset_iff.2 (mem_power.1 hy))
+      exact (hδ.1.isCard.2 β hβ
+        ((e.leC ((leC_of_subset h5).trans h3)).trans ((leC_of_subset h7).trans h6))).elim
 
 end SetModel

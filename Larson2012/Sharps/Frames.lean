@@ -207,6 +207,10 @@ theorem app_mem (h : IsFrame A B D β I φ) (hξ : ξ ∈ D) : app φ ξ ∈ I :
 theorem ot_eq (h : IsFrame A B D β I φ) (hD : ∀ a, a ∈ D → IsOrd a) : ot I = ot D :=
   (ot_eq_ot hD h.1.isOrd_mem h.2.1 h.2.2.1 h.2.2.2).symm
 
+/-- The order type of the indiscernibles is a limit ordinal for the frame of the set `ω`. -/
+theorem isLim_ot (h : IsFrame A B omega β I φ) : IsLim (ot I) := by
+  rw [h.ot_eq fun _ ha => isOrd_of_mem_omega ha, ot_of_isOrd isOrd_omega]; exact isLim_omega
+
 /-- The indiscernibles below the indiscernible with the index `ξ` have the indices below `ξ`. -/
 theorem ot_inter_eq (h : IsFrame A B D β I φ) (hD : ∀ a, a ∈ D → IsOrd a) (hξ : ξ ∈ D) :
     ot (I ∩ app φ ξ) = ot (D ∩ ξ) :=

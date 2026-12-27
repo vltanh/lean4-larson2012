@@ -1,6 +1,6 @@
 module
 
-public import Larson2012.Sharps.GenericIndiscernibles
+public import Larson2012.Sharps.Hulls.GenericIndiscernibles
 public import Larson2012.Sharps.InnerModels
 public import Larson2012.Sharps.MeasureIndiscernibles
 

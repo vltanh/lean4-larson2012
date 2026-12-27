@@ -1,7 +1,6 @@
 module
 
 public import Larson2012.Sharps.ModelAxioms
-public import Larson2012.Sharps.UnboundedIndiscernibles
 
 /-!
 # The model of a theory with the conditions of the sharp is a level of `L(A)` (Section 7)

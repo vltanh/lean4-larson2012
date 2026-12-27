@@ -1,14 +1,14 @@
 module
 
-public import Larson2012.CompletelyJonsson.EmbeddingBound
+public import Larson2012.Basic.SetTheory.RestrictedEmbeddings
 public import Larson2012.Sharps.LimitCollapse
 public import Larson2012.Wellfoundedness.CollapsedLevels
 
 /-!
 # Levels of the limit model inside the ultrapower
 
-`N` is the limit model of Section 7, `m : N → Ult(V, G)` its embedding in the ultrapower, and `α` an
-inaccessible cardinal above `λ`, at most the height of the tower of `G`.
+`N` is the limit model of Section 7, `m : N → Ult(V, G)` its embedding in the ultrapower, and `α`, the
+height of the tower of `G`, is an inaccessible cardinal above `λ`.
 
 * `exists_cl_fn`: for a set `S ∈ V_α` of functions, the map `f ↦ [f]_G` on `S` belongs to
   `Ult(V, G)`.
@@ -25,19 +25,18 @@ namespace Larson2012
 
 universe u
 
-variable {V : Type u} [L.Structure V] [IsZFC V] {α β : V}
+variable {V : Type u} [L.Structure V] [IsZFC V] {α : V}
 
 /-- For an inaccessible `α` and a set `S ∈ V_α`, the ultrapower contains a function that maps each
 function `f ∈ S` with domain in `G` to its class: `[f]_G = j(f)(j[⋃ dom f])`, and the restriction of
 `j` to a level of `V` belongs to the ultrapower. -/
-theorem exists_cl_fn (hα : IsInacc α) (hαβ : α ⊆ β) {h : Suits none β}
-    (G : Generic (towF none β h)) {S : V} (hS : S ∈ Vs α) :
+theorem exists_cl_fn (hα : IsInacc α) {h : Suits none α}
+    (G : Generic (towF none α h)) {S : V} (hS : S ∈ Vs α) :
     ∃ F : (uf G).Ult, ∀ f a, f ∈ S → a ∈ G → IsFn f a → app F (wf G f) = cl G f := by
   have hαO := hα.1.1.1
   have := hα.isZFC_Vs
-  let ε := wfEmbOf G hαO hαβ
-  have hVV := Vs_mono hαO h.lim.1 hαβ
-  obtain ⟨g, -, hg⟩ := exists_j_restrict (G := G) (hVV _ (tc_singleton_mem_Vs hα.1.1 hS))
+  let ε := wfEmb G
+  obtain ⟨g, -, hg⟩ := exists_j_restrict (G := G) (tc_singleton_mem_Vs hα.1.1 hS)
   have hT := isTrans_tc (upair S S)
   have hST : S ∈ tc (upair S S) := self_mem_tc_singleton S
   refine ⟨lam (wf G S) fun w => app (app g w) (repl (sUnion (dom w)) (app g)),
@@ -57,8 +56,8 @@ theorem exists_cl_fn (hα : IsInacc α) (hαβ : α ⊆ β) {h : Suits none β}
       exact h4.trans (congrArg sUnion hfa.dom_eq)
     rw [← h3]
     exact h2.symm
-  have haV : sUnion a ∈ Vs β := isTrans_mem_Vs h.lim hU (tc_singleton_mem_Vs h.lim (hVV _ hS))
-  rw [app_lam ((mem_wf (hVV _ hS)).2 ⟨f, hf, rfl⟩), hg f hfT, remark1_12_form G ha hfa, h1]
+  have haV : sUnion a ∈ Vs α := isTrans_mem_Vs h.lim hU (tc_singleton_mem_Vs h.lim hS)
+  rw [app_lam ((mem_wf hS).2 ⟨f, hf, rfl⟩), hg f hfT, remark1_12_form G ha hfa, h1]
   refine congrArg _ (SetModel.ext fun z => ?_)
   rw [mem_repl (by prove_def), mem_im haV]
   constructor
@@ -70,7 +69,7 @@ theorem exists_cl_fn (hα : IsInacc α) (hαβ : α ⊆ β) {h : Suits none β}
 
 namespace IsLimModel
 
-variable {d Θ : V} {h : Suits none β} {G : Generic (towF none β h)}
+variable {d Θ : V} {h : Suits none α} {G : Generic (towF none α h)}
   {h' : ∀ i, i ∈ (omega : V) → Suits (some omega) (app d i)}
   {G' : ∀ i hi, Generic (towF (some omega) (app d i) (h' i hi))} {N : Type u} [L.Structure N]
   {jN : V ↪ₑ[L] N} {k : ∀ i hi, (uf (G' i hi)).Ult ↪ₑ[L] N}
@@ -83,20 +82,15 @@ theorem emb_jN (hN : IsLimModel G h' G' N jN k) {m : N ↪ₑ[L] (uf G).Ult}
   rw [← hN.comm ∅ empty_mem_omega, ← cl_const ha x, hm ∅ empty_mem_omega _ a ha (isFn_lam a),
     cl_const ((hN.trace _ _ _).1 ha).1 x]
 
-theorem _root_.Larson2012.emb_mem_iff {N M : Type u} [L.Structure N] [L.Structure M] [IsZF N]
-    [IsZF M] (m : N ↪ₑ[L] M) {x y : N} : m x ∈ m y ↔ x ∈ y :=
-  UP.map_iff (P := fun _ c => c 0 ∈ c 1) (by prove_up) m ![x, y]
-
 /-- For `Θ < α` the image under `m` of the level `V_{j(Θ)}` of the limit model belongs to the
 ultrapower: its elements are the classes of the functions with values in `V_Θ` and domain in one of
 the filters `G_i`. -/
 theorem exists_range_level [IsZF N] (hd : IsWoodinSeq d) (hN : IsLimModel G h' G' N jN k)
     {m : N ↪ₑ[L] (uf G).Ult}
     (hm : ∀ i hi f b, b ∈ G' i hi → IsFn f b → m (k i hi (cl (G' i hi) f)) = cl G f)
-    (hα : IsInacc α) (hαβ : α ⊆ β) (hdα : supSeq d ∈ α) (hΘ : Θ ∈ α) :
+    (hα : IsInacc α) (hdα : supSeq d ∈ α) (hΘ : Θ ∈ α) :
     ∃ A : (uf G).Ult, ∀ w, w ∈ A ↔ ∃ x, x ∈ jN (Vs Θ) ∧ w = m x := by
   have hαO := hα.1.1.1
-  have hVV := Vs_mono hαO h.lim.1 hαβ
   have hdO := hαO.mem hdα
   have hΘO := hαO.mem hΘ
   have hi' : ∀ i, i ∈ (omega : V) → tow (some omega) (app d i) ⊆ Vs (supSeq d) := fun i hi b hb =>
@@ -112,12 +106,12 @@ theorem exists_range_level [IsZF N] (hd : IsWoodinSeq d) (hN : IsLimModel G h' G
     exact mem_power.2 fun p hp => by
       obtain ⟨Y, hY, rfl⟩ := h2.mem_iff.1 hp
       exact opair_mem_prod.2 ⟨isTrans_Vs hdO _ (hi' i hi _ h1) _ hY, h3 Y hY⟩
-  obtain ⟨F, hF⟩ := exists_cl_fn hα hαβ G hSV
-  obtain ⟨v, hv⟩ := lemma1_11_4 G (hαβ _ hdα)
+  obtain ⟨F, hF⟩ := exists_cl_fn hα G hSV
+  obtain ⟨v, hv⟩ := lemma1_11_4 G hdα
   have := hα.isZFC_Vs
   have hdom : ∀ f, f ∈ S → dom (wf G f) = wf G (dom f) := fun f hf => by
     have hfV := isTrans_Vs hαO _ hSV _ hf
-    have h1 := (wfEmbOf G hαO hαβ).map_dom ⟨f, hfV⟩
+    have h1 := (wfEmb G).map_dom ⟨f, hfV⟩
     refine h1.symm.trans (congrArg (wf G) ?_)
     exact (setEmb (isTrans_Vs hαO)).map_dom ⟨f, hfV⟩
   have hdV : ∀ f, f ∈ S → dom f ∈ Vs (supSeq d) := fun f hf => by
@@ -127,8 +121,8 @@ theorem exists_range_level [IsZF N] (hd : IsWoodinSeq d) (hN : IsLimModel G h' G
     rw [hdom f hf, hv]
     constructor
     · rintro ⟨b, hb, hbV, h1⟩
-      rwa [(wf_eq_wf_iff (hVV _ (Vs_mono hdO hαO (hαO.1 _ hdα) _ (hdV f hf)))
-        (hVV _ (Vs_mono hdO hαO (hαO.1 _ hdα) _ hbV))).1 h1]
+      rwa [(wf_eq_wf_iff (Vs_mono hdO hαO (hαO.1 _ hdα) _ (hdV f hf))
+        (Vs_mono hdO hαO (hαO.1 _ hdα) _ hbV)).1 h1]
     · exact fun h1 => ⟨_, h1, hdV f hf, rfl⟩
   refine ⟨sep (repl (sep (wf G S) fun w => dom w ∈ v) (app F)) fun y => y ∈ (uf G).j (Vs Θ),
     fun w => ?_⟩
@@ -136,7 +130,7 @@ theorem exists_range_level [IsZF N] (hd : IsWoodinSeq d) (hN : IsLimModel G h' G
   constructor
   · rintro ⟨⟨y, hy, rfl⟩, h2⟩
     obtain ⟨hy, h1⟩ := (mem_sep (by prove_def)).1 hy
-    obtain ⟨f, hf, rfl⟩ := (mem_wf (hVV _ hSV)).1 hy
+    obtain ⟨f, hf, rfl⟩ := (mem_wf hSV).1 hy
     obtain ⟨i, hi, hfi⟩ := (hS f).1 hf
     have h3 := (hdG f hf).1 h1
     have h4 := mem_fnS.1 hfi
@@ -165,7 +159,7 @@ theorem exists_range_level [IsZF N] (hd : IsWoodinSeq d) (hN : IsLimModel G h' G
     have h5 : f₂.val ∈ S := (hS _).2 ⟨i, hi, h1⟩
     have h6 := ((hN.trace i hi _).1 h3).1
     refine ⟨wf G f₂.val, (mem_sep (by prove_def)).2
-      ⟨(mem_wf (hVV _ hSV)).2 ⟨_, h5, rfl⟩, (hdG _ h5).2 h6⟩, ?_⟩
+      ⟨(mem_wf hSV).2 ⟨_, h5, rfl⟩, (hdG _ h5).2 h6⟩, ?_⟩
     rw [hF _ _ h5 h6 h4, ← hm i hi _ _ h3 h4, ← h2]
     exact congrArg (fun u => m (k i hi u)) (cl_eq_cls h3 h4).symm
 
@@ -173,22 +167,22 @@ theorem exists_range_level [IsZF N] (hd : IsWoodinSeq d) (hN : IsLimModel G h' G
 ZF in the limit model `N`, this level of `N` is isomorphic to a transitive part of `Ult(V, G)`. The
 isomorphism `E` is the collapse of the image of the level under the embedding of `N` in
 `Ult(V, G)`. It identifies `j(x)` with `x` for `x ∈ V_ω`, its values belong to the level `V_{j(Θ)}`
-of `Ult(V, G)`, and every ordinal below `Θ` is a value of `E`, because `β ≤ E(j(β))`. -/
+of `Ult(V, G)`, and every ordinal below `Θ` is a value of `E`, because `ξ ≤ E(j(ξ))`
+for every `ξ < Θ`. -/
 theorem exists_level_emb [IsZF N] (hd : IsWoodinSeq d) (hN : IsLimModel G h' G' N jN k)
     {m : N ↪ₑ[L] (uf G).Ult}
     (hm : ∀ i hi f b, b ∈ G' i hi → IsFn f b → m (k i hi (cl (G' i hi) f)) = cl G f)
-    (hα : IsInacc α) (hαβ : α ⊆ β) (hdα : supSeq d ∈ α) (hΘ : Θ ∈ α) (hΘl : IsLim Θ)
+    (hα : IsInacc α) (hdα : supSeq d ∈ α) (hΘ : Θ ∈ α) (hΘl : IsLim Θ)
     (hΘω : omega ∈ Θ) [IsZF (setSub (jN (Vs Θ)))] :
     ∃ E : EndEmb (setSub (jN (Vs Θ))) (uf G).Ult,
       (∀ x, x ∈ Vs (omega : V) → ∀ hx, E ⟨jN x, hx⟩ = wf G x) ∧
       (∀ x, E x ∈ Vs ((uf G).j Θ)) ∧ ∀ ξ, ξ ∈ Θ → ∃ x, E x = wf G ξ := by
   have hjj : ∀ x y, jN x ∈ jN y ↔ x ∈ y := fun x y => emb_mem_iff jN
   have hαO := hα.1.1.1
-  have hVV := Vs_mono hαO h.lim.1 hαβ
   have hVΘ := isTrans_Vs hΘl.1
   have hT : IsTrans (jN (Vs Θ)) :=
     (UP.map_iff (P := fun _ c => IsTrans (c 0)) (by prove_up) jN ![Vs Θ]).2 hVΘ
-  obtain ⟨A, hA⟩ := hN.exists_range_level hd hm hα hαβ hdα hΘ
+  obtain ⟨A, hA⟩ := hN.exists_range_level hd hm hα hdα hΘ
   let i : setSub (jN (Vs Θ)) → (uf G).Ult := fun x => m x
   have hcov : IsCov i A := by
     refine ⟨fun w hw => ?_, fun y z hy hz => ?_⟩
@@ -205,7 +199,7 @@ theorem exists_level_emb [IsZF N] (hd : IsWoodinSeq d) (hN : IsLimModel G h' G' 
   refine ⟨E, fun x hx hx' => ?_, fun x => ?_, ?_⟩
   · have h4 : ∀ y, y ∈ Vs (omega : V) → m (jN y) = wf G y := fun y hy => by
       rw [hN.emb_jN hm, j_eq_wf_of_mem_Vs_omega hy]
-    have hωV : Vs (omega : V) ∈ Vs β := Vs_mem_Vs h.lim h.omega_mem
+    have hωV : Vs (omega : V) ∈ Vs α := Vs_mem_Vs h.lim h.omega_mem
     have h5 : wf G (Vs (omega : V)) ⊆ A := fun z hz => by
       obtain ⟨y, hy, rfl⟩ := (mem_wf hωV).1 hz
       exact (hA _).2 ⟨jN y, (hjj _ _).2 (Vs_mono isOrd_omega hΘl.1 (hΘl.1.1 _ hΘω) y hy),
@@ -217,7 +211,7 @@ theorem exists_level_emb [IsZF N] (hd : IsWoodinSeq d) (hN : IsLimModel G h' G' 
     have h1 : m x ∈ Vs ((uf G).j Θ) := by
       rw [← j_Vs, ← hN.emb_jN hm]; exact (emb_mem_iff m).2 x.property
     exact (isOrd_rk _).mem_of_subset_of_mem hjΘ (rk_col_subset A (m x)) ((mem_Vs hjΘ).1 h1)
-  · have hΘV := hVV _ (ord_mem_Vs hα.1.1 hΘ)
+  · have hΘV := ord_mem_Vs hα.1.1 hΘ
     obtain ⟨g, -, hg⟩ := exists_j_restrict (G := G) hΘV
     have hmem : ∀ ξ, ξ ∈ Θ → jN ξ ∈ jN (Vs Θ) := fun ξ hξ => (hjj _ _).2 (ord_mem_Vs hΘl hξ)
     have hEj : ∀ ξ (hξ : ξ ∈ Θ), E ⟨_, hmem ξ hξ⟩ = col A (app g (wf G ξ)) := fun ξ hξ => by
