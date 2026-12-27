@@ -1,6 +1,6 @@
 module
 
-public import Larson2012.HomogeneousSets.Defs
+public import Larson2012.Basic.HomogeneousSets.Defs
 public import SetModel.SetTheory.ConstructibleChoice
 
 /-!

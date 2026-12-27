@@ -7,7 +7,6 @@ public import Larson2012.HomogeneousSets.TowerUltrapower
 
 * `definition8_1_zero`, `definition8_1_ultrapowers`: the measure `μ_0`, the ultrapowers
   `Ult(V, μ_i)` and their limit `Ult(V, μ̄)`, with the embeddings between them.
-* `CtblComplete.exists_thread`: threads through the sets that are given by a definable property.
 * `exercise8_3`, `lemma8_4`: `Ult(V, μ̄)` is wellfounded if and only if the tower is countably
   complete.
 -/
@@ -124,21 +123,6 @@ theorem definition8_1_ultrapowers (h : IsMeasTower Z μ) :
       (hk' hl (isFn_lam _)).symm)
   · obtain ⟨i, f, -, hi, hf, rfl⟩ := exists_tcl hN u
     exact ⟨i, hi, c i f, (hk' hi hf).symm⟩
-
-/-- A thread through the sets of the finite sequences with the property `R k`, for a countably
-complete tower. -/
-theorem CtblComplete.exists_thread (hc : CtblComplete Z μ) {R : V → V → Prop}
-    (h : ∀ k, k ∈ (omega : V) → sep (funcs k Z) (R k) ∈ app μ k)
-    (hR : DP fun c : Fin 2 → V => R (c 0) (c 1) := by prove_def) :
-    ∃ σ, IsFunc σ omega Z ∧ ∀ k, k ∈ (omega : V) → R k (rst σ k) := by
-  have hR' : ∀ {n : ℕ} {f g : (Fin n → V) → V}, DT f → DT g → DP fun c => R (f c) (g c) :=
-    fun hf hg => hR.comp₂ hf hg
-  obtain ⟨σ, hσ, h1⟩ := hc (lam omega fun k => sep (funcs k Z) (R k)) fun k hk => by
-    rw [app_lam hk]; exact h k hk
-  refine ⟨σ, hσ, fun k hk => ?_⟩
-  have h2 := h1 k hk
-  rw [app_lam hk] at h2
-  exact ((mem_sep).1 h2).2
 
 /-- The ultrapower by a countably complete ultrafilter is wellfounded. -/
 theorem IsComplUF.ultWF {ω₁ U S : V} (h1 : IsOmega1 ω₁) (hU : IsComplUF U ω₁ S) : UltWF S U := by

@@ -1,7 +1,8 @@
 module
 
-public import Larson2012.HomogeneousSets.Defs
+public import Larson2012.Basic.HomogeneousSets.Defs
 public import Larson2012.Basic.SetTheory.Measurable
+public import Larson2012.Basic.HomogeneousSets.Bridges
 
 /-!
 # The ultrapower of a tower of measures, and Łoś's theorem
@@ -30,18 +31,6 @@ universe u
 section ZF
 
 variable {V : Type u} [L.Structure V] [IsZF V] {Z μ i j k σ A : V}
-
-theorem funcs_rst (hσ : σ ∈ funcs j Z) (h : i ⊆ j) : rst σ i ∈ funcs i Z :=
-  mem_funcs.2 ((mem_funcs.1 hσ).rst h)
-
-/-- The only function on the empty set is the empty set. -/
-theorem funcs_empty_eq (Z : V) : funcs ∅ Z = upair ∅ ∅ := ext fun f => by
-  rw [mem_funcs, mem_upair, or_self]
-  refine ⟨fun hf => eq_empty_iff.2 fun p hp => ?_, ?_⟩
-  · obtain ⟨a, _, ha, -⟩ := mem_prod.1 (hf.1 p hp)
-    exact notMem_empty a ha
-  · rintro rfl
-    exact ⟨fun p hp => (notMem_empty p hp).elim, fun a ha => (notMem_empty a ha).elim⟩
 
 theorem omega_union_mem (hi : i ∈ (omega : V)) (hj : j ∈ (omega : V)) : i ∪ j ∈ (omega : V) :=
   isOrd_omega.union_mem hi hj

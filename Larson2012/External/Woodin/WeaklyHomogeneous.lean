@@ -4,9 +4,8 @@ public import Larson2012.External.FengMagidorWoodin.PropertyOfBaire
 public import Larson2012.External.MartinSteel.Complements
 public import Larson2012.External.Woodin.CountableSystem
 public import Larson2012.External.Woodin.CountableTower
-public import Larson2012.HomogeneousSets.ComplementingTrees
-public import Larson2012.HomogeneousSets.Towers
 public import Larson2012.Basic.SetTheory.Levels
+public import Larson2012.Basic.HomogeneousSets.IntermediateExtensions
 public import SetModel.Determinacy.RepresentedOrdinals
 
 /-!

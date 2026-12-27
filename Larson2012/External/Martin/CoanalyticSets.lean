@@ -1,7 +1,7 @@
 module
 
 public import Larson2012.External.Martin.IteratedMeasures
-public import Larson2012.HomogeneousSets.Bridges
+public import Larson2012.Basic.HomogeneousSets.Bridges
 
 /-!
 # Coanalytic sets are homogeneously Suslin

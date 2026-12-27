@@ -1,6 +1,5 @@
 module
 
-public import Larson2012.HomogeneousSets.IntermediateTruth
 public import Larson2012.Sharps.ForcedSharp
 public import Larson2012.Sharps.Hulls.CollapsedSharps
 public import Larson2012.Sharps.LimitSharp

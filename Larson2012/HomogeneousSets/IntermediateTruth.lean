@@ -1,6 +1,7 @@
 module
 
 public import Larson2012.HomogeneousSets.IntermediateModels
+public import Larson2012.Basic.SetTheory.LevyExtension
 public import SetModel.UniversallyBaire.CollapseReduction
 public import SetModel.UniversallyBaire.MissedNames
 public import SetModel.Forcing.BoxExtension
@@ -359,12 +360,6 @@ theorem holdsAt_atF_iff (hδ : IsLim δ) (hω : omega ∈ δ) (G : Generic ℙ) 
       exact opair_mem_Vs hδ hP (opair_mem_Vs hδ hR (opair_mem_Vs hδ (power_mem_Vs hδ hP)
         (opair_mem_Vs hδ hτV (isTrans_Vs hδ.1 _ hP p (G.mem_P hp)))))
     · exact G.mem_gen
-
-omit [Countable V] in
-/-- The orders `Col(ω, <β)`, for `β < δ`, belong to `V_δ`. -/
-theorem colR_mem_Vs {β : V} (hl : IsLim δ) (hω : omega ∈ δ) (hβ : β ∈ δ) : colR β ∈ Vs δ := by
-  have h1 := colP_mem_Vs hl hω hβ
-  exact isTrans_mem_Vs hl (fun z hz => ((mem_sep (by prove_def)).1 hz).1) (prod_mem_Vs hl h1 h1)
 
 /-- **The code of the truths, in `V`.** The formula `atF` with the parameter `satCode ψ x δ` defines
 the set of the reals `r` with `ψ(r, x)`. -/

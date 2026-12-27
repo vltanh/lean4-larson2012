@@ -1,7 +1,7 @@
 module
 
 public import Larson2012.Basic.SetTheory.PairedSequences
-public import Larson2012.HomogeneousSets.Bridges
+public import Larson2012.Basic.HomogeneousSets.Bridges
 public import SetModel.Determinacy.HomogeneousUB
 
 /-!
