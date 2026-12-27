@@ -1,7 +1,7 @@
 module
 
 public import Larson2012.Basic.Forcing.MaximalPrinciple
-public import Larson2012.ForcingApplications.DenseEmbeddings
+public import Larson2012.Basic.Forcing.DenseEmbeddings
 public import SetModel.Forcing.GenericExtension
 public import SetModel.Forcing.UniformRelation
 public import SetModel.SetTheory.LargeCardinals

@@ -1,7 +1,6 @@
 module
 
 public import Larson2012.External.Solovay.MeasureTrees
-public import Larson2012.ForcingApplications.Defs
 
 /-!
 # The Chang model and the regularity properties of sets of reals (Section 6)
@@ -120,9 +119,5 @@ of the `v` with `(v, q) ∈ t` for some `q ∈ H ∩ Col(ω, <γ)`. -/
 def IsSymReals {l : V} (H : Generic (levyCol l)) (R : H.Ext) : Prop :=
   ∀ x, x ∈ R ↔ x ∈ Rl H.Ext ∧ ∃ γ t : V, γ ∈ l ∧
     ∀ u, u ∈ x ↔ ∃ v q, opair v q ∈ t ∧ q ∈ H ∧ q ∈ colP γ ∧ u = H.chkEmb v
-
-/-- The forcing notion `ℙ` is atomless: below each condition there are two incompatible ones. -/
-def Atomless (ℙ : ForcingNotion V) : Prop :=
-  ∀ p, p ∈ ℙ.P → ∃ q r, Le ℙ.P ℙ.R q p ∧ Le ℙ.P ℙ.R r p ∧ ¬ Comp ℙ q r
 
 end Larson2012

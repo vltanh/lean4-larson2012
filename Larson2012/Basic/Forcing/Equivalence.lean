@@ -1,6 +1,6 @@
 module
 
-public import Larson2012.ForcingApplications.BooleanAlgebras
+public import Larson2012.Basic.Forcing.BooleanAlgebras
 
 /-!
 # Compositions and products of dense embeddings

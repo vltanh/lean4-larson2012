@@ -7,6 +7,7 @@ public import Larson2012.External.Woodin.CountableTower
 public import Larson2012.HomogeneousSets.ComplementingTrees
 public import Larson2012.HomogeneousSets.Towers
 public import Larson2012.Basic.SetTheory.Levels
+public import SetModel.Determinacy.RepresentedOrdinals
 
 /-!
 # Trees that project to complements after forcing with the countable tower (Woodin)

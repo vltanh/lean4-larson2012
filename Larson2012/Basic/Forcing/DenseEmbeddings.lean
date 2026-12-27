@@ -1,6 +1,6 @@
 module
 
-public import Larson2012.ForcingApplications.Defs
+public import Larson2012.Basic.Forcing.Defs
 public import SetModel.Forcing.GenericExtension
 
 /-!

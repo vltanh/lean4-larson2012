@@ -2,7 +2,7 @@ module
 
 public import Larson2012.Basic.SetTheory.RealSegments
 public import Larson2012.External.Solovay.DenseSets
-public import Larson2012.ForcingApplications.Equivalence
+public import Larson2012.Basic.Forcing.Equivalence
 public import Larson2012.HomogeneousSets.Bridges
 public import Larson2012.External.Solovay.Decision
 public import SetModel.Determinacy.MartinSteelInV

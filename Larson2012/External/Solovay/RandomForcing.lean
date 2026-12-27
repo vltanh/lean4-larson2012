@@ -2,7 +2,7 @@ module
 
 public import Larson2012.External.Solovay.DenseSets
 public import Larson2012.External.Solovay.TreeExhaustion
-public import Larson2012.ForcingApplications.Defs
+public import Larson2012.Basic.Forcing.Defs
 
 /-!
 # Random forcing

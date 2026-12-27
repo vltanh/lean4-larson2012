@@ -1,7 +1,7 @@
 module
 
 public import Larson2012.Basic.StationaryTower.Defs
-public import Larson2012.ForcingApplications.Defs
+public import Larson2012.Basic.Forcing.Defs
 
 /-!
 # Two forms of the countable tower
