@@ -1,9 +1,9 @@
 module
 
-public import Larson2012.Sharps.CorrespondingIndiscernibles
-public import Larson2012.Sharps.GenericSharps
+public import Larson2012.Sharps.Hulls.CorrespondingIndiscernibles
+public import Larson2012.Sharps.Hulls.GenericSharps
 public import Larson2012.Sharps.SharpTransfer
-public import Larson2012.Sharps.StretchedHulls
+public import Larson2012.Sharps.Hulls.StretchedModels
 public import SetModel.StationaryTower.HullPair
 
 /-!

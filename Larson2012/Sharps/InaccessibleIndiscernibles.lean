@@ -1,8 +1,9 @@
 module
 
-public import Larson2012.CompletelyJonsson.EmbeddingBound
+public import Larson2012.Basic.SetTheory.InaccessibleLevels
 public import Larson2012.Sharps.InnerModels
 public import Larson2012.Sharps.Height
+public import SetModel.Reflection.Setting
 
 /-!
 # The theory of the indiscernibles and inaccessible cardinals
@@ -41,12 +42,6 @@ section ZFC
 
 variable {V : Type u} [L.Structure V] [IsZFC V] {A B β κ I N t c p D : V}
 
-theorem _root_.SetModel.IsInacc.mem_Vs_of_subset_Rl (hκ : IsInacc κ) (hA : A ⊆ Rl V) :
-    A ∈ Vs κ := by
-  have h1 := ord_mem_Vs hκ.1.1 hκ.2.1
-  exact isTrans_mem_Vs hκ.1.1 (fun x hx => mem_power.2 (mem_Rl.1 (hA x hx)).1)
-    (power_mem_Vs hκ.1.1 (prod_mem_Vs hκ.1.1 h1 h1))
-
 /-- **The theory at inaccessible cardinals.** Let `A` be a set of reals and `Γ(B, κ) = L_β(A)` for
 an inaccessible cardinal `κ`. Then `β = κ`, and the inaccessible cardinals below `κ` are
 indiscernibles of this model, so that they decide the sentences of `B`. -/
@@ -55,7 +50,7 @@ theorem IsEM.mem_iff_of_isInaccSeq (h : IsEM A B β I) (hA : A ⊆ Rl V) (hI : o
     (hp : p ∈ FinSeq (A ∪ N)) : opair c p ∈ B ↔ interp t p ∈ Sat (Lv A κ) c := by
   have hAω : ∀ a, a ∈ A → a ∉ (omega : V) := fun a ha => notMem_omega_of_mem_Rl (hA a ha)
   have hsz : ∀ {μ : V}, IsInacc μ → SizeLt A μ := fun hμ =>
-    hμ.sizeLt_of_mem (hμ.mem_Vs_of_subset_Rl hA)
+    hμ.sizeLt_of_mem (mem_Vs_of_subset_Rl hμ.1.1 hμ.2.1 hA)
   obtain ⟨h1, h2, h3⟩ := ht
   obtain rfl := h.height_eq hAω h1.1.isCard (hsz h1) h1.2.1 hI
   refine h.theory N t c p hN ⟨h2.1.isFn.isFunc fun i hi => ?_, h2.2⟩ hc hp
@@ -67,7 +62,7 @@ theorem IsEMTheory.exists_isEM_inacc (h : IsEMTheory A B) (hA : A ⊆ Rl V) (hκ
     ∃ I, IsEM A B κ I ∧ ot I = κ := by
   obtain ⟨β, I, h1, h2⟩ := h.2 κ hκ.1.1.1
   obtain rfl := h1.height_eq (fun a ha => notMem_omega_of_mem_Rl (hA a ha)) hκ.1.isCard
-    (hκ.sizeLt_of_mem (hκ.mem_Vs_of_subset_Rl hA)) hκ.2.1 h2
+    (hκ.sizeLt_of_mem (mem_Vs_of_subset_Rl hκ.1.1 hκ.2.1 hA)) hκ.2.1 h2
   exact ⟨I, h1, h2⟩
 
 omit [IsZFC V] in

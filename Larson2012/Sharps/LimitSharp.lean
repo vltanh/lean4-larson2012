@@ -132,7 +132,7 @@ theorem exists_isSharp_of_isWoodin {α : V} (hα : IsWoodin α) {ℙ : ForcingNo
 transitive class of `V[G][K]`, for a generic filter `H` on `Col(ω, <λ)`, and `R` a set of `V[H]`
 with the same reals as `N`. Then `R` has a sharp in `V[H]`, and `(ℝ^#)^N` is this sharp: the two
 sets contain the same sentences of `V`, and the same reals code elements of them. -/
-def LimitSharpEq {β : V} {h : Suits none β} (d : V) (G : Generic (towF none β h)) : Prop :=
+def LimitSharpEq {α : V} {h : Suits none α} (d : V) (G : Generic (towF none α h)) : Prop :=
   ∀ {h' : ∀ i, i ∈ (omega : V) → Suits (some omega) (app d i)}
     {G' : ∀ i hi, Generic (towF (some omega) (app d i) (h' i hi))} {N : Type u} [L.Structure N]
     [IsZF N] {jN : V ↪ₑ[L] N} {k : ∀ i hi, (uf (G' i hi)).Ult ↪ₑ[L] N},

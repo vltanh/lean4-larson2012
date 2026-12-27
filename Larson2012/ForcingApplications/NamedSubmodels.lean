@@ -28,9 +28,6 @@ variable {V : Type u} [L.Structure V] [IsZF V]
 /-- The sequence of the values of a sequence `s` of names, for the set `g` of conditions. -/
 noncomputable def evSeq (g s : V) : V := lam (dom s) fun k => ev g (app s k)
 
-@[defn] protected theorem DT.evSeq {n : ℕ} {f h : (Fin n → V) → V} (hf : DT f) (hh : DT h) :
-    DT fun c => evSeq (f c) (h c) := by unfold Larson2012.evSeq; prove_def
-
 @[defnu] protected theorem UT.evSeq {n : ℕ} {f h : ∀ A : ZModel.{u}, (Fin n → A) → A} (hf : UT f)
     (hh : UT h) : UT fun A c => evSeq (f A c) (h A c) := by unfold Larson2012.evSeq; prove_up
 

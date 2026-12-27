@@ -102,20 +102,6 @@ theorem exists_seqClosed_cond (hκ : IsInacc κ) (hA : A ∈ Vs κ) : ∃ l μ, 
 
 /-! ### The elementary submodel -/
 
-/-- Every parameter `p ∈ V_θ` belongs to an elementary submodel `X` of `V_θ` with `X ∩ ⋃ a ∈ a`, for
-a stationary set `a`. -/
-theorem Stat.exists_isElemSub_trace {a p : V} (ha : Stat a) (haθ : sUnion a ⊆ Vs θ)
-    (hp : p ∈ Vs θ) : ∃ X, IsElemSub X (Vs θ) ∧ p ∈ X ∧ X ∩ sUnion a ∈ a := by
-  obtain ⟨g, hg, h1⟩ := remark1_2_mem (nonempty_iff.2 ⟨p, hp⟩)
-  obtain ⟨f, hf, h2⟩ := exists_closedSeq_and hg
-    (show IsFunc (lam (FinSeq (Vs θ)) fun _ => p) (FinSeq (Vs θ)) (Vs θ) from
-      (isFn_lam _).isFunc fun s hs => by rw [app_lam hs]; exact hp)
-  obtain ⟨B, hB, hBa, hBcl⟩ := ha.exists_closed_trace haθ hf
-  obtain ⟨h3, h4⟩ := h2 B hB hBcl
-  have hpB := app_empty_mem h4
-  rw [app_lam (empty_mem_FinSeq _)] at hpB
-  exact ⟨B, h1 B hB h3, hpB, hBa⟩
-
 /-- For a completely Jónsson cardinal `κ` and `A ∈ V_κ`, there is an elementary submodel `Y` of a
 set `V_θ` that contains `L_κ(A)`, has `κ` ordinals below `κ`, has a countably closed trace on some
 `V_μ`, and does not contain all ordinals below some element `l < μ` of `Y`. -/

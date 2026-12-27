@@ -54,13 +54,11 @@ sec7:sharp	+sec7:limit	the limit model N of the paragraphs before the statement
 sec7:sharp	+sec7:jonsson	the paper does not say why ℝ^# exists in V and in V[H]: α is completely Jónsson, or there is a measurable cardinal below it
 sec7:sharp	+thm:2.4	the paper does not say why ℝ^# exists in V and in V[H]: α is completely Jónsson, or there is a measurable cardinal below it
 sec7:sharp	+sec7:unique	the sharps that are compared are computed in different models, and they are equal because the sharp is unique
-sec7:sharp	+ex:1.13	if α is completely Jónsson, j maps α into α by this exercise, because the sets X in the conditions have |X ∩ α| = α; the paper says only that N is wellfounded enough
+sec7:sharp	+ex:1.13	if α is completely Jónsson, j maps α into α by this exercise and normality, because below each condition b the set of the X ⊆ V_α with X ∩ ⋃b ∈ b and |X ∩ α| = α is stationary; the paper says only that N is wellfounded enough
+sec7:sharp	+lem:1.11.2	if α is completely Jónsson, the levels of N are computed in Ult(V, G), whose wellfounded part contains V_α by this result; the paper says only that N is wellfounded enough
 sec7:sharp	+lem:1.11.4	if α is completely Jónsson, the levels of N are computed in Ult(V, G), which contains the filters G_i by this result; the paper says only that N is wellfounded enough
 sec7:sharp	+lem:1.11.4-restrict	if α is completely Jónsson, the levels of N are computed in Ult(V, G), which contains the restrictions of j to the elements of V_α by this result; the paper says only that N is wellfounded enough
 sec7:sharp	+rem:1.12-form	if α is completely Jónsson, the levels of N are computed in Ult(V, G), whose elements are written in this form; the paper says only that N is wellfounded enough
-sec7:sharp	+ex:5.3-countable	the condition of sec7:condition is stationary by this exercise, which the paper does not mention; for a completely Jónsson α the exercise is used again in the small extension
-sec7:sharp	+lem:3.5	the paper does not say why its argument applies in V[H] if α is completely Jónsson: the set that forces j(α) = α is stationary there by the construction of Exercise 5.3 (`isStatIn_jonssonSet_chk`), which uses this argument
-sec7:sharp	+thm:3.10	the paper does not say why its argument applies in V[H] if α is completely Jónsson: the set that forces j(α) = α is stationary there by the construction of Exercise 5.3 (`isStatIn_jonssonSet_chk`), which uses the embedding argument of this theorem
 sec8:hypotheses	-sec7:sharp	the paper refers to the arguments given above: the formula ψ is about the sharp of ℝ*, so the hypotheses of Theorem 8.15 are verified with the comparison of ℝ^# and (ℝ*)^# in V[r] and in V[G] (`symSharp_chk`), which is the main step of the proof of sec7:sharp
 sec8:hypotheses	+cor:3.11	the comparison of ℝ^# and (ℝ*)^# in the proof of sec7:sharp uses this result
 sec8:hypotheses	+ex:3.13-closed	the comparison of ℝ^# and (ℝ*)^# in the proof of sec7:sharp uses this result
@@ -72,12 +70,10 @@ sec8:sharp-ub	+sec7:unique	the formula φ says that r belongs to some sharp of t
 sec8:hypotheses	+sec7:unique	the comparison of ℝ^# and (ℝ*)^# in the proof of sec7:sharp uses this result
 sec8:hypotheses	+thm:2.4	the comparison of ℝ^# and (ℝ*)^# in the proof of sec7:sharp uses this result
 sec8:hypotheses	+ex:1.13	the comparison of ℝ^# and (ℝ*)^# in the proof of sec7:sharp uses this result
+sec8:hypotheses	+lem:1.11.2	the comparison of ℝ^# and (ℝ*)^# in the proof of sec7:sharp uses this result
 sec8:hypotheses	+lem:1.11.4	the comparison of ℝ^# and (ℝ*)^# in the proof of sec7:sharp uses this result
 sec8:hypotheses	+lem:1.11.4-restrict	the comparison of ℝ^# and (ℝ*)^# in the proof of sec7:sharp uses this result
 sec8:hypotheses	+rem:1.12-form	the comparison of ℝ^# and (ℝ*)^# in the proof of sec7:sharp uses this result
-sec8:hypotheses	+ex:5.3-countable	the comparison of ℝ^# and (ℝ*)^# in the proof of sec7:sharp uses this result
-sec8:hypotheses	+lem:3.5	the comparison of ℝ^# and (ℝ*)^# in the proof of sec7:sharp uses this result
-sec8:hypotheses	+thm:3.10	the comparison of ℝ^# and (ℝ*)^# in the proof of sec7:sharp uses this result
 sec8:sharp-ub	+rem:6.4-absorption	ψ has the same meaning in V[r] and in V[G], because Col(ω, <λ) absorbs the partial orders of size less than λ
 sec8:sharp-ub	+rem:8.15-model	V[r] is a model of ZFC and a generic extension of V, as the paper says before Theorem 8.15
 sec8:sets	+sec7:jonsson	the paper does not say why ℝ^# exists: the cardinal above λ is completely Jónsson, or there is a measurable cardinal below it

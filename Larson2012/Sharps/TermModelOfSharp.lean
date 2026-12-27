@@ -1,8 +1,8 @@
 module
 
 public import Larson2012.Sharps.ConditionsOfSharp
+public import Larson2012.Sharps.RemarkableModels
 public import Larson2012.Sharps.SharpOfConditions
-public import Larson2012.Sharps.StretchedHulls
 
 /-!
 # The sharp satisfies the conditions (Section 7)

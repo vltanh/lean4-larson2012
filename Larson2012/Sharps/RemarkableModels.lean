@@ -1,6 +1,5 @@
 module
 
-public import Larson2012.Sharps.UnboundedIndiscernibles
 public import Larson2012.Sharps.RemarkableIndiscernibles
 
 /-!
