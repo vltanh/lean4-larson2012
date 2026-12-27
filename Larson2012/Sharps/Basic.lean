@@ -9,7 +9,7 @@ public import Larson2012.Sharps.ChangModel
 public import Larson2012.Sharps.MeasureIndiscernibles
 public import Larson2012.Sharps.JonssonIndiscernibles
 public import Larson2012.Sharps.ConditionsFormula
-public import Larson2012.Sharps.TermModelOfSharp
+public import Larson2012.Sharps.ConditionsOfSharp
 
 /-!
 # The basic facts on `A^#` (Section 7)
