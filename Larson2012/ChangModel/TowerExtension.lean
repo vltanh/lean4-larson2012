@@ -1,6 +1,6 @@
 module
 
-public import Larson2012.ChangModel.Comparison
+public import Larson2012.Basic.ChangModel.Comparison
 public import Larson2012.Factoring.Factoring
 public import Larson2012.Wellfoundedness.CollapseMap
 public import Larson2012.Wellfoundedness.Closure

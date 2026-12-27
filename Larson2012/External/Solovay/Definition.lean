@@ -1,7 +1,7 @@
 module
 
-public import Larson2012.ChangModel.Comparison
-public import Larson2012.ChangModel.Definability
+public import Larson2012.Basic.ChangModel.Comparison
+public import Larson2012.Basic.ChangModel.Definability
 public import SetModel.Suslin.LargerModel
 public import SetModel.HODWoodin.ConeExtender
 

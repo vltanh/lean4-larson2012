@@ -1,6 +1,7 @@
 module
 
-public import Larson2012.ChangModel.Basic
+public import Larson2012.Basic.ChangModel.Basic
+public import Larson2012.Basic.SetTheory.RegularityProperties
 public import SetModel.SetTheory.ModelsOfZFC
 public import SetModel.SetTheory.ReflectingExtension
 public import SetModel.StationaryTower.HullPair
@@ -9,8 +10,9 @@ public import SetModel.UniversallyBaire.CollapseReduction
 /-!
 # Uniform definitions for the Chang model and the regularity properties
 
-The notions of `Larson2012.ChangModel.Defs` are given by the same formulas in all models of ZF, and
-so is the truth of a uniformly definable notion in the Chang model (`UP.relP_Chang`).
+The Chang model and the notions of `Larson2012.Basic.SetTheory.RegularityProperties` are given by
+the same formulas in all models of ZF, and so is the truth of a uniformly definable notion in the
+Chang model (`UP.relP_Chang`).
 
 `exists_countable_ext` transfers a uniformly definable statement that is true in an extension by
 `Col(ω, <κ)`, for an inaccessible cardinal `κ`, to such an extension of a countable model of ZFC.

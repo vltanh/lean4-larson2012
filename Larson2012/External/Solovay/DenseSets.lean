@@ -1,6 +1,6 @@
 module
 
-public import Larson2012.ChangModel.Comparison
+public import Larson2012.Basic.ChangModel.Comparison
 
 /-!
 # Generic filters of small forcing notions in a collapse extension

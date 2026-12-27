@@ -1,6 +1,6 @@
 module
 
-public import Larson2012.ChangModel.Comparison
+public import Larson2012.Basic.ChangModel.Comparison
 public import Larson2012.ChangModel.ProductForcing
 public import SetModel.HODWoodin.ConeExtender
 

@@ -1,6 +1,7 @@
 module
 
-public import Larson2012.ChangModel.Basic
+public import Larson2012.Basic.ChangModel.Basic
+public import SetModel.Determinacy.AxiomOfDeterminacy
 
 /-!
 # Definability in the Chang model, and dependent choice
