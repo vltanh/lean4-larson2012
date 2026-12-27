@@ -186,10 +186,10 @@ automation:
       tool_setup: >-
         The formalize-math-paper skill, version 4.8.3, commit 0d03686b5abc473a871dae2662fafb7de110be9e
         (https://github.com/vltanh/formalize-math-paper): a main session that read the notes, wrote the statements and the documents
-        and merged the work, and 43 sub-agents, at most 15 at once, for the proofs, for the independent reviews of the
+        and merged the work, and 44 sub-agents, at most 15 at once, for the proofs, for the independent reviews of the
         statements, the Challenge, the proofs, the findings and the literature.
       cost:
-        wall_time: "4.7 hours to the audited report"
+        wall_time: "5.1 hours to the audited report"
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
