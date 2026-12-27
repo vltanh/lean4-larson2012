@@ -11,9 +11,11 @@ Let `B = A^#`. The model `Γ(B, ω)`, with the identity on `A` and the enumerati
 indiscernibles, is a model of the theory `B` for the constants in `A ∪ ω` (`IsFrame.isTermMod`), and
 its indiscernibles are remarkable (`IsSharp.isRem`). Therefore `B` satisfies the conditions `IsThy`
 (`IsSharp.isThy`). The relation `∈` between the terms of `Γ(B, α)` is well-founded, because it is
-the relation `∈` between their values (`IsSharp.exists_minimal_term`). So for a theory with the
-conditions the relations `TermMem` and `SntMem` are well-founded in the same cases
-(`IsThy.wf_sntMem_iff`).
+the relation `∈` between their values (`IsSharp.exists_minimal_term`).
+
+Conversely, a theory with the conditions and with this wellfoundedness for all countable `α` is the
+sharp (`isSharp_iff_isThy`). For a theory with the conditions the relations `TermMem` and `SntMem`
+are well-founded in the same cases (`IsThy.wf_sntMem_iff`).
 -/
 
 @[expose] public section
@@ -403,6 +405,15 @@ theorem IsSharp.exists_minimal_term (hB : IsSharp A B) (hα : IsOrd α) {T : V}
     refine ⟨t, ht, fun t' ht' h4 => ?_⟩
     obtain ⟨z, y, hzy, hz, hy⟩ := key t t' ht ht' h4
     exact h2 z (hy.unique h3 ▸ hzy) hz
+
+/-- **The sharp is given by the conditions and wellfoundedness.** -/
+theorem isSharp_iff_isThy (hDC : DC V) (hA : IsRealsOf A) (hB : B ⊆ sentences A) :
+    IsSharp A B ↔ IsThy (FinSeq (A ∪ omega)) B ∧ WfTerms A B := by
+  refine ⟨fun h1 => ⟨h1.isThy, fun α hα _ T hT hne => h1.exists_minimal_term hα hT
+    (nonempty_iff.1 hne)⟩, fun ⟨h1, h2⟩ => isSharp_of_isThy hDC hA hB h1
+      fun α hα hc T hT hne => ?_⟩
+  obtain ⟨t, ht, h3⟩ := h2 α hα hc T hT (nonempty_iff.2 hne)
+  exact ⟨t, ht, fun t' ht' h4 => h3 t' ht' (h4.termMem (hT t' ht') (hT t ht))⟩
 
 /-- **The two relations between terms.** For a theory with the conditions of the sharp, the relation
 `∈` that the sentences in `B` give is well-founded for all countable ordinals `α` if and only if the

@@ -119,14 +119,6 @@ theorem isEnumHF_of_map {u : W} (h : IsEnumHF (e u)) : IsEnumHF u := by
   obtain ⟨m, hm, rfl⟩ := e.mem_map.1 hk
   exact ⟨m, hm, e.inj (by rw [e.map_app, h1])⟩
 
-@[simp] theorem map_decode (u x : W) : e (decode u x) = decode (e u) (e x) := by
-  unfold decode
-  rw [e.map_opair, e.map_app, e.map_tg, e.map_lam (F' := fun i =>
-    cases (tg (row i (odd (odd (e x)))) = ∅) (tg (odd (row i (odd (odd (e x))))))
-      (odd (row i (odd (odd (e x)))))) fun w _ => ?_, e.map_tg, e.map_odd]
-  rw [e.map_cases]
-  simp only [← e.map_odd, ← e.map_row, ← e.map_tg, ← e.map_empty, e.eq_iff]
-
 /-- The coding of sentences by reals is absolute. -/
 @[simp] theorem mem_codeSet_iff {u B x : W} : e x ∈ codeSet (e u) (e B) ↔ x ∈ codeSet u B := by
   unfold codeSet

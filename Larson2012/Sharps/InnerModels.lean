@@ -29,6 +29,14 @@ theorem map_cases {P : Prop} (x y : W) : e (cases P x y) = cases P (e x) (e y) :
   · rw [cases_pos h, cases_pos h]
   · rw [cases_neg h, cases_neg h]
 
+@[simp] theorem map_decode (u x : W) : e (decode u x) = decode (e u) (e x) := by
+  unfold decode
+  rw [e.map_opair, e.map_app, e.map_tg, e.map_lam (F' := fun i =>
+    cases (tg (row i (odd (odd (e x)))) = ∅) (tg (odd (row i (odd (odd (e x))))))
+      (odd (row i (odd (odd (e x)))))) fun w _ => ?_, e.map_tg, e.map_odd]
+  rw [e.map_cases]
+  simp only [← e.map_odd, ← e.map_row, ← e.map_tg, ← e.map_empty, e.eq_iff]
+
 theorem map_interp (f p : W) : e (interp f p) = interp (e f) (e p) := by
   rw [interp, interp, ← e.map_dom]
   refine e.map_lam fun i _ => ?_
