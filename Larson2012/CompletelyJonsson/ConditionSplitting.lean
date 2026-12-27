@@ -1,7 +1,8 @@
 module
 
 public import Larson2012.Basic.SetTheory.SeqHull
-public import Larson2012.CompletelyJonsson.StationaryLifts
+public import Larson2012.StationaryTower.StationarySets
+public import Larson2012.Tower
 public import SetModel.SetTheory.Club
 
 /-!

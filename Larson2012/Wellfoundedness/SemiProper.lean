@@ -777,6 +777,23 @@ theorem lemma3_5_values (hκ : IsBethFixed κ) (hD : D ⊆ tow none κ) {l X W :
       exact hT _ (hT _ hdκ u hu) z hz
     rwa [h1, htr, ← h1]
 
+/-- The operation `sp` on `V_l` is defined in `V_l` by the same condition as in the universe, for a
+limit ordinal `l > ω`. -/
+@[defnIn] protected theorem _root_.SetModel.DefF.sp {V : Type u} [L.Structure V] [IsZF V]
+    {X l : V} (hl : IsLim l) (hX : IsElemSub X (Vs l)) {F G : V → V} (hω : (omega : V) ∈ l)
+    (hF : DefF (Vs l) X F) (hG : DefF (Vs l) X G) : DefF (Vs l) X fun z => sp (F z) (G z) := by
+  refine .of_mem hl hX (fun z hz => isTrans_mem_Vs hl
+    (fun _ h => mem_power.2 (mem_sp.1 h).1.1) (power_mem_Vs hl (Vs_mem_Vs' hl
+      (isTrans_mem_Vs hl (fun _ h => h) ((DefF.succ hl hX hF).1 z hz))))) ?_
+  refine (by prove_in : DefP (Vs l) X fun p => psnd p ∈ Pk (F (pfst p)) (Vs (succ (F (pfst p)))) ∧
+    IsElemSub (psnd p) (Vs (succ (F (pfst p)))) ∧ G (pfst p) ∈ psnd p ∧
+      ∃ Y, Y ∈ power (Vs (succ (F (pfst p)))) ∧ (IsElemSub Y (Vs (succ (F (pfst p)))) ∧
+        psnd p ⊆ Y ∧ EndExtends (Y ∩ Vs (F (pfst p))) (psnd p ∩ Vs (F (pfst p))) ∧
+          ∃ d, d ∈ G (pfst p) ∧ d ∈ Y ∧ Y ∩ sUnion d ∈ d)).congr fun p _ => ?_
+  rw [mem_sp, mem_Pk]
+  refine and_congr_right fun _ => and_congr_right fun _ => and_congr_right fun _ =>
+    exists_congr fun Y => ⟨fun h => ⟨mem_power.2 h.1.1, h⟩, fun h => h.2⟩
+
 /-- A set `X ≺ V_l` of size less than `κ` with `κ, D ∈ X`, for a limit ordinal `l > κ`, has its
 trace on `V_{κ+1}` in `sp(D)` if `D` is semi-proper. -/
 theorem IsSemiProper.inter_mem_sp (hs : IsSemiProper κ D) (hκ : IsBethFixed κ) {l X : V}

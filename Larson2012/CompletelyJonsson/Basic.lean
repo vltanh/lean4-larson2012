@@ -1,6 +1,6 @@
 module
 
-public import Larson2012.CompletelyJonsson.ElementaryTraces
+public import Larson2012.Basic.StationarySets.ElementaryTraces
 public import Larson2012.CompletelyJonsson.LocalFormula
 public import Larson2012.CompletelyJonsson.CollapsedSubmodels
 public import Larson2012.CompletelyJonsson.ConditionSplitting

@@ -76,25 +76,6 @@ theorem subs_mono (hXY : X ⊆ Y) : subs o X ⊆ subs o Y := fun A hA => by
     obtain ⟨h1, h2⟩ := mem_pkEq.1 hA
     exact mem_pkEq.2 ⟨Subset.trans h1 hXY, h2⟩
 
-/-- A set that is stationary in some `S ⊆ P(X)` is stationary in `P(X)`. -/
-theorem IsStatIn.to_power {S : V} (h : IsStatIn S X a) : IsStatIn (power X) X a := by
-  obtain ⟨h1, h2, h3⟩ := isStatIn_iff.1 h
-  refine isStatIn_iff.2 ⟨h1, h2, fun f hf => ?_⟩
-  obtain ⟨A, hA, -, hcl⟩ := h3 f hf
-  exact ⟨A, hA, h2 A hA, hcl⟩
-
-/-- A stationary set is stationary in every `S` that contains it. -/
-theorem Stat.isStatIn {S : V} (h : Stat a) (hS : a ⊆ S) : IsStatIn S (sUnion a) a := by
-  obtain ⟨h1, h2, h3⟩ := isStatIn_iff.1 h
-  refine isStatIn_iff.2 ⟨h1, h2, fun f hf => ?_⟩
-  obtain ⟨A, hA, -, hcl⟩ := h3 f hf
-  exact ⟨A, hA, hS A hA, hcl⟩
-
-theorem Stat.ne_empty (h : Stat a) : ∃ A, A ∈ a := by
-  obtain ⟨x, hx⟩ := nonempty_iff.1 (stat_iff.1 h).1
-  obtain ⟨A, hA, -⟩ := mem_sUnion.1 hx
-  exact ⟨A, hA⟩
-
 theorem fits_of_mem_tow (h : a ∈ tow o α) : Fits o (sUnion a) := by
   obtain ⟨-, h1, h2⟩ := mem_tow.1 h
   refine ⟨h1.1, fun κ hκ => ?_⟩
@@ -106,29 +87,11 @@ theorem fits_of_mem_tow (h : a ∈ tow o α) : Fits o (sUnion a) := by
 theorem sUnion_mem_Vs_of_mem_tow (hα : IsLim α) (h : a ∈ tow o α) : sUnion a ∈ Vs α :=
   sUnion_mem_Vs hα (mem_tow.1 h).1
 
-/-- The union of a set of subsets of `X` that contains the traces on `X` of the elements of `a`. -/
-theorem sUnion_eq_of_pr (h : X ⊆ sUnion a) (hb : b ⊆ power X)
-    (h' : ∀ A, A ∈ a → A ∩ X ∈ b) : sUnion b = X := by
-  refine Subset.antisymm (fun z hz => ?_) fun z hz => ?_
-  · obtain ⟨A, hA, hz⟩ := mem_sUnion.1 hz
-    exact mem_power.1 (hb A hA) z hz
-  · obtain ⟨A, hA, hzA⟩ := mem_sUnion.1 (h z hz)
-    exact mem_sUnion.2 ⟨_, h' A hA, mem_inter.2 ⟨hzA, hz⟩⟩
-
 end ZF
 
 section ZFC
 
 variable [IsZFC V] {o : Option V} {α a b c d f g X Y Z : V}
-
-/-- A set that contains the projections of the elements of a stationary set is stationary, by
-Lemma 1.3(1). -/
-theorem Stat.of_pr (ha : Stat a) (h : Pr a b) (hb : sUnion b ≠ ∅) : Stat b := by
-  obtain ⟨-, -, h1⟩ := isStatIn_iff.1 (lemma1_3_1 hb h.1 ha)
-  refine stat_iff.2 ⟨hb, fun f hf => ?_⟩
-  obtain ⟨A, hA, -, hcl⟩ := h1 f hf
-  obtain ⟨B, hB, rfl⟩ := (mem_repl (by prove_def)).1 hA
-  exact ⟨_, h.2 B hB, hcl⟩
 
 /-- **The lift of a condition**, by Lemma 1.3(2) and (3). -/
 theorem Suits.lift (h : Suits o α) (ha : a ∈ tow o α) (hX : X ∈ Vs α) (haX : sUnion a ⊆ X) :
@@ -145,53 +108,6 @@ theorem Suits.lift (h : Suits o α) (ha : a ∈ tow o α) (hX : X ∈ Vs α) (ha
   refine ⟨mem_tow.2 ⟨isTrans_mem_Vs h.lim (Subset.trans h6 (subs_subset o X))
     (power_mem_Vs h.lim hX), ?_, by rwa [h5]⟩, h5, by rwa [h5], fun B hB => (mem_liftTo.1 hB).2⟩
   rw [Stat, h5]; exact h4
-
-/-- A function on the finite sequences of elements of `X ⊆ Y` extends to `Y`: the traces on `X` of
-the closed sets of the extension are closed. -/
-theorem exists_extend_seq (hf : IsFunc f (FinSeq X) X) (hXY : X ⊆ Y) :
-    ∃ g, IsFunc g (FinSeq Y) Y ∧ ∀ A, ClosedSeq g A → A ⊆ Y → ClosedSeq f (A ∩ X) := by
-  obtain ⟨g, hg, h1⟩ := exists_fn (R := fun s y => y ∈ Y ∧ (s ∈ FinSeq X → y = app f s)) (FinSeq Y)
-    fun s _ => by
-      by_cases hs : s ∈ FinSeq X
-      · exact ⟨app f s, hXY _ (hf.app_mem hs), fun _ => rfl⟩
-      · exact ⟨app f ∅, hXY _ (hf.app_mem (empty_mem_FinSeq X)), fun h => (hs h).elim⟩
-  refine ⟨g, hg.isFunc fun s hs => (h1 s hs).1, fun A hcl hA s hs => ?_⟩
-  have h2 := FinSeq_subset (fun z hz => (mem_inter.1 hz).1) s hs
-  have h3 := FinSeq_subset (fun z hz => (mem_inter.1 hz).2) s hs
-  have h4 := (h1 s (FinSeq_subset hA s h2)).2 h3
-  exact mem_inter.2 ⟨h4 ▸ hcl s h2, hf.app_mem h3⟩
-
-/-- Closure under a function of one variable is closure under a function on finite sequences. -/
-theorem exists_seq_of_app (hX : X ≠ ∅) (h : ∀ x, x ∈ Z → x ∈ X → app g x ∈ X) :
-    ∃ f, IsFunc f (FinSeq X) X ∧
-      ∀ A, A ⊆ X → ClosedSeq f A → ∀ x, x ∈ A → x ∈ Z → app g x ∈ A := by
-  obtain ⟨x₀, hx₀⟩ := nonempty_iff.1 hX
-  obtain ⟨f, hf, h1⟩ := exists_fn (R := fun s y => y ∈ X ∧ (app s ∅ ∈ Z → app s ∅ ∈ X →
-    y = app g (app s ∅))) (FinSeq X) fun s _ => by
-      by_cases hs : app s ∅ ∈ Z ∧ app s ∅ ∈ X
-      · exact ⟨_, h _ hs.1 hs.2, fun _ _ => rfl⟩
-      · exact ⟨x₀, hx₀, fun h h' => (hs ⟨h, h'⟩).elim⟩
-  refine ⟨f, hf.isFunc fun s hs => (h1 s hs).1, fun A hA hcl x hx hxZ => ?_⟩
-  have h2 : (∅ : V) ∈ succ (∅ : V) := by simp
-  have h3 : lam (succ ∅) (fun _ => x) ∈ FinSeq A := mem_FinSeq.2 ⟨succ ∅,
-    succ_mem_omega empty_mem_omega, (isFn_lam _).isFunc fun i hi => by rwa [app_lam hi]⟩
-  have h4 := (h1 _ (FinSeq_subset hA _ h3)).2
-  rw [app_lam h2] at h4
-  exact h4 hxZ (hA x hx) ▸ hcl _ h3
-
-/-- If `S` injects into `T`, then some function on `T` has all elements of `S` as values. -/
-theorem exists_onto_of_leC {S T : V} (hX : X ≠ ∅) (hS : S ⊆ X) (hST : S ≼ᶜ T) :
-    ∃ g, (∀ t, t ∈ T → app g t ∈ X) ∧ ∀ s, s ∈ S → ∃ t, t ∈ T ∧ app g t = s := by
-  obtain ⟨i, hi, hinj⟩ := hST
-  obtain ⟨x₀, hx₀⟩ := nonempty_iff.1 hX
-  obtain ⟨g, -, h1⟩ := exists_fn (R := fun t y => y ∈ X ∧ ∀ s, s ∈ S → app i s = t → y = s) T
-    fun t _ => by
-      by_cases ht : ∃ s, s ∈ S ∧ app i s = t
-      · obtain ⟨s, hs, rfl⟩ := ht
-        exact ⟨s, hS s hs, fun s' hs' h' => hinj _ _ hs hs' h'.symm⟩
-      · exact ⟨x₀, hx₀, fun s hs h' => (ht ⟨s, hs, h'⟩).elim⟩
-  exact ⟨g, fun t ht => (h1 t ht).1, fun s hs =>
-    ⟨_, hi.app_mem hs, (h1 _ (hi.app_mem hs)).2 s hs rfl⟩⟩
 
 section Generic
 

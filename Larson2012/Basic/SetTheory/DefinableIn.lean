@@ -1,7 +1,8 @@
 module
 
-public import Larson2012.Defs
 public import Larson2012.Basic.SetTheory.DefinableInAttr
+public import Larson2012.Basic.SetTheory.ElementarySubmodelDefs
+public import Larson2012.Basic.SetTheory.SeqClosure
 public meta import Larson2012.Basic.SetTheory.DefinableInAttr
 
 /-!

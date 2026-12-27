@@ -1,7 +1,7 @@
 module
 
 public import Larson2012.HomogeneousSets.Defs
-public import Larson2012.External.Presat.Measurable
+public import Larson2012.Basic.SetTheory.Measurable
 
 /-!
 # The ultrapower of a tower of measures, and Łoś's theorem

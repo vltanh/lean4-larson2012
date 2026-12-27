@@ -1,6 +1,6 @@
 module
 
-public import Larson2012.Defs
+public import Larson2012.Basic.StationarySets.Defs
 public import SetModel.Determinacy.RealCodes
 
 /-!

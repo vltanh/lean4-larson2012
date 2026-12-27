@@ -1,6 +1,6 @@
 module
 
-public import Larson2012.External.Presat.Measurable
+public import Larson2012.Basic.SetTheory.Measurable
 public import Larson2012.StationaryTower.WellfoundedPart
 public import Larson2012.Wellfoundedness.CapturingChains
 public import SetModel.StationaryTower.OmegaClosed

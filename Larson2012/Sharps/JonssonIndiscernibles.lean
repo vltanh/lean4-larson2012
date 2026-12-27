@@ -2,7 +2,6 @@ module
 
 public import Larson2012.Basic.SetTheory.CountablyClosed
 public import Larson2012.Sharps.CriticalPoint
-public import Larson2012.CompletelyJonsson.StationaryLifts
 public import Larson2012.Wellfoundedness.CapturingChains
 
 /-!

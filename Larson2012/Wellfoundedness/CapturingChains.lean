@@ -2,7 +2,6 @@ module
 
 public import Larson2012.Wellfoundedness.CapturingEmbeddings
 public import Larson2012.Basic.SetTheory.ElementarySubmodels
-public import Larson2012.CompletelyJonsson.StationaryLifts
 public import Larson2012.Wellfoundedness.SemiProper
 
 /-!

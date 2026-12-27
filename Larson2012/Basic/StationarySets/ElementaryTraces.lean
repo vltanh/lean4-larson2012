@@ -1,14 +1,14 @@
 module
 
-public import Larson2012.StationaryTower.StationarySets
 public import Larson2012.Basic.SetTheory.CardinalArithmetic
 public import Larson2012.Basic.SetTheory.SkolemClosure
+public import Larson2012.Basic.StationarySets.StationarySets
 
 /-!
 # Stationary sets and elementary submodels
 
 * `exists_closedSeq_isElem`: the sets that are closed under a suitable function on the finite
-  sequences are elementary submodels of `(B, ∈, g, c)`. This is Remark 1.2 for `IsElem`.
+  sequences are elementary submodels of `(B, ∈, g, c)`.
 * `exists_isElem_between`: the downward Löwenheim–Skolem theorem for `IsElem`, by the hull.
 * `exists_isElem_trace`: for a stationary set `a` some elementary submodel `X` of size at most
   `|⋃ a| + ℵ_0` satisfies `X ∩ ⋃ a ∈ a`.
@@ -27,32 +27,8 @@ universe u
 
 variable {V : Type u} [L.Structure V] [IsZFC V]
 
-/-- A limit ordinal contains the natural numbers. -/
-theorem omega_subset_of_isLim {l : V} (hl : IsLim l) : omega ⊆ l := fun _ hn =>
-  omega_induction (P := fun n => n ∈ l) (by prove_def) (empty_mem_lim hl)
-    (fun n _ ih => hl.2.2 n ih) hn
-
-/-- Finite subsets of `V_l` belong to `V_l`, for limit ordinals `l`. -/
-theorem fins_subset_Vs {l : V} (hl : IsLim l) : fins (Vs l) ⊆ Vs l := fun s h => by
-  refine fins_induction (P := fun s => s ∈ Vs l) (ord_mem_Vs hl (empty_mem_lim hl))
-    (fun s x _ hx ih => ?_) h
-  exact union_mem_Vs hl ih (upair_mem_Vs hl hx hx)
-
-/-- Finite sequences of elements of `V_l` belong to `V_l`, for limit ordinals `l`. -/
-theorem FinSeq_subset_Vs {l : V} (hl : IsLim l) : FinSeq (Vs l) ⊆ Vs l := fun s h => by
-  refine fins_subset_Vs hl _ (fins_mono (fun z hz => ?_) _ ((mem_sep).1 h).1)
-  obtain ⟨a, b, ha, hb, rfl⟩ := mem_prod.1 hz
-  exact opair_mem_Vs hl (ord_mem_Vs hl (omega_subset_of_isLim hl a ha)) hb
-
-/-- A finite sequence that belongs to `V_l` is a sequence of elements of `V_l`. -/
-theorem mem_FinSeq_Vs {l s T : V} (hl : IsLim l) (hs : s ∈ FinSeq T) (h : s ∈ Vs l) :
-    s ∈ FinSeq (Vs l) := by
-  obtain ⟨n, hn, hs⟩ := mem_FinSeq.1 hs
-  refine mem_FinSeq.2 ⟨n, hn, hs.isFn.isFunc fun i hi => ?_⟩
-  exact (mem_of_opair_mem_Vs hl (isTrans_Vs hl.1 _ h _ ((hs.opair_mem_iff hi).2 rfl))).2
-
-/-- **Remark 1.2** for the elementary submodels `IsElem B g c`: a set that is closed under a
-suitable function is an elementary submodel. -/
+/-- A subset of `B` that is closed under a suitable function on the finite sequences is an
+elementary submodel in the sense of `IsElem B g c`: the function combines the Skolem functions. -/
 theorem exists_closedSeq_isElem {B g c : V} (hB : IsAlg B g c) : ∃ f, IsFunc f (FinSeq B) B ∧
     ∀ A, A ⊆ B → ClosedSeq f A → IsElem B g c A := by
   have hval : ∀ s i, s ∈ FinSeq B → app s i ∈ B := fun s i hs => by
@@ -130,7 +106,7 @@ theorem exists_isElem_between {B g c X S : V} (hB : IsAlg B g c) (hX : IsElem B 
 theorem exists_isElem_trace {B g c a : V} (hB : IsAlg B g c) (ha : Stat a) (haB : sUnion a ⊆ B) :
     ∃ X, IsElem B g c X ∧ X ∩ sUnion a ∈ a ∧ ∀ μ, omega ≼ᶜ μ → sUnion a ≼ᶜ μ → X ≼ᶜ μ := by
   obtain ⟨f, hf, hf'⟩ := exists_closedSeq_isElem hB
-  obtain ⟨C, h1, h2, h3⟩ := (isStatIn_iff.1 (lemma1_3_2 haB ha)).2.2 f hf
+  obtain ⟨C, h1, h2, h3⟩ := (isStatIn_iff.1 (ha.lift haB)).2.2 f hf
   have h4 := hf' C (mem_power.1 h2) h3
   have h5 := ((mem_sep).1 h1).2
   obtain ⟨X, h6, h7, h8, h9⟩ := exists_isElem_between hB h4

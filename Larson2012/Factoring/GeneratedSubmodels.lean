@@ -1,7 +1,6 @@
 module
 
 public import Larson2012.Factoring.SelfGeneric
-public import Larson2012.CompletelyJonsson.ElementaryTraces
 
 /-!
 # Uncountable elementary submodels that are generic for a tower

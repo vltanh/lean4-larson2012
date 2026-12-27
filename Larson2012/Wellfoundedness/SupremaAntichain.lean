@@ -2,6 +2,9 @@ module
 
 public import Larson2012.External.ForemanMagidor.MutualStationarity
 public import Larson2012.Basic.SetTheory.StationaryOrdinals
+public import Larson2012.Basic.SetTheory.Levels
+public import Larson2012.Basic.StationarySets.StationarySets
+public import Larson2012.Tower
 
 /-!
 # Suprema of closed sets, and an antichain of the size-`l` tower
