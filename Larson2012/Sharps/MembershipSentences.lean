@@ -5,10 +5,9 @@ public import Larson2012.Sharps.ModelIndiscernibles
 /-!
 # The relation `∈` between terms in the models of the theory (Section 7)
 
-* `exists_memSentence`: for two terms there is a sentence that expresses in every set `M`, for every
-  assignment of the constants, that the first term defines an element of the element that the second
-  term defines.
-* `Mem.termMem`: the relation `Mem` of the conditions `IsThy` is contained in the relation `TermMem`
+* `SntMem A B α t t'`: the theory `B` contains the sentence `t ∈ t'` that is constructed from the
+  definitions of the two terms. The relation `TermMem` contains this relation (`SntMem.termMem`).
+* `Mem.sntMem`: the relation `Mem` of the conditions `IsThy` is contained in the relation `SntMem`
   for `α = ω`.
 * `IsFrame.termMem_iff`: in a model `Γ(B, α)` with the increasing enumeration `φ` of its
   indiscernibles, `TermMem A B α t t'` holds if and only if the element that `t` defines is an
@@ -48,24 +47,25 @@ theorem snt_iff_mem (hσ : ∀ x, x ∈ X → app σ x ∈ M) (hq : q ∈ FinSeq
   · rintro ⟨x, y, h3, h1, h2⟩
     exact ⟨_, ⟨_, y, ⟨_, x, rfl, h1, rfl⟩, h2, rfl⟩, (key h1.1 h2.1).2 h3⟩
 
-/-- **The sentence `t ∈ t'`** for two terms `t = (c, s)` and `t' = (c', s')`. -/
-theorem exists_memSentence (hc : c ∈ Vs (omega : V)) (hs : s ∈ FinSeq X)
-    (hc' : c' ∈ Vs (omega : V)) (hs' : s' ∈ FinSeq X) : ∃ d q, d ∈ Vs (omega : V) ∧ q ∈ FinSeq X ∧
-      ∀ M σ, (∀ x, x ∈ X → app σ x ∈ M) → (assign σ q ∈ Sat M d ↔
-        ∃ x y, x ∈ y ∧ DefBy M c (assign σ s) x ∧ DefBy M c' (assign σ s') y) := by
-  have hx : opair c s ∈ prod (Vs omega) (FinSeq X) := opair_mem_prod.2 ⟨hc, hs⟩
-  have hy : opair c' s' ∈ prod (Vs omega) (FinSeq X) := opair_mem_prod.2 ⟨hc', hs'⟩
-  obtain ⟨C, F, q, -, -, hq, hR⟩ := exists_rep (snoc_mem_FinSeq (snoc_mem_FinSeq
-    (empty_mem_FinSeq _) hx) hy)
-  obtain ⟨d, hd, hS⟩ := exists_snt (cMem_mem (omega_subset_Vs_omega _ empty_mem_omega)
-    (omega_subset_Vs_omega _ (num_mem_omega 1))) (mem_FinSeq_dom hq).1 hR.2.1
-  exact ⟨d, q, hd, hq, fun M σ hσ => snt_iff_mem hσ hq hc hs hc' hs' hR hS⟩
+/-- **The sentence `t ∈ t'`.** The theory `B` contains the sentence that `Snt` constructs from the
+formula `v₀ ∈ v₁` and the terms `t` and `t'`. -/
+def SntMem (A B α t t' : V) : Prop := ∃ C F q d, q ∈ FinSeq (A ∪ α) ∧ d ∈ Vs (omega : V) ∧
+  Rep C F q (snoc (snoc ∅ t) t') ∧ Snt (dom q) (cMem ∅ (num 1)) C F d ∧ Says A B α d q
 
-/-- The relation `Mem` of the conditions on the theory is contained in the relation `∈` of
+theorem SntMem.termMem (ht : t ∈ sharpTerms A α) (ht' : t' ∈ sharpTerms A α)
+    (h : SntMem A B α t t') : TermMem A B α t t' := by
+  obtain ⟨C, F, q, d, hq, hd, hR, hS, h1⟩ := h
+  obtain ⟨c, s, hc, hs, rfl⟩ := mem_prod.1 ht
+  obtain ⟨c', s', hc', hs', rfl⟩ := mem_prod.1 ht'
+  refine ⟨d, q, hd, hq, h1, fun M σ hσ => ?_⟩
+  simp only [pfst_opair, psnd_opair]
+  exact snt_iff_mem (fun x hx => hσ.app_mem hx) hq hc hs hc' hs' hR hS
+
+/-- The relation `Mem` of the conditions on the theory is contained in the relation `SntMem` for
 `Γ(B, ω)`. -/
-theorem Mem.termMem (hA : IsRealsOf A) (hc : c ∈ Vs (omega : V)) (hs : s ∈ FinSeq (A ∪ omega))
+theorem Mem.sntMem (hA : IsRealsOf A) (hc : c ∈ Vs (omega : V)) (hs : s ∈ FinSeq (A ∪ omega))
     (hc' : c' ∈ Vs (omega : V)) (hs' : s' ∈ FinSeq (A ∪ omega))
-    (h : Mem (FinSeq (A ∪ omega)) B c s c' s') : TermMem A B omega (opair c s) (opair c' s') := by
+    (h : Mem (FinSeq (A ∪ omega)) B c s c' s') : SntMem A B omega (opair c s) (opair c' s') := by
   obtain ⟨C, -, F, -, q, hq, h1, h2, h3, K, -, rfl, h4, d, hd, h5, h6⟩ := h
   have hx : opair c s ∈ prod (Vs omega) (FinSeq (A ∪ omega)) := opair_mem_prod.2 ⟨hc, hs⟩
   have hy : opair c' s' ∈ prod (Vs omega) (FinSeq (A ∪ omega)) := opair_mem_prod.2 ⟨hc', hs'⟩
@@ -78,10 +78,7 @@ theorem Mem.termMem (hA : IsRealsOf A) (hc : c ∈ Vs (omega : V)) (hs : s ∈ F
     exact ⟨⟨fun i hi => (notMem_empty i hi).elim, h2⟩, h3⟩
   obtain ⟨N, hN, hq'⟩ := exists_mem_FinSeq_union hq
   obtain ⟨f, h8, -, h7⟩ := exists_isIncr_id hA.notMem_omega hN
-  refine ⟨d, q, hd, hq, ⟨N, f, q, hN, h8, hq', h7 q hq', h6⟩,
-    fun M σ hσ => ?_⟩
-  simp only [pfst_opair, psnd_opair]
-  exact snt_iff_mem (fun x hx => hσ.app_mem hx) hq hc hs hc' hs' hR h5
+  exact ⟨C, F, q, d, hq, hd, hR, h5, N, f, q, hN, h8, hq', h7 q hq', h6⟩
 
 /-! ### The values of terms in a model `Γ(B, α)` -/
 
@@ -145,20 +142,23 @@ theorem mem_Sat_of_says (hA : ∀ a, a ∈ A → a ∉ (omega : V)) (hd : d ∈ 
   exact h3 ▸ (h.1.theory N f d p hN hf hd hp).1 h2
 
 /-- If two terms with constants from `D ⊆ α` define elements `x ∈ y` in the model for `D`, then the
-relation `∈` of `Γ(B, α)` holds between them. -/
-theorem termMem (hA : ∀ a, a ∈ A → a ∉ (omega : V)) (hDO : ∀ a, a ∈ D → IsOrd a) (hDα : D ⊆ α)
+theory `B` says for `Γ(B, α)` that the first one is an element of the second one. -/
+theorem sntMem (hA : ∀ a, a ∈ A → a ∉ (omega : V)) (hDO : ∀ a, a ∈ D → IsOrd a) (hDα : D ⊆ α)
     (hc : c ∈ Vs (omega : V)) (hs : s ∈ FinSeq (A ∪ D)) (hc' : c' ∈ Vs (omega : V))
     (hs' : s' ∈ FinSeq (A ∪ D)) (hxy : x ∈ y)
     (hx : DefBy (Lv A β) c (assign (frameVal A D φ) s) x)
     (hy : DefBy (Lv A β) c' (assign (frameVal A D φ) s') y) :
-    TermMem A B α (opair c s) (opair c' s') := by
+    SntMem A B α (opair c s) (opair c' s') := by
   have hsub : ∀ x, x ∈ A ∪ D → x ∈ A ∪ α := fun x hx =>
     mem_union.2 ((mem_union.1 hx).imp id (hDα x))
-  obtain ⟨d, q, hd, hq, h1⟩ := exists_memSentence hc hs hc' hs'
-  refine ⟨d, q, hd, FinSeq_mono hsub _ hq, h.says_of_mem_Sat hAD hA hDO hDα hd hq
-    ((h1 _ _ (h.frameVal_mem hAD)).2 ⟨x, y, hxy, hx, hy⟩), fun M σ hσ => ?_⟩
-  simp only [pfst_opair, psnd_opair]
-  exact h1 M σ fun x hx => hσ.app_mem (hsub x hx)
+  have hx' : opair c s ∈ prod (Vs omega) (FinSeq (A ∪ D)) := opair_mem_prod.2 ⟨hc, hs⟩
+  have hy' : opair c' s' ∈ prod (Vs omega) (FinSeq (A ∪ D)) := opair_mem_prod.2 ⟨hc', hs'⟩
+  obtain ⟨C, F, q, -, -, hq, hR⟩ := exists_rep (snoc_mem_FinSeq (snoc_mem_FinSeq
+    (empty_mem_FinSeq _) hx') hy')
+  obtain ⟨d, hd, hS⟩ := exists_snt (cMem_mem (omega_subset_Vs_omega _ empty_mem_omega)
+    (omega_subset_Vs_omega _ (num_mem_omega 1))) (mem_FinSeq_dom hq).1 hR.2.1
+  exact ⟨C, F, q, d, FinSeq_mono hsub _ hq, hd, hR, hS, h.says_of_mem_Sat hAD hA hDO hDα hd hq
+    ((snt_iff_mem (h.frameVal_mem hAD) hq hc hs hc' hs' hR hS).2 ⟨x, y, hxy, hx, hy⟩)⟩
 
 /-- **The relation `TermMem` is the relation `∈` between the values of the terms** in the model
 `Γ(B, α)`. -/
@@ -168,7 +168,8 @@ theorem termMem_iff (hA : ∀ a, a ∈ A → a ∉ (omega : V)) (hDO : ∀ a, a 
       ∃ x y, x ∈ y ∧ DefBy (Lv A β) c (assign (frameVal A D φ) s) x ∧
         DefBy (Lv A β) c' (assign (frameVal A D φ) s') y := by
   refine ⟨fun ⟨d, q, hd, _, h1, h2⟩ => ?_, fun ⟨x, y, hxy, hx, hy⟩ =>
-    h.termMem hAD hA hDO (Subset.refl _) hc hs hc' hs' hxy hx hy⟩
+    (h.sntMem hAD hA hDO (Subset.refl _) hc hs hc' hs' hxy hx hy).termMem
+      (opair_mem_prod.2 ⟨hc, hs⟩) (opair_mem_prod.2 ⟨hc', hs'⟩)⟩
   have h3 := h2 (Lv A β) (frameVal A D φ) ((isFn_lam _).isFunc (h.frameVal_mem hAD))
   simp only [pfst_opair, psnd_opair] at h3
   exact h3.1 (h.mem_Sat_of_says hAD hA hd h1)

@@ -6,8 +6,8 @@ public import Larson2012.Sharps.FiniteStretching
 # A theory with the conditions of the sharp and well-founded models is the sharp (Section 7)
 
 Let `A` be the set of the reals of `L(A)`, and let the set `B` of sentences satisfy the conditions
-`IsThy`. If the relation `∈` between the terms of `Γ(B, α)` is well-founded for every countable
-ordinal `α`, then `B = A^#` (`isSharp_of_isThy`).
+`IsThy`. If the relation `∈` between the terms of `Γ(B, α)` that the sentences in `B` give
+(`SntMem`) is well-founded for every countable ordinal `α`, then `B = A^#` (`isSharp_of_isThy`).
 
 The conditions give a term model for the constants in `A ∪ ω`. It is a level `L_γ(A)` in which the
 values of the constants `i_n` are remarkable indiscernibles with the theory `B`
@@ -72,7 +72,7 @@ relation `∈` between the terms of `Γ(B, ω)` is well-founded, then `B` is the
 remarkable indiscernibles of order type `ω` for a model `L_γ(A)` of ZF. -/
 theorem IsThy.exists_isRem (h : IsThy (FinSeq (A ∪ omega)) B) (hA : IsRealsOf A)
     (hB : B ⊆ sentences A) (hwf : ∀ T, T ⊆ sharpTerms A omega → (∃ t, t ∈ T) →
-      ∃ t, t ∈ T ∧ ∀ t', t' ∈ T → ¬ TermMem A B omega t' t) :
+      ∃ t, t ∈ T ∧ ∀ t', t' ∈ T → ¬ SntMem A B omega t' t) :
     ∃ γ I, IsOrd γ ∧ IsZFs (Lv A γ) ∧ IsRem A γ I ∧ emTh A γ I = B ∧ ot I = omega := by
   obtain ⟨M, σ, hM⟩ := h.exists_isTermMod fun T hT hne => by
     obtain ⟨t, ht, h1⟩ := hwf T hT hne
@@ -80,7 +80,7 @@ theorem IsThy.exists_isRem (h : IsThy (FinSeq (A ∪ omega)) B) (hA : IsRealsOf 
     obtain ⟨c, s, hc, hs, rfl⟩ := mem_prod.1 (hT t ht)
     obtain ⟨c', s', hc', hs', rfl⟩ := mem_prod.1 (hT t' ht')
     rw [pfst_opair, psnd_opair, pfst_opair, psnd_opair] at h2
-    exact h2.termMem hA hc' hs' hc hs
+    exact h2.sntMem hA hc' hs' hc hs
   obtain ⟨hγ, h1⟩ := hM.eq_Lv h hA
   obtain ⟨I, hI⟩ : ∃ I, ∀ x, x ∈ I ↔ ∃ k, k ∈ (omega : V) ∧ x = app σ k :=
     ⟨repl omega (app σ), fun x => mem_repl (by prove_def)⟩
@@ -100,7 +100,7 @@ theorem IsThy.exists_isRem (h : IsThy (FinSeq (A ∪ omega)) B) (hA : IsRealsOf 
 of `Γ(B, α)` is well-founded for all countable ordinals `α`. -/
 theorem isSharp_of_isThy (hDC : DC V) (hA : IsRealsOf A) (hB : B ⊆ sentences A)
     (h : IsThy (FinSeq (A ∪ omega)) B) (hwf : ∀ α, IsOrd α → α ≼ᶜ omega →
-      ∀ T, T ⊆ sharpTerms A α → (∃ t, t ∈ T) → ∃ t, t ∈ T ∧ ∀ t', t' ∈ T → ¬ TermMem A B α t' t) :
+      ∀ T, T ⊆ sharpTerms A α → (∃ t, t ∈ T) → ∃ t, t ∈ T ∧ ∀ t', t' ∈ T → ¬ SntMem A B α t' t) :
     IsSharp A B := by
   refine ⟨hA, (isEMTheory_iff_countable hDC hA.isBase hB).2 fun δ hδ hδc => ?_⟩
   obtain ⟨γ, J, hγ, hZ, hR, rfl, hJ⟩ := h.exists_isRem hA hB (hwf omega isOrd_omega (.refl _))

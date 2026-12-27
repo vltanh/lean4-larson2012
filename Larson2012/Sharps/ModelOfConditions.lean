@@ -79,8 +79,6 @@ theorem exists_rep (hw : w ∈ FinSeq (prod (Vs omega) (FinSeq X))) :
 theorem exists_rep_const (hq : q ∈ FinSeq X) : ∃ C F, C ∈ Vs (omega : V) ∧ F ∈ Vs (omega : V) ∧
     IsTup C F (dom q) ∧ dom C = dom q ∧ ∀ i, i ∈ dom q → app C i = cVar ∧ app F i = snoc ∅ i := by
   obtain ⟨hd, hf⟩ := mem_FinSeq_dom hq
-  have hcH : (cVar : V) ∈ Vs (omega : V) := cEq_mem (omega_subset_Vs_omega _ empty_mem_omega)
-    (omega_subset_Vs_omega _ (num_mem_omega 1))
   have hsn : ∀ i, i ∈ dom q → snoc ∅ i ∈ FinSeq (dom q) := fun i hi =>
     snoc_mem_FinSeq (empty_mem_FinSeq _) hi
   have hsub : ∀ z, z ∈ dom q → z ∈ Vs (omega : V) := fun z hz =>
@@ -96,7 +94,7 @@ theorem exists_rep_const (hq : q ∈ FinSeq X) : ∃ C F, C ∈ Vs (omega : V) �
       rw [hF1 i hi]
       exact FinSeq_subset_Vs_omega (FinSeq_mono hsub _ (hsn i hi))).mem_Vs_omega hd (Subset.refl _)
     refine hY ▸ union_mem_Vs isLim_omega (isTrans_mem_Vs isLim_omega (fun z hz => ?_)
-      (sUnion_mem_Vs isLim_omega (sUnion_mem_Vs isLim_omega h1))) (singleton_mem_Vs_omega hcH)
+      (sUnion_mem_Vs isLim_omega (sUnion_mem_Vs isLim_omega h1))) (singleton_mem_Vs_omega cVar_mem)
     obtain ⟨i, hi, rfl⟩ := (mem_repl (by prove_def)).1 hz
     exact mem_sUnion.2 ⟨upair i (snoc ∅ i), mem_sUnion.2 ⟨opair i (snoc ∅ i),
       hF1 i hi ▸ hF.opair_app_mem hi, mem_upair.2 (.inr rfl)⟩, mem_upair.2 (.inr rfl)⟩
@@ -187,11 +185,8 @@ theorem exists_collapse (hwf : ∀ T, T ⊆ prod (Vs omega) (FinSeq X) → (∃ 
     obtain ⟨c, s, hc, hs, rfl⟩ := mem_prod.1 (hGS x hx)
     exact ⟨c, s, hc, hs, rfl, (hm.1 hx).2⟩
   have h0 : dom (∅ : V) = ∅ := dom_empty_eq
-  have hEmp : (cEmp : V) ∈ Vs (omega : V) := by
-    have h1 := omega_subset_Vs_omega (V := V) _ empty_mem_omega
-    exact cAll_mem (cNot_mem (cMem_mem (omega_subset_Vs_omega _ (num_mem_omega 1)) h1))
   have ho : opair cEmp ∅ ∈ G :=
-    hm.2 ⟨⟨hEmp, empty_mem_FinSeq _⟩, (h.empty ∅ (empty_mem_FinSeq _) h0).1⟩
+    hm.2 ⟨⟨cEmp_mem, empty_mem_FinSeq _⟩, (h.empty ∅ (empty_mem_FinSeq _) h0).1⟩
   have hrep : ∀ {w}, w ∈ FinSeq G → ∃ C F q, C ∈ Vs (omega : V) ∧ F ∈ Vs (omega : V) ∧
       q ∈ FinSeq X ∧ Rep C F q w := fun hw => exists_rep (FinSeq_mono hGS _ hw)
   -- the values of the variables
@@ -330,11 +325,9 @@ theorem exists_isTermMod (hwf : ∀ T, T ⊆ prod (Vs omega) (FinSeq X) → (∃
   have hm : ∀ {c s}, opair c s ∈ G ↔ (c ∈ Vs (omega : V) ∧ s ∈ FinSeq X) ∧
       Gd (FinSeq X) B c s := fun {c s} => by
     rw [hG, mem_sep (by prove_def), pfst_opair, psnd_opair, opair_mem_prod]
-  have hcH : (cVar : V) ∈ Vs (omega : V) := cEq_mem (omega_subset_Vs_omega _ empty_mem_omega)
-    (omega_subset_Vs_omega _ (num_mem_omega 1))
   have h0 : ∀ Y : V, ∅ ∈ FinSeq Y := empty_mem_FinSeq
   have hcG : ∀ {x}, x ∈ X → opair cVar (snoc ∅ x) ∈ G := fun hx =>
-    hm.2 ⟨⟨hcH, snoc_mem_FinSeq (h0 X) hx⟩, h.gd_const hx⟩
+    hm.2 ⟨⟨cVar_mem, snoc_mem_FinSeq (h0 X) hx⟩, h.gd_const hx⟩
   have hπG : ∀ x, x ∈ G → app π x ∈ M := fun x hx => by
     have k := hx
     rw [hG, mem_sep (by prove_def)] at k

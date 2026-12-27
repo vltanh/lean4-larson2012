@@ -101,9 +101,9 @@ theorem theorem6_2_ult {δ : V} (hδ : IsWoodin δ) {h : Suits (some omega) δ}
 /-- **Theorem 6.2**, second claim of the proof (`thm:6.2-ext`). Let `δ` be a Woodin limit of Woodin
 cardinals, and let `G ⊆ ℚ_{<δ}` be a generic filter. Let `P = collapseFilters G.chkEmb _` be the
 partial order of the pairs `(α, h)`, where `α < δ` and `h ∈ V[G]` is a `V`-generic filter for
-`Col(ω, <α)`, ordered by extension of the filters. Let `K` be any `V[G]`-generic filter on `P`. Then the union `H` of the filters
-of the conditions in `K` is `V`-generic for `Col(ω, <δ)`, and `V[G]` and `V[H]` have the same `ω`-sequences of
-ordinals and the same Chang model.
+`Col(ω, <α)`, ordered by extension of the filters. Let `K` be any `V[G]`-generic filter on `P`. Then
+the union `H` of the filters of the conditions in `K` is `V`-generic for `Col(ω, <δ)`, and `V[G]`
+and `V[H]` have the same `ω`-sequences of ordinals and the same Chang model.
 
 Every countable sequence of ordinals of `V[G]` belongs to `V[G ∩ ℚ_{<β}]` for some `β < δ`, by
 Lemma 5.1 in the form of Remark 5.2 for the countable tower. Let `h ∈ V[G ∩ ℚ_{<β}]` be a

@@ -497,16 +497,16 @@ theorem main_theorem8_15 [Countable V] {δ : V} (hδ : IsWoodin δ) (φ ψ : L.B
 /-! ### Theorems about the definitions of the Challenge -/
 
 /-- A generic extension of a countable model is countable, so that generic filters over it exist. -/
-theorem main_genExt_countable {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {P R : V} {G : Set V}
-    (hP : IsPoset P R) (hG : IsGen P R G) {W : Type u} [L.Structure W] [IsZFC W] {i : V → W}
+theorem main_genExt_countable {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {P R : V}
+    {G : Set V} (hP : IsPoset P R) (hG : IsGen P R G) {W : Type u} [L.Structure W] [IsZFC W] {i : V → W}
     (hW : IsGenExt G W i) : Countable W := by
   let ℙ : ForcingNotion V := ⟨P, R, hP⟩
   have hG' : IsGen ℙ.P ℙ.R G := hG
   obtain ⟨e, -⟩ := IsGenExt.exists_equiv (G := hG'.generic) hW
   exact e.symm.injective.countable
 
-/-- The Chang model is the least transitive class that satisfies ZF and contains the ordinals and the
-sequences of ordinals of length `ω`. -/
+/-- The Chang model is the least transitive class that satisfies ZF and contains the ordinals and
+the sequences of ordinals of length `ω`. -/
 theorem main_chang_least {V : Type u} [L.Structure V] [IsZF V] :
     (IsZF (Chang V) ∧ (∀ x y : V, InChang x → y ∈ x → InChang y) ∧
       (∀ α : V, IsOrd α → InChang α) ∧ ∀ β s : V, IsOrd β → IsFunc s omega β → InChang s) ∧
@@ -515,8 +515,8 @@ theorem main_chang_least {V : Type u} [L.Structure V] [IsZF V] :
   ⟨⟨inferInstance, fun _ _ => InChang.mem, fun _ => InChang.ord, fun _ _ => InChang.seq⟩,
     fun _ _ h1 h2 h3 _ hx => InChang.of_class h1 h2 h3 hx⟩
 
-/-- For a real `r` of `V[G]`, the model `V[r]` satisfies ZFC, and it is the least transitive class of
-`V[G]` that satisfies ZF and contains `V` and `r`. -/
+/-- For a real `r` of `V[G]`, the model `V[r]` satisfies ZFC, and it is the least transitive class
+of `V[G]` that satisfies ZF and contains `V` and `r`. -/
 theorem main_adjoin_least {V : Type u} [L.Structure V] [IsZFC V] [Countable V] {P R : V} {G : Set V}
     (hP : IsPoset P R) (hG : IsGen P R G) {W : Type u} [L.Structure W] [IsZFC W] {i : V → W}
     (hW : IsGenExt G W i) {r : W} (hr : r ∈ Rl W) :

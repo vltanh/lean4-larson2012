@@ -402,9 +402,10 @@ theorem mem_realColl {κ X : V} : X ∈ realColl κ ↔ X ⊆ Vs κ ∧ IsElemSu
 measurable cardinal `κ`, and let `λ > κ` be a regular cardinal. Let `Y` be a countable elementary
 submodel of a structure `(V_λ, ∈, g, c)`, where `g` is a choice function and `c` is a constant, with
 `U ∈ Y`. The function `g` makes the sets `Y_α` below elementary submodels, and each set of `V_λ`
-belongs to such a `Y`. There is a chain `⟨Y_α : α ≤ κ⟩` of elementary submodels of `V_λ` such that `Y_0 = Y`, each
-`Y_{α+1}` has the form `Y_α[γ] = {f(γ) | f : κ → V_λ, f ∈ Y_α}` for some `γ ∈ ⋂ (Y_α ∩ U)`, and
-`Y_α` is the union of the earlier sets for limit ordinals `α`. The order type of `Y_κ ∩ κ` is `κ`.
+belongs to such a `Y`. There is a chain `⟨Y_α : α ≤ κ⟩` of elementary submodels of `V_λ` such that
+`Y_0 = Y`, each `Y_{α+1}` has the form `Y_α[γ] = {f(γ) | f : κ → V_λ, f ∈ Y_α}` for some
+`γ ∈ ⋂ (Y_α ∩ U)`, and `Y_α` is the union of the earlier sets for limit ordinals `α`. The order type
+of `Y_κ ∩ κ` is `κ`.
 
 Let `M_α` be the transitive collapse of `Y_α`, and let `M` be that of `Y`. The sequence
 `⟨M_α : α ≤ κ⟩`, with the elementary maps `i_{αβ} : M_α → M_β` that are induced by the inclusions
@@ -424,8 +425,8 @@ elements is decided by the image of the iterated measures `U^m` in `M`, so that 
 a relation between the pairs of the image of `f` in `M` and the sequence `⟨η_1, …, η_n⟩`. The model
 `L(M)` contains the collapse `M_α` of this relation (`IsExtendable.inL_clp_hullChain`).
 
-The chain is `hullChain`. The paper takes any countable `Y ≺ V_λ`. It has a normal ultrafilter `U`, which is not needed, and writes "`M` is the transitive collapse of `X`" for that of
-`Y`. -/
+The chain is `hullChain`. The paper takes any countable `Y ≺ V_λ`. It has a normal ultrafilter `U`,
+which is not needed, and writes "`M` is the transitive collapse of `X`" for that of `Y`. -/
 theorem example4_7_iteration {l g c κ U Y : V} (hl : IsReg l) (hB : IsAlg (Vs l) g c)
     (hU : IsMeasOn U κ) (hY : IsElem (Vs l) g c Y) (hYc : Y ≼ᶜ omega) (hUY : U ∈ Y) :
     let Yc : V → V := hullChain l g c Y κ U

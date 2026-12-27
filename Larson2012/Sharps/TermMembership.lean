@@ -9,6 +9,7 @@ public import Larson2012.Sharps.TermRelations
   sequence `q` of elements of `A` and ordinals below `α`.
 * `sharpTerms A α`: the set of the terms of `Γ(B, α)`.
 * `TermMem A B α t t'`: the relation `∈` of `Γ(B, α)` between terms.
+* `WfTerms A B`: this relation is well-founded for all countable ordinals `α`.
 * `exists_ext`: finitely many terms are represented by hereditarily finite functions and one finite
   sequence of constants.
 -/
@@ -40,11 +41,17 @@ noncomputable def sharpTerms (A α : V) : V := prod (Vs omega) (FinSeq (A ∪ α
 
 /-- The relation `∈` of `Γ(B, α)`, for the terms `t = (c, s)` and `t' = (c', s')`. The theory `B`
 says that `t ∈ t'`: some sentence `d(q)` of `B` expresses that the element that `c` defines from `s`
-is an element of the element that `c'` defines from `s'`. It expresses this in every set `M` and
-under every assignment `σ` of elements of `M` to the constants. -/
+is an element of the element that `c'` defines from `s'`. The two statements are compared in the
+structures `(M, ∈)`: they are equivalent for every set `M` and every assignment `σ` of elements of
+`M` to the constants. -/
 def TermMem (A B α t t' : V) : Prop := ∃ d q, d ∈ Vs (omega : V) ∧ q ∈ FinSeq (A ∪ α) ∧
   Says A B α d q ∧ ∀ M σ, IsFunc σ (A ∪ α) M → (assign σ q ∈ Sat M d ↔ ∃ x y, x ∈ y ∧
     DefBy M (pfst t) (assign σ (psnd t)) x ∧ DefBy M (pfst t') (assign σ (psnd t')) y)
+
+/-- The relation `∈` between the terms of `Γ(B, α)` is well-founded for all countable ordinals `α`:
+every nonempty set of terms has a minimal element. -/
+def WfTerms (A B : V) : Prop := ∀ α, IsOrd α → α ≼ᶜ omega → ∀ T, T ⊆ sharpTerms A α → T ≠ ∅ →
+  ∃ t, t ∈ T ∧ ∀ t', t' ∈ T → ¬ TermMem A B α t' t
 
 /-! ### Finitely many terms -/
 

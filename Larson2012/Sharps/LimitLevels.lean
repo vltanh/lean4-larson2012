@@ -7,8 +7,8 @@ public import Larson2012.Wellfoundedness.CollapsedLevels
 /-!
 # Levels of the limit model inside the ultrapower
 
-`N` is the limit model of Section 7, `m : N → Ult(V, G)` its embedding in the ultrapower, and `α`, the
-height of the tower of `G`, is an inaccessible cardinal above `λ`.
+`N` is the limit model of Section 7, `m : N → Ult(V, G)` its embedding in the ultrapower, and `α`,
+the height of the tower of `G`, is an inaccessible cardinal above `λ`.
 
 * `exists_cl_fn`: for a set `S ∈ V_α` of functions, the map `f ↦ [f]_G` on `S` belongs to
   `Ult(V, G)`.

@@ -11,8 +11,8 @@ equations and memberships.
 
 * `HP.compM`: substitution of functions with values in `V_ω` for some parameters, and of variables
   for the other ones.
-* `HP.appEq`, `HP.domEq`, `HP.appMemHF`, `HP.memAppV`, `HP.appLt`, `HP.opairMemV`: the basic
-  relations between functions that are parameters.
+* `HP.eqApp`, `HP.appEq`, `HP.domEq`, `HP.appMemHF`, `HP.memAppV`, `HP.appLt`, `HP.opairMemV`: the
+  basic relations between functions that are parameters.
 -/
 
 @[expose] public section
@@ -135,16 +135,19 @@ theorem domEq (hq : Vr q) (hK : HT G K) : HP G fun A c => dom (q A c) = K A c :=
     (f := ![K]) (g := ![q]) (fun i => by fin_cases i; assumption)
     fun i => by fin_cases i; assumption
 
+/-- The hereditarily finite set `w` is the value of the function `q` at `a`. -/
+theorem eqApp (hw : HT G w) (hq : Vr q) (ha : HT G a) :
+    HP G fun A c => w A c = app (q A c) (a A c) :=
+  HP.compM (k := 2) (l := 1) (R := fun _ x z => x 0 = app (z 0) (x 1))
+    (.of_d0 (.eqApp ⟨_, fun _ _ => rfl⟩ ⟨_, fun _ _ => rfl⟩ ⟨_, fun _ _ => rfl⟩))
+    (f := ![w, a]) (g := ![q]) (fun i => by fin_cases i <;> assumption)
+    fun i => by fin_cases i; assumption
+
 /-- The value of the function `q` at `a` is an element of `V_ω`. -/
 theorem appMemHF (hq : Vr q) (ha : HT G a) :
     HP G fun A c => app (q A c) (a A c) ∈ Vs (omega : A) :=
-  (HP.bex (P := fun A c x => x = app (q A c) (a A c)) (HP.compM (k := 2) (l := 1)
-    (R := fun _ x z => x 0 = app (z 0) (x 1))
-    (.of_d0 (.eqApp ⟨_, fun _ _ => rfl⟩ ⟨_, fun _ _ => rfl⟩ ⟨_, fun _ _ => rfl⟩))
-    (f := ![fun A c => c (Fin.last n), fun A c => a A (Fin.init c)])
-    (g := ![fun A c => q A (Fin.init c)]) (fun i => by
-      fin_cases i; exacts [.last, ha.weaken]) fun i => by
-        fin_cases i; exact hq.init)).congr fun A c _ => by simp
+  (HP.bex (P := fun A c x => x = app (q A c) (a A c)) (eqApp .last hq.init ha.weaken)).congr
+    fun A c _ => by simp
 
 /-- The hereditarily finite set `w` is an element of the value of the function `q` at `a`. -/
 theorem memAppV (hw : HT G w) (hq : Vr q) (ha : HT G a) :
@@ -158,14 +161,8 @@ theorem memAppV (hw : HT G w) (hq : Vr q) (ha : HT G a) :
 theorem appLt (hq : Vr q) (ha : HT G a) (hs : Vr s) (hb : HT G b) :
     HP G fun A c => app (q A c) (a A c) ∈ Vs (omega : A) ∧
       app (q A c) (a A c) ∈ app (s A c) (b A c) :=
-  (HP.bex (P := fun A c x => x = app (q A c) (a A c) ∧ x ∈ app (s A c) (b A c)) (.and
-    (HP.compM (k := 2) (l := 1) (R := fun _ x z => x 0 = app (z 0) (x 1))
-      (.of_d0 (.eqApp ⟨_, fun _ _ => rfl⟩ ⟨_, fun _ _ => rfl⟩ ⟨_, fun _ _ => rfl⟩))
-      (f := ![fun A c => c (Fin.last n), fun A c => a A (Fin.init c)])
-      (g := ![fun A c => q A (Fin.init c)])
-      (fun i => by fin_cases i; exacts [.last, ha.weaken])
-      fun i => by fin_cases i; exact hq.init)
-    (memAppV .last hs.init hb.weaken))).congr fun A c _ =>
+  (HP.bex (P := fun A c x => x = app (q A c) (a A c) ∧ x ∈ app (s A c) (b A c))
+    (.and (eqApp .last hq.init ha.weaken) (memAppV .last hs.init hb.weaken))).congr fun A c _ =>
       ⟨fun h => ⟨_, h.1, rfl, h.2⟩, by rintro ⟨_, h1, rfl, h2⟩; exact ⟨h1, h2⟩⟩
 
 theorem opairMemV (hy : HT G y) (hq : Vr q) (hB : Vr B) :
@@ -184,6 +181,7 @@ macro_rules
   | `(tactic| hp_step) => `(tactic| first
     | (with_reducible refine HP.opairMemV ?_ ?_ ?_) <;> hp_args
     | (with_reducible refine HP.domEq ?_ ?_) <;> hp_args
+    | (with_reducible refine HP.eqApp ?_ ?_ ?_) <;> hp_args
     | (with_reducible refine HP.appLt ?_ ?_ ?_ ?_) <;> hp_args
     | (with_reducible refine HP.appMemHF ?_ ?_) <;> hp_args
     | (with_reducible refine HP.memAppV ?_ ?_ ?_) <;> hp_args

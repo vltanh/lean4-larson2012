@@ -36,9 +36,6 @@ theorem notMem_Vs_omega_of_mem_Rl (hx : x ∈ Rl V) : x ∉ Vs (omega : V) := fu
   rw [rk_ord (isOrd_rk x)] at h2
   exact mem_asymm h2 (rk_mem ((mem_Rl.1 hx).opair_app_mem h1))
 
-theorem cVar_mem : (cVar : V) ∈ Vs (omega : V) := cEq_mem
-  (omega_subset_Vs_omega _ empty_mem_omega) (omega_subset_Vs_omega _ (num_mem_omega 1))
-
 /-- The assignment of the constant `i_n` to the number `n`. -/
 theorem interp_id (hA : ∀ a, a ∈ A → a ∉ (omega : V)) (hN : N ∈ (omega : V))
     (hf : ∀ i, i ∈ N → app f i = i) (hp : p ∈ FinSeq (A ∪ N)) : interp f p = p := by

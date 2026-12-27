@@ -8,8 +8,8 @@ public import Larson2012.Sharps.SetsOfReals
 public import Larson2012.Sharps.ChangModel
 public import Larson2012.Sharps.MeasureIndiscernibles
 public import Larson2012.Sharps.JonssonIndiscernibles
-public import Larson2012.Sharps.ConditionsFormula
-public import Larson2012.Sharps.TermModelOfSharp
+public import Larson2012.Sharps.CodedTheories
+public import Larson2012.Sharps.ConditionsOfSharp
 
 /-!
 # The basic facts on `A^#` (Section 7)
@@ -204,7 +204,8 @@ In the paper `B` is a subset of `A`, because the elements of `A` code the senten
 evaluated in `⟨A, {B}, ∈⟩`. Here `B` is a set of sentences with constants for the elements of `A`
 and for the indiscernibles `i_n`. For this reason the parameters of `φ` are `V_ω`, the set
 `FinSeq (A ∪ ω)` of the finite sequences of constants, and `B`: the bounded quantifiers range over
-the hereditarily finite sets, the finite sequences of constants, and the sentences in `B`.
+the hereditarily finite sets, the finite sequences of constants, and the sentences in `B`. The form
+with a set `C ⊆ A` of codes is `sec7_delta0_coded`.
 
 The formula `φ` expresses the conditions `IsThy` (`exists_delta0_isThy`). They say that `B` is a
 truth definition for the terms, that `=` and `∈` between terms are an equality and an extensional
@@ -216,14 +217,20 @@ formula with the code `c` defines from the finite sequence `s` of elements of `A
 `α`, which are the indices of indiscernibles (`sharpTerms A α`). The relation `∈` between terms is
 `TermMem A B α`: the theory `B` says that the element for `t` belongs to the element for `t'`. If
 `Γ(B, α)` has a transitive model, then `TermMem` is the relation `∈` between the elements of this
-model that the terms define (`IsFrame.termMem_iff`). A term that defines no element is not related
-to any term, so it does not affect wellfoundedness, which is stated with minimal elements of
-nonempty sets of terms.
+model that the terms define (`IsFrame.termMem_iff`). In this case a term that defines no element is
+not related to any term. In general `TermMem` contains the relation that is given by the sentence
+`t ∈ t'` constructed from the two definitions (`SntMem.termMem`), so if `TermMem` is wellfounded,
+then so is `Γ(B, α)`. For a theory `B` that satisfies `φ` the two relations are wellfounded for all
+countable `α` in the same cases (`IsThy.wf_sntMem_iff`). Wellfoundedness is stated with minimal
+elements of nonempty sets of terms.
 
-The conditions and the wellfoundedness of `Γ(B, ω)` give a level `L_γ(A)` with remarkable
-indiscernibles that have the theory `B` (`IsThy.exists_isRem`). These are stretched along every
-countable limit ordinal (`IsRem.exists_stretch`), the hulls of the initial segments are the models
-`Γ(B, α)` for countable `α`, and `sec7_countable` applies. The uniqueness is `sec7_unique`. -/
+The sharp satisfies the conditions, because `Γ(A^#, ω)` is a model of its theory in which every
+element has a term (`IsSharp.isThy`), and the relation `∈` between the terms is that between their
+values (`IsSharp.exists_minimal_term`). Conversely, the conditions and the wellfoundedness of
+`Γ(B, ω)` give a level `L_γ(A)` with remarkable indiscernibles that have the theory `B`
+(`IsThy.exists_isRem`). These are stretched along every countable limit ordinal
+(`IsRem.exists_stretch`), the hulls of the initial segments are the models `Γ(B, α)` for countable
+`α`, and `sec7_countable` applies. The uniqueness is `sec7_unique`. -/
 theorem sec7_delta0 : ∃ φ : L.BoundedFormula Empty 3, IsDelta0 φ ∧
     ∀ {V : Type u} [L.Structure V] [IsZFC V] {A B : V}, IsRealsOf A → B ⊆ sentences A →
       (IsSharp A B ↔ φ.Realize Empty.elim ![Vs omega, FinSeq (A ∪ omega), B] ∧
@@ -232,9 +239,56 @@ theorem sec7_delta0 : ∃ φ : L.BoundedFormula Empty 3, IsDelta0 φ ∧
   obtain ⟨φ, hφ, h⟩ := exists_delta0_isThy.{u}
   refine ⟨φ, hφ, fun {V} _ _ {A B} hA hB => ?_⟩
   rw [← h]
-  refine ⟨fun h1 => ⟨h1.isThy, fun α hα _ T hT hne => h1.exists_minimal_term hα hT
-    (nonempty_iff.1 hne)⟩, fun ⟨h1, h2⟩ => isSharp_of_isThy (dc_of_choice V) hA hB h1
-      fun α hα hc T hT hne => h2 α hα hc T hT (nonempty_iff.2 hne)⟩
+  exact isSharp_iff_isThy (dc_of_choice V) hA hB
+
+/-- **Section 7** (`sec7:delta0`), the second fact for sets of codes. As in the paper, the theory is
+a set of reals: `C ⊆ A` consists of the codes of the sentences, for the coding `decode u` that is
+given by an enumeration `u` of `V_ω`. There is a `Δ₀` formula `ψ` such that for every set of reals
+`A = ℝ ∩ L(A)` a set `C ⊆ A` is the set of the codes in `A` of the sentences of `A^#` if and only if
+`ψ` holds of `C` and, for the set `B` of the sentences that the elements of `C` code, `Γ(B, α)` is
+wellfounded for all countable ordinals `α`. At most one set `C ⊆ A` has these two properties.
+
+The formula `ψ` says that the elements of `C` code sentences, that every element of `A` with the
+same value as an element of `C` belongs to `C`, and that the set `B = decodeSet u C` satisfies the
+conditions `IsThy` of `sec7_delta0` (`isThyCodes_iff`). In these conditions `B` occurs only in
+statements `(y, q) ∈ B`. Such a statement says that some `x ∈ C` codes the sentence `(y, q)`, which
+is a comparison of digits of reals (`Codes`). The wellfoundedness `WfTerms A B` is that of
+`sec7_delta0`. Every sentence has a code in `A`, because its sequence of constants belongs to `L(A)`
+(`exists_code`), so `C` and `B` determine each other.
+
+The paper evaluates the formula in the structure `⟨A, {B}, ∈⟩`. No real is an element of a real, so
+the formula needs also the digits of the reals and the coding of formulas and finite sequences,
+which the paper leaves implicit. Here they are given by the parameters `V_ω`, the set
+`FinSeq (A ∪ ω)` of the finite sequences of constants, and `u`, next to `A` and `C`. So the bounded
+quantifiers of `ψ` range over the elements of all these sets, and not only over those of `A`. -/
+theorem sec7_delta0_coded : ∃ ψ : L.BoundedFormula Empty 5, IsDelta0 ψ ∧
+    ∀ {V : Type u} [L.Structure V] [IsZFC V] {A u : V}, IsRealsOf A → IsEnumHF u →
+      (∀ C, C ⊆ A → ((∃ B, IsSharp A B ∧ C = A ∩ codeSet u B) ↔
+        ψ.Realize Empty.elim ![Vs omega, FinSeq (A ∪ omega), A, u, C] ∧
+          WfTerms A (decodeSet u C))) ∧
+      ∀ C C', C ⊆ A → C' ⊆ A →
+        ψ.Realize Empty.elim ![Vs omega, FinSeq (A ∪ omega), A, u, C] ∧
+          WfTerms A (decodeSet u C) →
+        ψ.Realize Empty.elim ![Vs omega, FinSeq (A ∪ omega), A, u, C'] ∧
+          WfTerms A (decodeSet u C') → C = C' := by
+  obtain ⟨ψ, hψ, h⟩ := exists_delta0_isThyCodes.{u}
+  refine ⟨ψ, hψ, fun {V} _ _ {A u} hA hu => ?_⟩
+  have key : ∀ C, C ⊆ A → ((∃ B, IsSharp A B ∧ C = A ∩ codeSet u B) ↔
+      ψ.Realize Empty.elim ![Vs omega, FinSeq (A ∪ omega), A, u, C] ∧
+        WfTerms A (decodeSet u C)) := fun C hC => by
+    rw [← h, isThyCodes_iff hA hC]
+    constructor
+    · rintro ⟨B, hB, h1⟩
+      have h2 : decodeSet u C = B := h1 ▸ decodeSet_inter_codeSet hA hu hB.2.1
+      obtain ⟨h3, h4⟩ := (isSharp_iff_isThy (dc_of_choice V) hA hB.2.1).1 hB
+      rw [h2]
+      exact ⟨⟨hB.2.1, h1, h3⟩, h4⟩
+    · rintro ⟨⟨h1, h2, h3⟩, h4⟩
+      exact ⟨_, (isSharp_iff_isThy (dc_of_choice V) hA h1).2 ⟨h3, h4⟩, h2⟩
+  refine ⟨key, fun C C' hC hC' h1 h2 => ?_⟩
+  obtain ⟨B, hB, rfl⟩ := (key C hC).2 h1
+  obtain ⟨B', hB', rfl⟩ := (key C' hC').2 h2
+  rw [sec7_unique hB hB']
 
 /-- **Section 7** (`sec7:sets`), the fourth fact. Every set of reals in `L(A)` is definable from
 `A^#` and a finite sequence of elements of `A`: for some formula with the code `c` and constants

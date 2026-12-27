@@ -176,10 +176,10 @@ theorem sUnion_smallTraceSetSucc (hl : IsComplJonsson l) (hκ : IsCard κ) (hω 
 
 /-- The second part of Lemma 1.16 and Exercise 1.19 fail for generic filters `G ⊆ ℚ^κ_{<α}` that do
 not contain `[κ⁺]^κ`. Let `κ` be an uncountable cardinal, and let `l` be a completely Jónsson
-cardinal with `κ⁺ < l < α`. The subsets of `l` of size `κ` with a countably
-infinite trace on `κ⁺` form a condition. If `G` contains it, then the generic embedding has a
-critical point `λ ≤ κ⁺`, because `j[κ⁺]` is countable in the ultrapower. But for no `λ` does the set
-of the `X ∈ [κ⁺]^κ` with `X ∩ λ ∈ λ` belong to `G`, as a stationary subset of `[κ⁺]^κ`. -/
+cardinal with `κ⁺ < l < α`. The subsets of `l` of size `κ` with a countably infinite trace on `κ⁺`
+form a condition. If `G` contains it, then the generic embedding has a critical point `λ ≤ κ⁺`,
+because `j[κ⁺]` is countable in the ultrapower. But for no `λ` does the set of the `X ∈ [κ⁺]^κ` with
+`X ∩ λ ∈ λ` belong to `G`, as a stationary subset of `[κ⁺]^κ`. -/
 theorem lemma1_16_size_false_of_isComplJonsson (hl : IsComplJonsson l) (hκ : IsCard κ)
     (hω : omega ∈ κ) (hκl : csucc κ ∈ l) (hlα : l ∈ α) {h : Suits (some κ) α} :
     smallTraceSetSucc κ l ∈ tow (some κ) α ∧

@@ -9,6 +9,7 @@ import all Larson2012.Basic.Forcing.UniformEvaluation
 import all Larson2012.Basic.SetTheory.Beth
 import all Larson2012.Basic.SetTheory.Bijections
 import all Larson2012.Basic.SetTheory.BoundedByHF
+import all Larson2012.Basic.SetTheory.BoundedDigits
 import all Larson2012.Basic.SetTheory.BoundedSequences
 import all Larson2012.Basic.SetTheory.CardinalArithmetic
 import all Larson2012.Basic.SetTheory.CodeDerivations
@@ -147,6 +148,7 @@ import all Larson2012.Sharps.ChainExtensions
 import all Larson2012.Sharps.ChainForcing
 import all Larson2012.Sharps.ChangModel
 import all Larson2012.Sharps.ChangSharp
+import all Larson2012.Sharps.CodedTheories
 import all Larson2012.Sharps.CommonInaccessibles
 import all Larson2012.Sharps.ConditionsFormula
 import all Larson2012.Sharps.ConditionsOfModel
@@ -205,7 +207,6 @@ import all Larson2012.Sharps.SymmetricReals
 import all Larson2012.Sharps.SymmetricReflection
 import all Larson2012.Sharps.SymmetricTransfer
 import all Larson2012.Sharps.TermMembership
-import all Larson2012.Sharps.TermModelOfSharp
 import all Larson2012.Sharps.TermModelRelations
 import all Larson2012.Sharps.TermRelations
 import all Larson2012.Sharps.TheoryConditions
