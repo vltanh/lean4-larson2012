@@ -12,7 +12,7 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "SetModel"
 git = "https://github.com/vltanh/lean4-set-model"
-rev = "97f30e797e9c23e4ecc1b9fd7629b1ab41ae0296"
+rev = "4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30"
 
 [[require]]
 name = "mathlib"

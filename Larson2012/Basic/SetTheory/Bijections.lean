@@ -1,6 +1,7 @@
 module
 
 public import Larson2012.Basic.SetTheory.CardinalArithmetic
+public import SetModel.SetTheory.Bijections
 
 /-!
 # Bijections and maximal families
@@ -20,44 +21,6 @@ namespace SetModel
 universe u
 
 variable {V : Type u} [L.Structure V]
-
-/-- `f` is a bijection from `x` to `y`. -/
-def IsBij [IsZ V] (f x y : V) : Prop :=
-  IsInj f x y ∧ ∀ b, b ∈ y → ∃ a, a ∈ x ∧ app f a = b
-
-@[defn] protected theorem DP.isBij [IsZ V] {n : ℕ} {f g h : (Fin n → V) → V} (hf : DT f)
-    (hg : DT g) (hh : DT h) : DP fun c => IsBij (f c) (g c) (h c) := by
-  unfold SetModel.IsBij; prove_def
-
-section ZF
-
-variable [IsZF V]
-
-/-- The inverse of a bijection. -/
-theorem IsBij.exists_inv {f x y : V} (h : IsBij f x y) :
-    ∃ g, IsBij g y x ∧ (∀ a, a ∈ x → app g (app f a) = a) ∧ ∀ b, b ∈ y → app f (app g b) = b := by
-  obtain ⟨g, hg, hg'⟩ := exists_fn_of_unique (R := fun b a => a ∈ x ∧ app f a = b) y h.2
-    (fun b _ a a' h1 h2 => h.1.2 a a' h1.1 h2.1 (h1.2.trans h2.2.symm)) (by prove_def)
-  have h1 : ∀ a, a ∈ x → app g (app f a) = a := fun a ha => by
-    obtain ⟨h2, h3⟩ := hg' _ (h.1.1.app_mem ha)
-    exact h.1.2 _ _ h2 ha h3
-  exact ⟨g, ⟨⟨hg.isFunc fun b hb => (hg' b hb).1, fun b b' hb hb' e => by
-    rw [← (hg' b hb).2, ← (hg' b' hb').2, e]⟩, fun a ha => ⟨_, h.1.1.app_mem ha, h1 a ha⟩⟩, h1,
-    fun b hb => (hg' b hb).2⟩
-
-theorem IsBij.trans {f g x y z : V} (h : IsBij f x y) (h' : IsBij g y z) :
-    IsBij (lam x fun a => app g (app f a)) x z := by
-  have h1 : ∀ a, a ∈ x → app (lam x fun a => app g (app f a)) a = app g (app f a) :=
-    fun a ha => app_lam ha
-  refine ⟨⟨(isFn_lam _).isFunc fun a ha => ?_, fun a b ha hb e => ?_⟩, fun c hc => ?_⟩
-  · rw [h1 a ha]; exact h'.1.1.app_mem (h.1.1.app_mem ha)
-  · rw [h1 a ha, h1 b hb] at e
-    exact h.1.2 a b ha hb (h'.1.2 _ _ (h.1.1.app_mem ha) (h.1.1.app_mem hb) e)
-  · obtain ⟨b, hb, rfl⟩ := h'.2 c hc
-    obtain ⟨a, ha, rfl⟩ := h.2 b hb
-    exact ⟨a, ha, h1 a ha⟩
-
-end ZF
 
 variable [IsZFC V]
 

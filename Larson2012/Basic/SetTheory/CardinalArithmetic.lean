@@ -48,20 +48,6 @@ theorem IsCard.eq_of_leC (hκ : IsCard κ) (hμ : IsCard μ) (h : κ ≼ᶜ μ) 
 theorem IsCard.mem_iff (hκ : IsCard κ) (hα : IsOrd α) : α ∈ κ ↔ ¬ κ ≼ᶜ α :=
   ⟨hκ.2 α, fun h => (hα.mem_or_subset hκ.1).resolve_right fun h' => h (leC_of_subset h')⟩
 
-/-- The successor of an infinite ordinal injects into the ordinal. -/
-theorem succ_leC_ord (hα : IsOrd α) (hω : omega ⊆ α) : succ α ≼ᶜ α :=
-  (succ_leC_square (hω _ empty_mem_omega) (hω _ (succ_mem_omega empty_mem_omega))).trans
-    (square_leC_ord hα hω)
-
-/-- An infinite cardinal is a limit ordinal. -/
-theorem IsCard.isLim (hκ : IsCard κ) (hω : omega ⊆ κ) : IsLim κ := by
-  refine ⟨hκ.1, ⟨∅, hω _ empty_mem_omega⟩, fun α hα => ?_⟩
-  have h1 := hκ.1.mem hα
-  rcases h1.mem_or_subset isOrd_omega with h | h
-  · exact hω _ (succ_mem_omega h)
-  · exact (h1.succ.mem_or_subset hκ.1).resolve_right fun h' =>
-      hκ.2 α hα ((leC_of_subset h').trans (succ_leC_ord h1 h))
-
 /-! ### The successor cardinal -/
 
 /-- The elements of the successor cardinal of `x` are the ordinals that inject into `x`. -/

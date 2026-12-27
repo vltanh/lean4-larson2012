@@ -27,15 +27,6 @@ section Cmp
 
 variable {j s u p A B k m : V}
 
-theorem isFn_cmp (hs : IsFunc s k A) : IsFn (cmp j s) k := by
-  rw [cmp, hs.dom_eq]; exact isFn_lam k
-
-theorem app_cmp (hs : IsFunc s k A) {i : V} (hi : i ∈ k) : app (cmp j s) i = app j (app s i) := by
-  rw [cmp, hs.dom_eq, app_lam hi]
-
-theorem isFunc_cmp (hs : IsFunc s k A) (hj : ∀ a, a ∈ A → app j a ∈ B) : IsFunc (cmp j s) k B :=
-  (isFn_cmp hs).isFunc fun i hi => by rw [app_cmp hs hi]; exact hj _ (hs.app_mem hi)
-
 theorem cmp_cmp (hu : IsFunc u k A) (hp : IsFunc p m k) : cmp j (cmp u p) = cmp (cmp j u) p := by
   have h1 : IsFunc (cmp u p) m A := isFunc_cmp hp fun _ hi => hu.app_mem hi
   refine (isFn_cmp h1).ext (isFn_cmp hp) fun i hi => ?_
@@ -71,11 +62,6 @@ theorem eq_union_last (hs : IsFunc s (succ k) A) :
   · rintro (⟨i, hi, rfl⟩ | rfl)
     · exact ⟨i, mem_succ.2 (.inl hi), by rw [app_cmp_lam_id hi]⟩
     · exact ⟨k, by simp, rfl⟩
-
-theorem cmp_mem_FinSeq (hs : s ∈ FinSeq A) (hj : ∀ a, a ∈ A → app j a ∈ B) :
-    cmp j s ∈ FinSeq B := by
-  obtain ⟨k, hk, h⟩ := mem_FinSeq.1 hs
-  exact mem_FinSeq.2 ⟨k, hk, isFunc_cmp h hj⟩
 
 theorem cmp_mem_Vs {l : V} (hl : IsLim l) (hj : j ∈ Vs l) (hs : s ∈ Vs l) : cmp j s ∈ Vs l := by
   refine isTrans_mem_Vs hl (fun z hz => ?_) (prod_mem_Vs hl (sUnion_mem_Vs hl (sUnion_mem_Vs hl hs))

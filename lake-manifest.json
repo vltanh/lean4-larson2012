@@ -19,10 +19,10 @@
    "type": "git",
    "subDir": null,
    "scope": "",
-   "rev": "97f30e797e9c23e4ecc1b9fd7629b1ab41ae0296",
+   "rev": "4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30",
    "name": "SetModel",
    "manifestFile": "lake-manifest.json",
-   "inputRev": "97f30e797e9c23e4ecc1b9fd7629b1ab41ae0296",
+   "inputRev": "4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30",
    "inherited": false,
    "configFile": "lakefile.toml"
   },
