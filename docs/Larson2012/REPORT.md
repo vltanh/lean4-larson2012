@@ -5,7 +5,7 @@ Paper: Paul B. Larson, *Six lectures on the stationary tower*, lecture notes dat
 Status of the formalization:
 
 - Every claim of the paper is proved, except the last sentences of Remark 6.4 and the other exceptions of Section 9. The false statements are refuted, and the closest correct versions are proved (Sections 3 and 4).
-- The results that the paper takes from the literature are proved in `External/` and in the library [SetModel](https://github.com/vltanh/lean4-set-model). Section 2 names the argument for each.
+- The results that the paper takes from the literature are proved in `External/` and in the library [SetModel](https://github.com/formal-set-theory/lean4-set-model). Section 2 names the argument for each.
 - `lake build` succeeds with no `sorry` outside the Challenge, and there is no project axiom. [`scripts/Audit.lean`](../../scripts/Audit.lean) checks that all declarations use only [`propext`](https://leanprover-community.github.io/mathlib4_docs/Init/Core.html#propext), [`Classical.choice`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Classical.choice) and [`Quot.sound`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Quot.sound).
 - The Challenge states the main results with all definitions written out from Mathlib. Comparator accepts the Solution.
 - The proofs follow the paper's, with the departures listed in Section 7.
@@ -56,11 +56,11 @@ McAloon's theorem is Exercise 6.3 of the paper, with a hint. It is proved in the
 
 | Fact | Where | In the formalization |
 | --- | --- | --- |
-| Łoś's theorem for generic ultrapowers | Section 1 | [`SetModel.TowerUF.los`](https://github.com/vltanh/lean4-set-model/blob/4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30/SetModel/Ultrapower/Los.lean#L263) |
-| Mostowski collapse of the wellfounded part | Section 1 | [`SetModel.SetTheory.Mostowski`](https://github.com/vltanh/lean4-set-model/blob/4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30/SetModel/SetTheory/Mostowski.lean), [`IsCollOf`](../../Larson2012/Basic/StationaryTower/Defs.lean#L309) |
+| Łoś's theorem for generic ultrapowers | Section 1 | [`SetModel.TowerUF.los`](https://github.com/formal-set-theory/lean4-set-model/blob/f46f814c3b65accba58410957fda9ee517261196/SetModel/Ultrapower/Los.lean#L263) |
+| Mostowski collapse of the wellfounded part | Section 1 | [`SetModel.SetTheory.Mostowski`](https://github.com/formal-set-theory/lean4-set-model/blob/f46f814c3b65accba58410957fda9ee517261196/SetModel/SetTheory/Mostowski.lean), [`IsCollOf`](../../Larson2012/Basic/StationaryTower/Defs.lean#L309) |
 | The forcing theorem, two-step iterations, quotients | Sections 4 to 8 | the modules `SetModel.Forcing` |
-| Absorption by the Levy collapse, its homogeneity | Sections 6 to 8 | [`SetModel.Forcing.LevyCollapse`](https://github.com/vltanh/lean4-set-model/blob/4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30/SetModel/Forcing/LevyCollapse.lean), [`SetModel.Forcing.SymmetricCollapse`](https://github.com/vltanh/lean4-set-model/blob/4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30/SetModel/Forcing/SymmetricCollapse.lean) |
-| `L(X)` and definability in it | Sections 4, 6, 7 | [`SetModel.OrdinalDefinability.InL`](https://github.com/vltanh/lean4-set-model/blob/4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30/SetModel/OrdinalDefinability/InL.lean) |
+| Absorption by the Levy collapse, its homogeneity | Sections 6 to 8 | [`SetModel.Forcing.LevyCollapse`](https://github.com/formal-set-theory/lean4-set-model/blob/f46f814c3b65accba58410957fda9ee517261196/SetModel/Forcing/LevyCollapse.lean), [`SetModel.Forcing.SymmetricCollapse`](https://github.com/formal-set-theory/lean4-set-model/blob/f46f814c3b65accba58410957fda9ee517261196/SetModel/Forcing/SymmetricCollapse.lean) |
+| `L(X)` and definability in it | Sections 4, 6, 7 | [`SetModel.OrdinalDefinability.InL`](https://github.com/formal-set-theory/lean4-set-model/blob/f46f814c3b65accba58410957fda9ee517261196/SetModel/OrdinalDefinability/InL.lean) |
 | The facts about `A^#` that the paper lists without proof | Sections 7 and 8 | [`Larson2012.Sharps.Basic`](../../Larson2012/Sharps/Basic.lean) |
 
 ### Does the paper use each cited result correctly?
@@ -664,8 +664,8 @@ No erratum of the notes was found, and no work that names an error in them. The 
 
 ### Formalizations
 
-- The library [SetModel](https://github.com/vltanh/lean4-set-model) has stationary towers, their generic ultrapowers, universally Baire sets and the Martin–Steel theorem. This formalization requires it.
-- [lean4-ultimate-l](https://github.com/vltanh/lean4-ultimate-l), a formalization of A. Poveda, *The failure of the Ultimate-L conjecture*, uses the same library for tower sealing. [lean-ultimate-l-measures](https://github.com/ap-in-indy/lean-ultimate-l-measures) builds on it.
+- The library [SetModel](https://github.com/formal-set-theory/lean4-set-model) has stationary towers, their generic ultrapowers, universally Baire sets and the Martin–Steel theorem. This formalization requires it.
+- [lean4-ultimate-l](https://github.com/formal-set-theory/lean4-ultimate-l), a formalization of A. Poveda, *The failure of the Ultimate-L conjecture*, uses the same library for tower sealing. [lean-ultimate-l-measures](https://github.com/ap-in-indy/lean-ultimate-l-measures) builds on it.
 - The [Lean evaluation problems](https://github.com/leanprover/lean-eval) state projective determinacy from Woodin cardinals and determinacy in `L(ℝ)` in Mathlib, without proofs. They were not used here.
 
 No other formalization of the notes or of the stationary tower was found in Lean, Isabelle or Metamath.

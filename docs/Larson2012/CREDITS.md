@@ -13,7 +13,7 @@ How this formalization was made, from the run log and the session transcript.
 
 How it was made:
 
-- The main session read the notes, made the inventory of the claims and citations, and chose the setting: an arbitrary model of first-order ZFC, with the package [lean4-set-model](https://github.com/vltanh/lean4-set-model).
+- The main session read the notes, made the inventory of the claims and citations, and chose the setting: an arbitrary model of first-order ZFC, with the package [lean4-set-model](https://github.com/formal-set-theory/lean4-set-model).
 - The main session wrote the definitions and the statements, section by section, and the table of the results that each proof of the paper cites. Two sub-agents compared the statements with the paper.
 - Sub-agents wrote the proofs, each on a branch of its own: the clubs and the tower, the generic ultrapower, completely Jónsson cardinals, semi-proper sets and Theorem 3.10, the forcing applications, factoring, the Chang model with Solovay's theorem, sharps, homogeneously Suslin sets, and universally Baire sets. The main session read and merged the branches. The literal readings of several exercises and remarks turned out to be false during this work, and the statements were corrected by documented decisions.
 - One sub-agent wrote the Challenge and the Solution. Two reviews compared the Challenge with the paper.

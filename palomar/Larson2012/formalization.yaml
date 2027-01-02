@@ -149,13 +149,13 @@ sources:
       Theorem 8.14. The book was not consulted.
 
 related_formalizations:
-  - id: "https://github.com/vltanh/lean4-set-model"
+  - id: "https://github.com/formal-set-theory/lean4-set-model"
     relationship: "builds-on"
     note: >-
       Lean 4, by the same maintainer: set theory in models of ZF and ZFC, with forcing, stationary towers and their generic
       ultrapowers, universally Baire sets and the Martin-Steel theorem. The proofs use it, and the Challenge restates the definitions
       that it needs.
-  - id: "https://github.com/vltanh/lean4-ultimate-l"
+  - id: "https://github.com/formal-set-theory/lean4-ultimate-l"
     relationship: "independent"
     note: >-
       Lean 4, by the same maintainer: A. Poveda, The failure of the Ultimate-L conjecture, with tower sealing on the same library.
@@ -344,5 +344,5 @@ alignment:
 acknowledgements: >-
   Mathlib: first-order logic and model theory, order theory and the tactics.
 
-  The package lean4-set-model (https://github.com/vltanh/lean4-set-model), by the same maintainer: set theory in models of ZF and
+  The package lean4-set-model (https://github.com/formal-set-theory/lean4-set-model), by the same maintainer: set theory in models of ZF and
   ZFC, with definability, forcing, stationary towers, universally Baire sets and the Martin-Steel theorem.

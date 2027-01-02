@@ -1,6 +1,6 @@
 # Six lectures on the stationary tower, in Lean
 
-[![Lean Action CI](https://github.com/vltanh/lean4-larson2012/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/vltanh/lean4-larson2012/actions/workflows/lean_action_ci.yml)
+[![Lean Action CI](https://github.com/formal-set-theory/lean4-larson2012/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/formal-set-theory/lean4-larson2012/actions/workflows/lean_action_ci.yml)
 
 A Lean 4 formalization of Paul B. Larson, [*Six lectures on the stationary tower*](https://paulblarson.github.io/toronto_tower.pdf), lecture notes dated November 19, 2012.
 
@@ -72,7 +72,7 @@ The full list is in the [report](docs/Larson2012/REPORT.md), Sections 3 and 4. T
 
 ## Building
 
-The project uses the Lean release in [`lean-toolchain`](lean-toolchain), Mathlib, and the package [lean4-set-model](https://github.com/vltanh/lean4-set-model): set theory in models of ZF and ZFC, with definability, forcing, stationary towers, universally Baire sets and the Martin–Steel theorem. The names that begin with `SetModel.` are in that package, or extend its namespaces.
+The project uses the Lean release in [`lean-toolchain`](lean-toolchain), Mathlib, and the package [lean4-set-model](https://github.com/formal-set-theory/lean4-set-model): set theory in models of ZF and ZFC, with definability, forcing, stationary towers, universally Baire sets and the Martin–Steel theorem. The names that begin with `SetModel.` are in that package, or extend its namespaces.
 
 ```sh
 lake exe cache get
